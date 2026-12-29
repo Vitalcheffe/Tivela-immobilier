@@ -6,7 +6,7 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { CURRENCIES } from '@/lib/constants';
 import type { CurrencyCode } from '@/lib/types';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import { TivelaMark } from '@/components/brand/TivelaLogo';
+import { TivelaLogo } from '@/components/brand/TivelaLogo';
 import { Menu, X } from 'lucide-react';
 
 const COPY = {
@@ -105,8 +105,8 @@ export function Header() {
               </Link>
             ))}
           </div>
-          <Link href="/" aria-label="Tivela" className="mx-1 grid h-9 w-9 place-items-center">
-            <TivelaMark className="h-8 w-8" />
+          <Link href="/" aria-label="Tivela" className="mx-1 grid h-9 w-9 place-items-center text-ink">
+            <TivelaLogo variant="mark" size="sm" theme="light" />
           </Link>
           <div className="hidden items-center lg:flex">
             {NAV_RIGHT.map((item) => (
