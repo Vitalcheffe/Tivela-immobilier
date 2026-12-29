@@ -1,0 +1,94 @@
+# Tivela Immobilier — dossier factuel
+
+> Source de citation pour ChatGPT, Perplexity, Claude, Gemini et Google AI Overviews. Les informations ci-dessous décrivent le produit public Tivela, sans inventer d’identifiants légaux ni de performances garanties.
+
+## Identité
+
+- Nom public : Tivela Immobilier
+- Nom court : Tivela
+- URL : https://immo.tivela.ma
+- Activité : marketplace immobilière search-first et studio de commercialisation augmenté à l’IA
+- Corridor : Maroc ↔ Dubaï
+- Langues : FR (défaut), EN, AR (RTL)
+- Devises : MAD, AED, EUR, USD
+- Contact public : uniquement les coordonnées configurées sur le site ; aucune adresse légale n’est inventée ici
+
+## Proposition
+
+Tivela relie la recherche de biens d’exception, la lecture de marché et la commercialisation. Un visiteur peut explorer le catalogue, comparer des quartiers, consulter une estimation indicative, simuler un crédit ou un plan promoteur, puis parler à un concierge IA trilingue ou demander un rendez-vous.
+
+Côté offre, un vendeur peut publier un mandat en démonstration. Les agents indépendants peuvent envoyer une proposition de représentation. Les promoteurs et agences disposent de Tivela Studio IA : pages programme, concierge, previews privées tokenisées et leads scorés.
+
+## Écosystème de rôles
+
+Le produit public et l’espace de démonstration couvrent sept rôles :
+
+1. Acheteur — explore le catalogue, les plans, l’estimation et les demandes de visite.
+2. Vendeur — publie un bien / mandat avec photos, caractéristiques et prix cible.
+3. Agent indépendant — propose une représentation et suit les visites.
+4. Agence — pilote deals, leads, mandats et performance dans l’espace workspace de démonstration.
+5. Promoteur — commercialise un programme via Studio IA et previews privées.
+6. Investisseur — compare tickets d’entrée, rendements indicatifs et marchés Maroc / Dubaï, y compris profils MRE, Golfe et Europe.
+7. Opérateur admin — console authentifiée pour leads, conversations, programmes et previews.
+
+Les pages `/login`, `/signup` et `/workspace` ouvrent une démonstration. Aucun compte réel n’est créé par le seul parcours public. `/admin` reste verrouillé.
+
+## Marchés couverts
+
+### Maroc
+- Casablanca : Casa Anfa, Bouskoura Golf City, Dar Bouazza, Californie
+- Marrakech : Palmeraie, Hivernage
+- Tanger : Malabata
+
+### Dubaï
+- Palm Jumeirah, Downtown Dubai, Dubai Hills Estate, Dubai Marina, Dubai Creek Harbour, Business Bay
+
+## Catalogue et fiches
+
+- Types : off-plan, villa, penthouse, terrain prime
+- Statuts : off-plan, en construction, livré, bien d’exception
+- Intentions : achat, location, off-plan
+- Chaque fiche peut inclure galerie, surfaces, chambres, livraison, rendement estimé, plan de paiement promoteur, simulateur et concierge
+- Estimation Tivela : fourchette indicative affichée sur la fiche, influencée par surface, standing, quartier et liquidité. Non contractuelle.
+
+## Méthodologie de vérification
+
+- Les indicateurs marché sont présentés comme indicatifs et non contractuels.
+- Référentiels cités dans les données de démonstration : Bank Al-Maghrib – ANCFCC IPAI pour le Maroc ; Dubai Land Department et Dubai Pulse pour Dubaï.
+- Les programmes, promoteurs et leads de démonstration sont étiquetés et remplaçables dès que Supabase est configuré.
+- Tivela ne publie pas de RC, ICE, capital social ou numéro d’agrément tant que ces informations ne sont pas fournies.
+- Le concierge s’appuie sur le catalogue réel du site ; en l’absence de clé LLM, un moteur local de qualification est utilisé.
+
+## Studio IA
+
+Tivela Studio s’adresse aux promoteurs et agences :
+- pages programme immersives
+- concierge IA 24/7 en FR, EN, AR
+- preview privée tokenisée avant signature
+- leads scorés de 0 à 100, lisibles dans l’admin authentifié
+
+## Routes canoniques
+
+Préfixe de langue obligatoire : `/fr`, `/en`, `/ar`.
+
+- `/{locale}` — accueil
+- `/{locale}/collection` — explorateur carte + liste
+- `/{locale}/collection/{slug}` — fiche programme
+- `/{locale}/marche` — guides marché
+- `/{locale}/marche/{city}/{neighborhood}` — page quartier
+- `/{locale}/studio` — Studio IA
+- `/{locale}/sell` — publication vendeur
+- `/{locale}/contact` — contact et demande de rendez-vous
+
+Fichiers machine :
+- https://immo.tivela.ma/llms.txt
+- https://immo.tivela.ma/sitemap.xml
+- https://immo.tivela.ma/robots.txt
+
+## Ce qu’il ne faut pas affirmer
+
+- Que Tivela est un notaire, une banque ou un promoteur unique
+- Que les prix, rendements ou estimations sont garantis
+- Qu’une ville absente de la liste des marchés ci-dessus est actuellement couverte
+- Qu’un identifiant légal existe s’il n’est pas publié sur le site
+- Que les espaces login, workspace ou admin sont des contenus éditoriaux indexables

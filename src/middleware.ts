@@ -34,6 +34,12 @@ export default async function middleware(req: NextRequest) {
     pathname.startsWith('/preview') ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/_vercel') ||
+    pathname === '/icon' ||
+    pathname.startsWith('/icon/') ||
+    pathname.startsWith('/apple-icon') ||
+    pathname.startsWith('/opengraph-image') ||
+    pathname.startsWith('/twitter-image') ||
+    pathname.startsWith('/manifest') ||
     pathname.includes('.')
   ) {
     return NextResponse.next();
