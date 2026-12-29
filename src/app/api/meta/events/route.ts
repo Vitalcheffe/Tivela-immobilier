@@ -26,10 +26,18 @@ function clientIp(req: Request): string | undefined {
   return req.headers.get('x-real-ip') ?? undefined;
 }
 
+function decodeCookieValue(value: string): string | undefined {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return undefined;
+  }
+}
+
 function readCookie(header: string | null, name: string): string | undefined {
   if (!header) return undefined;
   const match = header.split('; ').find((part) => part.startsWith(`${name}=`));
-  return match ? decodeURIComponent(match.slice(name.length + 1)) : undefined;
+  return match ? decodeCookieValue(match.slice(name.length + 1)) : undefined;
 }
 
 export async function POST(req: Request) {

@@ -41,10 +41,18 @@ export function createEventId(eventName: MetaStandardEvent, context = ''): strin
   return safeContext ? `${eventName}.${safeContext}.${stamp}.${entropy}` : `${eventName}.${stamp}.${entropy}`;
 }
 
+function decodeCookieValue(value: string): string | undefined {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return undefined;
+  }
+}
+
 function readCookie(name: string): string | undefined {
   if (typeof document === 'undefined') return undefined;
   const match = document.cookie.split('; ').find((part) => part.startsWith(`${name}=`));
-  return match ? decodeURIComponent(match.slice(name.length + 1)) : undefined;
+  return match ? decodeCookieValue(match.slice(name.length + 1)) : undefined;
 }
 
 export function getMetaBrowserIds(): { fbp?: string; fbc?: string } {
