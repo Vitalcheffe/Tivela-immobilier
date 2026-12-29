@@ -21,11 +21,35 @@ html[lang='ar'] {
 html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
 }
 
 body {
   @apply bg-obsidian text-alabaster font-sans;
+  font-size: 16px;
+  line-height: 1.65;
   text-wrap: pretty;
+}
+
+/* ————————————————— Typo helpers ————————————————— */
+
+.font-display {
+  font-family: var(--font-serif);
+  /* Cormorant : letter-spacing léger pour la majesté éditoriale */
+  letter-spacing: 0.012em;
+  text-wrap: balance;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.eyebrow {
+  @apply text-[11px] md:text-xs uppercase;
+  letter-spacing: 0.32em;
+  font-weight: 500;
 }
 
 ::selection {
@@ -53,18 +77,6 @@ body {
   outline: 2px solid #b89b5e;
   outline-offset: 3px;
   border-radius: 2px;
-}
-
-/* ————————————————— Typo helpers ————————————————— */
-
-.font-display {
-  font-family: var(--font-serif);
-}
-
-.eyebrow {
-  @apply text-[11px] md:text-xs uppercase;
-  letter-spacing: 0.32em;
-  font-weight: 500;
 }
 
 /* ————————————————— Hairlines & surfaces ————————————————— */
@@ -146,6 +158,23 @@ body {
 select.input-dark,
 select.input-light {
   @apply appearance-none cursor-pointer pe-8;
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 11px;
+}
+select.input-dark {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23B89B5E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+select.input-light {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2396794A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html[dir='rtl'] select.input-dark,
+html[dir='rtl'] select.input-light {
+  background-position: left 0.65rem center;
+}
+select.input-dark option,
+select.input-light option {
+  @apply bg-charcoal text-alabaster;
 }
 .field-label {
   @apply block text-[11px] uppercase tracking-[0.22em] text-slate mb-2;
@@ -242,6 +271,21 @@ select.input-light {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* ————————————————— Sticky bar mobile (fiches programme) ————————————————— */
+
+/* Le FAB concierge et son panneau se soulèvent au-dessus de la barre fixe. */
+body.has-sticky-bar .concierge-fab {
+  bottom: 5.4rem;
+}
+body.has-sticky-bar .concierge-panel {
+  bottom: 9.5rem;
+}
+@media (max-height: 700px) {
+  body.has-sticky-bar .concierge-panel {
+    bottom: 9rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

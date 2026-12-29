@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
+import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, MapPin } from 'lucide-react';
@@ -45,11 +46,13 @@ export function Hero() {
           exit={{ opacity: 0 }}
           transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src={image}
             alt={market === 'ma' ? 'Architecture contemporaine au Maroc' : 'Skyline de Dubaï au crépuscule'}
-            className="h-full w-full object-cover"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-obsidian/55 via-obsidian/25 to-obsidian" />
         </motion.div>
@@ -187,6 +190,11 @@ export function Hero() {
           <span className="hidden sm:inline text-limestone/25">·</span>
           <span className="text-alabaster/70">{t('stat_concierge')}</span>
         </div>
+      </div>
+
+      {/* Scroll cue éditorial */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center gap-2 pointer-events-none">
+        <span className="w-px h-10 bg-gradient-to-b from-transparent via-brass/60 to-transparent" />
       </div>
     </section>
   );

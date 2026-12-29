@@ -21,6 +21,13 @@ export function ConciergeWidget() {
   const [engine, setEngine] = useState<'llm' | 'fallback' | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // Ouverture externe (sticky bar mobile des fiches programme)
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener('tivela:open-concierge', onOpen);
+    return () => window.removeEventListener('tivela:open-concierge', onOpen);
+  }, []);
+
   useEffect(() => {
     if (open && messages.length === 0) {
       setMessages([{ role: 'assistant', content: t('greeting') }]);
@@ -64,7 +71,7 @@ export function ConciergeWidget() {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={t('title')}
-        className={`fixed bottom-5 end-5 z-[70] flex items-center justify-center w-14 h-14 rounded-full border transition-all duration-500 ${
+        className={`concierge-fab fixed bottom-5 end-5 z-[70] flex items-center justify-center w-14 h-14 rounded-full border transition-all duration-500 ${
           open
             ? 'bg-charcoal border-brass/40 rotate-0'
             : 'bg-obsidian/85 backdrop-blur border-limestone/20 hover:border-brass/60 shadow-lift'
@@ -76,7 +83,7 @@ export function ConciergeWidget() {
       {/* Panneau */}
       <div
         dir={panelDir}
-        className={`fixed z-[69] bottom-[88px] end-5 w-[min(400px,calc(100vw-40px))] transition-all duration-500 origin-bottom ${
+        className={`concierge-panel fixed z-[69] bottom-[88px] end-5 w-[min(400px,calc(100vw-40px))] transition-all duration-500 origin-bottom ${
           open ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
       >

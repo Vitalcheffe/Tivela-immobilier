@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { PropertyGallery } from '@/components/property/PropertyGallery';
 import { Simulator } from '@/components/property/Simulator';
 import { PropertyActions } from '@/components/property/PropertyActions';
+import { PropertyStickyBar } from '@/components/property/PropertyStickyBar';
 import { PropertyCard } from '@/components/collection/PropertyCard';
 import { Reveal } from '@/components/providers/Reveal';
 import { getNeighborhoodBySlug, getProperties, getProperty } from '@/lib/data';
@@ -218,6 +219,9 @@ export default async function PropertyPage({
           </div>
         ) : null}
       </div>
+
+      {/* Barre d'action mobile (prix + concierge) */}
+      <PropertyStickyBar property={p} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { ArrowUpRight, BedDouble, Maximize, KeyRound } from 'lucide-react';
 import { Price } from '@/components/ui/Price';
@@ -23,12 +24,12 @@ export function PropertyCard({ property, large = false }: { property: Property; 
       }`}
     >
       <div className={`relative overflow-hidden ${large ? 'aspect-[21/10] md:aspect-[21/9]' : 'aspect-[4/3]'}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={cover}
           alt={locale === 'ar' ? property.gallery[0]?.alt_ar : locale === 'en' ? property.gallery[0]?.alt_en : property.gallery[0]?.alt_fr}
-          className="h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.055]"
-          loading="lazy"
+          fill
+          sizes={large ? '(max-width: 768px) 100vw, 66vw' : '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw'}
+          className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.055]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-transparent to-obsidian/20" />
 

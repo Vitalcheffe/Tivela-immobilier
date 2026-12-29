@@ -55,12 +55,21 @@ export function Header() {
       }`}
     >
       <div className="max-w-editorial mx-auto px-5 md:px-8 h-16 md:h-[74px] flex items-center justify-between gap-6">
-        <Link href="/" className="group flex items-baseline gap-2.5" aria-label="Tivela Immobilier">
-          <span className="font-display text-[22px] md:text-2xl tracking-[0.08em] text-alabaster">
-            TIVELA
-          </span>
-          <span className="hidden sm:block text-[10px] uppercase tracking-luxe text-brass">
-            Immobilier
+        <Link href="/" className="group flex items-center gap-3" aria-label="Tivela Immobilier">
+          {/* Monogramme architectural */}
+          <svg width="30" height="30" viewBox="0 0 64 64" className="shrink-0" aria-hidden="true">
+            <rect width="64" height="64" rx="7" className="fill-charcoal-2" />
+            <rect x="14" y="15" width="36" height="2.5" className="fill-brass transition-opacity duration-500 group-hover:opacity-80" />
+            <rect x="30.75" y="15" width="2.5" height="30" className="fill-brass" />
+            <rect x="26" y="49" width="12" height="2.5" className="fill-brass-deep" opacity="0.55" />
+          </svg>
+          <span className="flex items-baseline gap-2">
+            <span className="font-display text-[21px] md:text-[23px] tracking-[0.1em] text-alabaster">
+              TIVELA
+            </span>
+            <span className="hidden sm:block text-[9.5px] uppercase tracking-luxe text-brass">
+              Immobilier
+            </span>
           </span>
         </Link>
 
@@ -103,7 +112,13 @@ export function Header() {
             <select
               value={code}
               onChange={(e) => setCode(e.target.value as CurrencyCode)}
-              className="bg-transparent border border-limestone/15 rounded-[3px] px-2.5 py-1.5 text-[11px] tracking-[0.14em] text-slate hover:text-alabaster cursor-pointer"
+              className="bg-transparent border border-limestone/15 rounded-[3px] ps-2.5 pe-6 py-1.5 text-[11px] tracking-[0.14em] text-slate hover:text-alabaster cursor-pointer appearance-none bg-no-repeat"
+              style={{
+                backgroundImage:
+                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236E6A63' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
+                backgroundPosition: 'right 0.5rem center',
+                backgroundSize: '9px'
+              }}
             >
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code} className="bg-charcoal">

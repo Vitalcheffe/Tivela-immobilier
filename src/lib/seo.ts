@@ -23,6 +23,7 @@ interface MetaInput {
 
 export function buildMetadata({ title, description, path, locale, ogImage }: MetaInput): Metadata {
   const url = absoluteUrl(localePath(locale, path));
+  const image = ogImage ?? '/og-image.jpg';
   return {
     title,
     description,
@@ -42,13 +43,13 @@ export function buildMetadata({ title, description, path, locale, ogImage }: Met
       siteName: SITE.name,
       locale: locale === 'ar' ? 'ar_MA' : locale === 'en' ? 'en_GB' : 'fr_MA',
       type: 'website',
-      images: ogImage ? [{ url: absoluteUrl(ogImage) }] : undefined
+      images: [{ url: absoluteUrl(image), width: 1200, height: 630, alt: title }]
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ogImage ? [absoluteUrl(ogImage)] : undefined
+      images: [absoluteUrl(image)]
     }
   };
 }

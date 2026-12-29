@@ -19,9 +19,17 @@ export function AdminNav() {
     <header className="border-b border-limestone/10 bg-charcoal sticky top-0 z-40">
       <div className="max-w-[1400px] mx-auto px-5 md:px-8 h-14 flex items-center justify-between">
         <div className="flex items-center gap-6">
-          <Link href="/admin" className="flex items-baseline gap-2">
-            <span className="font-display text-lg tracking-[0.08em]">TIVELA</span>
-            <span className="text-[9px] uppercase tracking-luxe text-brass">Admin</span>
+          <Link href="/admin" className="flex items-center gap-2.5">
+            <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" rx="7" className="fill-charcoal-2" />
+              <rect x="14" y="15" width="36" height="2.5" className="fill-brass" />
+              <rect x="30.75" y="15" width="2.5" height="30" className="fill-brass" />
+              <rect x="26" y="49" width="12" height="2.5" className="fill-brass-deep" opacity="0.55" />
+            </svg>
+            <span className="flex items-baseline gap-2">
+              <span className="font-display text-[19px] tracking-[0.1em]">TIVELA</span>
+              <span className="text-[9px] uppercase tracking-luxe text-brass">Admin</span>
+            </span>
           </Link>
           <nav className="hidden sm:flex items-center gap-1" aria-label="Admin">
             {LINKS.map((l) => {
