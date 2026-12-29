@@ -1,0 +1,64 @@
+import type { CurrencyCode, PropertyCategory, PropertyStatus } from './types';
+
+export const SITE = {
+  name: 'Tivela Immobilier',
+  shortName: 'Tivela',
+  tagline: {
+    fr: "L'immobilier d'exception, sans frontière. Casablanca ↔ Dubaï.",
+    en: 'Exceptional real estate, without borders. Casablanca ↔ Dubai.',
+    ar: 'عقارات استثنائية بلا حدود. الدار البيضاء ↔ دبي.'
+  },
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://immo.tivela.ma',
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || '',
+  contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE || '',
+  whatsappPhone: process.env.NEXT_PUBLIC_WHATSAPP_PHONE || ''
+};
+
+export const CURRENCIES: { code: CurrencyCode; label: string }[] = [
+  { code: 'MAD', label: 'MAD' },
+  { code: 'AED', label: 'AED' },
+  { code: 'EUR', label: 'EUR' },
+  { code: 'USD', label: 'USD' }
+];
+
+export const CITIES = [
+  { slug: 'casablanca', country: 'MA' as const, fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
+  { slug: 'marrakech', country: 'MA' as const, fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' },
+  { slug: 'tanger', country: 'MA' as const, fr: 'Tanger', en: 'Tangier', ar: 'طنجة' },
+  { slug: 'dubai', country: 'AE' as const, fr: 'Dubaï', en: 'Dubai', ar: 'دبي' }
+];
+
+export const CATEGORY_LABELS: Record<PropertyCategory, { fr: string; en: string; ar: string }> = {
+  off_plan: { fr: 'Off-Plan', en: 'Off-Plan', ar: 'قيد الإنشاء' },
+  villa: { fr: 'Villa', en: 'Villa', ar: 'فيلا' },
+  penthouse: { fr: 'Penthouse', en: 'Penthouse', ar: 'بنتهاوس' },
+  terrain: { fr: 'Terrain prime', en: 'Prime land', ar: 'أرض فاخرة' }
+};
+
+export const STATUS_LABELS: Record<PropertyStatus, { fr: string; en: string; ar: string }> = {
+  off_plan: { fr: 'Off-plan', en: 'Off-plan', ar: 'على الخارطة' },
+  under_construction: { fr: 'En construction', en: 'Under construction', ar: 'قيد البناء' },
+  ready: { fr: 'Livré', en: 'Ready', ar: 'جاهز للتسليم' },
+  exception: { fr: 'Bien d’exception', en: 'Exceptional asset', ar: 'عقار استثنائي' }
+};
+
+// Taux de change de secours (pivot USD, indicatifs fin 2025 — actualisés en live par /api/rates)
+export const FALLBACK_RATES: Record<CurrencyCode, number> = {
+  USD: 1,
+  EUR: 0.86,
+  MAD: 9.7,
+  AED: 3.6725
+};
+
+// Hypothèses de financement indicatives par devise (taux annuel)
+export const FINANCE_RATES: Record<CurrencyCode, number> = {
+  MAD: 0.047,
+  AED: 0.0425,
+  EUR: 0.036,
+  USD: 0.062
+};
+
+export function cityLabel(slug: string, locale: 'fr' | 'en' | 'ar'): string {
+  const c = CITIES.find((x) => x.slug === slug);
+  return c ? c[locale] : slug;
+}

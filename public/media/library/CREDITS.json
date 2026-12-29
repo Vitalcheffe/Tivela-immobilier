@@ -1,0 +1,4 @@
+{
+  "_note": "Banque curatée auto-hébergée (validation HTTP 200, optimisation 1440px/q70). Sources : curation via service de recherche d'images ZAI (re-hosting OSS) + remplaçable par Unsplash/Pexels API via `npm run media:ingest`.",
+  "_license": "Usage démonstration — à remplacer par les rendus IA 4K et films architecturaux Tivela (bucket Supabase Storage `tivela-media`) avant mise en production."
+}

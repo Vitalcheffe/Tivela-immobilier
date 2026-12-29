@@ -1,0 +1,26 @@
+# Dépendances / build
+node_modules/
+.next/
+out/
+next-env.d.ts
+
+# Environnement — NE JAMAIS COMMITER LES CLÉS
+.env
+.env.local
+.env.production
+.env*.local
+
+# OS & éditeurs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+
+# Médias ingérés (récupérables via `npm run media:ingest`)
+public/media/projects/*
+
+# Divers
+*.tsbuildinfo
+.vercel

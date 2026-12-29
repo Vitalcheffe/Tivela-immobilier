@@ -1,0 +1,87 @@
+import { getSupabaseAdmin } from './data';
+import { computeLeadScore, type LeadSignals } from './lead-score';
+import { detectLanguage } from './chat-engine';
+import { sendLeadAlert } from './notify';
+import type { LeadProfile, LeadSource } from './types';
+
+/**
+ * Persistance des leads — Supabase si configuré, sinon log serveur structuré.
+ */
+
+export interface SaveLeadInput {
+  name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  interest?: string | null;
+  interest_property?: string | null;
+  source: LeadSource;
+  language?: string;
+  lead_score?: number;
+  summary?: string;
+  signals?: LeadSignals;
+}
+
+export async function saveLead(input: SaveLeadInput): Promise<{ saved: boolean; id?: string }> {
+  const signals = input.signals ?? extractBasicSignals(input);
+  const score = input.lead_score ?? computeLeadScore(signals);
+
+  const admin = getSupabaseAdmin();
+  if (admin) {
+    const { data, error } = await admin
+      .from('leads')
+      .insert({
+        name: input.name ?? null,
+        phone: input.phone ?? null,
+        email: input.email ?? null,
+        interest: input.interest ?? null,
+        interest_property: input.interest_property ?? null,
+        source: input.source,
+        language: input.language ?? detectLanguage(String(input.interest ?? '')),
+        lead_score: score,
+        status: 'new',
+        notes: input.summary ?? null
+      })
+      .select('id')
+      .single();
+    if (!error && data) {
+      void sendLeadAlert({
+        name: input.name,
+        phone: input.phone,
+        email: input.email,
+        score,
+        source: input.source,
+        interest: input.interest ?? input.interest_property,
+        summary: input.summary
+      });
+      return { saved: true, id: data.id as string };
+    }
+    console.error('[leads] insert error', error);
+  }
+
+  console.info(
+    '[lead-unstored]',
+    JSON.stringify({ ...input, lead_score: score, signals })
+  );
+  void sendLeadAlert({
+    name: input.name,
+    phone: input.phone,
+    email: input.email,
+    score,
+    source: input.source,
+    interest: input.interest ?? input.interest_property,
+    summary: input.summary
+  });
+  return { saved: false };
+}
+
+function extractBasicSignals(input: SaveLeadInput): LeadSignals {
+  const text = [input.name, input.phone, input.interest, input.interest_property].filter(Boolean).join(' ');
+  const phoneOrEmail = Boolean(input.phone || input.email);
+  return {
+    hasContact: phoneOrEmail,
+    hasPropertyInterest: Boolean(input.interest_property),
+    cityMatch: /casablanca|bouskoura|anfa|marrakech|tanger|dubai|dubaï|palmeraie|marina|downtown|creek|hills|bouskoura/i.test(text),
+    messageCount: 1,
+    profile: (text.match(/mre|gulf|europe|invest/i)?.[0]?.toLowerCase() as LeadProfile) ?? null
+  };
+}
