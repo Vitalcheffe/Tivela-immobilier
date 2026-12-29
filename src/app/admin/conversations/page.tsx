@@ -22,7 +22,7 @@ export default async function AdminConversationsPage() {
                 <p className="text-[12.5px] text-alabaster">{c.lead_phone ?? 'Visiteur web'}</p>
                 <p className="text-[11px] text-slate mt-0.5">
                   {c.channel === 'whatsapp' ? 'WhatsApp' : 'Web'} · {c.language.toUpperCase()} ·{' '}
-                  {new Date(c.created_at).toLocaleString('fr-FR')}
+                  {new Date(c.created_at).toLocaleString('fr-FR', { timeZone: 'UTC' })}
                 </p>
               </div>
               <span className="w-2 h-2 rounded-full bg-brass/70 shrink-0" title="Terminée" />

@@ -57,6 +57,17 @@ const CITY_HINTS = [
   'dubai', 'dubaï', 'palm jumeirah', 'downtown', 'dubai hills', 'marina', 'creek', 'business bay'
 ];
 
+/** Map un texte libre vers le slug de ville cible (pour pondérer les recommandations). */
+function detectTargetCity(text: string): string | null {
+  const t = text.toLowerCase();
+  const has = (...words: string[]) => words.some((w) => t.includes(w));
+  if (has('casablanca', 'anfa', 'bouskoura', 'californie', 'racine', 'dar bouazza', 'ain diab')) return 'casablanca';
+  if (has('marrakech', 'marrakesh', 'palmeraie', 'amelkis', 'hivernage')) return 'marrakech';
+  if (has('tanger', 'tangier', 'malabata')) return 'tanger';
+  if (has('dubai', 'dubaï', 'palm jumeirah', 'downtown', 'dubai hills', 'marina', 'creek', 'business bay', 'emirates')) return 'dubai';
+  return null;
+}
+
 export function extractSignals(history: ChatMessage[]): LeadSignals {
   const userText = history.filter((m) => m.role === 'user').map((m) => m.content).join(' \n ');
   const lower = userText.toLowerCase();
@@ -131,14 +142,16 @@ export async function buildDataContext(): Promise<{ properties: Property[]; neig
   return { properties: allProps, neighborhoods: allHoods };
 }
 
-function matchProperties(props: Property[], signals: LeadSignals): Property[] {
+function matchProperties(props: Property[], signals: LeadSignals, targetCity: string | null): Property[] {
   return props
     .map((p) => {
       let s = 0;
+      if (targetCity && p.city === targetCity) s += 4;
       if (signals.cityMatch) s += 1;
       if (signals.budget && signals.currency) {
         const budgetBase = convert(signals.budget, signals.currency, p.currency, FALLBACK_RATES);
         if (budgetBase >= p.base_price * 0.8) s += 2;
+        if (budgetBase < p.base_price * 0.5) s -= 2;
       }
       if (signals.profile === 'investor' && p.estimated_yield >= 5.5) s += 1;
       if (p.featured) s += 0.5;
@@ -238,9 +251,9 @@ const T = {
   }
 };
 
-function fallbackReply(lang: ChatLanguage, history: ChatMessage[], signals: LeadSignals, props: Property[]): string {
+function fallbackReply(lang: ChatLanguage, history: ChatMessage[], signals: LeadSignals, props: Property[], targetCity: string | null): string {
   const t = T[lang];
-  const picks = matchProperties(props, signals);
+  const picks = matchProperties(props, signals, targetCity);
   const parts: string[] = [];
   const isFirst = history.filter((m) => m.role === 'user').length <= 1;
 
@@ -271,8 +284,9 @@ export async function runConcierge(history: ChatMessage[]): Promise<ConciergeRes
     ...hoods.map((n) => `${n.city_label_fr} — ${n.name_fr} — prix moyen ${n.avg_price} ${n.price_unit === 'mad_sqm' ? 'MAD/m²' : 'AED/sqft'} — rendement ${n.avg_yield}%`)
   ].join('\n');
 
+  const targetCity = detectTargetCity(history.filter((m) => m.role === 'user').map((m) => m.content).join(' '));
   const reply =
-    (await callLlm(language, history, context)) || fallbackReply(language, history, signals, props);
+    (await callLlm(language, history, context)) || fallbackReply(language, history, signals, props, targetCity);
 
   const lead_score = scoreSignals(signals);
   const summary = `lang=${language} score=${lead_score} budget=${signals.budget ?? '-'} ${signals.currency ?? ''} profile=${signals.profile ?? '-'} timeline=${signals.timeline ?? '-'}`;

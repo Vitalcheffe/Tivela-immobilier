@@ -15,11 +15,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const messages = await getMessages({ locale });
 
   return (
-    <NextIntlClientProvider locale={locale} messages={messages}>
-      <div className="min-h-screen bg-obsidian text-alabaster">
-        <AdminNav />
-        <main className="max-w-[1400px] mx-auto px-5 md:px-8 py-8">{children}</main>
-      </div>
-    </NextIntlClientProvider>
+    <html lang={locale} dir="ltr">
+      <body className="bg-obsidian text-alabaster antialiased">
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <div className="min-h-screen bg-obsidian text-alabaster">
+            <AdminNav />
+            <main className="max-w-[1400px] mx-auto px-5 md:px-8 py-8">{children}</main>
+          </div>
+        </NextIntlClientProvider>
+      </body>
+    </html>
   );
 }

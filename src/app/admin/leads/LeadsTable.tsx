@@ -129,7 +129,7 @@ export function LeadsTable({ leads, csv }: { leads: Lead[]; csv: string }) {
                   </td>
                   <td className="px-5 py-3.5 text-slate max-w-56 truncate">{l.interest ?? '—'}</td>
                   <td className="px-5 py-3.5 text-slate text-[12px] whitespace-nowrap">
-                    {new Date(l.created_at).toLocaleDateString('fr-FR')}
+                    {new Date(l.created_at).toLocaleDateString('fr-FR', { timeZone: 'UTC' })}
                   </td>
                 </tr>
               );
