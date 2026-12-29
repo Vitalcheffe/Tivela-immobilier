@@ -269,7 +269,7 @@ export default async function MarketZonePage({
             defaultCity={z.city}
             defaultZone={z.slug}
             defaultType={z.assetClass === 'land' ? 'terrain' : defaultType}
-            defaultSurface={z.assetClass === 'villa' || z.assetClass === 'land' ? 380 : 120}
+            defaultSurface={z.assetClass === 'land' ? 700 : z.assetClass === 'villa' ? 380 : 120}
           />
         </section>
 

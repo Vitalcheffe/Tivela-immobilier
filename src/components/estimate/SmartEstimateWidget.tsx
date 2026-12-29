@@ -33,7 +33,8 @@ const COPY = {
     mid: 'Médiane',
     high: 'Haut',
     psm: 'Prix / m²',
-    vsZone: 'vs médiane de zone',
+    vsZone: 'Estimation vs médiane',
+    askingVsZone: 'Prix demandé vs médiane',
     gross: 'Rendement brut',
     net: 'Rendement net',
     fees: 'Frais d’acquisition',
@@ -73,7 +74,8 @@ const COPY = {
     mid: 'Mid',
     high: 'High',
     psm: 'Price / sqm',
-    vsZone: 'vs zone median',
+    vsZone: 'Estimate vs median',
+    askingVsZone: 'Asking vs median',
     gross: 'Gross yield',
     net: 'Net yield',
     fees: 'Acquisition costs',
@@ -113,7 +115,8 @@ const COPY = {
     mid: 'وسيط',
     high: 'أعلى',
     psm: 'السعر / م²',
-    vsZone: 'مقابل وسيط المنطقة',
+    vsZone: 'التقدير مقابل الوسيط',
+    askingVsZone: 'السعر المطلوب مقابل الوسيط',
     gross: 'العائد الإجمالي',
     net: 'العائد الصافي',
     fees: 'رسوم الاقتناء',
@@ -207,7 +210,7 @@ export function SmartEstimateWidget({
   const confLabel = result?.confidence === 'high' ? t.highC : result?.confidence === 'medium' ? t.mediumC : t.lowC;
 
   return (
-    <section className={`border border-line bg-white ${compact ? 'p-5' : 'p-6 md:p-8'}`}>
+    <section className={`border border-line bg-white pb-24 ${compact ? 'p-5' : 'p-6 md:p-8'}`}>
       <p className="eyebrow">{t.eyebrow}</p>
       <h2 className={`font-display font-semibold tracking-tight ${compact ? 'mt-2 text-2xl' : 'mt-2 text-3xl'}`}>{t.title}</h2>
       {compact ? null : <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{t.subtitle}</p>}
@@ -316,6 +319,12 @@ export function SmartEstimateWidget({
               <dt className="text-muted">{t.vsZone}</dt>
               <dd className="font-semibold tabular-nums">{result.deltaVsZonePct > 0 ? '+' : ''}{result.deltaVsZonePct.toFixed(1)}%</dd>
             </div>
+            {result.askingDeltaVsZonePct != null ? (
+              <div>
+                <dt className="text-muted">{t.askingVsZone}</dt>
+                <dd className="font-semibold tabular-nums">{result.askingDeltaVsZonePct > 0 ? '+' : ''}{result.askingDeltaVsZonePct.toFixed(1)}%</dd>
+              </div>
+            ) : null}
             <div>
               <dt className="text-muted">{t.gross} / {t.net}</dt>
               <dd className="font-semibold tabular-nums">{result.grossYieldPct.toFixed(1)}% · {result.netYieldPct.toFixed(1)}%</dd>

@@ -53,6 +53,7 @@ export interface SmartEstimateResult {
   pricePerSqm: number;
   zoneMedianPerSqm: number;
   deltaVsZonePct: number;
+  askingDeltaVsZonePct: number | null;
   confidence: ZoneConfidence;
   opportunityFlag: boolean;
   grossYieldPct: number;
@@ -233,7 +234,7 @@ function buildFactors(
   factors.push({
     fr: `Demande de quartier : médiane ${Math.round(zone.medianPricePerSqm).toLocaleString('fr-MA')} ${zone.currency}/m², écart ${delta >= 0 ? '+' : ''}${delta.toFixed(1)} %.`,
     en: `Neighbourhood demand: median ${Math.round(zone.medianPricePerSqm).toLocaleString('en-GB')} ${zone.currency}/sqm, gap ${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%.`,
-    ar: `طلب الحي: الوسيط ${Math.round(zone.medianPricePerSqm)} ${zone.currency}/م²، الفارق ${delta >= 0 ? '+' : ''}${delta.toFixed(1)}٪.`
+    ar: `طلب الحي: الوسيط ${Math.round(zone.medianPricePerSqm).toLocaleString('ar-MA-u-nu-latn')} ${zone.currency}/م²، الفارق ${delta >= 0 ? '+' : ''}${delta.toFixed(1)}٪.`
   });
 
   if (zone.confidence === 'low') {
@@ -285,20 +286,19 @@ export function computeSmartEstimate(input: SmartEstimateInput): SmartEstimateRe
   const lowNative = midNative * (1 - spread);
   const highNative = midNative * (1 + spread);
 
-  let comparePerSqm = pricePerSqmNative;
+  const deltaVsZonePct = pct(((pricePerSqmNative - zone.medianPricePerSqm) / zone.medianPricePerSqm) * 100);
+  let askingDeltaVsZonePct: number | null = null;
   if (input.askingPrice && input.askingPrice > 0) {
     const askingNative = convert(input.askingPrice, input.askingCurrency ?? nativeCurrency, nativeCurrency, rates);
-    comparePerSqm = askingNative / input.surfaceSqm;
+    askingDeltaVsZonePct = pct(((askingNative / input.surfaceSqm - zone.medianPricePerSqm) / zone.medianPricePerSqm) * 100);
   }
-
-  const deltaVsZonePct = pct(((comparePerSqm - zone.medianPricePerSqm) / zone.medianPricePerSqm) * 100);
-  const opportunityFlag = Boolean(input.askingPrice && input.askingPrice > 0 && deltaVsZonePct <= -12);
+  const opportunityFlag = askingDeltaVsZonePct != null && askingDeltaVsZonePct <= -12;
 
   const acquisitionCostPct = zone.country === 'MA' ? ACQUISITION_MA : ACQUISITION_AE;
   const holdingCostPct = zone.country === 'MA' ? HOLDING_MA : HOLDING_AE;
   const grossYieldPct = pct(
     zone.grossYieldPct *
-      (input.propertyType === 'terrain' ? 0.15 : 1) *
+      (input.propertyType === 'terrain' && zone.assetClass !== 'land' ? 0.15 : 1) *
       (input.propertyType === 'villa' && zone.country === 'AE' ? 0.92 : 1)
   );
   const netYieldPct = pct((grossYieldPct * (1 - holdingCostPct / 100)) / (1 + acquisitionCostPct / 100));
@@ -319,6 +319,7 @@ export function computeSmartEstimate(input: SmartEstimateInput): SmartEstimateRe
     pricePerSqm: Math.round(convert(pricePerSqmNative, nativeCurrency, displayCurrency, rates)),
     zoneMedianPerSqm: Math.round(convert(zone.medianPricePerSqm, nativeCurrency, displayCurrency, rates)),
     deltaVsZonePct,
+    askingDeltaVsZonePct,
     confidence,
     opportunityFlag,
     grossYieldPct,
