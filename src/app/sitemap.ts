@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
-import { getNeighborhoods, getProperties } from '@/lib/data';
+import { getProperties } from '@/lib/data';
+import { MARKET_ZONES, zonePath } from '@/data/zones';
 import { absoluteUrl, localePath } from '@/lib/seo';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [properties, neighborhoods] = await Promise.all([getProperties(), getNeighborhoods()]);
+  const properties = await getProperties();
   const now = new Date();
 
   const staticPages = ['', '/collection', '/marche', '/studio', '/contact', '/sell', '/workspace', '/login', '/signup'];
@@ -40,15 +41,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
 
-    for (const n of neighborhoods) {
+    for (const n of MARKET_ZONES) {
       entries.push({
-        url: absoluteUrl(localePath(locale, `/marche/${n.city}/${n.slug}`)),
+        url: absoluteUrl(localePath(locale, zonePath(n))),
         lastModified: now,
         changeFrequency: 'monthly',
         priority: 0.6,
         alternates: {
           languages: Object.fromEntries(
-            routing.locales.map((l) => [l, absoluteUrl(localePath(l, `/marche/${n.city}/${n.slug}`))])
+            routing.locales.map((l) => [l, absoluteUrl(localePath(l, zonePath(n)))])
           )
         }
       });

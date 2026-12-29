@@ -9,6 +9,8 @@ import { FloorPlan } from '@/components/brand/FloorPlan';
 import { Simulator } from '@/components/property/Simulator';
 import { bathroomsOf, floorsOf } from '@/lib/property';
 import type { Property } from '@/lib/types';
+import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
+import { getMarketZoneBySlug } from '@/data/zones';
 
 export function ListingExperience({
   property,
@@ -113,7 +115,16 @@ export function ListingExperience({
           </section>
 
           <section id="estimate" className="py-8">
-            <SmartEstimate property={property} locale={locale} />
+            <SmartEstimateWidget
+              locale={locale}
+              compact
+              defaultCity={property.city}
+              defaultZone={getMarketZoneBySlug(property.neighborhood_slug)?.slug ?? property.neighborhood_slug}
+              defaultType={property.category === 'villa' ? 'villa' : property.category === 'penthouse' ? 'penthouse' : property.category === 'terrain' ? 'terrain' : 'apartment'}
+              defaultSurface={property.surface_max || property.surface_min || 120}
+              askingPrice={property.base_price}
+              askingCurrency={property.currency}
+            />
           </section>
 
           <section id="map" className="py-6">
@@ -148,44 +159,6 @@ export function ListingExperience({
           <button type="button" className="absolute end-6 text-2xl text-white" onClick={(e) => { e.stopPropagation(); setLightbox((lightbox + 1) % images.length); }}>›</button>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function SmartEstimate({ property, locale }: { property: Property; locale: 'fr' | 'en' | 'ar' }) {
-  const low = Math.round(property.base_price * 0.92);
-  const high = Math.round(property.base_price * 1.08);
-  const points = [0.86, 0.9, 0.94, 0.97, 1, 1.03, 1.06].map((f, i) => {
-    const x = 20 + i * 46;
-    const y = 150 - f * 90;
-    return `${x},${y}`;
-  });
-  return (
-    <div>
-      <h2 className="text-2xl font-semibold">{locale === 'en' ? 'Smart estimate' : 'Estimation'}</h2>
-      <div className="relative mt-4 rounded-2xl border border-line p-4">
-        <svg viewBox="0 0 340 180" className="h-48 w-full">
-          <polyline fill="none" stroke="#111" strokeWidth="2" points={points.join(' ')} />
-          {['2020', '2021', '2022', '2023', '2024', '2025', '2026'].map((y, i) => (
-            <text key={y} x={12 + i * 46} y="172" fontSize="10" fill="#6B6B6B">{y}</text>
-          ))}
-        </svg>
-        <div className="absolute end-6 top-8 w-64 rounded-2xl border border-line bg-white p-4 shadow-lift">
-          <div className="flex justify-between text-[11px] text-muted"><span>{locale === 'en' ? 'Lower price' : 'Prix bas'}</span><span>{locale === 'en' ? 'Higher price' : 'Prix haut'}</span></div>
-          <div className="mt-2 h-1.5 rounded-full bg-surface">
-            <div className="ms-[18%] h-1.5 w-[54%] rounded-full bg-yield" />
-          </div>
-          <p className="mt-3 text-sm font-semibold">
-            <Price amount={low} from={property.currency} compact={false} /> – <Price amount={high} from={property.currency} compact={false} />
-          </p>
-          <p className="mt-3 text-xs font-semibold">{locale === 'en' ? 'What affects the price' : 'Ce qui influence le prix'}</p>
-          <ul className="mt-2 space-y-1 text-xs text-muted">
-            <li>✓ surface et standing</li>
-            <li>✓ quartier et liquidité</li>
-          </ul>
-          <button type="button" className="btn-primary mt-4 w-full !py-2">{locale === 'en' ? 'Evaluation details' : 'Détail de l’estimation'}</button>
-        </div>
-      </div>
     </div>
   );
 }

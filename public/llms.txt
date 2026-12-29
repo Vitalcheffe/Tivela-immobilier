@@ -8,7 +8,8 @@
 - /{locale}/collection — Explorateur carte + liste synchronisées
 - /{locale}/collection/[slug] — Fiches : galerie, simulateur crédit / plan promoteur / rendement, concierge
 - /{locale}/marche — Guides marché
-- /{locale}/marche/[city]/[neighborhood] — Pages quartiers
+- /{locale}/marche/[city]/[zone] — Pages quartiers (56 zones × FR/EN/AR)
+- /api/estimate — Estimation intelligente (POST)
 - /{locale}/studio — Tivela Studio IA
 - /{locale}/contact — Contact
 
