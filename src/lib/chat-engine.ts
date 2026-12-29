@@ -30,7 +30,7 @@ export interface ConciergeResult {
 
 const AR_RE = /[\u0600-\u06FF]/;
 // Mots ambigus (budget, villa) volontairement exclus des indices.
-const EN_HINTS = /\b(hi|hello|hey|looking for|apartment|penthouse|price|dubai|casablanca|invest|yield|thanks|please|want|need|show)\b/i;
+const EN_HINTS = /\b(hi|hello|hey|looking for|apartment|penthouse|price|dubai|casablanca|invest|yield|thanks|please|want|need|show|do you|have a|what is|which|marrakech)\b/i;
 const FR_HINTS = /\b(bonjour|salut|bonsoir|cherche|recherche|appartement|prix|rendement|merci|investir|disponible|combien|voudrais|souhaite)\b/i;
 
 export function detectLanguage(text: string): ChatLanguage {
@@ -66,6 +66,26 @@ function detectTargetCity(text: string): string | null {
   if (has('tanger', 'tangier', 'malabata')) return 'tanger';
   if (has('dubai', 'dubaï', 'palm jumeirah', 'downtown', 'dubai hills', 'marina', 'creek', 'business bay', 'emirates')) return 'dubai';
   return null;
+}
+
+function detectTargetHood(text: string): string | null {
+  const t = text.toLowerCase();
+  const pairs: [string, string][] = [
+    ['bouskoura', 'bouskoura-golf'],
+    ['dar bouazza', 'dar-bouazza-ocean'],
+    ['anfa', 'anfa-prestige'],
+    ['californie', 'californie'],
+    ['palmeraie', 'palmeraie'],
+    ['hivernage', 'hivernage'],
+    ['malabata', 'malabata'],
+    ['palm jumeirah', 'palm-jumeirah'],
+    ['dubai hills', 'dubai-hills'],
+    ['downtown', 'downtown-dubai'],
+    ['marina', 'dubai-marina'],
+    ['creek', 'creek-harbour'],
+    ['business bay', 'business-bay']
+  ];
+  return pairs.find(([word]) => t.includes(word))?.[1] ?? null;
 }
 
 export function extractSignals(history: ChatMessage[]): LeadSignals {
@@ -142,11 +162,21 @@ export async function buildDataContext(): Promise<{ properties: Property[]; neig
   return { properties: allProps, neighborhoods: allHoods };
 }
 
-function matchProperties(props: Property[], signals: LeadSignals, targetCity: string | null): Property[] {
-  return props
+function matchProperties(
+  props: Property[],
+  signals: LeadSignals,
+  targetCity: string | null,
+  targetHood: string | null,
+  query: string
+): Property[] {
+  const wantsVilla = /\bvillas?\b/i.test(query);
+  const pool = targetCity ? props.filter((p) => p.city === targetCity) : props;
+  const source = pool.length > 0 ? pool : props;
+  return source
     .map((p) => {
       let s = 0;
-      if (targetCity && p.city === targetCity) s += 4;
+      if (targetHood && p.neighborhood_slug === targetHood) s += 20;
+      if (wantsVilla && p.category === 'villa') s += 6;
       if (signals.cityMatch) s += 1;
       if (signals.budget && signals.currency) {
         const budgetBase = convert(signals.budget, signals.currency, p.currency, FALLBACK_RATES);
@@ -251,18 +281,47 @@ const T = {
   }
 };
 
-function fallbackReply(lang: ChatLanguage, history: ChatMessage[], signals: LeadSignals, props: Property[], targetCity: string | null): string {
+function fallbackReply(
+  lang: ChatLanguage,
+  history: ChatMessage[],
+  signals: LeadSignals,
+  props: Property[],
+  targetCity: string | null,
+  targetHood: string | null,
+  query: string
+): string {
   const t = T[lang];
-  const picks = matchProperties(props, signals, targetCity);
+  const picks = matchProperties(props, signals, targetCity, targetHood, query);
   const parts: string[] = [];
+  const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? query;
+  const asksYield = /rendement|yield|عائد|rentabilit/i.test(lastUser);
   const isFirst = history.filter((m) => m.role === 'user').length <= 1;
 
-  if (isFirst && !signals.budget) parts.push(t.greet);
+  if (asksYield && props.length > 1 && !targetCity && !targetHood) {
+    return lang === 'ar'
+      ? 'عن أي مدينة أو برنامج تريد معرفة العائد التقديري؟'
+      : lang === 'en'
+        ? 'Which city or program should I quote an estimated yield for?'
+        : 'Pour quel programme ou quelle ville souhaitez-vous le rendement estimé ?';
+  }
+
+  if (asksYield && picks[0]) {
+    const p = picks[0];
+    const line =
+      lang === 'ar'
+        ? `العائد التقديري لـ ${p.title_ar} هو ${p.estimated_yield.toFixed(1)}٪.`
+        : lang === 'en'
+          ? `The estimated yield for ${p.title_en} is ${p.estimated_yield.toFixed(1)}%.`
+          : `Le rendement estimé de ${p.title_fr} est de ${p.estimated_yield.toFixed(1)} %.`;
+    parts.push(line);
+  } else if (isFirst && !signals.budget) {
+    parts.push(t.greet);
+  }
   if (picks.length) {
     parts.push(t.intro(picks.length));
     for (const p of picks) parts.push(`• ${propertyLine(p, lang)}`);
   }
-  if (!signals.budget) parts.push(t.askBudget);
+  if (!asksYield && !signals.budget) parts.push(t.askBudget);
   else if (!signals.profile) parts.push(t.askProfile);
 
   if (signals.hasContact) parts.push(t.brochure);
@@ -273,20 +332,53 @@ function fallbackReply(lang: ChatLanguage, history: ChatMessage[], signals: Lead
 
 // ————————————————————————————————— API principale —————————————————————————————————
 
-export async function runConcierge(history: ChatMessage[]): Promise<ConciergeResult> {
+export async function runConcierge(
+  history: ChatMessage[],
+  scope?: { propertySlug?: string }
+): Promise<ConciergeResult> {
   const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
   const language = detectLanguage(lastUser);
   const signals = extractSignals(history);
-  const { properties: props, neighborhoods: hoods } = await buildDataContext();
+  const { properties: allProps, neighborhoods: hoods } = await buildDataContext();
+  const props = scope?.propertySlug ? allProps.filter((p) => p.slug === scope.propertySlug) : allProps;
+  const scoped = props.length > 0 ? props : allProps;
 
   const context = [
-    ...props.map((p) => propertyLine(p, language)),
+    ...scoped.map((p) => propertyLine(p, language)),
     ...hoods.map((n) => `${n.city_label_fr} — ${n.name_fr} — prix moyen ${n.avg_price} ${n.price_unit === 'mad_sqm' ? 'MAD/m²' : 'AED/sqft'} — rendement ${n.avg_yield}%`)
   ].join('\n');
 
-  const targetCity = detectTargetCity(history.filter((m) => m.role === 'user').map((m) => m.content).join(' '));
-  const reply =
-    (await callLlm(language, history, context)) || fallbackReply(language, history, signals, props, targetCity);
+  const userBlob = history.filter((m) => m.role === 'user').map((m) => m.content).join(' ');
+  const targetCity = detectTargetCity(userBlob);
+  const targetHood = detectTargetHood(userBlob);
+  let reply =
+    (await callLlm(language, history, context)) ||
+    fallbackReply(language, history, signals, scoped, targetCity, targetHood, userBlob);
+
+  if (scope?.propertySlug && scoped[0]) {
+    const property = scoped[0];
+    const askedCity = detectTargetCity(lastUser);
+    const askedHood = detectTargetHood(lastUser);
+    const offScope =
+      (askedCity && property.city !== askedCity) ||
+      (askedHood && property.neighborhood_slug !== askedHood);
+    const dedicated = propertyLine(property, language);
+    if (offScope) {
+      reply =
+        language === 'ar'
+          ? `هذا العرض مخصص لهذا البرنامج فقط:\n• ${dedicated}`
+          : language === 'en'
+            ? `This preview is dedicated to this program only:\n• ${dedicated}`
+            : `Cette preview est dédiée uniquement à ce programme :\n• ${dedicated}`;
+    } else if (/rendement|yield|عائد|rentabilit/i.test(lastUser)) {
+      reply =
+        language === 'ar'
+          ? `العائد التقديري لـ ${property.title_ar} هو ${property.estimated_yield.toFixed(1)}٪.\n• ${dedicated}`
+          : language === 'en'
+            ? `The estimated yield for ${property.title_en} is ${property.estimated_yield.toFixed(1)}%.\n• ${dedicated}`
+            : `Le rendement estimé de ${property.title_fr} est de ${property.estimated_yield.toFixed(1)} %.\n• ${dedicated}`;
+    }
+  }
 
   const lead_score = scoreSignals(signals);
   const summary = `lang=${language} score=${lead_score} budget=${signals.budget ?? '-'} ${signals.currency ?? ''} profile=${signals.profile ?? '-'} timeline=${signals.timeline ?? '-'}`;

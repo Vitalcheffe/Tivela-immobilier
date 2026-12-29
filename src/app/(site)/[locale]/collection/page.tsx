@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CollectionView } from '@/components/collection/CollectionView';
-import { getNeighborhoods, getProperties } from '@/lib/data';
+import { getNeighborhoods, getProperties, isSampleCatalog } from '@/lib/data';
 import { buildMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
+import { SampleBanner } from '@/components/ui/SampleBanner';
 import type { Locale } from '@/i18n/routing';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -22,6 +23,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ loc
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const t = await getTranslations({ locale, namespace: 'collection' });
+  const tCommon = await getTranslations({ locale, namespace: 'common' });
 
   const [properties, neighborhoods] = await Promise.all([getProperties(), getNeighborhoods()]);
   const hoods = neighborhoods.map((n) => ({
@@ -42,14 +44,8 @@ export default async function CollectionPage({ params }: { params: Promise<{ loc
           ])
         ]}
       />
-      <header className="bg-obsidian pt-14 md:pt-20 pb-10">
-        <div className="max-w-editorial mx-auto px-5 md:px-8">
-          <p className="eyebrow text-brass mb-4">Casablanca ↔ Dubaï</p>
-          <h1 className="font-display text-4xl md:text-6xl font-medium text-alabaster">{t('title')}</h1>
-          <p className="mt-4 text-[15px] text-slate max-w-xl">{t('subtitle')}</p>
-        </div>
-      </header>
-      <Suspense fallback={<div className="max-w-editorial mx-auto px-5 md:px-8 py-20 text-slate text-sm">…</div>}>
+      <SampleBanner show={isSampleCatalog()} label={tCommon('sampleBanner')} />
+      <Suspense fallback={<div className="px-4 py-16 text-sm text-muted">…</div>}>
         <CollectionView properties={properties} neighborhoods={hoods} />
       </Suspense>
     </>

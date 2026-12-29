@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import NextLink from 'next/link';
 import { Link } from '@/i18n/navigation';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Reveal } from '@/components/providers/Reveal';
@@ -84,9 +85,9 @@ export function StudioSection() {
           <Link href="/studio" className="btn-ghost-light">
             {t('studio_cta')}
           </Link>
-          <Link href="/preview/atlas-horizon?token=TIVELA-AH-2026" className="link-quiet text-[13px] text-brass-deep">
+          <NextLink href="/preview/atlas-horizon?token=TIVELA-AH-2026" className="link-quiet text-[13px] text-brass-deep">
             {t('studio_demo')} →
-          </Link>
+          </NextLink>
         </Reveal>
       </div>
     </section>

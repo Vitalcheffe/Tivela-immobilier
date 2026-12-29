@@ -1,190 +1,174 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
+import { useLocale } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { LayoutGrid, Map as MapIcon } from 'lucide-react';
 import { PropertyCard } from './PropertyCard';
-import { Reveal } from '@/components/providers/Reveal';
-import { CITIES, CATEGORY_LABELS } from '@/lib/constants';
+import { listingIntentOf, lotSizeOf, yearBuiltOf } from '@/lib/property';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import type { Property, PropertyCategory } from '@/lib/types';
+import type { ListingIntent, Property, PropertyCategory } from '@/lib/types';
 
-// Leaflet accède à `window` — chargé côté client uniquement.
 const CollectionMap = dynamic(() => import('./CollectionMap').then((m) => m.CollectionMap), {
   ssr: false,
-  loading: () => <div className="h-full w-full bg-charcoal animate-pulse" />
+  loading: () => <div className="h-full w-full bg-surface" />
 });
 
-type SortKey = 'featured' | 'price_asc' | 'price_desc' | 'yield_desc';
+const TYPES: { id: PropertyCategory | 'apartment'; label: Record<'fr' | 'en' | 'ar', string> }[] = [
+  { id: 'villa', label: { fr: 'Villas', en: 'Houses', ar: 'فلل' } },
+  { id: 'apartment', label: { fr: 'Appartements', en: 'Apartments', ar: 'شقق' } },
+  { id: 'off_plan', label: { fr: 'Off-plan', en: 'Off-plan', ar: 'على الخارطة' } },
+  { id: 'terrain', label: { fr: 'Terrains', en: 'Land', ar: 'أراضٍ' } },
+  { id: 'penthouse', label: { fr: 'Penthouses', en: 'Penthouses', ar: 'بنتهاوس' } }
+];
 
-export function CollectionView({ properties, neighborhoods }: { properties: Property[]; neighborhoods: { slug: string; city: string; name_fr: string; name_en: string; name_ar: string }[] }) {
-  const t = useTranslations('collection');
+export function CollectionView({ properties }: { properties: Property[]; neighborhoods?: unknown }) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const searchParams = useSearchParams();
-  const { convertTo } = useCurrency();
+  const { convertTo, code } = useCurrency();
+  const [intent, setIntent] = useState<ListingIntent | ''>((searchParams.get('intent') as ListingIntent) || '');
+  const [types, setTypes] = useState<string[]>(searchParams.get('category') ? [searchParams.get('category') as string] : []);
+  const [q] = useState(searchParams.get('q') ?? '');
+  const [city] = useState(searchParams.get('city') ?? '');
+  const [minPrice, setMinPrice] = useState(0);
+  const [maxPrice, setMaxPrice] = useState(0);
+  const [minArea, setMinArea] = useState(0);
+  const [maxArea, setMaxArea] = useState(0);
+  const [minLot, setMinLot] = useState(0);
+  const [minYear, setMinYear] = useState(0);
+  const [mapOpen, setMapOpen] = useState(false);
 
-  const [country, setCountry] = useState(searchParams.get('country') ?? '');
-  const [city, setCity] = useState(searchParams.get('city') ?? '');
-  const [hood, setHood] = useState('');
-  const [category, setCategory] = useState(searchParams.get('category') ?? '');
-  const [budget, setBudget] = useState(0); // en MAD, 0 = illimité
-  const [yield_, setYield] = useState(0);
-  const [sort, setSort] = useState<SortKey>('featured');
-  const [view, setView] = useState<'grid' | 'map'>('grid');
-  const [visible, setVisible] = useState(9);
-
-  useEffect(() => setVisible(9), [country, city, hood, category, budget, yield_, sort]);
-
-  const cities = CITIES.filter((c) => !country || c.country === country);
-  const hoods = neighborhoods.filter((n) => !city || n.city === city);
-
-  const filtered = useMemo(() => {
-    return properties.filter((p) => {
-      if (country && p.city && CITIES.find((c) => c.slug === p.city)?.country !== country) return false;
-      if (city && p.city !== city) return false;
-      if (hood && p.neighborhood_slug !== hood) return false;
-      if (category && p.category !== category) return false;
-      if (budget > 0) {
-        const priceMad = convertTo(p.base_price, p.currency);
-        if (priceMad > budget) return false;
-      }
-      if (yield_ > 0 && p.estimated_yield < yield_) return false;
-      return true;
-    });
-  }, [properties, country, city, hood, category, budget, yield_, convertTo]);
-
-  const sorted = useMemo(() => {
-    const arr = [...filtered];
-    switch (sort) {
-      case 'price_asc': arr.sort((a, b) => convertTo(a.base_price, a.currency) - convertTo(b.base_price, b.currency)); break;
-      case 'price_desc': arr.sort((a, b) => convertTo(b.base_price, b.currency) - convertTo(a.base_price, a.currency)); break;
-      case 'yield_desc': arr.sort((a, b) => b.estimated_yield - a.estimated_yield); break;
-      default: arr.sort((a, b) => Number(b.featured) - Number(a.featured));
+  const prices = properties.map((p) => convertTo(p.base_price, p.currency));
+  const ceiling = Math.max(...prices, 1);
+  const buckets = useMemo(() => {
+    const bins = Array.from({ length: 16 }, () => 0);
+    for (const price of prices) {
+      const i = Math.min(15, Math.floor((price / ceiling) * 16));
+      bins[i] += 1;
     }
-    return arr;
-  }, [filtered, sort, convertTo]);
+    return bins;
+  }, [prices, ceiling]);
+  const peak = Math.max(...buckets, 1);
 
-  const reset = () => {
-    setCountry(''); setCity(''); setHood(''); setCategory(''); setBudget(0); setYield(0); setSort('featured');
-  };
+  const filtered = properties.filter((p) => {
+    const price = convertTo(p.base_price, p.currency);
+    if (city && p.city !== city) return false;
+    if (intent && listingIntentOf(p) !== intent && !(intent === 'sale' && listingIntentOf(p) !== 'rent')) return false;
+    if (intent === 'sale' && listingIntentOf(p) === 'rent') return false;
+    if (types.length) {
+      const ok = types.some((type) => (type === 'apartment' ? p.category === 'penthouse' || p.category === 'off_plan' : p.category === type));
+      if (!ok) return false;
+    }
+    if (minPrice && price < minPrice) return false;
+    if (maxPrice && price > maxPrice) return false;
+    if (minArea && p.surface_max < minArea) return false;
+    if (maxArea && p.surface_min > maxArea) return false;
+    if (minLot && lotSizeOf(p) < minLot) return false;
+    if (minYear && yearBuiltOf(p) < minYear) return false;
+    if (q) {
+      const hay = `${p.title_fr} ${p.title_en} ${p.city} ${p.neighborhood_slug}`.toLowerCase();
+      if (!hay.includes(q.toLowerCase()) && q.toLowerCase() !== 'commercial') return false;
+      if (q.toLowerCase() === 'commercial' && p.category !== 'penthouse') return false;
+    }
+    return true;
+  });
+
+  function toggleType(id: string) {
+    setTypes((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
 
   return (
-    <div>
-      {/* ———— Barre de filtres ———— */}
-      <div className="sticky top-16 md:top-[74px] z-40 bg-obsidian/92 backdrop-blur-md border-y border-limestone/10">
-        <div className="max-w-editorial mx-auto px-5 md:px-8 py-3.5 flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-          <select value={country} onChange={(e) => { setCountry(e.target.value); setCity(''); setHood(''); }} className="input-dark !w-auto !py-2 text-[12.5px] shrink-0" aria-label={t('filter_country')}>
-            <option value="">{t('filter_country')} · —</option>
-            <option value="MA" className="bg-charcoal">Maroc</option>
-            <option value="AE" className="bg-charcoal">Dubaï</option>
-          </select>
-
-          <select value={city} onChange={(e) => { setCity(e.target.value); setHood(''); }} className="input-dark !w-auto !py-2 text-[12.5px] shrink-0" aria-label={t('filter_city')}>
-            <option value="">{t('filter_city')} · —</option>
-            {cities.map((c) => (
-              <option key={c.slug} value={c.slug} className="bg-charcoal">{locale === 'ar' ? c.ar : locale === 'en' ? c.en : c.fr}</option>
-            ))}
-          </select>
-
-          <select value={hood} onChange={(e) => setHood(e.target.value)} className="input-dark !w-auto !py-2 text-[12.5px] shrink-0 max-w-44" aria-label={t('filter_hood')}>
-            <option value="">{t('filter_hood')} · —</option>
-            {hoods.map((n) => (
-              <option key={n.slug} value={n.slug} className="bg-charcoal">{locale === 'ar' ? n.name_ar : locale === 'en' ? n.name_en : n.name_fr}</option>
-            ))}
-          </select>
-
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-dark !w-auto !py-2 text-[12.5px] shrink-0" aria-label={t('filter_category')}>
-            <option value="">{t('filter_category')} · —</option>
-            {(Object.keys(CATEGORY_LABELS) as PropertyCategory[]).map((c) => (
-              <option key={c} value={c} className="bg-charcoal">{CATEGORY_LABELS[c][locale]}</option>
-            ))}
-          </select>
-
-          <label className="flex items-center gap-2.5 shrink-0 text-[12px] text-slate">
-            <span className="whitespace-nowrap">{t('filter_budget')}</span>
-            <input
-              type="range" min={0} max={40_000_000} step={1_000_000}
-              value={budget}
-              onChange={(e) => setBudget(Number(e.target.value))}
-              className="w-28 accent-[#B89B5E]"
-            />
-            <span className="tabular-nums text-alabaster/80 w-20">
-              {budget === 0 ? '—' : `${Math.round(convertTo(budget, 'MAD') / 1_000_000)} M`}
-            </span>
-          </label>
-
-          <label className="flex items-center gap-2.5 shrink-0 text-[12px] text-slate">
-            <span className="whitespace-nowrap">{t('filter_yield')}</span>
-            <input
-              type="range" min={0} max={7} step={0.5}
-              value={yield_}
-              onChange={(e) => setYield(Number(e.target.value))}
-              className="w-20 accent-[#B89B5E]"
-            />
-            <span className="tabular-nums text-alabaster/80 w-10">{yield_ === 0 ? '—' : `${yield_}%`}</span>
-          </label>
-
-          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="input-dark !w-auto !py-2 text-[12.5px] shrink-0" aria-label="Trier">
-            <option value="featured" className="bg-charcoal">★</option>
-            <option value="price_asc" className="bg-charcoal">€↑</option>
-            <option value="price_desc" className="bg-charcoal">€↓</option>
-            <option value="yield_desc" className="bg-charcoal">%↓</option>
-          </select>
-
-          {(country || city || hood || category || budget > 0 || yield_ > 0) ? (
-            <button onClick={reset} className="text-[11.5px] text-brass link-quiet shrink-0">{t('filter_reset')}</button>
-          ) : null}
-
-          <div className="ms-auto flex rounded-[3px] border border-limestone/15 overflow-hidden shrink-0">
-            <button
-              onClick={() => setView('grid')}
-              className={`px-3 py-1.5 flex items-center gap-1.5 text-[11px] ${view === 'grid' ? 'bg-brass text-obsidian' : 'text-slate hover:text-alabaster'}`}
-            >
-              <LayoutGrid size={13} /> <span className="hidden sm:inline">{t('viewGrid')}</span>
+    <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-8 md:px-8 lg:grid-cols-[260px_1fr]">
+      <aside className="space-y-7">
+        <div className="grid grid-cols-3 rounded-full bg-surface p-1 text-sm">
+          {([
+            ['sale', locale === 'en' ? 'Buy' : locale === 'ar' ? 'شراء' : 'Acheter'],
+            ['off_plan', 'Off-plan'],
+            ['rent', locale === 'en' ? 'Rent' : locale === 'ar' ? 'كراء' : 'Louer']
+          ] as const).map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setIntent(intent === id ? '' : id)} className={`rounded-full py-2 ${intent === id ? 'bg-ink text-white' : ''}`}>
+              {label}
             </button>
-            <button
-              onClick={() => setView('map')}
-              className={`px-3 py-1.5 flex items-center gap-1.5 text-[11px] ${view === 'map' ? 'bg-brass text-obsidian' : 'text-slate hover:text-alabaster'}`}
-            >
-              <MapIcon size={13} /> <span className="hidden sm:inline">{t('viewMap')}</span>
-            </button>
+          ))}
+        </div>
+
+        <div>
+          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Real estate type' : locale === 'ar' ? 'نوع العقار' : 'Type de bien'}</p>
+          <div className="space-y-2">
+            {TYPES.map((type) => (
+              <label key={type.id} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={types.includes(type.id)} onChange={() => toggleType(type.id)} />
+                {type.label[locale]}
+              </label>
+            ))}
           </div>
         </div>
-      </div>
 
-      {/* ———— Résultats ———— */}
-      <div className="max-w-editorial mx-auto px-5 md:px-8 py-10 md:py-14">
-        <p className="text-[11.5px] uppercase tracking-[0.2em] text-slate mb-8">{t('results', { count: sorted.length })}</p>
-
-        {sorted.length === 0 ? (
-          <div className="rounded-[4px] border border-limestone/12 bg-charcoal p-12 text-center">
-            <p className="text-alabaster/70 text-[15px]">{t('empty')}</p>
+        <div>
+          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Price range' : 'Prix'}</p>
+          <div className="flex h-16 items-end gap-1">
+            {buckets.map((n, i) => (
+              <span key={i} className="flex-1 rounded-sm bg-ink/80" style={{ height: `${Math.max(8, (n / peak) * 100)}%` }} />
+            ))}
           </div>
-        ) : view === 'grid' ? (
-          <>
-            <div className="grid gap-6 md:gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {sorted.slice(0, visible).map((p, i) => (
-                <Reveal key={p.id} delay={(i % 3) * 0.06}>
-                  <PropertyCard property={p} />
-                </Reveal>
-              ))}
-            </div>
-            {visible < sorted.length ? (
-              <div className="mt-12 text-center">
-                <button onClick={() => setVisible((v) => v + 9)} className="btn-ghost-dark">
-                  {locale === 'ar' ? 'المزيد' : locale === 'en' ? 'Show more' : 'Afficher plus'}
-                </button>
-              </div>
-            ) : null}
-          </>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <input className="input" type="number" placeholder={`Min ${code}`} value={minPrice || ''} onChange={(e) => setMinPrice(Number(e.target.value))} />
+            <input className="input" type="number" placeholder={`Max ${code}`} value={maxPrice || ''} onChange={(e) => setMaxPrice(Number(e.target.value))} />
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Floor area' : 'Surface'}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <input className="input" type="number" placeholder="Min m²" value={minArea || ''} onChange={(e) => setMinArea(Number(e.target.value))} />
+            <input className="input" type="number" placeholder="Max m²" value={maxArea || ''} onChange={(e) => setMaxArea(Number(e.target.value))} />
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Lot size' : 'Terrain'}</p>
+          <input className="input" type="number" placeholder="Min m²" value={minLot || ''} onChange={(e) => setMinLot(Number(e.target.value))} />
+        </div>
+
+        <div>
+          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Year built' : 'Année'}</p>
+          <input className="input" type="number" placeholder="Min" value={minYear || ''} onChange={(e) => setMinYear(Number(e.target.value))} />
+        </div>
+      </aside>
+
+      <section>
+        <div className="relative mb-6 h-36 overflow-hidden rounded-2xl border border-line bg-surface">
+          <div className="absolute inset-0 opacity-70">
+            <CollectionMap properties={filtered.slice(0, 8)} />
+          </div>
+          <button type="button" onClick={() => setMapOpen(true)} className="absolute start-4 top-4 rounded-md bg-ink px-3 py-2 text-xs font-semibold text-white">
+            {locale === 'en' ? 'Show on Map' : locale === 'ar' ? 'عرض الخريطة' : 'Voir la carte'}
+          </button>
+        </div>
+        <div className="mb-5 flex items-center justify-between text-sm text-muted">
+          <p>{filtered.length} biens</p>
+          <p>{locale === 'en' ? 'Sort by: Newest' : 'Tri : plus récents'}</p>
+        </div>
+        {filtered.length === 0 ? (
+          <p className="rounded-2xl border border-line p-8 text-sm text-muted">Aucun bien pour ces filtres.</p>
         ) : (
-          <div className="rounded-[4px] overflow-hidden border border-limestone/12 h-[70vh] min-h-[480px]">
-            <CollectionMap properties={sorted} />
+          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+            {filtered.map((p) => <PropertyCard key={p.id} property={p} />)}
           </div>
         )}
-      </div>
+      </section>
+
+      {mapOpen ? (
+        <div className="fixed inset-0 z-[80] bg-white">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <p className="text-sm font-semibold">{filtered.length} biens</p>
+            <button type="button" className="btn-secondary !py-2" onClick={() => setMapOpen(false)}>Fermer la carte</button>
+          </div>
+          <div className="h-[calc(100vh-57px)]">
+            <CollectionMap properties={filtered} />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

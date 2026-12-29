@@ -2,6 +2,7 @@ export type CountryCode = 'MA' | 'AE';
 export type CurrencyCode = 'MAD' | 'AED' | 'EUR' | 'USD';
 export type PropertyCategory = 'off_plan' | 'villa' | 'penthouse' | 'terrain';
 export type PropertyStatus = 'off_plan' | 'under_construction' | 'ready' | 'exception';
+export type ListingIntent = 'sale' | 'rent' | 'off_plan';
 export type LeadProfile = 'resident' | 'mre' | 'gulf' | 'europe' | 'investor';
 export type LeadStatus = 'new' | 'qualified' | 'visit' | 'closed';
 export type LeadSource = 'web' | 'whatsapp' | 'preview' | 'rdv' | 'concierge' | 'brochure';
@@ -76,6 +77,9 @@ export interface Property {
   surface_max: number;
   bedrooms_min: number | null;
   bedrooms_max: number | null;
+  bathrooms_min?: number | null;
+  bathrooms_max?: number | null;
+  listing_intent?: ListingIntent;
   delivery: string;
   estimated_yield: number;
   payment_plan: PaymentStep[];

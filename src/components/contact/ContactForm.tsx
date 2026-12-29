@@ -30,7 +30,7 @@ export function ContactForm() {
       setSent(true);
       form.reset();
     } catch {
-      /* silencieux */
+      /* silent */
     } finally {
       setBusy(false);
     }
@@ -38,40 +38,25 @@ export function ContactForm() {
 
   if (sent) {
     return (
-      <div className="rounded-[4px] border border-brass/40 bg-charcoal p-10 flex flex-col items-center text-center gap-5">
-        <span className="w-12 h-12 rounded-full bg-brass/15 border border-brass/40 flex items-center justify-center">
-          <Check size={22} className="text-brass" />
-        </span>
-        <p className="text-[16px] text-alabaster">{t('success')}</p>
+      <div className="card p-8 flex items-center gap-3">
+        <Check className="text-yield" />
+        <p>{t('success')}</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-[4px] border border-limestone/15 bg-charcoal p-6 md:p-9 space-y-5">
-      <p className="font-display text-2xl text-alabaster">{t('form_title')}</p>
-      <div className="grid sm:grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="c-name" className="field-label">{tHome('rdv_name')}</label>
-          <input id="c-name" name="name" required minLength={2} className="input-dark" autoComplete="name" />
-        </div>
-        <div>
-          <label htmlFor="c-phone" className="field-label">{tHome('rdv_phone')}</label>
-          <input id="c-phone" name="phone" required type="tel" className="input-dark" autoComplete="tel" />
-        </div>
+    <form onSubmit={onSubmit} className="card p-6 space-y-4">
+      <p className="font-bold text-lg">{t('form_title')}</p>
+      <div className="grid sm:grid-cols-2 gap-3">
+        <input name="name" required minLength={2} placeholder={tHome('rdv_name')} className="input" autoComplete="name" />
+        <input name="phone" required type="tel" placeholder={tHome('rdv_phone')} className="input" autoComplete="tel" />
       </div>
-      <div>
-        <label htmlFor="c-email" className="field-label">{t('email')}</label>
-        <input id="c-email" name="email" type="email" className="input-dark" autoComplete="email" />
-      </div>
-      <div>
-        <label htmlFor="c-interest" className="field-label">{tHome('rdv_interest')}</label>
-        <textarea id="c-interest" name="interest" rows={4} placeholder={tHome('rdv_placeholder')} className="input-dark resize-none" />
-      </div>
-      <button type="submit" disabled={busy} className="btn-primary w-full !justify-center disabled:opacity-50">
+      <input name="email" type="email" placeholder={t('email')} className="input" autoComplete="email" />
+      <textarea name="interest" rows={4} placeholder={tHome('rdv_placeholder')} className="input resize-none" />
+      <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-50">
         {tHome('rdv_cta')} <Send size={14} />
       </button>
-      <p className="text-[10.5px] text-slate/70 leading-relaxed">{tHome('rdv_consent')}</p>
     </form>
   );
 }

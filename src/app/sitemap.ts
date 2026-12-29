@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [properties, neighborhoods] = await Promise.all([getProperties(), getNeighborhoods()]);
   const now = new Date();
 
-  const staticPages = ['', '/collection', '/marche', '/studio', '/contact'];
+  const staticPages = ['', '/collection', '/marche', '/studio', '/contact', '/sell', '/workspace', '/login', '/signup'];
 
   const entries: MetadataRoute.Sitemap = [];
 

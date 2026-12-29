@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/data';
+import { isAdminAuthenticated } from '@/lib/admin-auth';
 
 export const runtime = 'nodejs';
 
@@ -9,9 +10,11 @@ const BodySchema = z.object({
   status: z.enum(['new', 'qualified', 'visit', 'closed'])
 });
 
-/** PATCH /api/admin/leads — mise à jour du statut pipeline (Nouveau → Qualifié → Visite → Closé).
- *  Nécessite Supabase (clé service). En mode démo, répond ok:false sans persistance. */
 export async function PATCH(req: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  }
+
   let body: unknown;
   try {
     body = await req.json();
