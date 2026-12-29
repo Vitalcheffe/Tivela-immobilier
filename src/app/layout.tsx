@@ -8,25 +8,22 @@ export const metadata: Metadata = {
     template: '%s'
   },
   description: "Marketplace immobilière et studio de commercialisation IA. Maroc et Dubaï.",
+  applicationName: 'Tivela Immobilier',
   robots: { index: true, follow: true },
-  icons: {
-    icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: 'any' }
-    ],
-    apple: '/apple-touch-icon.png'
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined
   },
   openGraph: {
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Tivela Immobilier — Casablanca ↔ Dubaï' }]
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Tivela Immobilier — Casablanca ↔ Dubaï' }]
   },
   twitter: {
     card: 'summary_large_image',
-    images: ['/og-image.jpg']
+    images: ['/opengraph-image']
   }
 };
 
 export const viewport: Viewport = {
-  themeColor: '#FFFFFF',
+  themeColor: '#0A0A0A',
   width: 'device-width',
   initialScale: 1
 };
