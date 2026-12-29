@@ -10,7 +10,17 @@
     "offplan": "Off-plan",
     "invest": "Investir à Dubaï",
     "rent": "Louer",
-    "saved": "Favoris"
+    "saved": "Favoris",
+    "explore": "Explorer",
+    "mapPrices": "Carte & Prix",
+    "agencies": "Agences",
+    "sellExpress": "Vendre en 30s",
+    "pricing": "Tarifs",
+    "workspace": "Workspace",
+    "login": "Connexion",
+    "signup": "S'inscrire",
+    "menu": "Menu",
+    "currency": "Devise"
   },
   "hero": {
     "eyebrow": "Maroc ↔ Dubaï — marketplace immobilière",

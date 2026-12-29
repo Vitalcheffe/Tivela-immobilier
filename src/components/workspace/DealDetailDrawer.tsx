@@ -34,13 +34,15 @@ export function DealDetailDrawer({
   locale,
   onClose,
   onMove,
-  onPatch
+  onPatch,
+  onUpgrade
 }: {
   deal: WorkspaceDeal | null;
   locale: string;
   onClose: () => void;
   onMove: (id: string, stage: DealStage) => void;
   onPatch: (id: string, patch: Partial<WorkspaceDeal>) => void;
+  onUpgrade?: () => void;
 }) {
   const copy = tWorkspace(locale);
   const [unlocked, setUnlocked] = useState(false);
@@ -189,7 +191,18 @@ export function DealDetailDrawer({
                         {unlocked ? copy.unlocked : copy.unlock}
                       </button>
                     ) : (
-                      <p className="mt-2 text-xs text-amber-800">{copy.lockedHint}</p>
+                      <div className="mt-2 space-y-2">
+                        <p className="text-xs text-amber-800">{copy.lockedHint}</p>
+                        {onUpgrade ? (
+                          <button
+                            type="button"
+                            onClick={onUpgrade}
+                            className="text-xs font-semibold text-[#0A0A0A] underline-offset-2 hover:underline"
+                          >
+                            {copy.upgradeLead}
+                          </button>
+                        ) : null}
+                      </div>
                     )}
                   </div>
                 </section>

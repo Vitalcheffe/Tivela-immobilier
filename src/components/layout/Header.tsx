@@ -1,60 +1,25 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { CURRENCIES } from '@/lib/constants';
+import { PRODUCT_NAV } from '@/lib/nav';
 import type { CurrencyCode } from '@/lib/types';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { TivelaLogo } from '@/components/brand/TivelaLogo';
 import { Menu, X } from 'lucide-react';
 
-const COPY = {
-  fr: {
-    home: 'Accueil',
-    collection: 'Collection',
-    sell: 'Vendre',
-    agencies: 'Agences',
-    workspace: 'Workspace',
-    login: 'Connexion'
-  },
-  en: {
-    home: 'Home',
-    collection: 'Collection',
-    sell: 'Sell',
-    agencies: 'Agencies',
-    workspace: 'Workspace',
-    login: 'Sign in'
-  },
-  ar: {
-    home: 'الرئيسية',
-    collection: 'المجموعة',
-    sell: 'بيع',
-    agencies: 'الوكالات',
-    workspace: 'المساحة',
-    login: 'دخول'
-  }
-};
-
-const NAV = [
-  { href: '/', key: 'home' as const },
-  { href: '/collection', key: 'collection' as const },
-  { href: '/sell', key: 'sell' as const }
-];
-
-const NAV_RIGHT = [
-  { href: '/agences', key: 'agencies' as const },
-  { href: '/workspace', key: 'workspace' as const }
-];
+const NAV_LEFT = PRODUCT_NAV.slice(0, 3);
+const NAV_RIGHT = PRODUCT_NAV.slice(3);
 
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const locale = useLocale() as 'fr' | 'en' | 'ar';
+  const t = useTranslations('nav');
   const { code, setCode } = useCurrency();
   const [open, setOpen] = useState(false);
-  const t = COPY[locale];
-  const home = pathname === '/';
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -64,11 +29,8 @@ export function Header() {
     router.replace(pathname + search, { locale: next });
   }
 
-  function isActive(href: string, key: string) {
-    if (href === '/') return pathname === '/';
-    if (key === 'agencies') return pathname.startsWith('/agences');
-    if (key === 'workspace') return pathname.startsWith('/workspace');
-    return pathname.startsWith(href);
+  function isActive(href: string) {
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   return (
@@ -87,21 +49,18 @@ export function Header() {
           ))}
         </div>
 
-        <nav
-          className={`glass mx-auto flex items-center gap-1 rounded-full px-2 py-1.5 md:gap-2 md:px-3 ${home ? '' : ''}`}
-          aria-label="Principal"
-        >
-          <button type="button" className="grid h-9 w-9 place-items-center rounded-full lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menu">
+        <nav className="glass mx-auto flex items-center gap-1 rounded-full px-2 py-1.5 md:gap-2 md:px-3" aria-label={t('menu')}>
+          <button type="button" className="grid h-9 w-9 place-items-center rounded-full lg:hidden" onClick={() => setOpen((v) => !v)} aria-label={t('menu')}>
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
           <div className="hidden items-center lg:flex">
-            {NAV.map((item) => (
+            {NAV_LEFT.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
-                className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${isActive(item.href, item.key) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
+                className={`rounded-full px-2.5 py-1.5 text-[13px] font-medium xl:px-3 ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
               >
-                {t[item.key]}
+                {t(item.key)}
               </Link>
             ))}
           </div>
@@ -113,9 +72,9 @@ export function Header() {
               <Link
                 key={item.key}
                 href={item.href}
-                className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${isActive(item.href, item.key) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
+                className={`rounded-full px-2.5 py-1.5 text-[13px] font-medium xl:px-3 ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
               >
-                {t[item.key]}
+                {t(item.key)}
               </Link>
             ))}
           </div>
@@ -126,14 +85,14 @@ export function Header() {
             value={code}
             onChange={(e) => setCode(e.target.value as CurrencyCode)}
             className="input !w-auto !rounded-full !py-1.5 !ps-3 text-xs font-semibold glass !bg-white/60"
-            aria-label="Currency"
+            aria-label={t('currency')}
           >
             {CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>{c.label}</option>
             ))}
           </select>
           <Link href="/login" className="rounded-full bg-ink px-3.5 py-2 text-[12px] font-semibold text-white">
-            {t.login}
+            {t('login')}
           </Link>
         </div>
       </div>
@@ -141,11 +100,14 @@ export function Header() {
       {open ? (
         <div className="pointer-events-auto mx-auto mt-2 max-w-[1180px] rounded-[28px] glass p-4 lg:hidden">
           <div className="flex flex-col gap-2">
-            {[...NAV, ...NAV_RIGHT, { href: '/login', key: 'login' as const }].map((item) => (
-              <Link key={item.key} href={item.href} className="rounded-2xl px-3 py-2 text-sm font-medium">
-                {t[item.key]}
+            {PRODUCT_NAV.map((item) => (
+              <Link key={item.key} href={item.href} className={`rounded-2xl px-3 py-2 text-sm font-medium ${isActive(item.href) ? 'bg-white' : ''}`}>
+                {t(item.key)}
               </Link>
             ))}
+            <Link href="/login" className="rounded-2xl px-3 py-2 text-sm font-medium">
+              {t('login')}
+            </Link>
             <div className="mt-2 flex items-center gap-2">
               {(['fr', 'en', 'ar'] as const).map((l) => (
                 <button key={l} type="button" onClick={() => switchLocale(l)} className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${l === locale ? 'bg-ink text-white' : 'bg-white'}`}>

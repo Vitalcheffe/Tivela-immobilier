@@ -10,7 +10,17 @@
     "offplan": "Off-plan",
     "invest": "Invest in Dubai",
     "rent": "Rent",
-    "saved": "Saved"
+    "saved": "Saved",
+    "explore": "Explore",
+    "mapPrices": "Map & Prices",
+    "agencies": "Agencies",
+    "sellExpress": "Sell in 30s",
+    "pricing": "Pricing",
+    "workspace": "Workspace",
+    "login": "Sign in",
+    "signup": "Sign up",
+    "menu": "Menu",
+    "currency": "Currency"
   },
   "hero": {
     "eyebrow": "Morocco ↔ Dubai — real estate marketplace",

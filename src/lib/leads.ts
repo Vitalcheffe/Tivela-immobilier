@@ -2,7 +2,7 @@ import { getSupabaseAdmin } from './data';
 import { computeLeadScore, type LeadSignals } from './lead-score';
 import { detectLanguage } from './chat-engine';
 import { sendLeadAlert } from './notify';
-import type { LeadProfile, LeadSource } from './types';
+import type { CurrencyCode, LeadProfile, LeadSource } from './types';
 
 /**
  * Persistance des leads — Supabase si configuré, sinon log serveur structuré.
@@ -19,6 +19,8 @@ export interface SaveLeadInput {
   lead_score?: number;
   summary?: string;
   signals?: LeadSignals;
+  budget?: number | null;
+  currency?: CurrencyCode | null;
 }
 
 export async function saveLead(input: SaveLeadInput): Promise<{ saved: boolean; id?: string }> {
@@ -35,6 +37,8 @@ export async function saveLead(input: SaveLeadInput): Promise<{ saved: boolean; 
         email: input.email ?? null,
         interest: input.interest ?? null,
         interest_property: input.interest_property ?? null,
+        budget: input.budget ?? input.signals?.budget ?? null,
+        currency: input.currency ?? input.signals?.currency ?? null,
         source: input.source,
         language: input.language ?? detectLanguage(String(input.interest ?? '')),
         lead_score: score,
