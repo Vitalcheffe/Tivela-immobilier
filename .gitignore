@@ -24,3 +24,4 @@ public/media/projects/*
 # Divers
 *.tsbuildinfo
 .vercel
+.zcode-site/
