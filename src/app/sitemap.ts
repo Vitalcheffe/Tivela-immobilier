@@ -1,16 +1,14 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
-import { getNeighborhoods, getProperties } from '@/lib/data';
+import { getProperties } from '@/lib/data';
+import { MARKET_ZONES, zonePath } from '@/data/zones';
 import { absoluteUrl, languageAlternates, localePath } from '@/lib/seo';
 
 const INDEXABLE_STATIC_PAGES = ['', '/collection', '/marche', '/studio', '/contact', '/sell'] as const;
 
-/** Chemins marché indexables. Ajouter ici les hubs ville / zone dès qu’ils existent. */
-export function marketSitemapPaths(
-  neighborhoods: { city: string; slug: string }[]
-): string[] {
-  const neighborhoodPaths = neighborhoods.map((n) => `/marche/${n.city}/${n.slug}`);
-  return neighborhoodPaths;
+/** Chemins marché indexables : 56 zones Maroc + Dubaï. */
+export function marketSitemapPaths(): string[] {
+  return MARKET_ZONES.map((zone) => zonePath(zone));
 }
 
 function sitemapEntry(
@@ -29,7 +27,7 @@ function sitemapEntry(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [properties, neighborhoods] = await Promise.all([getProperties(), getNeighborhoods()]);
+  const properties = await getProperties();
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
@@ -41,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entries.push(...sitemapEntry(`/collection/${property.slug}`, now, 0.7, 'weekly'));
   }
 
-  for (const path of marketSitemapPaths(neighborhoods)) {
+  for (const path of marketSitemapPaths()) {
     entries.push(...sitemapEntry(path, now, 0.6, 'monthly'));
   }
 

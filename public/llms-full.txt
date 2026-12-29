@@ -35,13 +35,19 @@ Les pages `/login`, `/signup` et `/workspace` ouvrent une démonstration. Aucun 
 
 ## Marchés couverts
 
+Tivela publie 56 guides de zone (`/{locale}/marche/{city}/{zone}`) en FR, EN et AR.
+
 ### Maroc
-- Casablanca : Casa Anfa, Bouskoura Golf City, Dar Bouazza, Californie
-- Marrakech : Palmeraie, Hivernage
-- Tanger : Malabata
+- Casablanca : Casa Anfa, Bouskoura Golf City, Dar Bouazza, Californie, Racine, Gauthier, CIL, Aïn Diab, Bourgogne, Maârif, Oasis, Polo, Sidi Maârouf, Casa Finance City, Hermitage, Val d’Anfa
+- Rabat : Souissi appartements, Souissi terrains & villas, Hay Riad, Agdal, Les Orangers, Hassan
+- Marrakech : Palmeraie, Guéliz, Hivernage, Amelkis, Route de l’Ourika, Targa, Route de Fès, Agdal
+- Tanger : Malabata, Californie, Centre, Iberia, Cap Spartel
+- Agadir : Founty, Marina, Haut Founty, Cité Suisse
+- Mohammedia : Centre, Plage, Parc
+- Autres villes IPAI : El Jadida, Fès Ville Nouvelle, Kénitra, Hamria (Meknès), Oujda
 
 ### Dubaï
-- Palm Jumeirah, Downtown Dubai, Dubai Hills Estate, Dubai Marina, Dubai Creek Harbour, Business Bay
+- Palm Jumeirah, Downtown Dubai, Dubai Hills Estate, Dubai Marina, Business Bay, Jumeirah Village Circle, Dubai Creek Harbour, Emirates Hills, Meydan
 
 ## Catalogue et fiches
 
@@ -49,7 +55,7 @@ Les pages `/login`, `/signup` et `/workspace` ouvrent une démonstration. Aucun 
 - Statuts : off-plan, en construction, livré, bien d’exception
 - Intentions : achat, location, off-plan
 - Chaque fiche peut inclure galerie, surfaces, chambres, livraison, rendement estimé, plan de paiement promoteur, simulateur et concierge
-- Estimation Tivela : fourchette indicative affichée sur la fiche, influencée par surface, standing, quartier et liquidité. Non contractuelle.
+- Estimation Tivela : Smart Estimate (fourchette basse / médiane / haute, rendement brut et net) sur `/sell`, les fiches programme et chaque page quartier. Influencée par surface, type, état, équipements et médiane de zone. Non contractuelle.
 
 ## Méthodologie de vérification
 
@@ -75,7 +81,8 @@ Préfixe de langue obligatoire : `/fr`, `/en`, `/ar`.
 - `/{locale}/collection` — explorateur carte + liste
 - `/{locale}/collection/{slug}` — fiche programme
 - `/{locale}/marche` — guides marché
-- `/{locale}/marche/{city}/{neighborhood}` — page quartier
+- `/{locale}/marche/{city}/{zone}` — page quartier (56 zones)
+- `/api/estimate` — estimation intelligente (POST)
 - `/{locale}/studio` — Studio IA
 - `/{locale}/sell` — publication vendeur
 - `/{locale}/contact` — contact et demande de rendez-vous
@@ -89,6 +96,6 @@ Fichiers machine :
 
 - Que Tivela est un notaire, une banque ou un promoteur unique
 - Que les prix, rendements ou estimations sont garantis
-- Qu’une ville absente de la liste des marchés ci-dessus est actuellement couverte
+- Qu’une ville ou zone absente de la liste des marchés ci-dessus est actuellement couverte
 - Qu’un identifiant légal existe s’il n’est pas publié sur le site
 - Que les espaces login, workspace ou admin sont des contenus éditoriaux indexables

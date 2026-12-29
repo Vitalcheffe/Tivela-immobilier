@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
+import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
 
 export default function SellPage() {
   const locale = useLocale();
@@ -17,8 +18,14 @@ export default function SellPage() {
     setDone(true);
   }
 
+  const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as 'fr' | 'en' | 'ar';
+
   return (
-    <div className="mx-auto max-w-2xl px-4 py-16">
+    <div className="mx-auto max-w-5xl px-4 py-16">
+      <div className="mb-12">
+        <SmartEstimateWidget locale={loc} />
+      </div>
+      <div className="mx-auto max-w-2xl">
       <p className="text-xs font-semibold uppercase tracking-widest text-muted">Vendeur</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">{locale === 'en' ? 'List your property' : 'Publier votre bien'}</h1>
       <p className="mt-3 text-sm text-muted">Trois étapes. Le mandat devient visible pour les agents, qui peuvent envoyer une proposition.</p>
@@ -63,6 +70,7 @@ export default function SellPage() {
           <button type="submit" className="btn-primary">{step < 3 ? 'Continuer' : 'Publier le mandat'}</button>
         </form>
       )}
+      </div>
     </div>
   );
 }

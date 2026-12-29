@@ -199,6 +199,11 @@ export function buildFaqJsonLd(items: { question: string; answer: string }[]) {
   };
 }
 
+/** JSON-LD — FAQPage. Conservé pour les pages marché. */
+export function faqJsonLd(items: { question: string; answer: string }[]) {
+  return buildFaqJsonLd(items);
+}
+
 export function buildTivelaFaqJsonLd() {
   return buildFaqJsonLd([
     {
@@ -209,7 +214,7 @@ export function buildTivelaFaqJsonLd() {
     {
       question: 'Quelles villes Tivela couvre-t-elle ?',
       answer:
-        'Le catalogue et les guides marché couvrent Casablanca (dont Casa Anfa, Bouskoura, Dar Bouazza et Californie), Marrakech, Tanger et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Creek Harbour, Business Bay).'
+        'Le catalogue et les guides marché couvrent 56 zones au Maroc et à Dubaï, dont Casablanca, Rabat, Marrakech, Tanger, Agadir, Mohammedia et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan).'
     },
     {
       question: 'Les prix et rendements sont-ils contractuels ?',
@@ -219,7 +224,7 @@ export function buildTivelaFaqJsonLd() {
     {
       question: 'Comment fonctionne l’estimation Tivela ?',
       answer:
-        'Les fiches programme affichent une fourchette d’estimation indicative à partir de la surface, du standing, du quartier et de la liquidité. Cette lecture n’est pas une expertise immobilière contractuelle.'
+        'Smart Estimate Tivela produit une fourchette basse / médiane / haute à partir de la médiane de zone, de la surface, du type, de l’état et des équipements. Cette lecture n’est pas une expertise immobilière contractuelle.'
     }
   ]);
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { getMarketSnapshots, getNeighborhoods } from '@/lib/data';
+import { getMarketSnapshots } from '@/lib/data';
+import { MARKET_CITIES, MARKET_ZONES, zoneName, zonePath } from '@/data/zones';
 import { buildMetadata, realEstateAgentJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
@@ -22,11 +23,12 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
   setRequestLocale(locale as Locale);
   const loc = locale as 'fr' | 'en' | 'ar';
   const t = await getTranslations({ locale, namespace: 'market' });
-  const [snapshots, hoods] = await Promise.all([getMarketSnapshots(), getNeighborhoods()]);
-  const groups = [
-    { country: 'MA' as const, title: loc === 'ar' ? 'المغرب' : loc === 'en' ? 'Morocco' : 'Maroc', hoods: hoods.filter((h) => h.country === 'MA') },
-    { country: 'AE' as const, title: loc === 'ar' ? 'دبي' : loc === 'en' ? 'Dubai' : 'Dubaï', hoods: hoods.filter((h) => h.country === 'AE') }
-  ];
+  const snapshots = await getMarketSnapshots();
+  const groups = MARKET_CITIES.map((c) => ({
+    city: c.slug,
+    title: c.label[loc],
+    zones: MARKET_ZONES.filter((z) => z.city === c.slug)
+  }));
   const label = (s: (typeof snapshots)[number]) => (loc === 'ar' ? s.indicator_ar : loc === 'en' ? s.indicator_en : s.indicator_fr);
 
   return (
@@ -60,16 +62,16 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
           <h2 className="font-display text-2xl font-bold mb-8">{t('neighborhoods')}</h2>
           <div className="space-y-12">
             {groups.map((g) => (
-              <div key={g.country}>
+              <div key={g.city}>
                 <h3 className="font-bold text-xl mb-4">{g.title}</h3>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {g.hoods.map((n) => (
-                    <Link key={n.id} href={`/marche/${n.city}/${n.slug}`} className="card p-5 hover:shadow-lift transition-shadow">
-                      <p className="text-xs text-muted">{loc === 'ar' ? n.city_label_ar : loc === 'en' ? n.city_label_en : n.city_label_fr}</p>
-                      <p className="font-bold text-lg mt-1">{loc === 'ar' ? n.name_ar : loc === 'en' ? n.name_en : n.name_fr}</p>
+                  {g.zones.map((n) => (
+                    <Link key={n.slug} href={zonePath(n)} className="card p-5 hover:shadow-lift transition-shadow">
+                      <p className="text-xs text-muted">{n.cityLabel[loc]}</p>
+                      <p className="font-bold text-lg mt-1">{zoneName(n, loc)}</p>
                       <div className="mt-3 flex justify-between text-sm">
-                        <span className="tabular-nums">{n.avg_price.toLocaleString()} {n.price_unit === 'mad_sqm' ? 'MAD/m²' : 'AED/sqft'}</span>
-                        <span className="text-yield font-semibold tabular-nums">{n.avg_yield.toFixed(1)}%</span>
+                        <span className="tabular-nums">{n.medianPricePerSqm.toLocaleString()} {n.currency}/m²</span>
+                        <span className="text-yield font-semibold tabular-nums">{n.grossYieldPct.toFixed(1)}%</span>
                       </div>
                     </Link>
                   ))}

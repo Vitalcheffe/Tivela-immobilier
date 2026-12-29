@@ -9,9 +9,9 @@ Tivela Immobilier (immo.tivela.ma) aide acheteurs, vendeurs, agents, agences, pr
 - Positionnement : marketplace immobilière Maroc ↔ Dubaï, plus Tivela Studio IA pour promoteurs et agences.
 - Langues : français (défaut), anglais, arabe (RTL).
 - Devises affichées : MAD, AED, EUR, USD.
-- Villes et quartiers publiés : Casablanca (Casa Anfa, Bouskoura Golf City, Dar Bouazza, Californie), Marrakech (Palmeraie, Hivernage), Tanger (Malabata), Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Creek Harbour, Business Bay).
+- Villes et quartiers publiés : 56 zones marché au Maroc et à Dubaï, dont Casablanca (Casa Anfa, Bouskoura Golf City, Dar Bouazza, Californie, Racine, Gauthier, CIL, Aïn Diab, Bourgogne, Maârif), Rabat (Souissi appartements, Souissi terrains & villas, Hay Riad, Agdal, Les Orangers), Marrakech (Palmeraie, Guéliz, Hivernage, Amelkis, Ourika), Tanger (Malabata, Californie, Centre), Agadir, Mohammedia, et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan).
 - Écosystème multi-rôles : acheteur, vendeur, agent indépendant, agence, promoteur, investisseur, opérateur admin.
-- Estimation : les fiches programme présentent une fourchette indicative (surface, standing, quartier, liquidité). Ce n’est pas une expertise contractuelle.
+- Estimation : Smart Estimate Tivela produit une fourchette basse / médiane / haute à partir des médianes de zone anonymisées, de la surface, du type, de l’état et des équipements. Ce n’est pas une expertise contractuelle.
 - Méthodologie : prix et rendements indicatifs, sourcés lorsque possible sur BAM–ANCFCC IPAI (Maroc) et DLD / Dubai Pulse (Dubaï). Les programmes de démonstration sont étiquetés.
 - Identité légale : aucun RC, ICE ou capital social n’est publié tant qu’il n’est pas fourni.
 
@@ -20,6 +20,8 @@ Tivela Immobilier (immo.tivela.ma) aide acheteurs, vendeurs, agents, agences, pr
 - https://immo.tivela.ma/fr — Accueil
 - https://immo.tivela.ma/fr/collection — Catalogue
 - https://immo.tivela.ma/fr/marche — Guides marché
+- https://immo.tivela.ma/fr/marche/{city}/{zone} — Page quartier (56 zones × FR/EN/AR)
+- https://immo.tivela.ma/api/estimate — Estimation intelligente (POST)
 - https://immo.tivela.ma/fr/studio — Tivela Studio IA
 - https://immo.tivela.ma/fr/sell — Publier un bien
 - https://immo.tivela.ma/fr/contact — Contact
