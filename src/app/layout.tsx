@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     default: 'Tivela Immobilier — Casablanca ↔ Dubaï',
     template: '%s'
   },
-  description: "Plateforme immobilière ultra-luxe & studio de commercialisation augmenté à l'IA. Collection privée off-plan et biens d'exception entre le Maroc et Dubaï.",
+  description: "Marketplace immobilière et studio de commercialisation IA. Maroc et Dubaï.",
   robots: { index: true, follow: true },
   icons: {
     icon: [
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0A0A0B',
+  themeColor: '#FFFFFF',
   width: 'device-width',
   initialScale: 1
 };

@@ -2,19 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ————————————————————————————————————————————————
-   TIVELA — Quiet Luxury Architectural
-   Noir Obsidienne · Charbon · Albâtre · Pierre Calcaire · Laiton Brossé
-———————————————————————————————————————————————— */
-
 :root {
-  --font-serif: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
   --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --brass: #b89b5e;
+  --ink: #0f172a;
+  --brand: #0b5fff;
 }
 
 html[lang='ar'] {
-  --font-serif: var(--font-amiri), 'Amiri', serif;
   --font-sans: var(--font-kufi), 'Noto Kufi Arabic', sans-serif;
 }
 
@@ -25,18 +19,14 @@ html {
 }
 
 body {
-  @apply bg-obsidian text-alabaster font-sans;
+  @apply bg-canvas text-ink font-sans;
   font-size: 16px;
-  line-height: 1.65;
-  text-wrap: pretty;
+  line-height: 1.6;
 }
 
-/* ————————————————— Typo helpers ————————————————— */
-
 .font-display {
-  font-family: var(--font-serif);
-  /* Cormorant : letter-spacing léger pour la majesté éditoriale */
-  letter-spacing: 0.012em;
+  font-family: var(--font-sans);
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -47,222 +37,105 @@ h3 {
 }
 
 .eyebrow {
-  @apply text-[11px] md:text-xs uppercase;
-  letter-spacing: 0.32em;
-  font-weight: 500;
+  @apply text-[11px] md:text-xs uppercase tracking-[0.16em] font-semibold text-brand;
 }
 
 ::selection {
-  background: rgba(184, 155, 94, 0.32);
-  color: #f6f4ef;
-}
-
-/* Scrollbar discrète */
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
-}
-::-webkit-scrollbar-track {
-  background: #0a0a0b;
-}
-::-webkit-scrollbar-thumb {
-  background: #2a2a30;
-  border-radius: 99px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #b89b5e66;
+  background: rgba(11, 95, 255, 0.16);
+  color: #0f172a;
 }
 
 :focus-visible {
-  outline: 2px solid #b89b5e;
+  outline: 2px solid #0b5fff;
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 6px;
 }
-
-/* ————————————————— Hairlines & surfaces ————————————————— */
-
-.hairline {
-  @apply border-limestone/15;
-}
-.hairline-brass {
-  @apply border-brass/30;
-}
-.surface-dark {
-  @apply bg-charcoal text-alabaster;
-}
-.surface-light {
-  @apply bg-alabaster text-ink;
-}
-
-/* Grain photographique très subtil */
-.grain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-}
-
-/* ————————————————— Boutons ————————————————— */
 
 .btn {
-  @apply inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-[13px] uppercase tracking-[0.18em] font-medium rounded-[3px] transition-all duration-500 select-none;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-lg transition-colors duration-200 select-none;
 }
 .btn-primary {
-  @apply btn bg-brass text-obsidian hover:bg-brass-deep hover:text-alabaster;
+  @apply btn bg-brand text-white hover:bg-brand-deep;
 }
-.btn-ghost-dark {
-  @apply btn border border-alabaster/25 text-alabaster hover:border-brass hover:text-brass;
+.btn-secondary {
+  @apply btn bg-white text-ink border border-line hover:border-brand hover:text-brand;
 }
-.btn-ghost-light {
-  @apply btn border border-ink/25 text-ink hover:border-brass-deep hover:text-brass-deep;
-}
-
-.link-quiet {
-  @apply relative inline-block transition-colors duration-300;
-}
-.link-quiet::after {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  bottom: -3px;
-  width: 100%;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: inline-end;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.link-quiet:hover::after,
-.link-quiet[aria-current='page']::after {
-  transform: scaleX(1);
-  transform-origin: inline-start;
+.btn-ghost {
+  @apply btn text-ink hover:bg-surface;
 }
 
-/* ————————————————— Formulaires ————————————————— */
+.input {
+  @apply w-full bg-white border border-line px-3.5 py-2.5 text-sm text-ink placeholder:text-muted rounded-lg transition-colors;
+}
+.input:focus {
+  @apply border-brand outline-none ring-2 ring-brand/15;
+}
+select.input {
+  @apply appearance-none cursor-pointer pe-8 bg-no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.7rem center;
+  background-size: 12px;
+}
+html[dir='rtl'] select.input {
+  background-position: left 0.7rem center;
+}
 
-.input-dark {
-  @apply w-full bg-obsidian/60 border border-limestone/15 px-4 py-3 text-sm text-alabaster placeholder:text-slate rounded-[3px] transition-colors duration-300;
-}
-.input-dark:focus {
-  @apply border-brass/60 outline-none;
-}
-.input-light {
-  @apply w-full bg-white/70 border border-ink/15 px-4 py-3 text-sm text-ink placeholder:text-slate rounded-[3px] transition-colors duration-300;
-}
-.input-light:focus {
-  @apply border-brass-deep outline-none;
-}
-select.input-dark,
-select.input-light {
-  @apply appearance-none cursor-pointer pe-8;
-  background-repeat: no-repeat;
-  background-position: right 0.65rem center;
-  background-size: 11px;
-}
-select.input-dark {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23B89B5E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
-select.input-light {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2396794A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
-html[dir='rtl'] select.input-dark,
-html[dir='rtl'] select.input-light {
-  background-position: left 0.65rem center;
-}
-select.input-dark option,
-select.input-light option {
-  @apply bg-charcoal text-alabaster;
-}
 .field-label {
-  @apply block text-[11px] uppercase tracking-[0.22em] text-slate mb-2;
+  @apply block text-xs font-semibold text-muted mb-1.5;
 }
 
-/* ————————————————— Carte interactive dark luxury (Leaflet) ————————————————— */
+.card {
+  @apply bg-white border border-line rounded-card shadow-card;
+}
 
 .leaflet-container {
-  background: #0a0a0b !important;
+  background: #e8eef5 !important;
   font-family: var(--font-sans) !important;
-}
-.leaflet-tile-pane {
-  filter: saturate(0.55) brightness(0.82) contrast(1.06) sepia(0.12);
+  height: 100%;
+  width: 100%;
 }
 .leaflet-control-zoom a {
-  background: #141416 !important;
-  color: #e8e3d9 !important;
-  border-color: rgba(232, 227, 217, 0.12) !important;
-}
-.leaflet-control-zoom a:hover {
-  background: #1a1a1e !important;
-  color: #b89b5e !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
 }
 .leaflet-control-attribution {
-  background: rgba(10, 10, 11, 0.75) !important;
-  color: #6e6a63 !important;
-  font-size: 9px !important;
-}
-.leaflet-control-attribution a {
-  color: #6e6a63 !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #64748b !important;
+  font-size: 10px !important;
 }
 .leaflet-popup-content-wrapper {
-  background: #141416 !important;
-  color: #f6f4ef !important;
-  border: 1px solid rgba(184, 155, 94, 0.28);
-  border-radius: 4px !important;
-  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.8);
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 40px -16px rgba(15, 23, 42, 0.22);
 }
 .leaflet-popup-tip {
-  background: #141416 !important;
-}
-.leaflet-popup-close-button {
-  color: #6e6a63 !important;
+  background: #ffffff !important;
 }
 
-.tivela-marker {
-  position: relative;
-  width: 16px;
-  height: 16px;
+.tivela-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  white-space: nowrap;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
+  border: 2px solid #ffffff;
+  white-space: nowrap;
 }
-.tivela-marker::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 99px;
-  border: 1.5px solid #b89b5e;
-  background: rgba(10, 10, 11, 0.85);
-}
-.tivela-marker::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border-radius: 99px;
-  background: #b89b5e;
-}
-.tivela-marker-ring {
-  position: absolute;
-  inset: -7px;
-  border-radius: 99px;
-  border: 1px solid rgba(184, 155, 94, 0.4);
-  animation: marker-pulse 2.6s ease-out infinite;
-}
-@keyframes marker-pulse {
-  0% {
-    transform: scale(0.6);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-}
-
-/* ————————————————— Divers ————————————————— */
-
-.masked-fade-b {
-  -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+.tivela-pin.is-active,
+.tivela-pin:hover {
+  background: #0b5fff;
 }
 
 .no-scrollbar {
@@ -273,19 +146,11 @@ select.input-light option {
   display: none;
 }
 
-/* ————————————————— Sticky bar mobile (fiches programme) ————————————————— */
-
-/* Le FAB concierge et son panneau se soulèvent au-dessus de la barre fixe. */
 body.has-sticky-bar .concierge-fab {
   bottom: 5.4rem;
 }
 body.has-sticky-bar .concierge-panel {
   bottom: 9.5rem;
-}
-@media (max-height: 700px) {
-  body.has-sticky-bar .concierge-panel {
-    bottom: 9rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -294,5 +159,8 @@ body.has-sticky-bar .concierge-panel {
   *::after {
     animation-duration: 0.001s !important;
     transition-duration: 0.001s !important;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

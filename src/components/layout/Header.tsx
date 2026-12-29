@@ -6,14 +6,16 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { CURRENCIES } from '@/lib/constants';
 import type { CurrencyCode } from '@/lib/types';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import { Menu, X } from 'lucide-react';
+import { Heart, Menu, X } from 'lucide-react';
+import { useFavorites } from '@/components/providers/FavoritesProvider';
 
 const NAV = [
-  { href: '/', key: 'home' },
-  { href: '/collection', key: 'collection' },
+  { href: '/collection?intent=sale', key: 'buy' },
+  { href: '/collection?intent=off_plan', key: 'offplan' },
+  { href: '/collection?city=dubai&intent=off_plan', key: 'invest' },
+  { href: '/collection?intent=rent', key: 'rent' },
   { href: '/marche', key: 'market' },
-  { href: '/studio', key: 'studio' },
-  { href: '/contact', key: 'contact' }
+  { href: '/studio', key: 'studio' }
 ] as const;
 
 const LOCALES: { code: 'fr' | 'en' | 'ar'; label: string }[] = [
@@ -28,15 +30,9 @@ export function Header() {
   const router = useRouter();
   const locale = useLocale();
   const { code, setCode } = useCurrency();
-  const [scrolled, setScrolled] = useState(false);
+  const { ids } = useFavorites();
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const isHome = pathname === '/';
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -46,136 +42,88 @@ export function Header() {
     router.replace(pathname + search, { locale: next });
   }
 
-  const solid = scrolled || open;
-
   return (
-    <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-700 ${
-        solid ? 'bg-obsidian/90 backdrop-blur-md border-b border-limestone/10' : 'bg-transparent'
-      }`}
-    >
-      <div className="max-w-editorial mx-auto px-5 md:px-8 h-16 md:h-[74px] flex items-center justify-between gap-6">
-        <Link href="/" className="group flex items-center gap-3" aria-label="Tivela Immobilier">
-          {/* Monogramme architectural */}
-          <svg width="30" height="30" viewBox="0 0 64 64" className="shrink-0" aria-hidden="true">
-            <rect width="64" height="64" rx="7" className="fill-charcoal-2" />
-            <rect x="14" y="15" width="36" height="2.5" className="fill-brass transition-opacity duration-500 group-hover:opacity-80" />
-            <rect x="30.75" y="15" width="2.5" height="30" className="fill-brass" />
-            <rect x="26" y="49" width="12" height="2.5" className="fill-brass-deep" opacity="0.55" />
-          </svg>
-          <span className="flex items-baseline gap-2">
-            <span className="font-display text-[21px] md:text-[23px] tracking-[0.1em] text-alabaster">
-              TIVELA
-            </span>
-            <span className="hidden sm:block text-[9.5px] uppercase tracking-luxe text-brass">
-              Immobilier
-            </span>
-          </span>
+    <header className={`sticky top-0 z-50 border-b border-line ${isHome ? 'bg-white/95 backdrop-blur' : 'bg-white'}`}>
+      <div className="max-w-site mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="Tivela Immobilier">
+          <span className="w-8 h-8 rounded-lg bg-brand text-white grid place-items-center font-bold text-sm">T</span>
+          <span className="font-display text-lg font-bold tracking-tight">Tivela</span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-8" aria-label="Principal">
-          {NAV.map((item) => {
-            const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.key}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={`link-quiet text-[12.5px] uppercase tracking-[0.16em] font-medium transition-colors duration-300 ${
-                  active ? 'text-brass' : 'text-alabaster/80 hover:text-alabaster'
-                }`}
-              >
-                {t(item.key)}
-              </Link>
-            );
-          })}
+        <nav className="hidden xl:flex items-center gap-5" aria-label="Principal">
+          {NAV.map((item) => (
+            <Link key={item.key} href={item.href} className="text-sm font-medium text-ink/80 hover:text-brand">
+              {t(item.key)}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-3 md:gap-4">
-          <div className="flex items-center rounded-[3px] border border-limestone/15 overflow-hidden">
+        <div className="flex items-center gap-2 md:gap-3">
+          <div className="hidden sm:flex items-center rounded-lg border border-line overflow-hidden">
             {LOCALES.map((l) => (
               <button
                 key={l.code}
                 onClick={() => switchLocale(l.code)}
-                className={`px-2.5 py-1.5 text-[11px] tracking-[0.14em] transition-colors duration-300 ${
-                  l.code === locale ? 'bg-brass text-obsidian font-semibold' : 'text-slate hover:text-alabaster'
-                }`}
-                aria-label={l.code}
+                className={`px-2 py-1.5 text-[11px] font-semibold ${l.code === locale ? 'bg-brand text-white' : 'text-muted hover:text-ink'}`}
               >
                 {l.label}
               </button>
             ))}
           </div>
 
-          <label className="hidden md:block relative">
+          <label className="hidden md:block">
             <span className="sr-only">Currency</span>
-            <select
-              value={code}
-              onChange={(e) => setCode(e.target.value as CurrencyCode)}
-              className="bg-transparent border border-limestone/15 rounded-[3px] ps-2.5 pe-6 py-1.5 text-[11px] tracking-[0.14em] text-slate hover:text-alabaster cursor-pointer appearance-none bg-no-repeat"
-              style={{
-                backgroundImage:
-                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%236E6A63' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-                backgroundPosition: 'right 0.5rem center',
-                backgroundSize: '9px'
-              }}
-            >
+            <select value={code} onChange={(e) => setCode(e.target.value as CurrencyCode)} className="input !py-1.5 !w-auto text-xs font-semibold">
               {CURRENCIES.map((c) => (
-                <option key={c.code} value={c.code} className="bg-charcoal">
+                <option key={c.code} value={c.code}>
                   {c.label}
                 </option>
               ))}
             </select>
           </label>
 
-          <Link
-            href="/contact"
-            className="hidden lg:inline-flex btn-primary !px-5 !py-2.5 !text-[11px]"
-          >
+          <Link href="/collection?saved=1" className="relative p-2 rounded-lg hover:bg-surface" aria-label={t('saved')}>
+            <Heart size={18} />
+            {ids.length > 0 ? (
+              <span className="absolute -top-0.5 -end-0.5 min-w-4 h-4 px-1 rounded-full bg-brand text-white text-[10px] grid place-items-center">
+                {ids.length}
+              </span>
+            ) : null}
+          </Link>
+
+          <Link href="/contact" className="hidden lg:inline-flex btn-primary !py-2 !px-4 text-sm">
             {t('cta')}
           </Link>
 
-          <button
-            className="lg:hidden text-alabaster p-1"
-            onClick={() => setOpen((v) => !v)}
-            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
-          >
+          <button className="xl:hidden p-2" onClick={() => setOpen((v) => !v)} aria-label={open ? 'Close' : 'Menu'}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
 
-      {/* Menu mobile */}
-      <div
-        className={`lg:hidden overflow-hidden transition-[max-height,opacity] duration-500 ${
-          open ? 'max-h-[420px] opacity-100' : 'max-h-0 opacity-0'
-        } bg-obsidian/95 backdrop-blur-md border-b border-limestone/10`}
-      >
-        <nav className="px-6 py-6 flex flex-col gap-5" aria-label="Mobile">
+      {open ? (
+        <div className="xl:hidden border-t border-line bg-white px-4 py-4 space-y-3">
           {NAV.map((item) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              className="text-sm uppercase tracking-[0.18em] text-alabaster/85 hover:text-brass transition-colors"
-            >
+            <Link key={item.key} href={item.href} className="block text-sm font-medium py-1">
               {t(item.key)}
             </Link>
           ))}
-          <div className="pt-2 flex items-center gap-3">
+          <div className="flex gap-2 pt-2">
+            {LOCALES.map((l) => (
+              <button key={l.code} onClick={() => switchLocale(l.code)} className={`px-3 py-1.5 rounded-lg border text-xs ${l.code === locale ? 'bg-brand text-white border-brand' : 'border-line'}`}>
+                {l.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2">
             {CURRENCIES.map((c) => (
-              <button
-                key={c.code}
-                onClick={() => setCode(c.code)}
-                className={`px-3 py-1.5 text-[11px] tracking-[0.14em] border rounded-[3px] ${
-                  c.code === code ? 'border-brass text-brass' : 'border-limestone/20 text-slate'
-                }`}
-              >
+              <button key={c.code} onClick={() => setCode(c.code)} className={`px-3 py-1.5 rounded-lg border text-xs ${c.code === code ? 'border-brand text-brand' : 'border-line'}`}>
                 {c.label}
               </button>
             ))}
           </div>
-        </nav>
-      </div>
+        </div>
+      ) : null}
     </header>
   );
 }

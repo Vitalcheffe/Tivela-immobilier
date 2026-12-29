@@ -1,10 +1,23 @@
-export function StatusPill({ status }: { status: string }) {
-  const map: Record<string, { label: string; cls: string }> = {
-    new: { label: 'Nouveau', cls: 'border-limestone/25 text-slate' },
-    qualified: { label: 'Qualifié', cls: 'border-brass/40 text-brass' },
-    visit: { label: 'Visite', cls: 'border-brass/60 text-brass-soft bg-brass/10' },
-    closed: { label: 'Closé', cls: 'border-green-700/40 text-green-500/90' }
-  };
-  const s = map[status] ?? map.new;
-  return <span className={`px-2.5 py-1 rounded-[2px] border text-[10.5px] uppercase tracking-[0.12em] ${s.cls}`}>{s.label}</span>;
+import type { LeadStatus } from '@/lib/types';
+
+const STYLES: Record<LeadStatus, string> = {
+  new: 'bg-surface text-muted border-line',
+  qualified: 'bg-brand-soft text-brand border-brand/20',
+  visit: 'bg-amber-50 text-amber-800 border-amber-200',
+  closed: 'bg-yield-soft text-yield border-yield/20'
+};
+
+const LABELS: Record<LeadStatus, string> = {
+  new: 'Nouveau',
+  qualified: 'Qualifié',
+  visit: 'Visite',
+  closed: 'Closé'
+};
+
+export function StatusPill({ status }: { status: LeadStatus }) {
+  return (
+    <span className={`inline-flex px-2 py-0.5 rounded-md border text-[11px] font-semibold ${STYLES[status]}`}>
+      {LABELS[status]}
+    </span>
+  );
 }

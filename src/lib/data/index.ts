@@ -1,17 +1,11 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { developers } from './seed/developers';
 import { neighborhoods } from './seed/neighborhoods';
-import { properties } from './seed/properties';
+import { properties as seedProperties } from './seed/properties';
 import { marketSnapshots } from './seed/market';
 import { demoConversations, demoLeads } from './seed/leads';
 import { trojanDemos } from './seed/previews';
 import type { AiConversation, Lead, MarketSnapshot, Neighborhood, Property, TrojanDemo } from '../types';
-
-/**
- * Couche d'accès aux données.
- * - Supabase (PostgreSQL) si NEXT_PUBLIC_SUPABASE_URL + ANON/KEY sont configurés.
- * - Sinon : jeu de données de démonstration local (remplaçable), strictement identique au schéma SQL.
- */
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -25,12 +19,15 @@ export function getSupabase(): SupabaseClient | null {
   );
 }
 
-/** Client serveur avec la clé service (seed, pages preview protégées). */
 export function getSupabaseAdmin(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
-  return createClient(url, key);
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+export function isSampleCatalog(): boolean {
+  return !isSupabaseConfigured();
 }
 
 export async function getProperties(): Promise<Property[]> {
@@ -39,7 +36,7 @@ export async function getProperties(): Promise<Property[]> {
     const { data, error } = await supabase.from('properties').select('*').order('featured', { ascending: false });
     if (!error && data && data.length > 0) return data as Property[];
   }
-  return properties;
+  return seedProperties;
 }
 
 export async function getFeaturedProperties(): Promise<Property[]> {
@@ -53,7 +50,7 @@ export async function getProperty(slug: string): Promise<Property | null> {
     const { data, error } = await supabase.from('properties').select('*').eq('slug', slug).maybeSingle();
     if (!error && data) return data as Property;
   }
-  return properties.find((p) => p.slug === slug) ?? null;
+  return seedProperties.find((p) => p.slug === slug) ?? null;
 }
 
 export async function getNeighborhoods(): Promise<Neighborhood[]> {
@@ -84,25 +81,25 @@ export async function getMarketSnapshots(): Promise<MarketSnapshot[]> {
   return marketSnapshots;
 }
 
-export async function getLeads(): Promise<Lead[]> {
-  const supabase = getSupabase();
-  if (supabase) {
-    const { data, error } = await supabase.from('leads').select('*').order('lead_score', { ascending: false });
-    if (!error && data) return data as Lead[];
+/** Admin-only: service role so RLS cannot hide real leads from authenticated operators. */
+export async function getAdminLeads(): Promise<{ leads: Lead[]; sample: boolean }> {
+  const admin = getSupabaseAdmin();
+  if (admin) {
+    const { data, error } = await admin.from('leads').select('*').order('lead_score', { ascending: false });
+    if (!error && data) return { leads: data as Lead[], sample: false };
   }
-  return demoLeads;
+  return { leads: demoLeads, sample: true };
 }
 
-export async function getConversations(): Promise<AiConversation[]> {
-  const supabase = getSupabase();
-  if (supabase) {
-    const { data, error } = await supabase.from('ai_conversations').select('*').order('created_at', { ascending: false });
-    if (!error && data && data.length > 0) return data as AiConversation[];
+export async function getAdminConversations(): Promise<{ conversations: AiConversation[]; sample: boolean }> {
+  const admin = getSupabaseAdmin();
+  if (admin) {
+    const { data, error } = await admin.from('ai_conversations').select('*').order('created_at', { ascending: false });
+    if (!error && data) return { conversations: data as AiConversation[], sample: false };
   }
-  return demoConversations;
+  return { conversations: demoConversations, sample: true };
 }
 
-/** Pages « Cheval de Troie » — lues avec la clé service si disponible, sinon seed local. */
 export async function getPreviewDemo(slug: string): Promise<TrojanDemo | null> {
   const admin = getSupabaseAdmin();
   if (admin) {
@@ -121,4 +118,4 @@ export async function getPreviewDemos(): Promise<TrojanDemo[]> {
   return trojanDemos;
 }
 
-export { developers, neighborhoods, properties, marketSnapshots, demoLeads, demoConversations, trojanDemos };
+export { developers, neighborhoods, seedProperties as properties, marketSnapshots, demoLeads, demoConversations, trojanDemos };

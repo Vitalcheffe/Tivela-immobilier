@@ -571,5 +571,94 @@ export const properties: Property[] = [
     lng: 55.27,
     featured: true,
     is_demo: true
+  },
+  {
+    id: 'p14',
+    slug: 'anfa-garden-rent',
+    developer_id: 'd1',
+    category: 'penthouse',
+    status: 'ready',
+    listing_intent: 'rent',
+    title_fr: 'Appartement meublé — Casa Anfa',
+    title_en: 'Furnished apartment — Casa Anfa',
+    title_ar: 'شقة مفروشة — أنفا',
+    description_fr:
+      'Appartement meublé de 3 chambres, résidence avec conciergerie, à dix minutes de Casablanca Finance City. Bail annuel, charges de copropriété indiquées à titre indicatif.',
+    description_en:
+      'Furnished 3-bedroom apartment in a concierge residence, ten minutes from Casablanca Finance City. Annual lease; service charges shown as indicative.',
+    description_ar:
+      'شقة مفروشة من 3 غرف في إقامة مع كونسيرج، على بعد عشر دقائق من المركز المالي للدار البيضاء. إيجار سنوي والمصاريف استرشادية.',
+    city: 'casablanca',
+    neighborhood_slug: 'anfa-prestige',
+    base_price: 28000,
+    currency: 'MAD',
+    surface_min: 142,
+    surface_max: 142,
+    bedrooms_min: 3,
+    bedrooms_max: 3,
+    bathrooms_min: 2,
+    bathrooms_max: 2,
+    delivery: 'Disponible',
+    estimated_yield: 4.3,
+    payment_plan: [
+      { label_fr: 'Caution', label_en: 'Deposit', label_ar: 'التأمين', pct: 16 },
+      { label_fr: 'Premier mois', label_en: 'First month', label_ar: 'الشهر الأول', pct: 8 }
+    ],
+    gallery: [
+      { kind: 'photo', src: '/media/library/interior-03.jpg', alt_fr: 'Séjour lumineux', alt_en: 'Bright living room', alt_ar: 'صالة مضيئة' },
+      { kind: 'photo', src: '/media/library/interior-01.jpg', alt_fr: 'Salon contemporain', alt_en: 'Contemporary lounge', alt_ar: 'صالة معاصرة' },
+      { kind: 'photo', src: '/media/library/facade-01.jpg', alt_fr: 'Résidence Casa Anfa', alt_en: 'Casa Anfa residence', alt_ar: 'إقامة أنفا' }
+    ],
+    tags_fr: ['Meublé', 'Bail annuel', 'Conciergerie'],
+    tags_en: ['Furnished', 'Annual lease', 'Concierge'],
+    tags_ar: ['مفروشة', 'إيجار سنوي', 'كونسيرج'],
+    lat: 33.586,
+    lng: -7.64,
+    featured: false,
+    is_demo: true
+  },
+  {
+    id: 'p15',
+    slug: 'marina-rent-view',
+    developer_id: 'd5',
+    category: 'off_plan',
+    status: 'ready',
+    listing_intent: 'rent',
+    title_fr: 'Marina View — location annuelle',
+    title_en: 'Marina View — annual rental',
+    title_ar: 'مارينا فيو — إيجار سنوي',
+    description_fr:
+      '2 chambres vue marina, résidence livrée, bail annuel. Loyer mensuel indicatif, hors charges de service.',
+    description_en:
+      '2-bedroom marina-view residence, ready, annual lease. Indicative monthly rent, service charges excluded.',
+    description_ar:
+      'غرفتان بإطلالة على المرسى، جاهزة، إيجار سنوي. الإيجار الشهري استرشادي وغير شامل رسوم الخدمة.',
+    city: 'dubai',
+    neighborhood_slug: 'dubai-marina',
+    base_price: 14500,
+    currency: 'AED',
+    surface_min: 108,
+    surface_max: 108,
+    bedrooms_min: 2,
+    bedrooms_max: 2,
+    bathrooms_min: 2,
+    bathrooms_max: 2,
+    delivery: 'Disponible',
+    estimated_yield: 6.1,
+    payment_plan: [
+      { label_fr: 'Chèques / an', label_en: 'Cheques / year', label_ar: 'شيكات / سنة', pct: 100 }
+    ],
+    gallery: [
+      { kind: 'photo', src: '/media/library/marina-01.jpg', alt_fr: 'Dubai Marina', alt_en: 'Dubai Marina', alt_ar: 'مرسى دبي' },
+      { kind: 'photo', src: '/media/library/interior-04.jpg', alt_fr: 'Séjour vue marina', alt_en: 'Marina-view living', alt_ar: 'صالة بإطلالة على المرسى' },
+      { kind: 'photo', src: '/media/library/penthouse-02.jpg', alt_fr: 'Chambre principale', alt_en: 'Primary bedroom', alt_ar: 'غرفة النوم الرئيسية' }
+    ],
+    tags_fr: ['Vue marina', 'Bail annuel', 'Livré'],
+    tags_en: ['Marina view', 'Annual lease', 'Ready'],
+    tags_ar: ['إطلالة المرسى', 'إيجار سنوي', 'جاهز'],
+    lat: 25.081,
+    lng: 55.141,
+    featured: false,
+    is_demo: true
   }
 ];

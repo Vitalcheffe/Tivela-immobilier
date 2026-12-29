@@ -1,35 +1,26 @@
 # Tivela Immobilier
 
-> Plateforme immobilière ultra-luxe et studio de commercialisation augmenté à l'IA, reliant le Maroc (Casablanca, Bouskoura, Casa Anfa, Dar Bouazza, Marrakech, Tanger) et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Creek Harbour, Business Bay).
+> Marketplace immobilière et studio de commercialisation IA reliant le Maroc (Casablanca, Bouskoura, Casa Anfa, Dar Bouazza, Marrakech, Tanger) et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Creek Harbour).
 
 ## Contenu
 
-- /fr, /en, /ar — Homepage cinématographique (bilingue FR/EN/AR, RTL natif) avec switch Maroc ↔ Dubaï
-- /{locale}/collection — Explorateur de la collection privée (grille éditoriale + carte interactive)
-- /{locale}/collection/[slug] — Fiches programmes : galerie, simulateur de rendement & plan de paiement, fiche quartier, WhatsApp concierge
-- /{locale}/marche — Baromètre comparatif Casa ↔ Dubaï (indicateurs sourcés DLD / BAM-ANCFCC)
-- /{locale}/marche/[city]/[neighborhood] — Pages quartiers SEO (prix moyen, rendement, points forts)
-- /{locale}/studio — Tivela Studio IA : service de commercialisation pour promoteurs et agences luxe
-- /{locale}/contact — Prise de rendez-vous privé / accès off-market
-
-## Services
-
-1. **Tivela Studio IA** : déploiement d'expériences web 4K pour programmes immobiliers en 14 jours — direction artistique « Quiet Luxury », rendus IA, concierge IA trilingue (FR/EN/AR) 24/7, qualification d'acheteurs MRE / Europe / Golfe, lead scoring 0–100, dashboard CRM.
-2. **Collection privée** : programmes neufs off-plan et biens d'exception (villas, penthouses, terrains prime) entre le Maroc et Dubaï, avec convertisseur de devises live MAD/AED/EUR/USD et simulateurs de rendement.
-
-## Données marché
-
-Les indicateurs du Baromètre sont structurés autour des référentiels publics :
-- Dubaï : Dubai Land Department (DLD) / Dubai Pulse Open Data — prix au sqft, part off-plan, rendements.
-- Maroc : Bank Al-Maghrib / ANCFCC (indice IPAI) — prix du neuf, zones prime.
+- /fr, /en, /ar — Accueil search-first (FR/EN/AR, RTL) avec vidéo architecturale
+- /{locale}/collection — Explorateur carte + liste synchronisées
+- /{locale}/collection/[slug] — Fiches : galerie, simulateur crédit / plan promoteur / rendement, concierge
+- /{locale}/marche — Guides marché
+- /{locale}/marche/[city]/[neighborhood] — Pages quartiers
+- /{locale}/studio — Tivela Studio IA
+- /{locale}/contact — Contact
 
 ## Notes
 
-- Les programmes présentés sont des données de démonstration, remplaçables depuis la base Supabase.
+- Les programmes de démonstration sont étiquetés et remplaçables depuis Supabase.
 - Prix, rendements et échéanciers sont indicatifs et non contractuels.
-- Contact : voir /{locale}/contact.
+- Aucun identifiant légal (RC, ICE, capital) n’est publié tant qu’il n’est pas fourni.
+- /admin et /api/admin exigent une authentification.
 
 ## Liens
 
 - Plan du site : /sitemap.xml
 - Langues : FR (défaut), EN, AR (RTL)
+- Devises : MAD, AED, EUR, USD
