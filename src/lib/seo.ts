@@ -13,6 +13,15 @@ export function localePath(locale: string, path = ''): string {
   return `/${locale}${path}`;
 }
 
+export function languageAlternates(path = ''): Record<string, string> {
+  return {
+    fr: absoluteUrl(localePath('fr', path)),
+    en: absoluteUrl(localePath('en', path)),
+    ar: absoluteUrl(localePath('ar', path)),
+    'x-default': absoluteUrl(localePath('fr', path))
+  };
+}
+
 interface MetaInput {
   title: string;
   description: string;
@@ -23,18 +32,13 @@ interface MetaInput {
 
 export function buildMetadata({ title, description, path, locale, ogImage }: MetaInput): Metadata {
   const url = absoluteUrl(localePath(locale, path));
-  const image = ogImage ?? '/og-image.jpg';
+  const image = ogImage ?? '/opengraph-image';
   return {
     title,
     description,
     alternates: {
       canonical: url,
-      languages: {
-        fr: absoluteUrl(localePath('fr', path)),
-        en: absoluteUrl(localePath('en', path)),
-        ar: absoluteUrl(localePath('ar', path)),
-        'x-default': absoluteUrl(localePath('fr', path))
-      }
+      languages: languageAlternates(path)
     },
     openGraph: {
       title,
@@ -54,22 +58,79 @@ export function buildMetadata({ title, description, path, locale, ogImage }: Met
   };
 }
 
-/** JSON-LD — RealEstateAgent (organisation Tivela). */
-export function realEstateAgentJsonLd() {
+export function buildOrganizationJsonLd() {
   return {
     '@context': 'https://schema.org',
-    '@type': 'RealEstateAgent',
+    '@type': 'Organization',
     name: SITE.name,
+    alternateName: SITE.shortName,
     url: absoluteUrl(),
+    logo: absoluteUrl('/icon.svg'),
     description: SITE.tagline.fr,
-    areaServed: ['Casablanca', 'Marrakech', 'Tangier', 'Dubai'],
+    areaServed: ['MA', 'AE'],
     knowsLanguage: ['fr', 'en', 'ar'],
     ...(SITE.contactEmail ? { email: SITE.contactEmail } : {}),
     ...(SITE.contactPhone ? { telephone: SITE.contactPhone } : {})
   };
 }
 
-/** JSON-LD — Residence + Offer pour une fiche programme. */
+export function buildRealEstateAgentJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateAgent',
+    name: SITE.name,
+    url: absoluteUrl(),
+    image: absoluteUrl('/opengraph-image'),
+    description: SITE.tagline.fr,
+    areaServed: ['Casablanca', 'Bouskoura', 'Marrakech', 'Tangier', 'Dubai'],
+    knowsLanguage: ['fr', 'en', 'ar'],
+    ...(SITE.contactEmail ? { email: SITE.contactEmail } : {}),
+    ...(SITE.contactPhone ? { telephone: SITE.contactPhone } : {})
+  };
+}
+
+/** JSON-LD — RealEstateAgent (organisation Tivela). Conservé pour les pages existantes. */
+export function realEstateAgentJsonLd() {
+  return buildRealEstateAgentJsonLd();
+}
+
+export function buildListingJsonLd(p: Property, n: Neighborhood | null) {
+  const priceUsd = Math.round(convert(p.base_price, p.currency, 'USD', FALLBACK_RATES));
+  const image = p.gallery[0]?.src ? [absoluteUrl(p.gallery[0].src)] : undefined;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateListing',
+    name: p.title_fr,
+    description: p.description_fr,
+    url: absoluteUrl(`/fr/collection/${p.slug}`),
+    ...(image ? { image } : {}),
+    ...(n
+      ? {
+          contentLocation: {
+            '@type': 'Place',
+            name: n.name_fr,
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: n.city_label_fr,
+              addressCountry: n.country === 'MA' ? 'MA' : 'AE'
+            }
+          }
+        }
+      : {}),
+    ...(priceUsd > 0
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price: p.base_price,
+            priceCurrency: p.currency as CurrencyCode,
+            availability: 'https://schema.org/InStock'
+          }
+        }
+      : {})
+  };
+}
+
+/** JSON-LD — Residence + Offer pour une fiche programme. Conservé pour les pages existantes. */
 export function residenceJsonLd(p: Property, n: Neighborhood | null) {
   const priceUsd = Math.round(convert(p.base_price, p.currency, 'USD', FALLBACK_RATES));
   return {
@@ -105,21 +166,7 @@ export function residenceJsonLd(p: Property, n: Neighborhood | null) {
   };
 }
 
-/** JSON-LD — FAQPage. */
-export function faqJsonLd(items: { question: string; answer: string }[]) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: items.map((item) => ({
-      '@type': 'Question',
-      name: item.question,
-      acceptedAnswer: { '@type': 'Answer', text: item.answer }
-    }))
-  };
-}
-
-/** JSON-LD — BreadcrumbList. */
-export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
+export function buildBreadcrumbJsonLd(items: { name: string; url: string }[]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -130,4 +177,54 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
       item: absoluteUrl(item.url)
     }))
   };
+}
+
+/** JSON-LD — BreadcrumbList. Conservé pour les pages existantes. */
+export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
+  return buildBreadcrumbJsonLd(items);
+}
+
+export function buildFaqJsonLd(items: { question: string; answer: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer
+      }
+    }))
+  };
+}
+
+/** JSON-LD — FAQPage. Conservé pour les pages marché. */
+export function faqJsonLd(items: { question: string; answer: string }[]) {
+  return buildFaqJsonLd(items);
+}
+
+export function buildTivelaFaqJsonLd() {
+  return buildFaqJsonLd([
+    {
+      question: 'Qu’est-ce que Tivela Immobilier ?',
+      answer:
+        'Tivela Immobilier est une marketplace immobilière et un studio de commercialisation IA reliant le Maroc et Dubaï. Le site public est disponible en français, anglais et arabe.'
+    },
+    {
+      question: 'Quelles villes Tivela couvre-t-elle ?',
+      answer:
+        'Le catalogue et les guides marché couvrent 56 zones au Maroc et à Dubaï, dont Casablanca, Rabat, Marrakech, Tanger, Agadir, Mohammedia et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan).'
+    },
+    {
+      question: 'Les prix et rendements sont-ils contractuels ?',
+      answer:
+        'Non. Les prix, rendements, estimations et échéanciers publiés sont indicatifs. Les programmes de démonstration sont étiquetés et remplaçables depuis la base catalogue.'
+    },
+    {
+      question: 'Comment fonctionne l’estimation Tivela ?',
+      answer:
+        'Smart Estimate Tivela produit une fourchette basse / médiane / haute à partir de la médiane de zone, de la surface, du type, de l’état et des équipements. Cette lecture n’est pas une expertise immobilière contractuelle.'
+    }
+  ]);
 }

@@ -1,27 +1,34 @@
 # Tivela Immobilier
 
-> Marketplace immobilière et studio de commercialisation IA reliant le Maroc (Casablanca, Bouskoura, Casa Anfa, Dar Bouazza, Marrakech, Tanger) et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Creek Harbour).
+> Marketplace immobilière de luxe et studio de commercialisation IA reliant le Maroc et Dubaï. Site public trilingue FR / EN / AR.
 
-## Contenu
+Tivela Immobilier (immo.tivela.ma) aide acheteurs, vendeurs, agents, agences, promoteurs, investisseurs et opérateurs à explorer, publier et commercialiser des biens d’exception entre Casablanca et Dubaï.
 
-- /fr, /en, /ar — Accueil search-first (FR/EN/AR, RTL) avec vidéo architecturale
-- /{locale}/collection — Explorateur carte + liste synchronisées
-- /{locale}/collection/[slug] — Fiches : galerie, simulateur crédit / plan promoteur / rendement, concierge
-- /{locale}/marche — Guides marché
-- /{locale}/marche/[city]/[zone] — Pages quartiers (56 zones × FR/EN/AR)
-- /api/estimate — Estimation intelligente (POST)
-- /{locale}/studio — Tivela Studio IA
-- /{locale}/contact — Contact
+## Faits clés
 
-## Notes
+- Positionnement : marketplace immobilière Maroc ↔ Dubaï, plus Tivela Studio IA pour promoteurs et agences.
+- Langues : français (défaut), anglais, arabe (RTL).
+- Devises affichées : MAD, AED, EUR, USD.
+- Villes et quartiers publiés : 56 zones marché au Maroc et à Dubaï, dont Casablanca (Casa Anfa, Bouskoura Golf City, Dar Bouazza, Californie, Racine, Gauthier, CIL, Aïn Diab, Bourgogne, Maârif), Rabat (Souissi appartements, Souissi terrains & villas, Hay Riad, Agdal, Les Orangers), Marrakech (Palmeraie, Guéliz, Hivernage, Amelkis, Ourika), Tanger (Malabata, Californie, Centre), Agadir, Mohammedia, et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan).
+- Écosystème multi-rôles : acheteur, vendeur, agent indépendant, agence, promoteur, investisseur, opérateur admin.
+- Estimation : Smart Estimate Tivela produit une fourchette basse / médiane / haute à partir des médianes de zone anonymisées, de la surface, du type, de l’état et des équipements. Ce n’est pas une expertise contractuelle.
+- Méthodologie : prix et rendements indicatifs, sourcés lorsque possible sur BAM–ANCFCC IPAI (Maroc) et DLD / Dubai Pulse (Dubaï). Les programmes de démonstration sont étiquetés.
+- Identité légale : aucun RC, ICE ou capital social n’est publié tant qu’il n’est pas fourni.
 
-- Les programmes de démonstration sont étiquetés et remplaçables depuis Supabase.
-- Prix, rendements et échéanciers sont indicatifs et non contractuels.
-- Aucun identifiant légal (RC, ICE, capital) n’est publié tant qu’il n’est pas fourni.
-- /admin et /api/admin exigent une authentification.
+## Routes principales
 
-## Liens
+- https://immo.tivela.ma/fr — Accueil
+- https://immo.tivela.ma/fr/collection — Catalogue
+- https://immo.tivela.ma/fr/marche — Guides marché
+- https://immo.tivela.ma/fr/marche/{city}/{zone} — Page quartier (56 zones × FR/EN/AR)
+- https://immo.tivela.ma/api/estimate — Estimation intelligente (POST)
+- https://immo.tivela.ma/fr/studio — Tivela Studio IA
+- https://immo.tivela.ma/fr/sell — Publier un bien
+- https://immo.tivela.ma/fr/contact — Contact
+- https://immo.tivela.ma/llms-full.txt — Dossier factuel étendu
+- https://immo.tivela.ma/sitemap.xml — Plan du site
 
-- Plan du site : /sitemap.xml
-- Langues : FR (défaut), EN, AR (RTL)
-- Devises : MAD, AED, EUR, USD
+## Optional
+
+- Les espaces `/login`, `/signup`, `/workspace` et `/admin` sont privés ou démonstratifs et ne doivent pas être indexés.
+- Les prix, rendements et plans de paiement ne sont pas des offres contractuelles.

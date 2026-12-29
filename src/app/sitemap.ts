@@ -2,58 +2,45 @@ import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
 import { getProperties } from '@/lib/data';
 import { MARKET_ZONES, zonePath } from '@/data/zones';
-import { absoluteUrl, localePath } from '@/lib/seo';
+import { absoluteUrl, languageAlternates, localePath } from '@/lib/seo';
+
+const INDEXABLE_STATIC_PAGES = ['', '/collection', '/marche', '/studio', '/contact', '/sell'] as const;
+
+/** Chemins marché indexables : 56 zones Maroc + Dubaï. */
+export function marketSitemapPaths(): string[] {
+  return MARKET_ZONES.map((zone) => zonePath(zone));
+}
+
+function sitemapEntry(
+  path: string,
+  now: Date,
+  priority: number,
+  changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']
+): MetadataRoute.Sitemap {
+  return routing.locales.map((locale) => ({
+    url: absoluteUrl(localePath(locale, path)),
+    lastModified: now,
+    changeFrequency,
+    priority,
+    alternates: { languages: languageAlternates(path) }
+  }));
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const properties = await getProperties();
   const now = new Date();
-
-  const staticPages = ['', '/collection', '/marche', '/studio', '/contact', '/sell', '/workspace', '/login', '/signup'];
-
   const entries: MetadataRoute.Sitemap = [];
 
-  for (const locale of routing.locales) {
-    for (const page of staticPages) {
-      entries.push({
-        url: absoluteUrl(localePath(locale, page)),
-        lastModified: now,
-        changeFrequency: page === '' ? 'daily' : 'weekly',
-        priority: page === '' ? 1 : 0.8,
-        alternates: {
-          languages: Object.fromEntries(
-            routing.locales.map((l) => [l, absoluteUrl(localePath(l, page))])
-          )
-        }
-      });
-    }
+  for (const page of INDEXABLE_STATIC_PAGES) {
+    entries.push(...sitemapEntry(page, now, page === '' ? 1 : 0.8, page === '' ? 'daily' : 'weekly'));
+  }
 
-    for (const p of properties) {
-      entries.push({
-        url: absoluteUrl(localePath(locale, `/collection/${p.slug}`)),
-        lastModified: now,
-        changeFrequency: 'weekly',
-        priority: 0.7,
-        alternates: {
-          languages: Object.fromEntries(
-            routing.locales.map((l) => [l, absoluteUrl(localePath(l, `/collection/${p.slug}`))])
-          )
-        }
-      });
-    }
+  for (const property of properties) {
+    entries.push(...sitemapEntry(`/collection/${property.slug}`, now, 0.7, 'weekly'));
+  }
 
-    for (const n of MARKET_ZONES) {
-      entries.push({
-        url: absoluteUrl(localePath(locale, zonePath(n))),
-        lastModified: now,
-        changeFrequency: 'monthly',
-        priority: 0.6,
-        alternates: {
-          languages: Object.fromEntries(
-            routing.locales.map((l) => [l, absoluteUrl(localePath(l, zonePath(n)))])
-          )
-        }
-      });
-    }
+  for (const path of marketSitemapPaths()) {
+    entries.push(...sitemapEntry(path, now, 0.6, 'monthly'));
   }
 
   return entries;

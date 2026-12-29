@@ -8,6 +8,7 @@ import { CurrencyProvider } from '@/components/providers/CurrencyProvider';
 import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { buildMetadata } from '@/lib/seo';
+import { MetaPixel } from '@/components/analytics/MetaPixel';
 import '@/styles/globals.css';
 
 const jakarta = localFont({
@@ -68,6 +69,7 @@ export default async function SiteLayout({
           <CurrencyProvider>
             <FavoritesProvider>
               <SiteChrome>{children}</SiteChrome>
+              <MetaPixel />
             </FavoritesProvider>
           </CurrencyProvider>
         </NextIntlClientProvider>
