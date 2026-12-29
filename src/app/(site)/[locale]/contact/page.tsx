@@ -25,9 +25,10 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   return (
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
-      <header className="bg-surface border-b border-line">
-        <div className="max-w-site mx-auto px-4 md:px-6 py-12">
-          <h1 className="font-display text-3xl md:text-4xl font-bold">{t('title')}</h1>
+      <header className="px-4 pt-4 md:px-8">
+        <div className="mx-auto max-w-[1180px] rounded-[32px] bg-[linear-gradient(160deg,#dbeafe_0%,#f3e8ff_55%,#ffedd5_100%)] px-6 py-12 md:px-10">
+          <span className="pill-peach">Contact</span>
+          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">{t('title')}</h1>
           <p className="mt-3 text-muted">{t('subtitle')}</p>
         </div>
       </header>

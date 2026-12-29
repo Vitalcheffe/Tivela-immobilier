@@ -3,5 +3,30 @@
   "_license": "Unsplash License — usage démonstration. Remplacer par les photos des biens réels avant production.",
   "sources": [
     "https://unsplash.com"
-  ]
+  ],
+  "hero": "https://unsplash.com/photos/7fde63acd811",
+  "added": [
+    "hero-villa.jpg",
+    "villa-lumen.jpg",
+    "villa-horizon.jpg",
+    "dubai-aerial.jpg",
+    "dubai-marina.jpg",
+    "interior-luxe.jpg",
+    "interior-kitchen-luxe.jpg",
+    "interior-lounge.jpg",
+    "penthouse-suite.jpg",
+    "villa-night.jpg",
+    "riad-pool.jpg",
+    "interior-living-real.jpg",
+    "villa-terrace-white.jpg",
+    "villa-pool-modern.jpg",
+    "aerial-community.jpg",
+    "dream-villa-cutout.png"
+  ],
+  "sources_detail": {
+    "interior-living-real.jpg": "https://unsplash.com/photos/photo-1600607687939-ce8a6c25118c",
+    "villa-terrace-white.jpg": "https://unsplash.com/photos/photo-1512917774080-9991f1c4c750",
+    "villa-pool-modern.jpg": "https://unsplash.com/photos/photo-1600596542815-ffad4c1539a9",
+    "dream-villa-cutout.png": "Sky cutout derived from villa-pool-modern.jpg for editorial layering. Real photograph, not generated."
+  }
 }

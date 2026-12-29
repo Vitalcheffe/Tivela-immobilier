@@ -23,6 +23,25 @@ const jakarta = localFont({
   display: 'swap'
 });
 
+const instrument = localFont({
+  src: [
+    { path: '../../../fonts/InstrumentSerif-Regular.ttf', weight: '400', style: 'normal' },
+    { path: '../../../fonts/InstrumentSerif-Italic.ttf', weight: '400', style: 'italic' }
+  ],
+  variable: '--font-instrument',
+  display: 'swap'
+});
+
+const amiri = localFont({
+  src: [
+    { path: '../../../fonts/Amiri-400.ttf', weight: '400', style: 'normal' },
+    { path: '../../../fonts/Amiri-Italic.ttf', weight: '400', style: 'italic' },
+    { path: '../../../fonts/Amiri-700.ttf', weight: '700', style: 'normal' }
+  ],
+  variable: '--font-amiri',
+  display: 'swap'
+});
+
 const kufi = localFont({
   src: [
     { path: '../../../fonts/NotoKufiArabic-300.ttf', weight: '300', style: 'normal' },
@@ -63,7 +82,7 @@ export default async function SiteLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} dir={dir} className={`${jakarta.variable} ${kufi.variable}`}>
+    <html lang={locale} dir={dir} className={`${jakarta.variable} ${instrument.variable} ${amiri.variable} ${kufi.variable}`}>
       <body className="bg-canvas text-ink antialiased">
         <NextIntlClientProvider messages={messages}>
           <CurrencyProvider>

@@ -6,22 +6,46 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { CURRENCIES } from '@/lib/constants';
 import type { CurrencyCode } from '@/lib/types';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import { TivelaWordmark } from '@/components/brand/TivelaLogo';
+import { TivelaMark } from '@/components/brand/TivelaLogo';
 import { Menu, X } from 'lucide-react';
 
-const CATS = [
-  { href: '/collection?category=villa', fr: 'Villas', en: 'Villas', ar: 'فلل' },
-  { href: '/collection?category=penthouse', fr: 'Appartements', en: 'Apartments', ar: 'شقق' },
-  { href: '/collection?intent=off_plan', fr: 'Off-Plan', en: 'Off-plan', ar: 'على الخارطة' },
-  { href: '/collection?category=terrain', fr: 'Terrains', en: 'Land', ar: 'أراضٍ' },
-  { href: '/collection?q=commercial', fr: 'Commercial', en: 'Commercial', ar: 'تجاري' }
-] as const;
-
 const COPY = {
-  fr: { sell: 'Vendre un bien', agencies: 'Pour Agences', login: 'Connexion', signup: "S'inscrire" },
-  en: { sell: 'Sell a property', agencies: 'For agencies', login: 'Sign in', signup: 'Sign up' },
-  ar: { sell: 'بيع عقار', agencies: 'للوكالات', login: 'دخول', signup: 'تسجيل' }
+  fr: {
+    home: 'Accueil',
+    collection: 'Collection',
+    sell: 'Vendre',
+    agencies: 'Agences',
+    workspace: 'Workspace',
+    login: 'Connexion'
+  },
+  en: {
+    home: 'Home',
+    collection: 'Collection',
+    sell: 'Sell',
+    agencies: 'Agencies',
+    workspace: 'Workspace',
+    login: 'Sign in'
+  },
+  ar: {
+    home: 'الرئيسية',
+    collection: 'المجموعة',
+    sell: 'بيع',
+    agencies: 'الوكالات',
+    workspace: 'المساحة',
+    login: 'دخول'
+  }
 };
+
+const NAV = [
+  { href: '/', key: 'home' as const },
+  { href: '/collection', key: 'collection' as const },
+  { href: '/sell', key: 'sell' as const }
+];
+
+const NAV_RIGHT = [
+  { href: '/agences', key: 'agencies' as const },
+  { href: '/workspace', key: 'workspace' as const }
+];
 
 export function Header() {
   const pathname = usePathname();
@@ -30,6 +54,7 @@ export function Header() {
   const { code, setCode } = useCurrency();
   const [open, setOpen] = useState(false);
   const t = COPY[locale];
+  const home = pathname === '/';
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -39,48 +64,98 @@ export function Header() {
     router.replace(pathname + search, { locale: next });
   }
 
+  function isActive(href: string, key: string) {
+    if (href === '/') return pathname === '/';
+    if (key === 'agencies') return pathname.startsWith('/agences');
+    if (key === 'workspace') return pathname.startsWith('/workspace');
+    return pathname.startsWith(href);
+  }
+
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white">
-      <div className="mx-auto grid h-[72px] max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 md:px-8">
-        <nav className="hidden items-center gap-5 lg:flex" aria-label="Categories">
-          {CATS.map((item) => (
-            <Link key={item.href} href={item.href} className="text-[13px] text-ink/80 hover:text-ink">
-              {item[locale]}
-            </Link>
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-4">
+      <div className="pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-3">
+        <div className="hidden items-center gap-1 rounded-full glass px-2 py-1.5 md:flex">
+          {(['fr', 'en', 'ar'] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => switchLocale(l)}
+              className={`rounded-full px-2 py-1 text-[11px] font-semibold uppercase ${l === locale ? 'bg-ink text-white' : 'text-ink/70'}`}
+            >
+              {l}
+            </button>
           ))}
-        </nav>
-        <button type="button" className="lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menu">
-          {open ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        </div>
 
-        <Link href="/" aria-label="TIVELA" className="justify-self-center text-ink">
-          <TivelaWordmark />
-        </Link>
-
-        <div className="flex items-center justify-end gap-3">
-          <Link href="/sell" className="hidden text-[13px] text-ink/80 hover:text-ink xl:inline">{t.sell}</Link>
-          <Link href="/workspace" className="hidden text-[13px] text-ink/80 hover:text-ink xl:inline">{t.agencies}</Link>
-          <div className="hidden items-center gap-1 md:flex">
-            {(['fr', 'en', 'ar'] as const).map((l) => (
-              <button key={l} type="button" onClick={() => switchLocale(l)} className={`px-1.5 text-[11px] font-semibold uppercase ${l === locale ? 'text-ink' : 'text-muted'}`}>
-                {l}
-              </button>
+        <nav
+          className={`glass mx-auto flex items-center gap-1 rounded-full px-2 py-1.5 md:gap-2 md:px-3 ${home ? '' : ''}`}
+          aria-label="Principal"
+        >
+          <button type="button" className="grid h-9 w-9 place-items-center rounded-full lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menu">
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </button>
+          <div className="hidden items-center lg:flex">
+            {NAV.map((item) => (
+              <Link
+                key={item.key}
+                href={item.href}
+                className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${isActive(item.href, item.key) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
+              >
+                {t[item.key]}
+              </Link>
             ))}
           </div>
-          <select value={code} onChange={(e) => setCode(e.target.value as CurrencyCode)} className="input !w-auto !py-1.5 text-xs font-semibold" aria-label="Currency">
-            {CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
+          <Link href="/" aria-label="Tivela" className="mx-1 grid h-9 w-9 place-items-center">
+            <TivelaMark className="h-8 w-8" />
+          </Link>
+          <div className="hidden items-center lg:flex">
+            {NAV_RIGHT.map((item) => (
+              <Link
+                key={item.key}
+                href={item.href}
+                className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${isActive(item.href, item.key) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
+              >
+                {t[item.key]}
+              </Link>
+            ))}
+          </div>
+        </nav>
+
+        <div className="hidden items-center gap-2 md:flex">
+          <select
+            value={code}
+            onChange={(e) => setCode(e.target.value as CurrencyCode)}
+            className="input !w-auto !rounded-full !py-1.5 !ps-3 text-xs font-semibold glass !bg-white/60"
+            aria-label="Currency"
+          >
+            {CURRENCIES.map((c) => (
+              <option key={c.code} value={c.code}>{c.label}</option>
+            ))}
           </select>
-          <Link href="/login" className="hidden text-[13px] font-medium sm:inline">{t.login}</Link>
-          <Link href="/signup" className="btn-primary !px-4 !py-2 text-[13px]">{t.signup}</Link>
+          <Link href="/login" className="rounded-full bg-ink px-3.5 py-2 text-[12px] font-semibold text-white">
+            {t.login}
+          </Link>
         </div>
       </div>
+
       {open ? (
-        <div className="border-t border-line px-4 py-4 lg:hidden">
-          <div className="flex flex-col gap-3">
-            {CATS.map((item) => <Link key={item.href} href={item.href} className="text-sm">{item[locale]}</Link>)}
-            <Link href="/sell" className="text-sm">{t.sell}</Link>
-            <Link href="/workspace" className="text-sm">{t.agencies}</Link>
-            <Link href="/login" className="text-sm">{t.login}</Link>
+        <div className="pointer-events-auto mx-auto mt-2 max-w-[1180px] rounded-[28px] glass p-4 lg:hidden">
+          <div className="flex flex-col gap-2">
+            {[...NAV, ...NAV_RIGHT, { href: '/login', key: 'login' as const }].map((item) => (
+              <Link key={item.key} href={item.href} className="rounded-2xl px-3 py-2 text-sm font-medium">
+                {t[item.key]}
+              </Link>
+            ))}
+            <div className="mt-2 flex items-center gap-2">
+              {(['fr', 'en', 'ar'] as const).map((l) => (
+                <button key={l} type="button" onClick={() => switchLocale(l)} className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${l === locale ? 'bg-ink text-white' : 'bg-white'}`}>
+                  {l}
+                </button>
+              ))}
+              <select value={code} onChange={(e) => setCode(e.target.value as CurrencyCode)} className="input !w-auto !py-1.5 text-xs">
+                {CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
+              </select>
+            </div>
           </div>
         </div>
       ) : null}

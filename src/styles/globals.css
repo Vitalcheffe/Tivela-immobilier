@@ -4,12 +4,15 @@
 
 :root {
   --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --ink: #111111;
-  --brand: #111111;
+  --font-serif: var(--font-instrument), 'Instrument Serif', Georgia, serif;
+  --ink: #121216;
+  --brand: #121216;
+  --cobalt: #3b5bff;
 }
 
 html[lang='ar'] {
   --font-sans: var(--font-kufi), 'Noto Kufi Arabic', sans-serif;
+  --font-serif: var(--font-amiri), 'Amiri', serif;
 }
 
 html {
@@ -26,8 +29,15 @@ body {
 
 .font-display {
   font-family: var(--font-sans);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   text-wrap: balance;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 
 h1,
@@ -37,47 +47,50 @@ h3 {
 }
 
 .eyebrow {
-  @apply text-[11px] md:text-xs uppercase tracking-[0.16em] font-semibold text-brand;
+  @apply text-[11px] md:text-xs uppercase tracking-[0.16em] font-semibold text-cobalt;
 }
 
 ::selection {
-  background: rgba(11, 95, 255, 0.16);
-  color: #0f172a;
+  background: rgba(59, 91, 255, 0.18);
+  color: #121216;
 }
 
 :focus-visible {
-  outline: 2px solid #0b5fff;
+  outline: 2px solid #3b5bff;
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .btn {
-  @apply inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-lg transition-colors duration-200 select-none;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-full transition-all duration-300 select-none;
 }
 .btn-primary {
-  @apply btn bg-ink text-white hover:bg-black;
+  @apply btn bg-ink text-white hover:bg-black shadow-[0_10px_30px_-12px_rgba(18,18,22,0.55)];
 }
 .btn-secondary {
   @apply btn bg-white text-ink border border-line hover:border-ink;
 }
 .btn-ghost {
-  @apply btn text-ink hover:bg-surface;
+  @apply btn text-ink hover:bg-white/70;
+}
+.btn-cobalt {
+  @apply btn bg-cobalt text-white hover:bg-cobalt-deep;
 }
 
 .input {
-  @apply w-full bg-white border border-line px-3.5 py-2.5 text-sm text-ink placeholder:text-muted rounded-lg transition-colors;
+  @apply w-full bg-white border border-line px-4 py-3 text-sm text-ink placeholder:text-muted rounded-2xl transition-colors;
 }
 .input:focus {
-  @apply border-ink outline-none ring-2 ring-ink/10;
+  @apply border-cobalt outline-none ring-2 ring-cobalt/15;
 }
 select.input {
   @apply appearance-none cursor-pointer pe-8 bg-no-repeat;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-position: right 0.7rem center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6B76' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.85rem center;
   background-size: 12px;
 }
 html[dir='rtl'] select.input {
-  background-position: left 0.7rem center;
+  background-position: left 0.85rem center;
 }
 
 .field-label {
@@ -85,7 +98,25 @@ html[dir='rtl'] select.input {
 }
 
 .card {
-  @apply bg-white border border-line rounded-card;
+  @apply bg-white border border-white/70 rounded-card shadow-card;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 20px 60px -28px rgba(18, 18, 22, 0.28);
+}
+
+.pill-mint {
+  @apply inline-flex items-center rounded-full bg-mint px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-800;
+}
+.pill-lilac {
+  @apply inline-flex items-center rounded-full bg-lilac px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-violet-800;
+}
+.pill-peach {
+  @apply inline-flex items-center rounded-full bg-peach px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-orange-800;
 }
 
 .leaflet-container {
@@ -96,20 +127,20 @@ html[dir='rtl'] select.input {
 }
 .leaflet-control-zoom a {
   background: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #e2e8f0 !important;
+  color: #121216 !important;
+  border-color: #e8e8ee !important;
 }
 .leaflet-control-attribution {
   background: rgba(255, 255, 255, 0.88) !important;
-  color: #64748b !important;
+  color: #6b6b76 !important;
   font-size: 10px !important;
 }
 .leaflet-popup-content-wrapper {
   background: #ffffff !important;
-  color: #0f172a !important;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px !important;
-  box-shadow: 0 12px 40px -16px rgba(15, 23, 42, 0.22);
+  color: #121216 !important;
+  border: 1px solid #e8e8ee;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 40px -16px rgba(18, 18, 22, 0.22);
 }
 .leaflet-popup-tip {
   background: #ffffff !important;
@@ -124,18 +155,17 @@ html[dir='rtl'] select.input {
   height: 28px;
   padding: 0 8px;
   border-radius: 999px;
-  background: #0f172a;
+  background: #121216;
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 6px 16px rgba(18, 18, 22, 0.28);
   border: 2px solid #ffffff;
-  white-space: nowrap;
 }
 .tivela-pin.is-active,
 .tivela-pin:hover {
-  background: #0b5fff;
+  background: #3b5bff;
 }
 
 .no-scrollbar {

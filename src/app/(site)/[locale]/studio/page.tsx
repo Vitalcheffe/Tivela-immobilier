@@ -33,11 +33,11 @@ export default async function StudioPage({ params }: { params: Promise<{ locale:
   return (
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
-      <header className="bg-surface border-b border-line">
-        <div className="max-w-site mx-auto px-4 md:px-6 py-14 grid gap-8 lg:grid-cols-2 items-center">
+      <header className="px-4 pt-4 md:px-8">
+        <div className="mx-auto grid max-w-[1180px] items-center gap-8 rounded-[32px] bg-[linear-gradient(160deg,#dbeafe_0%,#f3e8ff_55%,#fce7f3_100%)] px-6 py-14 md:px-10 lg:grid-cols-2">
           <div>
-            <p className="eyebrow mb-3">{t('title')}</p>
-            <h1 className="font-display text-4xl md:text-5xl font-bold">{t('hero')}</h1>
+            <span className="pill-lilac">{t('title')}</span>
+            <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">{t('hero')}</h1>
             <p className="mt-4 text-muted leading-relaxed">{t('subtitle')}</p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3">
               <Link href="/contact" className="btn-primary">{t('pitch')}</Link>
