@@ -4,7 +4,8 @@ export const META_STANDARD_EVENTS = [
   'Search',
   'Lead',
   'Schedule',
-  'CompleteRegistration'
+  'CompleteRegistration',
+  'InitiateCheckout'
 ] as const;
 
 export type MetaStandardEvent = (typeof META_STANDARD_EVENTS)[number];

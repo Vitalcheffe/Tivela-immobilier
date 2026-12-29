@@ -10,7 +10,7 @@ const BodySchema = z.object({
   email: z.string().email().max(160).optional().nullable(),
   interest: z.string().max(600).optional().nullable(),
   interest_property: z.string().max(120).optional().nullable(),
-  source: z.enum(['web', 'whatsapp', 'preview', 'rdv', 'concierge', 'brochure'])
+  source: z.enum(['web', 'whatsapp', 'preview', 'rdv', 'concierge', 'brochure', 'billing_upgrade'])
 });
 
 /** Enregistrement d'un lead depuis les formulaires publics (RDV, brochure, contact). */

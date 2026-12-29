@@ -4,7 +4,18 @@ import { getProperties } from '@/lib/data';
 import { MARKET_ZONES, zonePath } from '@/data/zones';
 import { absoluteUrl, languageAlternates, localePath } from '@/lib/seo';
 
-const INDEXABLE_STATIC_PAGES = ['', '/collection', '/marche', '/studio', '/contact', '/sell'] as const;
+const INDEXABLE_STATIC_PAGES = [
+  '',
+  '/collection',
+  '/carte',
+  '/agences',
+  '/vendre-express',
+  '/tarifs',
+  '/marche',
+  '/studio',
+  '/contact',
+  '/sell'
+] as const;
 
 /** Chemins marché indexables : 56 zones Maroc + Dubaï. */
 export function marketSitemapPaths(): string[] {

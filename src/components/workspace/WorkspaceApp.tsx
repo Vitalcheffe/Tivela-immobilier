@@ -22,6 +22,7 @@ import { DealsKanban } from './DealsKanban';
 import { DeveloperProjectsView } from './DeveloperProjectsView';
 import { SellerMandatesView } from './SellerMandatesView';
 import { WorkspaceAnalytics } from './WorkspaceAnalytics';
+import { UpgradeModal, type UpgradeIntent } from '@/components/pricing/UpgradeModal';
 import { tWorkspace } from './copy';
 
 type WorkspaceTab = 'pipeline' | 'mandates' | 'team' | 'developer';
@@ -62,6 +63,8 @@ export function WorkspaceApp({ locale }: { locale: string }) {
   const [deals, setDeals] = useState<WorkspaceDeal[]>(DEMO_DEALS);
   const [open, setOpen] = useState<WorkspaceDeal | null>(null);
   const [mandateAccepted, setMandateAccepted] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const upgradeIntent: UpgradeIntent = { plan: 'agence_pro', interval: 'monthly', currency: 'MAD' };
 
   useEffect(() => {
     const html = document.documentElement;
@@ -148,6 +151,16 @@ export function WorkspaceApp({ locale }: { locale: string }) {
             <span className="rounded-full border border-[#E7E5E4] bg-[#FAFAFA] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500">
               {copy.demo} · {loc(ROLE_LABELS[preview], locale)}
             </span>
+            <button
+              type="button"
+              onClick={() => setUpgradeOpen(true)}
+              className="rounded-lg bg-[#0A0A0A] px-3 py-1.5 text-xs font-semibold text-white"
+            >
+              {copy.upgrade}
+            </button>
+            <Link href="/tarifs" className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-medium hover:border-[#0A0A0A]">
+              {copy.pricing}
+            </Link>
             <Link href="/" className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-medium hover:border-[#0A0A0A]">
               {copy.back}
             </Link>
@@ -225,7 +238,15 @@ export function WorkspaceApp({ locale }: { locale: string }) {
         {tab === 'developer' ? <DeveloperProjectsView locale={locale} market={market} /> : null}
       </div>
 
-      <DealDetailDrawer deal={open} locale={locale} onClose={() => setOpen(null)} onMove={move} onPatch={patch} />
+      <DealDetailDrawer
+        deal={open}
+        locale={locale}
+        onClose={() => setOpen(null)}
+        onMove={move}
+        onPatch={patch}
+        onUpgrade={() => setUpgradeOpen(true)}
+      />
+      <UpgradeModal open={upgradeOpen} intent={upgradeOpen ? upgradeIntent : null} onClose={() => setUpgradeOpen(false)} />
     </div>
   );
 }

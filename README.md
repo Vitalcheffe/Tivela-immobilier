@@ -33,11 +33,12 @@ Voir `.env.example`.
 | `SUPABASE_SERVICE_ROLE_KEY` | Leads, conversations, previews (serveur uniquement) |
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `XAI_API_KEY` | Concierge LLM (sinon moteur local) |
 | `NEXT_PUBLIC_WHATSAPP_PHONE` | Bouton WhatsApp |
+| `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PAYMENT_LINK_*` | Paiement en ligne (sinon onboarding WhatsApp VIP) |
 | `RESEND_API_KEY` / `NOTIFY_EMAIL` | Alertes leads |
 
 ## Supabase
 
-1. Exécuter `supabase/migrations/0001_schema.sql` puis `0002_rls_admin.sql`.
+1. Exécuter `supabase/migrations/0001_schema.sql` puis `0002_rls_admin.sql`, `0003_multirole.sql`, `0004_rbac_agency_seats.sql` et `0005_billing_upgrade_source.sql`.
 2. Renseigner les clés.
 3. `npm run seed`.
 

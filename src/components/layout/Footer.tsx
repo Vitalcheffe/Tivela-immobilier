@@ -5,6 +5,7 @@ import { TivelaLogo } from '@/components/brand/TivelaLogo';
 
 export function Footer() {
   const t = useTranslations('footer');
+  const nav = useTranslations('nav');
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const copy = {
     fr: {
@@ -21,9 +22,7 @@ export function Footer() {
       agents: 'Agents indépendants',
       agencies: 'Agences',
       market: 'Guides marché',
-      contact: 'Contact',
-      legal: 'Mentions',
-      privacy: 'Confidentialité'
+      contact: 'Contact'
     },
     en: {
       tagline: 'From property search to portfolio growth.',
@@ -39,9 +38,7 @@ export function Footer() {
       agents: 'Independent agents',
       agencies: 'Agencies',
       market: 'Market guides',
-      contact: 'Contact',
-      legal: 'Legal',
-      privacy: 'Privacy'
+      contact: 'Contact'
     },
     ar: {
       tagline: 'من البحث العقاري إلى نمو المحفظة.',
@@ -57,9 +54,7 @@ export function Footer() {
       agents: 'وكلاء مستقلون',
       agencies: 'الوكالات',
       market: 'أدلة السوق',
-      contact: 'تواصل',
-      legal: 'قانوني',
-      privacy: 'الخصوصية'
+      contact: 'تواصل'
     }
   }[locale];
 
@@ -84,8 +79,10 @@ export function Footer() {
           <div>
             <p className="text-sm font-semibold">{copy.products}</p>
             <ul className="mt-4 space-y-2 text-sm text-muted">
-              <li><Link href="/collection" className="hover:text-ink">{copy.collection}</Link></li>
-              <li><Link href="/sell" className="hover:text-ink">{copy.sell}</Link></li>
+              <li><Link href="/collection" className="hover:text-ink">{nav('explore')}</Link></li>
+              <li><Link href="/carte" className="hover:text-ink">{nav('mapPrices')}</Link></li>
+              <li><Link href="/vendre-express" className="hover:text-ink">{nav('sellExpress')}</Link></li>
+              <li><Link href="/tarifs" className="hover:text-ink">{nav('pricing')}</Link></li>
               <li><Link href="/workspace" className="hover:text-ink">{copy.workspace}</Link></li>
               <li><Link href="/studio" className="hover:text-ink">{copy.studio}</Link></li>
             </ul>
@@ -96,14 +93,14 @@ export function Footer() {
               <li><Link href="/collection" className="hover:text-ink">{copy.buyers}</Link></li>
               <li><Link href="/sell" className="hover:text-ink">{copy.sellers}</Link></li>
               <li><Link href="/workspace?role=agent" className="hover:text-ink">{copy.agents}</Link></li>
-              <li><Link href="/agences" className="hover:text-ink">{copy.agencies}</Link></li>
+              <li><Link href="/agences" className="hover:text-ink">{nav('agencies')}</Link></li>
             </ul>
           </div>
           <div>
             <p className="text-sm font-semibold">{copy.company}</p>
             <ul className="mt-4 space-y-2 text-sm text-muted">
               <li><Link href="/marche" className="hover:text-ink">{copy.market}</Link></li>
-              <li><Link href="/carte" className="hover:text-ink">{locale === 'ar' ? 'خريطة الأسعار' : locale === 'en' ? 'Price map' : 'Carte des prix'}</Link></li>
+              <li><Link href="/carte" className="hover:text-ink">{nav('mapPrices')}</Link></li>
               <li><Link href="/contact" className="hover:text-ink">{copy.contact}</Link></li>
               {SITE.contactEmail ? (
                 <li><a href={`mailto:${SITE.contactEmail}`} className="hover:text-ink">{SITE.contactEmail}</a></li>

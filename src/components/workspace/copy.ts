@@ -87,7 +87,10 @@ const COPY = {
     surface: 'Surface',
     bedrooms: 'Chambres',
     restore: 'Réintégrer',
-    mandateLive: 'Mandat accepté — contacts du dossier débloqués'
+    mandateLive: 'Mandat accepté — contacts du dossier débloqués',
+    upgrade: 'Upgrade',
+    pricing: 'Tarifs',
+    upgradeLead: 'Passez à Agence Pro pour débloquer plus de contacts et de sièges.'
   },
   en: {
     workspace: 'Workspace',
@@ -170,7 +173,10 @@ const COPY = {
     surface: 'Area',
     bedrooms: 'Bedrooms',
     restore: 'Reinstate',
-    mandateLive: 'Mandate accepted — deal contacts unlocked'
+    mandateLive: 'Mandate accepted — deal contacts unlocked',
+    upgrade: 'Upgrade',
+    pricing: 'Pricing',
+    upgradeLead: 'Move to Agency Pro to unlock more contacts and seats.'
   },
   ar: {
     workspace: 'مساحة العمل',
@@ -253,7 +259,10 @@ const COPY = {
     surface: 'المساحة',
     bedrooms: 'الغرف',
     restore: 'إعادة',
-    mandateLive: 'الوكالة مقبولة — تم فتح جهات اتصال الملف'
+    mandateLive: 'الوكالة مقبولة — تم فتح جهات اتصال الملف',
+    upgrade: 'ترقية',
+    pricing: 'الأسعار',
+    upgradeLead: 'انتقل إلى وكالة برو لفتح المزيد من جهات الاتصال والمقاعد.'
   }
 } as const;
 
