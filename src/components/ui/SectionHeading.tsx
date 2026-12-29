@@ -15,16 +15,16 @@ export function SectionHeading({
 }) {
   return (
     <Reveal className={`max-w-3xl ${center ? 'mx-auto text-center' : ''}`}>
-      <p className={`eyebrow mb-5 ${light ? 'text-brass-deep' : 'text-brass'}`}>{eyebrow}</p>
+      <p className={`eyebrow mb-5 ${light ? 'text-cobalt' : 'text-cobalt'}`}>{eyebrow}</p>
       <h2
-        className={`font-display text-4xl md:text-5xl leading-[1.08] font-medium ${
-          light ? 'text-ink' : 'text-alabaster'
+        className={`font-display text-4xl md:text-5xl leading-[1.08] font-semibold ${
+          light ? 'text-ink' : 'text-ink'
         }`}
       >
         {title}
       </h2>
       {subtitle ? (
-        <p className={`mt-5 text-[15px] leading-relaxed max-w-2xl ${light ? 'text-slate' : 'text-slate'} ${center ? 'mx-auto' : ''}`}>
+        <p className={`mt-5 text-[15px] leading-relaxed max-w-2xl text-muted ${center ? 'mx-auto' : ''}`}>
           {subtitle}
         </p>
       ) : null}

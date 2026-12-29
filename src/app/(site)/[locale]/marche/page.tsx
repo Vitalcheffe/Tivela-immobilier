@@ -34,10 +34,11 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
   return (
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
-      <header className="bg-surface border-b border-line">
-        <div className="max-w-site mx-auto px-4 md:px-6 py-12">
-          <h1 className="font-display text-3xl md:text-4xl font-bold">{t('title')}</h1>
-          <p className="mt-3 text-muted max-w-2xl">{t('subtitle')}</p>
+      <header className="px-4 pt-4 md:px-8">
+        <div className="mx-auto max-w-[1180px] rounded-[32px] bg-[linear-gradient(160deg,#dbeafe_0%,#f3e8ff_55%,#fce7f3_100%)] px-6 py-12 md:px-10">
+          <span className="pill-lilac">{loc === 'en' ? 'Market' : loc === 'ar' ? 'السوق' : 'Marché'}</span>
+          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">{t('title')}</h1>
+          <p className="mt-3 max-w-2xl text-muted">{t('subtitle')}</p>
         </div>
       </header>
 
@@ -45,7 +46,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
         <h2 className="font-display text-2xl font-bold mb-6">{t('indicators')}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {snapshots.map((s) => (
-            <div key={s.id} className="card p-5">
+            <div key={s.id} className="rounded-[24px] bg-white p-5 shadow-card">
               <p className="text-sm text-muted min-h-[2.6em]">{label(s)}</p>
               <p className="mt-3 text-xl font-bold tabular-nums">
                 {s.value >= 10000 ? s.value.toLocaleString() : s.value}
@@ -57,7 +58,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
         </div>
       </section>
 
-      <section className="bg-surface py-12">
+      <section className="py-12">
         <div className="max-w-site mx-auto px-4 md:px-6">
           <h2 className="font-display text-2xl font-bold mb-8">{t('neighborhoods')}</h2>
           <div className="space-y-12">
@@ -66,7 +67,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
                 <h3 className="font-bold text-xl mb-4">{g.title}</h3>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {g.zones.map((n) => (
-                    <Link key={n.slug} href={zonePath(n)} className="card p-5 hover:shadow-lift transition-shadow">
+                    <Link key={n.slug} href={zonePath(n)} className="rounded-[24px] bg-white p-5 shadow-card transition-shadow hover:shadow-lift">
                       <p className="text-xs text-muted">{n.cityLabel[loc]}</p>
                       <p className="font-bold text-lg mt-1">{zoneName(n, loc)}</p>
                       <div className="mt-3 flex justify-between text-sm">

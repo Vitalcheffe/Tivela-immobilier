@@ -37,6 +37,7 @@ export function CollectionView({ properties }: { properties: Property[]; neighbo
   const [minLot, setMinLot] = useState(0);
   const [minYear, setMinYear] = useState(0);
   const [mapOpen, setMapOpen] = useState(false);
+  const [mapMarket, setMapMarket] = useState<'all' | 'ma' | 'ae'>('all');
 
   const prices = properties.map((p) => convertTo(p.base_price, p.currency));
   const ceiling = Math.max(...prices, 1);
@@ -77,10 +78,19 @@ export function CollectionView({ properties }: { properties: Property[]; neighbo
     setTypes((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
+  const mapProperties = filtered.filter((p) => mapMarket === 'all' || (mapMarket === 'ae' ? p.city === 'dubai' : p.city !== 'dubai'));
+
   return (
-    <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-8 md:px-8 lg:grid-cols-[260px_1fr]">
-      <aside className="space-y-7">
-        <div className="grid grid-cols-3 rounded-full bg-surface p-1 text-sm">
+    <div className="mx-auto max-w-[1180px] px-4 py-8 md:px-8">
+      <div className="mb-8">
+        <span className="pill-mint">{locale === 'en' ? 'Collection' : locale === 'ar' ? 'المجموعة' : 'Collection'}</span>
+        <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">
+          {locale === 'ar' ? <>عقارات <em className="font-editorial">مختارة</em></> : locale === 'en' ? <>Curated <em className="font-editorial">homes</em></> : <>Biens <em className="font-editorial">sélectionnés</em></>}
+        </h1>
+      </div>
+    <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+      <aside className="space-y-7 rounded-[28px] bg-white p-5 shadow-card">
+        <div className="grid grid-cols-3 rounded-full bg-canvas p-1 text-sm">
           {([
             ['sale', locale === 'en' ? 'Buy' : locale === 'ar' ? 'شراء' : 'Acheter'],
             ['off_plan', 'Off-plan'],
@@ -105,10 +115,10 @@ export function CollectionView({ properties }: { properties: Property[]; neighbo
         </div>
 
         <div>
-          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Price range' : 'Prix'}</p>
+          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Price range' : locale === 'ar' ? 'السعر' : 'Prix'}</p>
           <div className="flex h-16 items-end gap-1">
             {buckets.map((n, i) => (
-              <span key={i} className="flex-1 rounded-sm bg-ink/80" style={{ height: `${Math.max(8, (n / peak) * 100)}%` }} />
+              <span key={i} className="flex-1 rounded-sm bg-cobalt/80" style={{ height: `${Math.max(8, (n / peak) * 100)}%` }} />
             ))}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -118,7 +128,7 @@ export function CollectionView({ properties }: { properties: Property[]; neighbo
         </div>
 
         <div>
-          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Floor area' : 'Surface'}</p>
+          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Floor area' : locale === 'ar' ? 'المساحة' : 'Surface'}</p>
           <div className="grid grid-cols-2 gap-2">
             <input className="input" type="number" placeholder="Min m²" value={minArea || ''} onChange={(e) => setMinArea(Number(e.target.value))} />
             <input className="input" type="number" placeholder="Max m²" value={maxArea || ''} onChange={(e) => setMaxArea(Number(e.target.value))} />
@@ -126,49 +136,63 @@ export function CollectionView({ properties }: { properties: Property[]; neighbo
         </div>
 
         <div>
-          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Lot size' : 'Terrain'}</p>
+          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Lot size' : locale === 'ar' ? 'الأرض' : 'Terrain'}</p>
           <input className="input" type="number" placeholder="Min m²" value={minLot || ''} onChange={(e) => setMinLot(Number(e.target.value))} />
         </div>
 
         <div>
-          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Year built' : 'Année'}</p>
+          <p className="mb-3 text-sm font-semibold">{locale === 'en' ? 'Year built' : locale === 'ar' ? 'سنة البناء' : 'Année'}</p>
           <input className="input" type="number" placeholder="Min" value={minYear || ''} onChange={(e) => setMinYear(Number(e.target.value))} />
         </div>
       </aside>
 
       <section>
-        <div className="relative mb-6 h-36 overflow-hidden rounded-2xl border border-line bg-surface">
-          <div className="absolute inset-0 opacity-70">
-            <CollectionMap properties={filtered.slice(0, 8)} />
-          </div>
-          <button type="button" onClick={() => setMapOpen(true)} className="absolute start-4 top-4 rounded-md bg-ink px-3 py-2 text-xs font-semibold text-white">
+        <div className="relative mb-6 h-52 overflow-hidden rounded-[28px] bg-white shadow-card">
+          {mapOpen ? null : (
+            <div className="absolute inset-0">
+              <CollectionMap properties={filtered} compact />
+            </div>
+          )}
+          <button type="button" onClick={() => setMapOpen(true)} className="absolute start-4 top-4 z-10 rounded-full bg-ink px-3 py-2 text-xs font-semibold text-white">
             {locale === 'en' ? 'Show on Map' : locale === 'ar' ? 'عرض الخريطة' : 'Voir la carte'}
           </button>
         </div>
         <div className="mb-5 flex items-center justify-between text-sm text-muted">
-          <p>{filtered.length} biens</p>
-          <p>{locale === 'en' ? 'Sort by: Newest' : 'Tri : plus récents'}</p>
+          <p>{filtered.length} {locale === 'en' ? 'homes' : locale === 'ar' ? 'عقار' : 'biens'}</p>
+          <p>{locale === 'en' ? 'Sort by: Newest' : locale === 'ar' ? 'الترتيب: الأحدث' : 'Tri : plus récents'}</p>
         </div>
         {filtered.length === 0 ? (
-          <p className="rounded-2xl border border-line p-8 text-sm text-muted">Aucun bien pour ces filtres.</p>
+          <p className="rounded-[28px] bg-white p-8 text-sm text-muted shadow-card">{locale === 'en' ? 'No homes match these filters.' : locale === 'ar' ? 'لا عقارات تطابق هذه الفلاتر.' : 'Aucun bien pour ces filtres.'}</p>
         ) : (
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((p) => <PropertyCard key={p.id} property={p} />)}
           </div>
         )}
       </section>
 
       {mapOpen ? (
-        <div className="fixed inset-0 z-[80] bg-white">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="text-sm font-semibold">{filtered.length} biens</p>
-            <button type="button" className="btn-secondary !py-2" onClick={() => setMapOpen(false)}>Fermer la carte</button>
+        <div className="fixed inset-0 z-[90] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+            <p className="text-sm font-semibold">{mapProperties.length} {locale === 'en' ? 'homes' : locale === 'ar' ? 'عقار' : 'biens'}</p>
+            <div className="flex gap-2">
+              {([
+                ['all', locale === 'en' ? 'All markets' : locale === 'ar' ? 'كل الأسواق' : 'Tous les marchés'],
+                ['ma', locale === 'ar' ? 'المغرب' : 'Maroc'],
+                ['ae', locale === 'ar' ? 'دبي' : 'Dubaï']
+              ] as const).map(([id, label]) => (
+                <button key={id} type="button" onClick={() => setMapMarket(id)} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${mapMarket === id ? 'bg-ink text-white' : 'bg-canvas'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="btn-secondary !py-2" onClick={() => setMapOpen(false)}>{locale === 'en' ? 'Close map' : locale === 'ar' ? 'إغلاق الخريطة' : 'Fermer la carte'}</button>
           </div>
           <div className="h-[calc(100vh-57px)]">
-            <CollectionMap properties={filtered} />
+            <CollectionMap properties={mapProperties} cluster={mapMarket === 'ae' ? 'none' : 'city'} />
           </div>
         </div>
       ) : null}
+    </div>
     </div>
   );
 }
