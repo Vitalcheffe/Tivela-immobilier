@@ -9,19 +9,19 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
 
 const HOOD_COVERS: Record<string, string> = {
-  'anfa-prestige': '/media/library/facade-01.jpg',
-  'bouskoura-golf': '/media/library/golf-01.jpg',
-  'dar-bouazza-ocean': '/media/library/pool-02.jpg',
-  californie: '/media/library/villa-03.jpg',
-  palmeraie: '/media/library/riad-01.jpg',
-  hivernage: '/media/library/morocco-01.jpg',
-  malabata: '/media/library/pool-06.jpg',
-  'palm-jumeirah': '/media/library/dubai-04.jpg',
-  'downtown-dubai': '/media/library/dubai-03.jpg',
-  'dubai-hills': '/media/library/villa-05.jpg',
-  'dubai-marina': '/media/library/dubai-02.jpg',
-  'creek-harbour': '/media/library/dubai-01.jpg',
-  'business-bay': '/media/library/penthouse-06.jpg'
+  'anfa-prestige': '/media/editorial/villa-white-deck.jpg',
+  'bouskoura-golf': '/media/editorial/villa-timber-garden.jpg',
+  'dar-bouazza-ocean': '/media/editorial/villa-pool-terrace.jpg',
+  californie: '/media/editorial/villa-glass-dusk.jpg',
+  palmeraie: '/media/editorial/morocco-riad.jpg',
+  hivernage: '/media/editorial/morocco-palmeraie.jpg',
+  malabata: '/media/editorial/villa-pool-deck.jpg',
+  'palm-jumeirah': '/media/editorial/dubai-palm.jpg',
+  'downtown-dubai': '/media/editorial/dubai-burj.jpg',
+  'dubai-hills': '/media/editorial/villa-forest.jpg',
+  'dubai-marina': '/media/editorial/dubai-skyline.jpg',
+  'creek-harbour': '/media/editorial/dubai-burj-arab.jpg',
+  'business-bay': '/media/editorial/dubai-burj.jpg'
 };
 
 export function generateStaticParams() {
@@ -87,7 +87,7 @@ export default async function NeighborhoodPage({
 
       <header className="relative h-[42vh] min-h-[280px] flex items-end overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={HOOD_COVERS[neighborhood] ?? '/media/library/villa-01.jpg'} alt={name} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={HOOD_COVERS[neighborhood] ?? '/media/editorial/villa-pool-white.jpg'} alt={name} className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/75 to-ink/20" />
         <div className="relative max-w-site mx-auto px-4 md:px-6 pb-8 w-full text-white">
           <p className="text-sm font-semibold text-white/80">{cityName}</p>

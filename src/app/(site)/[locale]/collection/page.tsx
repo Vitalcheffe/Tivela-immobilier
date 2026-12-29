@@ -45,12 +45,6 @@ export default async function CollectionPage({ params }: { params: Promise<{ loc
         ]}
       />
       <SampleBanner show={isSampleCatalog()} label={tCommon('sampleBanner')} />
-      <header className="bg-white border-b border-line">
-        <div className="max-w-[1600px] mx-auto px-4 py-5">
-          <h1 className="font-display text-2xl md:text-3xl font-bold">{t('title')}</h1>
-          <p className="mt-1 text-sm text-muted">{t('subtitle')}</p>
-        </div>
-      </header>
       <Suspense fallback={<div className="px-4 py-16 text-sm text-muted">…</div>}>
         <CollectionView properties={properties} neighborhoods={hoods} />
       </Suspense>

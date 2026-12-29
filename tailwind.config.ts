@@ -6,21 +6,21 @@ const config: Config = {
     extend: {
       colors: {
         canvas: '#FFFFFF',
-        surface: '#F8FAFC',
-        stone: '#F5F5F4',
-        ink: '#0F172A',
-        muted: '#64748B',
-        line: '#E2E8F0',
+        surface: '#F7F7F7',
+        stone: '#F7F7F7',
+        ink: '#111111',
+        muted: '#6B6B6B',
+        line: '#E8E8E8',
         brand: {
-          DEFAULT: '#0B5FFF',
-          deep: '#0847C7',
-          soft: '#E8F0FF'
+          DEFAULT: '#111111',
+          deep: '#000000',
+          soft: '#F7F7F7'
         },
         yield: {
-          DEFAULT: '#047857',
-          soft: '#ECFDF5'
+          DEFAULT: '#1F7A4D',
+          soft: '#EAF6EF'
         },
-        gold: '#B45309'
+        gold: '#8A6A2F'
       },
       fontFamily: {
         sans: ['var(--font-sans)'],
@@ -30,12 +30,12 @@ const config: Config = {
         site: '80rem'
       },
       boxShadow: {
-        card: '0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.12)',
-        lift: '0 12px 40px -16px rgba(15, 23, 42, 0.22)',
-        search: '0 18px 50px -20px rgba(15, 23, 42, 0.35)'
+        card: '0 1px 0 rgba(17, 17, 17, 0.04)',
+        lift: '0 24px 60px -28px rgba(17, 17, 17, 0.28)',
+        search: '0 18px 50px -24px rgba(17, 17, 17, 0.28)'
       },
       borderRadius: {
-        card: '12px'
+        card: '16px'
       }
     }
   },

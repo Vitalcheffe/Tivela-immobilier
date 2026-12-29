@@ -1,4 +1,7 @@
 {
-  "_note": "Banque photos auto-hébergée, visuels d'architecture et de marchés (Maroc / Dubaï) issus d'Unsplash et Pexels, licence libre pour démonstration. Remplacer par les rendus IA 4K Tivela avant production.",
-  "_license": "Unsplash License / Pexels License — usage démonstration."
+  "_note": "Photographies architecturales réelles, auto-hébergées pour la démonstration. Aucune image ni vidéo générée par IA.",
+  "_license": "Unsplash License — usage démonstration. Remplacer par les photos des biens réels avant production.",
+  "sources": [
+    "https://unsplash.com"
+  ]
 }

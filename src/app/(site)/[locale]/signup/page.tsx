@@ -1,0 +1,22 @@
+import { Link } from '@/i18n/navigation';
+
+export default function SignupPage() {
+  return (
+    <div className="mx-auto max-w-xl px-4 py-20">
+      <h1 className="text-3xl font-semibold">Créer un compte</h1>
+      <p className="mt-3 text-sm text-muted">Choisissez un rôle pour explorer la démonstration. Aucun compte réel n’est créé.</p>
+      <div className="mt-8 grid gap-3">
+        {[
+          ['seller', 'Vendeur'],
+          ['buyer', 'Acheteur'],
+          ['agent', 'Agent indépendant'],
+          ['agency', 'Agence']
+        ].map(([role, label]) => (
+          <Link key={role} href={`/workspace?role=${role}`} className="rounded-2xl border border-line px-4 py-4 text-sm font-medium hover:border-ink">
+            {label}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}

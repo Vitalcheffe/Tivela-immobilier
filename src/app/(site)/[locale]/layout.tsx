@@ -6,9 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import { routing } from '@/i18n/routing';
 import { CurrencyProvider } from '@/components/providers/CurrencyProvider';
 import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
-import { ConciergeWidget } from '@/components/concierge/ConciergeWidget';
+import { SiteChrome } from '@/components/layout/SiteChrome';
 import { buildMetadata } from '@/lib/seo';
 import '@/styles/globals.css';
 
@@ -69,10 +67,7 @@ export default async function SiteLayout({
         <NextIntlClientProvider messages={messages}>
           <CurrencyProvider>
             <FavoritesProvider>
-              <Header />
-              <main className="min-h-screen">{children}</main>
-              <Footer />
-              <ConciergeWidget />
+              <SiteChrome>{children}</SiteChrome>
             </FavoritesProvider>
           </CurrencyProvider>
         </NextIntlClientProvider>

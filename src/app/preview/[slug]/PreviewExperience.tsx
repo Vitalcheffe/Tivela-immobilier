@@ -108,7 +108,7 @@ export function PreviewExperience({ demo, property, token }: { demo: TrojanDemo;
   const locale = useLocale();
   const title = locale === 'ar' ? property.title_ar : locale === 'en' ? property.title_en : property.title_fr;
   const headline = locale === 'ar' ? demo.headline_ar : locale === 'en' ? demo.headline_en : demo.headline_fr;
-  const cover = property.gallery.find((g) => g.src)?.src ?? '/media/library/villa-01.jpg';
+  const cover = property.gallery.find((g) => g.src)?.src ?? '/media/editorial/villa-pool-white.jpg';
 
   return (
     <div className="min-h-screen bg-canvas text-ink">

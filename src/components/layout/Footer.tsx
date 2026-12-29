@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { SITE } from '@/lib/constants';
+import { TivelaWordmark } from '@/components/brand/TivelaLogo';
 
 export function Footer() {
   const t = useTranslations('footer');
@@ -11,10 +12,7 @@ export function Footer() {
       <div className="max-w-site mx-auto px-4 md:px-6 py-14">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-brand text-white grid place-items-center font-bold text-sm">T</span>
-              <span className="font-display text-lg font-bold">Tivela Immobilier</span>
-            </div>
+            <TivelaWordmark />
             <p className="mt-4 text-sm text-muted max-w-sm leading-relaxed">{t('tagline')}</p>
             <p className="mt-4 text-xs text-muted leading-relaxed max-w-md">{t('disclaimer')}</p>
           </div>
