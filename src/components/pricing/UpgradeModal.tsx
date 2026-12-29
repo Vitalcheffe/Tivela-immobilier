@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale } from 'next-intl';
 import { X } from 'lucide-react';
@@ -49,6 +49,7 @@ export function UpgradeModal({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CheckoutIntentResponse | null>(null);
   const [mounted, setMounted] = useState(false);
+  const checkoutEventId = useRef<string | null>(null);
 
   useEffect(() => setMounted(true), []);
 
@@ -57,6 +58,7 @@ export function UpgradeModal({
       setBusy(false);
       setError(null);
       setResult(null);
+      checkoutEventId.current = null;
     }
   }, [open]);
 
@@ -95,7 +97,10 @@ export function UpgradeModal({
     setBusy(true);
     setError(null);
 
-    const checkoutEventId = createEventId('InitiateCheckout', intent.plan);
+    if (!checkoutEventId.current) {
+      checkoutEventId.current = createEventId('InitiateCheckout', intent.plan);
+    }
+    const eventId = checkoutEventId.current;
     trackMetaEvent(
       'InitiateCheckout',
       {
@@ -104,14 +109,14 @@ export function UpgradeModal({
         value: amountMad,
         currency: 'MAD'
       },
-      { eventId: checkoutEventId }
+      { eventId }
     );
 
     try {
       const response = await fetch('/api/billing/checkout-intent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, eventId: checkoutEventId, ...getMetaBrowserIds() })
+        body: JSON.stringify({ ...payload, eventId, ...getMetaBrowserIds() })
       });
       const data = (await response.json()) as CheckoutIntentResponse;
       if (!response.ok || !data.ok) {

@@ -53,6 +53,20 @@ function clientIp(req: Request): string | undefined {
   return req.headers.get('x-real-ip') ?? undefined;
 }
 
+const IDEMPOTENCY_TTL_MS = 15 * 60 * 1000;
+const recentIntents = new Map<string, { expiresAt: number; payload: Record<string, unknown> }>();
+
+function pruneIntents(now: number) {
+  for (const [key, value] of recentIntents) {
+    if (value.expiresAt <= now) recentIntents.delete(key);
+  }
+}
+
+function intentKey(data: { eventId?: string; email: string; plan: string; interval: string }): string {
+  if (data.eventId) return `event:${data.eventId}`;
+  return `intent:${data.email.toLowerCase()}|${data.plan}|${data.interval}`;
+}
+
 function whatsappOnboardingUrl(input: {
   plan: PlanId;
   interval: BillingInterval;
@@ -81,6 +95,14 @@ export async function POST(req: Request) {
   }
 
   const data = parsed.data;
+  const now = Date.now();
+  pruneIntents(now);
+  const key = intentKey(data);
+  const cached = recentIntents.get(key);
+  if (cached && cached.expiresAt > now) {
+    return NextResponse.json({ ...cached.payload, replayed: true });
+  }
+
   const plan = getPlan(data.plan);
   const amountMad = billedMad(plan, data.interval);
   const confirmationId = `TVL-${Date.now().toString(36).toUpperCase()}`;
@@ -149,7 +171,7 @@ export async function POST(req: Request) {
       user
     });
 
-    return NextResponse.json({
+    const payload = {
       ok: true,
       confirmationId,
       saved: saved.saved,
@@ -167,7 +189,9 @@ export async function POST(req: Request) {
         company: data.company,
         confirmationId
       })
-    });
+    };
+    recentIntents.set(key, { expiresAt: now + IDEMPOTENCY_TTL_MS, payload });
+    return NextResponse.json(payload);
   } catch (error) {
     console.error('[billing/checkout-intent]', error);
     return NextResponse.json({ error: 'server_error' }, { status: 500 });
