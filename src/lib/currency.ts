@@ -14,8 +14,8 @@ export function convert(amount: number, from: CurrencyCode, to: CurrencyCode, ra
 }
 
 function intlLocale(locale: string): string {
-  if (locale === 'ar') return 'ar-MA-u-nu-latn';
-  return locale === 'en' ? 'en-GB' : 'fr-MA';
+  if (locale === 'ar') return 'ar-u-nu-latn';
+  return locale === 'en' ? 'en-GB' : 'fr-FR';
 }
 
 export function formatPrice(

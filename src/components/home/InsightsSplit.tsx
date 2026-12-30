@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BarChart3, Sparkles, Users } from 'lucide-react';
+import { useCurrency } from '@/components/providers/CurrencyProvider';
+import { medianInCurrency } from '@/lib/market/compare-currency';
+import { formatNumber } from '@/lib/currency';
 
 const STEPS = {
   fr: [
@@ -26,6 +29,7 @@ const ICONS = [BarChart3, Sparkles, Users];
 
 export function InsightsSplit({ zones = [] }: { zones?: { slug: string; name: string; currency: string; medianPricePerSqm: number; grossYieldPct: number }[] }) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
+  const { code, rates } = useCurrency();
   const [active, setActive] = useState(1);
   const [left, setLeft] = useState(zones[0]?.slug ?? '');
   const [right, setRight] = useState(zones[1]?.slug ?? zones[0]?.slug ?? '');
@@ -98,8 +102,9 @@ export function InsightsSplit({ zones = [] }: { zones?: { slug: string; name: st
                 {[zoneA, zoneB].map((zone) => (
                   <div key={zone.slug} className="rounded-[20px] bg-[#FAF9F6] p-4">
                     <p className="text-sm font-semibold">{zone.name}</p>
-                    <p className="mt-2 text-lg font-semibold tabular-nums">{Math.round(zone.medianPricePerSqm).toLocaleString()} {zone.currency}/m²</p>
-                    {zone.grossYieldPct > 0 ? <p className="mt-1 text-sm text-[#5C5852]">{zone.grossYieldPct.toFixed(1)}%</p> : null}
+                    <p className="mt-2 text-lg font-semibold tabular-nums">{formatNumber(Math.round(medianInCurrency({ medianPricePerSqm: zone.medianPricePerSqm, currency: zone.currency === 'AED' ? 'AED' : 'MAD' }, code, rates)), locale)} {code}/m²</p>
+                    <p className="mt-1 text-xs text-[#5C5852]">{formatNumber(Math.round(zone.medianPricePerSqm), locale)} {zone.currency}/m²</p>
+                    {zone.grossYieldPct > 0 ? <p className="mt-1 text-sm text-[#5C5852]">{formatNumber(zone.grossYieldPct, locale, 1)} %</p> : null}
                   </div>
                 ))}
               </div>
