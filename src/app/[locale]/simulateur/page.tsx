@@ -6,6 +6,7 @@ import { parseTab, type SimulatorLocale } from '@/components/simulator/calc';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { absoluteUrl, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import { routing, type Locale } from '@/i18n/routing';
+import { getMarketZones, toZoneMedian } from '@/lib/data';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -40,6 +41,7 @@ export default async function SimulateurPage({
 }) {
   const { locale } = await params;
   const query = await searchParams;
+  const zones = (await getMarketZones()).map(toZoneMedian);
   const loc = asSimulatorLocale(locale);
   setRequestLocale(loc);
   const copy = SIMULATOR_COPY[loc];
@@ -79,7 +81,7 @@ export default async function SimulateurPage({
           }
         ]}
       />
-      <RealEstateSimulator locale={loc} initialTab={parseTab(query.tab)} />
+      <RealEstateSimulator locale={loc} initialTab={parseTab(query.tab)} zones={zones} />
     </>
   );
 }

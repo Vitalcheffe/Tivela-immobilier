@@ -15,7 +15,8 @@
     "seed": "tsx scripts/seed.ts",
     "media:ingest": "tsx scripts/ingest-media.ts",
     "seed:zones": "tsx scripts/seed-zones.ts",
-    "check:data": "node scripts/check-hardcoded-data.mjs"
+    "check:data": "node scripts/check-hardcoded-data.mjs",
+    "test": "node --experimental-strip-types --test src/lib/search/parse-query.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.47.10",

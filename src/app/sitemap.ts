@@ -17,7 +17,9 @@ const INDEXABLE_STATIC_PAGES = [
   '/marche',
   '/studio',
   '/contact',
-  '/sell'
+  '/sell',
+  '/match',
+  '/marche/comparer'
 ] as const;
 
 /** Pages de prospection persona : 5 routes × FR/EN/AR. */

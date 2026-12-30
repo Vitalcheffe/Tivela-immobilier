@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { Search } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { Neighborhood } from '@/lib/types';
+import { parseSearchQuery, searchToParams } from '@/lib/search/parse-query';
 
 export type HeroZone = {
   slug: string;
@@ -72,7 +73,15 @@ const COPY = {
   }
 };
 
-export function Hero({ neighborhoods, zones = [] }: { neighborhoods: Neighborhood[]; zones?: HeroZone[] }) {
+export function Hero({
+  neighborhoods,
+  zones = [],
+  listingCount = 0
+}: {
+  neighborhoods: Neighborhood[];
+  zones?: HeroZone[];
+  listingCount?: number;
+}) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const router = useRouter();
   const t = COPY[locale];
@@ -102,6 +111,14 @@ export function Hero({ neighborhoods, zones = [] }: { neighborhoods: Neighborhoo
     const params = new URLSearchParams();
     if (city) params.set('city', city);
     if (hood) params.set('hood', hood);
+    if (query && !city) {
+      const parsed = parseSearchQuery(
+        query,
+        zones.map((zone) => ({ slug: zone.slug, city: zone.city, country: zone.currency === 'AED' ? 'AE' : 'MA', names: [zone.name, zone.slug] }))
+      );
+      router.push(`/collection?${searchToParams(parsed).toString()}`);
+      return;
+    }
     if (query && !city) params.set('q', query);
     router.push(`/collection?${params.toString()}`);
   }
@@ -123,7 +140,15 @@ export function Hero({ neighborhoods, zones = [] }: { neighborhoods: Neighborhoo
           <em className="font-editorial text-white">{t.accent}</em>
           {t.after ? ` ${t.after}` : null}
         </h1>
-        <p className="mx-auto mt-4 max-w-xl rounded-full bg-[#0b1c33]/35 px-4 py-2 text-sm font-medium leading-6 text-white shadow-[0_8px_24px_rgba(8,24,48,0.18)] backdrop-blur-md md:text-base">{t.subtitle}</p>
+        <p className="mx-auto mt-4 max-w-xl rounded-full bg-[#0b1c33]/35 px-4 py-2 text-sm font-medium leading-6 text-white shadow-[0_8px_24px_rgba(8,24,48,0.18)] backdrop-blur-md md:text-base">
+          {listingCount > 0
+            ? t.subtitle
+            : locale === 'en'
+              ? 'Market zones in Morocco and the United Arab Emirates.'
+              : locale === 'ar'
+                ? 'مناطق السوق في المغرب والإمارات العربية المتحدة.'
+                : 'Zones de marché au Maroc et aux Émirats Arabes Unis.'}
+        </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link href="/collection" className="btn-primary !px-6">{t.explore}</Link>
           <Link href="/sell" className="rounded-full bg-white/90 px-5 py-3 text-sm font-semibold text-ink shadow-search backdrop-blur">{t.sell}</Link>
@@ -167,6 +192,11 @@ export function Hero({ neighborhoods, zones = [] }: { neighborhoods: Neighborhoo
             </ul>
           ) : null}
         </form>
+        <div className="mt-5 flex flex-wrap justify-center gap-2 text-sm">
+          <Link href="/match" className="rounded-full bg-white/85 px-3 py-1.5 font-semibold text-ink">Match</Link>
+          <Link href="/simulateur?tab=cout" className="rounded-full bg-white/85 px-3 py-1.5 font-semibold text-ink">{locale === 'en' ? 'True cost' : locale === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
+          <Link href="/marche/comparer" className="rounded-full bg-white/85 px-3 py-1.5 font-semibold text-ink">{locale === 'en' ? 'Compare zones' : locale === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}</Link>
+        </div>
       </div>
 
       {zones.length > 0 ? (
@@ -174,10 +204,19 @@ export function Hero({ neighborhoods, zones = [] }: { neighborhoods: Neighborhoo
           <aside className="glass absolute start-4 top-[38%] hidden w-[248px] rounded-[28px] p-4 text-start lg:block xl:start-10">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t.desk}</p>
             <p className="mt-2 text-sm font-semibold">{zones.length} {locale === 'en' ? 'zones' : locale === 'ar' ? 'منطقة' : 'zones'}</p>
+            <p className="mt-1 text-[11px] text-muted">{locale === 'en' ? 'Median price / m², indicative' : locale === 'ar' ? 'وسيط السعر / م²، استرشادي' : 'Médiane / m², indicative'}</p>
             <div className="mt-3 flex h-12 items-end gap-1">
-              {zones.slice(0, 8).map((zone) => {
+              {[...zones].sort((a, b) => b.medianPricePerSqm - a.medianPricePerSqm).slice(0, 8).map((zone) => {
                 const max = Math.max(...zones.map((item) => item.medianPricePerSqm), 1);
-                return <span key={zone.slug} className="flex-1 rounded-t bg-[#1d6fd8]" style={{ height: `${Math.max(12, (zone.medianPricePerSqm / max) * 100)}%` }} />;
+                return (
+                  <Link
+                    key={zone.slug}
+                    href={`/marche/${zone.city}/${zone.slug}`}
+                    title={`${zone.name} · ${Math.round(zone.medianPricePerSqm).toLocaleString()} ${zone.currency}/m²`}
+                    className="flex-1 rounded-t bg-[#1d6fd8]"
+                    style={{ height: `${Math.max(12, (zone.medianPricePerSqm / max) * 100)}%` }}
+                  />
+                );
               })}
             </div>
           </aside>
@@ -187,10 +226,10 @@ export function Hero({ neighborhoods, zones = [] }: { neighborhoods: Neighborhoo
               <ul className="mt-3 space-y-2">
                 {[...zones].filter((zone) => zone.grossYieldPct > 0).sort((a, b) => b.grossYieldPct - a.grossYieldPct).slice(0, 3).map((zone) => (
                   <li key={zone.slug}>
-                    <div className="flex items-center justify-between text-xs">
+                    <Link href={`/marche/${zone.city}/${zone.slug}`} className="flex items-center justify-between text-xs">
                       <span className="truncate font-semibold">{zone.name}</span>
                       <span>{zone.grossYieldPct.toFixed(1)}%</span>
-                    </div>
+                    </Link>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/70">
                       <div className="h-full rounded-full bg-[#0f9d6e]" style={{ width: `${Math.min(100, zone.grossYieldPct * 10)}%` }} />
                     </div>

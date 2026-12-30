@@ -32,7 +32,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
-      <Hero neighborhoods={neighborhoods} zones={zones} />
+      <Hero neighborhoods={neighborhoods} zones={zones} listingCount={all.length} />
       <PersonaStrip />
       <InsightsSplit zones={zones} />
       <FeaturedCarousel properties={carousel} />

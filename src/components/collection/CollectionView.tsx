@@ -27,6 +27,7 @@ import {
   type ViewMode
 } from './catalog';
 import { COLLECTION_COPY, type CollectionLocale } from './copy';
+import { parseSearchQuery } from '@/lib/search/parse-query';
 
 const CollectionHubMaps = dynamic(() => import('./CollectionMap').then((mod) => mod.CollectionHubMaps), {
   ssr: false,
@@ -148,7 +149,17 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
             </div>
             {zones.length > 0 ? (
               <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {zones.slice(0, 6).map((zone) => (
+                {zones
+                  .filter((zone) => {
+                    const parsed = parseSearchQuery(filters.q, zones.map((item) => ({ slug: item.slug, city: item.city, country: item.country, names: [item.name.fr, item.name.en, item.name.ar, item.slug] })));
+                    if (parsed.zoneSlug && zone.slug !== parsed.zoneSlug) return false;
+                    if (parsed.city && zone.city !== parsed.city) return false;
+                    if (parsed.minYield && zone.grossYieldPct < parsed.minYield) return false;
+                    if (parsed.budget && zone.medianPricePerSqm * 80 > parsed.budget) return false;
+                    return true;
+                  })
+                  .slice(0, 6)
+                  .map((zone) => (
                   <Link key={`${zone.city}-${zone.slug}`} href={`/marche/${zone.city}/${zone.slug}`} className="rounded-[20px] border border-[#E7E3DC] p-4">
                     <p className="text-xs text-[#5C5852]">{zone.cityLabel[locale]}</p>
                     <p className="mt-1 font-semibold">{zone.name[locale]}</p>
@@ -171,7 +182,27 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
                 sort: intent === 'yield' ? 'yield' : filters.intent === 'yield' ? 'gap' : filters.sort
               })
             }
-            onQuery={(q) => patch({ q, city: '', hood: '' })}
+            onQuery={(q) => {
+              const parsed = parseSearchQuery(
+                q,
+                zones.map((zone) => ({
+                  slug: zone.slug,
+                  city: zone.city,
+                  country: zone.country,
+                  names: [zone.name.fr, zone.name.en, zone.name.ar, zone.slug]
+                }))
+              );
+              patch({
+                q,
+                city: parsed.city ?? '',
+                hood: parsed.zoneSlug ?? '',
+                hub: parsed.hub === 'AE' ? 'ae' : parsed.hub === 'MA' ? 'ma' : filters.hub,
+                types: parsed.type ? [parsed.type] : filters.types,
+                beds: parsed.bedrooms ?? filters.beds,
+                maxPrice: parsed.budget ?? filters.maxPrice,
+                minYield: parsed.minYield ?? filters.minYield
+              });
+            }}
             onPick={pick}
           />
           <button type="button" className="mt-4 text-sm font-semibold md:hidden" onClick={() => setFiltersOpen((open) => !open)}>

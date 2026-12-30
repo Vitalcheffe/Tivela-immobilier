@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ShieldCheck } from 'lucide-react';
 import { MixedHeading } from '@/components/ui/MixedHeading';
 import { EDITORIAL_EASE } from '@/components/motion/ease';
+import { TrueCostCompare } from '@/components/simulator/TrueCostCompare';
+import type { ZoneMedian } from '@/lib/data';
 import { FALLBACK_RATES } from '@/lib/constants';
 import type { RateTable } from '@/lib/types';
 import {
@@ -25,15 +27,17 @@ import {
 } from './calc';
 import { SIMULATOR_COPY, emirateLabel, tabLabel } from './copy';
 
-const TABS: SimulatorTab[] = ['notaire', 'credit', 'uae'];
+const TABS: SimulatorTab[] = ['notaire', 'credit', 'uae', 'cout'];
 const EMIRATES: UaeEmirate[] = ['dubai', 'abudhabi', 'rak'];
 
 export function RealEstateSimulator({
   locale,
-  initialTab = 'notaire'
+  initialTab = 'notaire',
+  zones = []
 }: {
   locale: SimulatorLocale;
   initialTab?: SimulatorTab;
+  zones?: ZoneMedian[];
 }) {
   const copy = SIMULATOR_COPY[locale];
   const [tab, setTab] = useState<SimulatorTab>(initialTab);
@@ -87,6 +91,9 @@ export function RealEstateSimulator({
     }
     if (tab === 'credit') {
       return `${copy.tabCredit}: ${ma(mortgage.price)} · ${copy.monthly} ${ma(mortgage.monthly)} · ${copy.minIncome} ${ma(mortgage.minNetIncome)}`;
+    }
+    if (tab === 'cout') {
+      return locale === 'en' ? 'Morocco and UAE acquisition cost' : locale === 'ar' ? 'تكلفة الاقتناء في المغرب والإمارات' : 'Coût d’acquisition Maroc et Émirats';
     }
     return `${copy.tabUae}: ${emirateLabel(copy, emirate)} · ${ae(uae.priceAed)} · ${copy.totalFees} ${ae(uae.totalFees)} · ${uae.goldenVisaEligible ? copy.goldenVisaOk : copy.goldenVisa}`;
   }, [tab, copy, notary, mortgage, uae, emirate, fx, rates, locale]);
@@ -357,6 +364,8 @@ export function RealEstateSimulator({
                 />
               </>
             ) : null}
+
+            {tab === 'cout' ? <TrueCostCompare locale={locale} zones={zones} /> : null}
           </motion.div>
         </AnimatePresence>
       </section>

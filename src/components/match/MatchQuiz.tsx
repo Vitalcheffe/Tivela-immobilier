@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { ZoneMedian } from '@/lib/data';
@@ -23,6 +23,25 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
   const [horizon, setHorizon] = useState<Horizon>('medium');
   const [lifestyle, setLifestyle] = useState<Lifestyle>('city');
   const [risk, setRisk] = useState<Risk>('medium');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const nextBudget = Number(params.get('budget') || 0);
+    if (nextBudget > 0) setBudget(nextBudget);
+    const nextGoal = params.get('goal');
+    if (nextGoal === 'live' || nextGoal === 'invest' || nextGoal === 'abroad') setGoal(nextGoal);
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set('budget', String(budget));
+    params.set('currency', code);
+    params.set('goal', goal);
+    params.set('horizon', horizon);
+    params.set('lifestyle', lifestyle);
+    params.set('risk', risk);
+    window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+  }, [budget, code, goal, horizon, lifestyle, risk]);
 
   const ranked = useMemo(() => {
     return zones
@@ -57,10 +76,6 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
         if (lifestyle === 'city' && /casablanca|dubai|rabat|abu-dhabi|downtown|maarif|gauthier/i.test(`${zone.city} ${zone.slug}`)) {
           score += 12;
           reasons.push(locale === 'en' ? 'Urban core' : 'Cœur urbain');
-        }
-        if (lifestyle === 'family' && zone.grossYieldPct >= 5 && zone.grossYieldPct <= 7) {
-          score += 10;
-          reasons.push(locale === 'en' ? 'Yield band compatible with a family hold' : 'Bande de rendement compatible avec une détention familiale');
         }
         if (risk === 'low' && zone.confidence === 'high' && zone.sampleCount >= 80) {
           score += 16;
@@ -105,8 +120,10 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
       </h1>
 
       {step < 5 ? (
-        <div className="mt-8 rounded-[28px] bg-white p-6 shadow-lift">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cobalt">{step + 1} / 5 · {labels[step]}</p>
+        <div className="mt-8 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="rounded-[28px] bg-white p-6 shadow-lift">
+          <div className="h-1.5 overflow-hidden rounded-full bg-[#E7E3DC]"><div className="h-full bg-[#111111]" style={{ width: `${((step + 1) / 5) * 100}%` }} /></div>
+          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-cobalt">{step + 1} / 5 · {labels[step]}</p>
           {step === 0 ? (
             <div className="mt-4 grid gap-2">
               {([
@@ -123,6 +140,7 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
               <span className="field-label">{code}</span>
               <input type="range" min={500000} max={20000000} step={100000} value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="w-full accent-cobalt" />
               <span className="mt-2 block text-3xl font-semibold tabular-nums">{formatNumber(budget, locale)} {code}</span>
+              <span className="mt-1 block text-xs text-muted">{locale === 'en' ? 'Uses the active currency.' : locale === 'ar' ? 'يستخدم العملة النشطة.' : 'Utilise la devise active.'}</span>
             </label>
           ) : null}
           {step === 2 ? (
@@ -140,8 +158,7 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
             <div className="mt-4 grid gap-2">
               {([
                 ['city', locale === 'en' ? 'City life' : locale === 'ar' ? 'حياة المدينة' : 'Vie urbaine'],
-                ['coast', locale === 'en' ? 'Coast or marina' : locale === 'ar' ? 'ساحل أو مارينا' : 'Littoral ou marina'],
-                ['family', locale === 'en' ? 'Family hold' : locale === 'ar' ? 'اقتناء عائلي' : 'Détention familiale']
+                ['coast', locale === 'en' ? 'Coast or marina' : locale === 'ar' ? 'ساحل أو مارينا' : 'Littoral ou marina']
               ] as const).map(([id, label]) => (
                 <button key={id} type="button" onClick={() => setLifestyle(id)} className={`rounded-2xl px-4 py-3 text-start text-sm font-semibold ${lifestyle === id ? 'bg-ink text-white' : 'bg-canvas'}`}>{label}</button>
               ))}
@@ -165,6 +182,18 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
             </button>
           </div>
         </div>
+        <aside className="rounded-[28px] border border-[#E7E3DC] bg-white p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{locale === 'en' ? 'Live preview' : locale === 'ar' ? 'معاينة مباشرة' : 'Aperçu en direct'}</p>
+          <ul className="mt-3 space-y-2">
+            {ranked.slice(0, 3).map((item) => (
+              <li key={item.zone.slug} className="text-sm">
+                <span className="font-semibold">{zoneNameOf(item.zone, locale)}</span>
+                <span className="text-[#5C5852]"> · {item.reasons[0] ?? `${item.score}`}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+        </div>
       ) : (
         <div className="mt-8 space-y-3">
           {ranked.map((item, index) => (
@@ -178,11 +207,13 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
               </div>
               <ul className="mt-3 space-y-1 text-sm text-muted">
                 {item.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+                <li>{locale === 'en' ? 'Score uses median, yield, sample and published year-on-year only.' : locale === 'ar' ? 'تعتمد النتيجة على الوسيط والعائد والعيّنة والتغير السنوي المنشور فقط.' : 'Le score utilise seulement la médiane, le rendement, l’échantillon et la variation annuelle publiée.'}</li>
               </ul>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href={zonePathOf(item.zone)} className="btn-primary">{locale === 'en' ? 'Zone guide' : locale === 'ar' ? 'دليل المنطقة' : 'Guide zone'}</Link>
                 <Link href={`/carte?hub=${item.zone.country}&zone=${item.zone.slug}&budget=${budget}&currency=${code}`} className="btn-secondary">{locale === 'en' ? 'Map' : locale === 'ar' ? 'الخريطة' : 'Carte'}</Link>
-                <Link href={`/simulateur?zone=${item.zone.slug}&budget=${budget}&currency=${code}`} className="btn-secondary">{locale === 'en' ? 'Simulator' : locale === 'ar' ? 'المحاكي' : 'Simulateur'}</Link>
+                <Link href={`/simulateur?tab=cout&zone=${item.zone.slug}&budget=${budget}&currency=${code}`} className="btn-secondary">{locale === 'en' ? 'True cost' : locale === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
+                <Link href={`/marche/comparer?a=${item.zone.slug}`} className="btn-secondary">{locale === 'en' ? 'Compare' : locale === 'ar' ? 'قارن' : 'Comparer'}</Link>
                 <button
                   type="button"
                   className="btn-secondary"

@@ -354,6 +354,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
 export function tabLabel(copy: SimulatorCopy, tab: SimulatorTab): string {
   if (tab === 'credit') return copy.tabCredit;
   if (tab === 'uae') return copy.tabUae;
+  if (tab === 'cout') return 'Coût réel';
   return copy.tabNotaire;
 }
 

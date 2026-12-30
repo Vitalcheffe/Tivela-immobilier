@@ -12,6 +12,7 @@ import {
   zonePathOf
 } from '@/lib/data';
 import { buildMetadata, breadcrumbJsonLd, faqJsonLd, realEstateAgentJsonLd } from '@/lib/seo';
+import { Link } from '@/i18n/navigation';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
 import { getIpaiAnchor, getNationalIpai } from '@/data/ipai-anchors';
@@ -54,11 +55,14 @@ export async function generateMetadata({
 }
 
 export default async function MarketZonePage({
-  params
+  params,
+  searchParams
 }: {
   params: Promise<{ locale: string; city: string; zone: string }>;
+  searchParams: Promise<{ budget?: string }>;
 }) {
   const { locale, city, zone } = await params;
+  const queryBudget = Number((await searchParams).budget || 0);
   setRequestLocale(locale as Locale);
   const loc = locale as Locale;
   const row = await getMarketZoneBySlug(zone);
@@ -147,6 +151,34 @@ export default async function MarketZonePage({
         defaultSurface={z.assetClass === 'land' ? 700 : z.assetClass === 'villa' ? 380 : 120}
         heroImage={z.country === 'AE' ? '/media/editorial/dubai-marina.jpg' : '/media/editorial/villa-lumen.jpg'}
       />
+      <section className="mx-auto max-w-[1180px] px-4 pb-12 md:px-8">
+        <div className="rounded-[28px] border border-[#E7E3DC] bg-white p-6">
+          <p className="text-sm text-[#5C5852]">{loc === 'en' ? 'Indicative figures, not an official valuation.' : loc === 'ar' ? 'أرقام استرشادية وليست تقييماً رسمياً.' : 'Chiffres indicatifs, pas une valorisation officielle.'}</p>
+          <p className="mt-3 text-sm">
+            {loc === 'en' ? 'Source' : 'Source'} · {row.source ?? (loc === 'en' ? 'Source not stated on this row' : 'Source non précisée sur cette ligne')}
+          </p>
+          <p className="mt-2 text-sm">
+            {loc === 'en' ? 'Sample' : 'Échantillon'} · {z.sampleCount}
+          </p>
+          <form className="mt-4 flex flex-wrap items-end gap-3" action={`/${locale}${zonePathOf(z)}`}>
+            <label className="text-sm">
+              <span className="text-[#5C5852]">{loc === 'en' ? 'Budget' : 'Budget'} ({z.currency})</span>
+              <input name="budget" type="number" defaultValue={Math.round(z.medianPricePerSqm * 100)} className="mt-1 block rounded-full border border-[#E7E3DC] px-3 py-2" />
+            </label>
+            <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">{loc === 'en' ? 'See area' : 'Voir la surface'}</button>
+          </form>
+          {queryBudget > 0 && z.medianPricePerSqm > 0 ? (
+            <p className="mt-3 text-sm">
+              {loc === 'en' ? 'About' : 'Environ'} {Math.round(queryBudget / z.medianPricePerSqm)} m² {loc === 'en' ? 'at the indicative median, before fees.' : 'à la médiane indicative, avant frais.'}
+            </p>
+          ) : null}
+          <div className="mt-4 flex flex-wrap gap-3 text-sm">
+            <Link href={`/marche/comparer?a=${z.slug}`} className="underline">{loc === 'en' ? 'Compare' : 'Comparer'}</Link>
+            <Link href={`/simulateur?tab=cout&zone=${z.slug}`} className="underline">{loc === 'en' ? 'True cost' : 'Coût réel'}</Link>
+            <Link href="/match" className="underline">Match</Link>
+          </div>
+        </div>
+      </section>
       <ZoneExploreLinks locale={loc} city={z.city} zone={z.slug} />
     </>
   );

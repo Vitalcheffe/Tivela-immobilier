@@ -3,7 +3,7 @@ import type { CurrencyCode, RateTable } from '@/lib/types';
 
 export type SimulatorLocale = 'fr' | 'en' | 'ar';
 export type MoroccoCurrency = 'MAD' | 'EUR' | 'AED';
-export type SimulatorTab = 'notaire' | 'credit' | 'uae';
+export type SimulatorTab = 'notaire' | 'credit' | 'uae' | 'cout';
 export type UaeEmirate = 'dubai' | 'abudhabi' | 'rak';
 
 export const GOLDEN_VISA_AED = 2_000_000;
@@ -245,6 +245,6 @@ export function formatPct(value: number, locale: SimulatorLocale, digits = 2): s
 }
 
 export function parseTab(value: string | undefined): SimulatorTab {
-  if (value === 'credit' || value === 'uae' || value === 'notaire') return value;
+  if (value === 'credit' || value === 'uae' || value === 'notaire' || value === 'cout') return value;
   return 'notaire';
 }

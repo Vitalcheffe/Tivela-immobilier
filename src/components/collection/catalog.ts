@@ -53,6 +53,7 @@ export interface CollectionFilters {
   beds: number;
   minPrice: number;
   maxPrice: number;
+  minYield: number;
   goldenVisa: boolean;
   verified: boolean;
   sort: SortKey;
@@ -69,6 +70,7 @@ export const DEFAULT_FILTERS: CollectionFilters = {
   beds: 0,
   minPrice: 0,
   maxPrice: 0,
+  minYield: 0,
   goldenVisa: false,
   verified: false,
   sort: 'gap',
@@ -321,6 +323,7 @@ export function filterProperties(
     const price = priceIn(property, currency, rates);
     if (filters.minPrice && price < filters.minPrice) return false;
     if (filters.maxPrice && price > filters.maxPrice) return false;
+    if (filters.minYield && (property.estimated_yield ?? 0) < filters.minYield) return false;
     if (filters.goldenVisa && !qualifiesGoldenVisa(property, rates)) return false;
     if (filters.verified && !isVerifiedListing(property.slug)) return false;
     if (!filters.city && !filters.hood && filters.q && !matchesQuery(property, filters.q)) return false;
@@ -439,6 +442,12 @@ export function filtersFromSearchParams(params: URLSearchParams): Partial<Collec
   if (params.get('verified') === '1') next.verified = true;
   const beds = Number(params.get('beds') || 0);
   if (beds) next.beds = beds;
+  const max = Number(params.get('max') || 0);
+  if (max) next.maxPrice = max;
+  const minYield = Number(params.get('yield') || 0);
+  if (minYield) next.minYield = minYield;
+  const type = params.get('type');
+  if (type === 'villa' || type === 'penthouse' || type === 'terrain' || type === 'apartment') next.types = [type];
   return next;
 }
 
@@ -455,6 +464,8 @@ export function filtersToSearchParams(filters: CollectionFilters): URLSearchPara
   if (filters.goldenVisa) params.set('gv', '1');
   if (filters.verified) params.set('verified', '1');
   if (filters.beds) params.set('beds', String(filters.beds));
+  if (filters.maxPrice) params.set('max', String(filters.maxPrice));
+  if (filters.minYield) params.set('yield', String(filters.minYield));
   return params;
 }
 
