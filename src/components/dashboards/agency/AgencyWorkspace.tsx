@@ -39,6 +39,11 @@ import {
   type SeatRole
 } from './model';
 import { CurrencyToggle, DeskShell, Eyebrow, Field, Panel, Pill, inputClass } from './ui';
+import { WorkspaceShell } from '@/components/workspace-os/WorkspaceShell';
+import { osCopy } from '@/components/workspace-os/copy';
+import { DonutChart, GradientBars, KpiCounter, SegmentedProgress, bucketByDay } from '@/components/workspace-os/charts';
+import { OsChecklist } from '@/components/workspace-os/primitives';
+import { MarketBoard } from '@/components/workspace-os/MarketBoard';
 
 type Section = 'overview' | 'pipeline' | 'mandates' | 'team' | 'roi';
 
@@ -207,9 +212,14 @@ export function AgencyWorkspace({
     { id: 'roi', label: copy.navRoi }
   ];
 
-  return (
+  const os = osCopy(locale);
+  const leadSeries = bucketByDay(
+    leadsState.data.map((lead) => lead.createdAt),
+    7
+  );
+  const body = (
     <DeskShell preview={preview}>
-      <div className={preview ? 'p-3 md:p-4' : 'mx-auto max-w-[92rem] px-4 py-6 md:px-6 md:py-8'}>
+      <div className={preview ? 'p-3 md:p-4' : ''}>
         {!preview ? (
           <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -234,9 +244,61 @@ export function AgencyWorkspace({
           </div>
         )}
 
-        <p className="mb-4 rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-xs text-[#736E66]">
+        <p className="tivela-os-panel mb-4 text-xs" style={{ color: 'var(--os-muted)' }}>
           {authState === 'authenticated' ? copy.connectedBanner : copy.signedOutBanner}
         </p>
+        {!preview && section === 'overview' ? (
+          <div className="tivela-os-grid mb-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+            <Panel>
+              <KpiCounter label={copy.navPipeline} value={String(visible.length)} hint="leads réels du pipeline" />
+            </Panel>
+            <Panel>
+              <KpiCounter label={copy.navMandates} value={String(openMandates.length)} hint="mandats ouverts" />
+            </Panel>
+            <Panel>
+              <KpiCounter label={copy.navTeam} value={`${usedSeats}/${maxSeats || '—'}`} hint="sièges occupés / plafond" />
+              <div style={{ marginTop: 12 }}>
+                <SegmentedProgress filled={usedSeats} total={Math.max(maxSeats, 1)} tone="cobalt" />
+              </div>
+            </Panel>
+          </div>
+        ) : null}
+        {!preview && section === 'overview' ? (
+          <div className="tivela-os-grid mb-4" style={{ gridTemplateColumns: '1.2fr 0.8fr' }}>
+            <Panel>
+              <Eyebrow>{copy.navPipeline}</Eyebrow>
+              <GradientBars series={leadSeries} emptyLabel={os.emptyChart} />
+            </Panel>
+            <Panel>
+              <DonutChart
+                emptyLabel={os.emptyChart}
+                center={String(visible.length)}
+                caption={copy.navPipeline}
+                slices={[
+                  { label: copy.marketMa, value: visible.filter((d) => d.country === 'MA').length, color: '#2f55ff' },
+                  { label: copy.marketAe, value: visible.filter((d) => d.country === 'AE').length, color: '#ff5fa8' }
+                ]}
+              />
+            </Panel>
+          </div>
+        ) : null}
+        {!preview && section === 'overview' ? (
+          <div className="mb-4">
+            <MarketBoard locale={locale} />
+          </div>
+        ) : null}
+        {!preview && visible.length === 0 && openMandates.length === 0 ? (
+          <div className="mb-4">
+            <OsChecklist
+              title={os.onboarding}
+              items={[
+                { id: 'login', label: os.login, done: authState === 'authenticated', href: '/login' },
+                { id: 'team', label: copy.navTeam, done: usedSeats > 0, onClick: () => setSection('team') },
+                { id: 'mandates', label: copy.navMandates, done: openMandates.length > 0, onClick: () => setSection('mandates') }
+              ]}
+            />
+          </div>
+        ) : null}
 
         <div className="mb-4 flex flex-wrap gap-2">
           {nav.map((item) => (
@@ -579,6 +641,32 @@ export function AgencyWorkspace({
         ) : null}
       </div>
     </DeskShell>
+  );
+
+  if (preview) return body;
+
+  return (
+    <WorkspaceShell
+      locale={locale}
+      roleLabel={os.agency}
+      activeId={section}
+      notices={
+        visible.length > 0
+          ? [{ id: 'pipeline', title: copy.navPipeline, body: String(visible.length) }]
+          : openMandates.length > 0
+            ? [{ id: 'mandates', title: copy.navMandates, body: String(openMandates.length) }]
+            : []
+      }
+      nav={[
+        { id: 'overview', label: copy.navOverview, onSelect: () => setSection('overview') },
+        { id: 'pipeline', label: copy.navPipeline, onSelect: () => setSection('pipeline') },
+        { id: 'mandates', label: copy.navMandates, onSelect: () => setSection('mandates') },
+        { id: 'team', label: copy.navTeam, onSelect: () => setSection('team') },
+        { id: 'roi', label: copy.navRoi, onSelect: () => setSection('roi') }
+      ]}
+    >
+      {body}
+    </WorkspaceShell>
   );
 }
 

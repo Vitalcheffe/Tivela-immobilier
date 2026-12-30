@@ -1,7 +1,8 @@
 import localFont from 'next/font/local';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
-import { AdminNav } from './AdminNav';
+import { AdminOsShell } from '@/components/admin/AdminOsShell';
 import '@/styles/globals.css';
+import '@/components/workspace-os/workspace-os.css';
 
 const jakarta = localFont({
   src: [
@@ -23,15 +24,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <html lang="fr" dir="ltr" className={jakarta.variable}>
-      <body className="bg-surface text-ink antialiased">
-        {authed ? (
-          <div className="min-h-screen">
-            <AdminNav />
-            <main className="max-w-[1400px] mx-auto px-5 md:px-8 py-8">{children}</main>
-          </div>
-        ) : (
-          children
-        )}
+      <body className="bg-[#EEF1F5] text-[#111114] antialiased">
+        {authed ? <AdminOsShell>{children}</AdminOsShell> : children}
       </body>
     </html>
   );
