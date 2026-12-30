@@ -147,6 +147,7 @@ export function MarketZoneExperience({
   median,
   p25,
   p75,
+  showBand,
   medianPos,
   grossYield,
   netYield,
@@ -175,6 +176,7 @@ export function MarketZoneExperience({
   median: number;
   p25: number;
   p75: number;
+  showBand: boolean;
   medianPos: number;
   grossYield: number;
   netYield: number;
@@ -228,10 +230,6 @@ export function MarketZoneExperience({
                   <AnimatedCounter value={grossYield} decimals={1} locale={numberLocale} suffix="%" />
                 </span>
                 <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold tabular-nums">
-                  {t.net}
-                  <AnimatedCounter value={netYield} decimals={1} locale={numberLocale} suffix="%" />
-                </span>
-                <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold tabular-nums">
                   n = <AnimatedCounter value={sampleCount} locale={numberLocale} /> · {confidence}
                 </span>
               </div>
@@ -258,7 +256,9 @@ export function MarketZoneExperience({
                 {t.distribution} <em className="font-editorial text-cobalt">{t.distributionAccent}</em>
               </h2>
               <p className="mt-3 text-sm text-muted">
-                P25 {p25.toLocaleString(numberLocale)} · {t.median} {median.toLocaleString(numberLocale)} · P75 {p75.toLocaleString(numberLocale)} {unit}
+                {showBand
+                  ? `P25 ${p25.toLocaleString(numberLocale)} · ${t.median} ${median.toLocaleString(numberLocale)} · P75 ${p75.toLocaleString(numberLocale)} ${unit}`
+                  : `${t.median} ${median.toLocaleString(numberLocale)} ${unit}`}
               </p>
               <div className="relative mt-8 h-2 rounded-full bg-canvas">
                 <div className="absolute inset-y-0 start-0 end-0 rounded-full bg-ink/10" />
@@ -300,12 +300,7 @@ export function MarketZoneExperience({
                     {holding.toLocaleString(numberLocale)}%
                   </dd>
                 </div>
-                <div className="flex justify-between gap-4 border-t border-line pt-4">
-                  <dt className="text-muted">{t.net}</dt>
-                  <dd className="font-semibold tabular-nums">
-                    {netYield.toLocaleString(numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
-                  </dd>
-                </div>
+                <p className="pt-2 text-sm text-muted">{locale === 'en' ? 'Net yield is calculated in the cost tool from editable charges.' : locale === 'ar' ? 'يُحسب العائد الصافي في أداة التكلفة من رسوم قابلة للتعديل.' : 'Le rendement net se calcule dans l’outil de coût, avec des charges modifiables.'}</p>
               </dl>
             </div>
           </FadeRise>

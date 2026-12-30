@@ -111,6 +111,7 @@ export default async function MarketZonePage({
         median={z.medianPricePerSqm}
         p25={p25}
         p75={p75}
+        showBand={Math.abs(p25 - z.medianPricePerSqm * 0.85) > 2 || Math.abs(p75 - z.medianPricePerSqm * 1.15) > 2}
         medianPos={medianPos}
         grossYield={z.grossYieldPct}
         netYield={netYield}
