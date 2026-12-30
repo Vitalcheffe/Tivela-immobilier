@@ -42,7 +42,7 @@ Agents must NEVER draw fake, schematic, illustrated, or hand-drawn SVG maps, fak
 
 Every map MUST use real interactive geographic tiles (Leaflet, client-only, `ssr: false`) with:
 
-- Default layer: CartoDB Positron Light Architectural (`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png`)
+- Default layer: CartoDB Positron Light Architectural (`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png`) when `NEXT_PUBLIC_CARTO_API_KEY` is set. CARTO raster tiles watermark without a key, so the Plan fallback MUST still be real geography: Esri World Light Gray Base + Reference.
 - Toggle layer: Esri World Imagery satellite (`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`)
 - Real WGS84 GPS coordinates for every marker
 - Bounded Morocco and UAE hub navigation — never a zoomed-out world map

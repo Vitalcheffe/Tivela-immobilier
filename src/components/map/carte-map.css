@@ -40,6 +40,13 @@
   box-shadow: 0 8px 18px -12px rgba(17, 17, 17, 0.45);
 }
 
+.tivela-price-pill.is-cluster {
+  min-width: 96px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
 .tivela-price-pill.is-active,
 .tivela-price-pill:hover {
   background: #111111;

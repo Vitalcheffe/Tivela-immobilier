@@ -159,11 +159,11 @@ export const HUB_MAX_BOUNDS: Record<MarketId, LatLngBoundsTuple> = {
 export const PLACE_BOUNDS: Record<string, LatLngBoundsTuple> = {
   casablanca: [
     [33.42, -7.82],
-    [33.62, -7.58]
+    [33.64, -7.58]
   ],
   marrakech: [
     [31.58, -8.05],
-    [31.7, -7.92]
+    [31.7, -7.9]
   ],
   rabat: [
     [33.93, -6.89],

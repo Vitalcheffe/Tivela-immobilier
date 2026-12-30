@@ -160,6 +160,7 @@ export function DualHubExplorer({ locale, hub, unit, selectedId, onUnitChange, o
                     place={place}
                     onHover={setHoveredId}
                     onSelect={onSelect}
+                    onPlaceRequest={setPlace}
                   />
                 </MapFrame>
               ) : null}
@@ -176,6 +177,7 @@ export function DualHubExplorer({ locale, hub, unit, selectedId, onUnitChange, o
                     place={place}
                     onHover={setHoveredId}
                     onSelect={onSelect}
+                    onPlaceRequest={setPlace}
                   />
                 </MapFrame>
               ) : null}
@@ -302,7 +304,7 @@ function MapFrame({
           {heatHigh}
         </span>
       </div>
-      <div className="h-[420px] md:h-[560px]">{children}</div>
+      <div className="h-[460px] md:h-[600px]">{children}</div>
     </div>
   );
 }
