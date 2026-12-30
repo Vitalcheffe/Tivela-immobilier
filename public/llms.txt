@@ -31,7 +31,7 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 - `/fr/agences` — Annuaire agences et conseillers
 - `/fr/vendre-express` — Tunnel vendeur express
 - `/fr/tarifs` — Offres agents, agences, promoteurs
-- `/fr/marche` — Guides marché
+- `/fr/marche` — Guides marché, prix au m² en estimation Tivela
 - `/fr/marche/{city}/{zone}` — Page quartier (56 zones × 3 langues = 168 pages)
 - `/fr/memo` — Mémo d’investissement institutionnel
 - `/fr/off-market` — Data Room off-market sous NDA

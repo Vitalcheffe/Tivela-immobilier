@@ -7,6 +7,8 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
 import { EMIRATES } from '@/lib/fees/acquisition';
 import { formatNumber, formatPercent } from '@/lib/currency';
+import { getPublicMarketIntel } from '@/lib/market-intel/public';
+import { PublicIntelStats } from '@/components/market/PublicIntelStats';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -25,6 +27,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
   const loc = locale as 'fr' | 'en' | 'ar';
   const t = await getTranslations({ locale, namespace: 'market' });
   const snapshots = await getMarketSnapshots();
+  const intel = await getPublicMarketIntel();
   const zones = (await getMarketZones()).map(toZoneMedian);
   const groups = Array.from(
     zones.reduce((map, zone) => {
@@ -65,6 +68,8 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
           </div>
         </section>
       ) : null}
+
+      <PublicIntelStats locale={loc} rows={intel} />
 
       <section className="mx-auto max-w-[1180px] px-4 pt-8 md:px-8">
         <div className="flex flex-wrap gap-2">
