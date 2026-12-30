@@ -6,7 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { EDITORIAL_EASE } from '@/components/motion/ease';
 import { COPY, feeCopy, liquidityLabel } from './copy';
-import { MoroccoPlate, UaePlate } from './ArchitecturalPlates';
+import { GeographicMap } from './GeographicMapLoader';
 import {
   MOROCCO_CITIES,
   UAE_EMIRATE_FILTERS,
@@ -43,8 +43,8 @@ const UNITS: PriceUnit[] = ['MAD', 'AED', 'EUR'];
 
 function RangeBar({ zone, min, max }: { zone: MapZone; min: number; max: number }) {
   const span = Math.max(max - min, 1);
-  const left = Math.max(0, Math.min(100, ((zone.p25MadSqm - min) / span) * 100));
-  const right = Math.max(0, Math.min(100, ((zone.p75MadSqm - min) / span) * 100));
+  const left = Math.max(0, Math.min(100, ((zone.p10MadSqm - min) / span) * 100));
+  const right = Math.max(0, Math.min(100, ((zone.p90MadSqm - min) / span) * 100));
   const width = Math.max(2, right - left);
   const mid = Math.max(0, Math.min(100, ((zone.medianMadSqm - min) / span) * 100));
   return (
@@ -90,10 +90,10 @@ export function DualHubExplorer({ locale, hub, unit, selectedId, onUnitChange, o
       <div className="mx-auto max-w-[1180px]">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow">{copy.explorerEyebrow}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.explorerEyebrow}</p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
               {copy.explorerTitle}{' '}
-              <em className="font-editorial text-cobalt">
+              <em className="font-editorial text-[#111111]">
                 {hub === 'AE' ? copy.hubUae : hub === 'compare' ? copy.hubCompare : copy.hubMorocco}
               </em>
             </h2>
@@ -104,7 +104,7 @@ export function DualHubExplorer({ locale, hub, unit, selectedId, onUnitChange, o
           </p>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 rounded-[28px] bg-white p-3 shadow-card md:flex-row md:flex-wrap md:items-center">
+        <div className="mt-6 flex flex-col gap-3 rounded-[28px] border border-[#E7E3DC] bg-white p-3 md:flex-row md:flex-wrap md:items-center">
           {hub !== 'compare' ? (
             <FilterGroup label={hub === 'AE' ? copy.emirateFilter : copy.cityFilter}>
               {(hub === 'AE' ? UAE_EMIRATE_FILTERS : MOROCCO_CITIES).map((item) => (
@@ -148,41 +148,43 @@ export function DualHubExplorer({ locale, hub, unit, selectedId, onUnitChange, o
               className={`grid items-start gap-4 ${showMorocco && showUae ? 'md:grid-cols-2' : 'grid-cols-1'}`}
             >
               {showMorocco ? (
-                <PlateFrame title={copy.moroccoPlate} heatLow={copy.heatLow} heatHigh={copy.heatHigh}>
-                  <MoroccoPlate
+                <MapFrame title={copy.moroccoPlate} heatLow={copy.heatLow} heatHigh={copy.heatHigh}>
+                  <GeographicMap
+                    market="MA"
                     zones={morocco}
                     locale={locale}
+                    unit={unit}
                     copy={copy}
-                    selectedId={selected?.id ?? null}
+                    selectedId={selected?.market === 'MA' ? selected.id : null}
                     hoveredId={hoveredId}
-                    min={extent.min}
-                    max={extent.max}
+                    place={place}
                     onHover={setHoveredId}
                     onSelect={onSelect}
-                    dimUnfocused={place !== 'all'}
+                    onPlaceRequest={setPlace}
                   />
-                </PlateFrame>
+                </MapFrame>
               ) : null}
               {showUae ? (
-                <PlateFrame title={copy.uaePlate} heatLow={copy.heatLow} heatHigh={copy.heatHigh}>
-                  <UaePlate
+                <MapFrame title={copy.uaePlate} heatLow={copy.heatLow} heatHigh={copy.heatHigh}>
+                  <GeographicMap
+                    market="AE"
                     zones={uae}
                     locale={locale}
+                    unit={unit}
                     copy={copy}
-                    selectedId={selected?.id ?? null}
+                    selectedId={selected?.market === 'AE' ? selected.id : null}
                     hoveredId={hoveredId}
-                    min={extent.min}
-                    max={extent.max}
+                    place={place}
                     onHover={setHoveredId}
                     onSelect={onSelect}
-                    dimUnfocused={place !== 'all'}
+                    onPlaceRequest={setPlace}
                   />
-                </PlateFrame>
+                </MapFrame>
               ) : null}
             </motion.div>
           </AnimatePresence>
 
-          <aside className="overflow-hidden rounded-[28px] bg-white shadow-lift lg:sticky lg:top-28 lg:self-start">
+          <aside className="overflow-hidden rounded-[28px] border border-[#E7E3DC] bg-white lg:sticky lg:top-28 lg:self-start">
             <AnimatePresence mode="wait">
               {inspect ? (
                 <motion.div
@@ -281,7 +283,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   );
 }
 
-function PlateFrame({
+function MapFrame({
   title,
   heatLow,
   heatHigh,
@@ -293,16 +295,16 @@ function PlateFrame({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col overflow-hidden rounded-[28px] bg-white shadow-card">
-      <div className="flex items-center justify-between gap-3 px-4 py-3 text-[11px] uppercase tracking-[0.16em] text-cobalt">
+    <div className="flex flex-col overflow-hidden rounded-[28px] border border-[#E7E3DC] bg-[#FAF9F6]">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 text-[11px] uppercase tracking-[0.16em] text-[#111111]">
         <span className="min-w-0 text-[10px] leading-4 sm:truncate sm:text-[11px]">{title}</span>
-        <span className="flex shrink-0 items-center gap-2 text-muted">
+        <span className="flex shrink-0 items-center gap-2 text-[#5C5852]">
           {heatLow}
-          <span className="h-1.5 w-12 rounded-full bg-gradient-to-r from-[#C7D2FE] to-[#121216] sm:w-16" />
+          <span className="h-1.5 w-12 rounded-full bg-gradient-to-r from-[#E7E3DC] to-[#111111] sm:w-16" />
           {heatHigh}
         </span>
       </div>
-      <div className="aspect-square p-2">{children}</div>
+      <div className="h-[460px] md:h-[600px]">{children}</div>
     </div>
   );
 }
@@ -330,7 +332,7 @@ function Inspector({
     <div className="p-5 md:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.16em] text-cobalt">{zonePlace(zone, locale)}</p>
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[#5C5852]">{zonePlace(zone, locale)}</p>
           <h3 className="mt-1 font-display text-2xl font-semibold">{tLocal(zone.name, locale)}</h3>
         </div>
         <button type="button" onClick={onClose} className="text-xs text-muted hover:text-ink">
@@ -344,7 +346,7 @@ function Inspector({
       </p>
       <p className="mt-4 text-[11px] uppercase tracking-[0.16em] text-muted">{copy.range}</p>
       <p className="mt-1 text-sm tabular-nums text-ink/80" dir="ltr">
-        {formatUnitPrice(zone.p25MadSqm, unit, locale, rates)} — {formatUnitPrice(zone.p75MadSqm, unit, locale, rates)}
+        {formatUnitPrice(zone.p10MadSqm, unit, locale, rates)} — {formatUnitPrice(zone.p90MadSqm, unit, locale, rates)}
       </p>
       <RangeBar zone={zone} min={extent.min} max={extent.max} />
       <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
@@ -373,12 +375,13 @@ function Inspector({
         </div>
       </dl>
       <p className="mt-4 text-xs leading-relaxed text-muted">{feeCopy(copy, zone)}</p>
+      {zone.market === 'AE' ? <p className="mt-2 text-xs leading-relaxed text-muted">{copy.rentalTaxAe}</p> : null}
       <div className="mt-6 flex flex-col gap-2">
-        <Link href="/sell" className="btn-primary w-full">
-          {copy.estimate}
-        </Link>
-        <Link href={`/collection?city=${zone.city === 'agadir' || zone.market === 'MA' ? zone.city : 'dubai'}`} className="btn-secondary w-full">
+        <Link href={`/collection?city=${zone.market === 'MA' ? zone.city : zone.emirate ?? 'dubai'}`} className="btn-primary w-full">
           {copy.browse}
+        </Link>
+        <Link href="/simulateur" className="btn-secondary w-full">
+          {copy.simulate}
         </Link>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => onCompare('a', zone.id)} className="rounded-full border border-line px-3 py-2 text-xs font-semibold hover:border-ink">

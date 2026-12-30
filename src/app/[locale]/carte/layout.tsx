@@ -80,7 +80,7 @@ export default async function CarteLayout({
 
   return (
     <html lang={locale} dir={dir} className={`${jakarta.variable} ${instrument.variable} ${amiri.variable} ${kufi.variable}`}>
-      <body className="bg-canvas text-ink antialiased">
+      <body className="bg-[#FAF9F6] text-[#111111] antialiased">
         <NextIntlClientProvider messages={messages}>
           <CurrencyProvider>
             <FavoritesProvider>

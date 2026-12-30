@@ -19,7 +19,7 @@ export function HubSwitcher({
 }) {
   return (
     <div
-      className="glass flex w-full max-w-full flex-col gap-1 rounded-[28px] p-1.5 sm:inline-flex sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center sm:rounded-full"
+      className="flex w-full max-w-full flex-col gap-1 rounded-[28px] border border-[#E7E3DC] bg-white p-1.5 sm:inline-flex sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center sm:rounded-full"
       role="tablist"
       aria-label={copy.explorerTitle}
     >
@@ -33,13 +33,13 @@ export function HubSwitcher({
             aria-selected={active}
             onClick={() => onChange(id)}
             className={`relative rounded-full px-3.5 py-2 text-[12px] font-semibold transition-colors sm:px-4 sm:text-[13px] ${
-              active ? 'text-white' : 'text-ink/70 hover:text-ink'
+              active ? 'text-[#FAF9F6]' : 'text-[#5C5852] hover:text-[#111111]'
             }`}
           >
             {active ? (
               <motion.span
                 layoutId="hub-pill"
-                className="absolute inset-0 rounded-full bg-ink shadow-[0_10px_24px_-14px_rgba(18,18,22,0.7)]"
+                className="absolute inset-0 rounded-full bg-[#111111]"
                 transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
               />
             ) : null}

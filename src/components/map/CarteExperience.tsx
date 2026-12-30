@@ -97,15 +97,15 @@ export function CarteExperience({ locale, initialA, initialB, initialBudget, ini
   );
 
   return (
-    <div className="overflow-x-hidden bg-canvas">
+    <div className="overflow-x-hidden bg-[#FAF9F6] text-[#111111]">
       <header className="px-4 pt-4 md:px-6">
-        <div className="mx-auto max-w-[1180px] overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#dbeafe_0%,#f3e8ff_52%,#fce7f3_100%)] px-6 py-12 md:px-10 md:py-16">
-          <p className="eyebrow">{copy.eyebrow}</p>
+        <div className="mx-auto max-w-[1180px] overflow-hidden rounded-[32px] border border-[#E7E3DC] bg-[#FAF9F6] px-6 py-12 md:px-10 md:py-16">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.eyebrow}</p>
           <h1 className={`mt-4 max-w-4xl font-display text-4xl font-semibold tracking-tight md:text-6xl ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
-            {copy.titleBefore} <em className="font-editorial text-cobalt">{copy.titleAccent}</em> {copy.titleAfter}
+            {copy.titleBefore} <em className="font-editorial text-[#111111]">{copy.titleAccent}</em> {copy.titleAfter}
           </h1>
-          <p className="mt-5 max-w-2xl text-base text-ink/70 md:text-lg">{copy.subtitle}</p>
-          <p className="mt-4 text-xs text-muted">{copy.disclaimer}</p>
+          <p className="mt-5 max-w-2xl text-base text-[#5C5852] md:text-lg">{copy.subtitle}</p>
+          <p className="mt-4 text-xs text-[#5C5852]">{copy.disclaimer}</p>
           <div className="mt-8">
             <HubSwitcher hub={hub} copy={copy} onChange={onHub} />
           </div>
@@ -114,7 +114,7 @@ export function CarteExperience({ locale, initialA, initialB, initialBudget, ini
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-            className="mt-5 text-xs uppercase tracking-[0.16em] text-ink/50"
+            className="mt-5 text-xs uppercase tracking-[0.16em] text-[#5C5852]"
           >
             {copy.corridor}
           </motion.p>
@@ -145,10 +145,10 @@ export function CarteExperience({ locale, initialA, initialB, initialBudget, ini
       />
 
       <section className="px-4 pb-16 md:px-6">
-        <div className="mx-auto max-w-[1180px] rounded-[28px] bg-white p-6 shadow-card md:p-8">
-          <p className="eyebrow">{copy.methodTitle}</p>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted">{copy.methodBody}</p>
-          <p className="mt-4 text-xs uppercase tracking-[0.14em] text-muted">{copy.sources}</p>
+        <div className="mx-auto max-w-[1180px] rounded-[28px] border border-[#E7E3DC] bg-white p-6 md:p-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.methodTitle}</p>
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#5C5852]">{copy.methodBody}</p>
+          <p className="mt-4 text-xs uppercase tracking-[0.14em] text-[#5C5852]">{copy.sources}</p>
         </div>
       </section>
     </div>
