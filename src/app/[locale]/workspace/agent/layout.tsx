@@ -1,17 +1,15 @@
-import { AgencyDocumentShell } from '@/components/agencies/AgencyDocumentShell';
 import { routing } from '@/i18n/routing';
 
+/**
+ * Layout pass-through : la racine du document est fournie une seule fois par
+ * src/app/[locale]/workspace/layout.tsx (BuyerDocumentShell — daylight #FAF9F6).
+ * Un shell imbriqué supplémentaire provoquait un <html> dans le <body>
+ * (DOM invalide) et un double montage du MetaPixel.
+ */
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export default async function AgentWorkspaceLayout({
-  children,
-  params
-}: {
-  children: React.ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  return <AgencyDocumentShell locale={locale}>{children}</AgencyDocumentShell>;
+export default function AgentWorkspaceLayout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
 }

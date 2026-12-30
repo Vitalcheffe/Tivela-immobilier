@@ -112,9 +112,9 @@ export function TivelaAdvisor() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="tivela-advisor-drawer"
-        className="fixed z-[72] end-4 md:end-5 bottom-[max(5.75rem,calc(env(safe-area-inset-bottom)+5.75rem))] inline-flex items-center gap-2 rounded-full border border-[#F6F1E7]/70 bg-[#0B0B0B] px-4 py-2.5 text-[12px] font-semibold tracking-[0.08em] text-[#F6F1E7] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.7)]"
+        className="fixed z-[72] end-4 md:end-5 bottom-[max(5.75rem,calc(env(safe-area-inset-bottom)+5.75rem))] inline-flex items-center gap-2 rounded-full border border-[#E5E1D8] bg-[#111111] px-4 py-2.5 text-[12px] font-semibold tracking-[0.08em] text-[#FAF9F6] shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)]"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#C4A46A]" aria-hidden />
+        <span className="h-1.5 w-1.5 rounded-full bg-[#FAF9F6]" aria-hidden />
         {copy.pill}
       </button>
 
@@ -129,28 +129,28 @@ export function TivelaAdvisor() {
           aria-modal="true"
           aria-hidden={!open}
           aria-label={copy.title}
-          className={`absolute inset-y-0 end-0 flex w-full max-w-[440px] flex-col bg-[#F7F3EB] text-[#141414] shadow-[-24px_0_60px_-28px_rgba(0,0,0,0.45)] transition-transform duration-300 ${
+          className={`absolute inset-y-0 end-0 flex w-full max-w-[440px] flex-col bg-[#FAF9F6] text-[#111111] shadow-[-24px_0_60px_-28px_rgba(0,0,0,0.45)] transition-transform duration-300 ${
             open ? 'translate-x-0' : locale === 'ar' ? '-translate-x-full' : 'translate-x-full'
           }`}
         >
-          <header className="flex items-start justify-between gap-4 border-b border-[#E4DCCE] bg-[#0B0B0B] px-5 py-5 text-[#F6F1E7]">
+          <header className="flex items-start justify-between gap-4 border-b border-[#E5E1D8] bg-[#FAF9F6] px-5 py-5 text-[#111111]">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#C4A46A]">{copy.subtitle}</p>
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#736E66]">{copy.subtitle}</p>
               <h2 className="mt-1 font-display text-2xl tracking-tight">{copy.title}</h2>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label={copy.close} className="rounded-full border border-white/15 p-2">
+            <button type="button" onClick={() => setOpen(false)} aria-label={copy.close} className="rounded-full border border-[#E5E1D8] p-2">
               <X size={16} />
             </button>
           </header>
 
-          <div className="border-b border-[#E4DCCE] bg-[#F7F3EB] px-4 py-3">
+          <div className="border-b border-[#E5E1D8] bg-[#FAF9F6] px-4 py-3">
             <div className="flex flex-wrap gap-2">
               {copy.chips.map((chip) => (
                 <button
                   key={chip}
                   type="button"
                   onClick={() => void ask(chip)}
-                  className="rounded-full border border-[#DDD4C4] bg-white px-3 py-1.5 text-left text-[12px] leading-snug text-[#2A2A2A] hover:border-[#0B0B0B]"
+                  className="rounded-full border border-[#E5E1D8] bg-white px-3 py-1.5 text-left text-[12px] leading-snug text-[#2A2A2A] hover:border-[#111111]"
                 >
                   {chip}
                 </button>
@@ -165,18 +165,18 @@ export function TivelaAdvisor() {
                 <div className={`max-w-[92%] space-y-2 ${item.role === 'user' ? 'items-end' : 'items-start'}`}>
                   <div
                     className={`whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-                      item.role === 'user' ? 'bg-[#0B0B0B] text-[#F6F1E7]' : 'border border-[#E4DCCE] bg-white'
+                      item.role === 'user' ? 'bg-[#111111] text-[#FAF9F6]' : 'border border-[#E5E1D8] bg-white'
                     }`}
                   >
                     {item.content}
                   </div>
                   {item.cards?.map((card) => (
-                    <article key={`${card.kind}-${card.title}`} className="rounded-2xl border border-[#E4DCCE] bg-white p-3.5">
-                      {card.eyebrow ? <p className="text-[10px] uppercase tracking-[0.16em] text-[#8A6A2F]">{card.eyebrow}</p> : null}
+                    <article key={`${card.kind}-${card.title}`} className="rounded-2xl border border-[#E5E1D8] bg-white p-3.5">
+                      {card.eyebrow ? <p className="text-[10px] uppercase tracking-[0.16em] text-[#5C5852]">{card.eyebrow}</p> : null}
                       <h3 className="mt-1 text-sm font-semibold">{card.title}</h3>
                       <dl className="mt-3 grid grid-cols-2 gap-2">
                         {card.metrics.map((metric) => (
-                          <div key={metric.label} className="rounded-xl bg-[#F7F3EB] px-2.5 py-2">
+                          <div key={metric.label} className="rounded-xl bg-[#FAF9F6] px-2.5 py-2">
                             <dt className="text-[10px] uppercase tracking-[0.12em] text-[#6B6B6B]">{metric.label}</dt>
                             <dd className="mt-0.5 text-[13px] font-semibold" dir="ltr">{metric.value}</dd>
                           </div>
@@ -191,7 +191,7 @@ export function TivelaAdvisor() {
                         <a
                           key={link.href}
                           href={link.href}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#DDD4C4] bg-white px-2.5 py-1 text-[11px] font-medium hover:border-[#0B0B0B]"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#E5E1D8] bg-white px-2.5 py-1 text-[11px] font-medium hover:border-[#111111]"
                         >
                           {link.label}
                           <ArrowUpRight size={11} />
@@ -206,8 +206,8 @@ export function TivelaAdvisor() {
             {busy ? <p className="text-xs text-[#6B6B6B]">…</p> : null}
 
             {offerLead && !whatsappUrl ? (
-              <form onSubmit={onLead} className="rounded-2xl border border-[#E4DCCE] bg-white p-4">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-[#8A6A2F]">{copy.leadTitle}</p>
+              <form onSubmit={onLead} className="rounded-2xl border border-[#E5E1D8] bg-white p-4">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#5C5852]">{copy.leadTitle}</p>
                 <p className="mt-1 text-sm text-[#4A4A4A]">{copy.leadHint}</p>
                 <div className="mt-3 grid gap-2">
                   <input value={name} onChange={(e) => setName(e.target.value)} placeholder={copy.name} className="input" autoComplete="name" />
@@ -232,7 +232,7 @@ export function TivelaAdvisor() {
             ) : null}
           </div>
 
-          <form onSubmit={onSubmit} className="border-t border-[#E4DCCE] bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <form onSubmit={onSubmit} className="border-t border-[#E5E1D8] bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="flex gap-2">
               <input
                 value={input}
@@ -244,7 +244,7 @@ export function TivelaAdvisor() {
                 type="submit"
                 disabled={busy || !input.trim()}
                 aria-label={copy.send}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#0B0B0B] text-white disabled:opacity-40"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#111111] text-white disabled:opacity-40"
               >
                 <SendHorizontal size={16} className={dir === 'rtl' ? '-scale-x-100' : ''} />
               </button>

@@ -109,7 +109,7 @@ export function SellClient() {
             <div className="mt-6 rounded-[28px] bg-white p-6 shadow-card">
               <p className="font-semibold">{copy.done}</p>
               <p className="mt-2 text-sm text-muted">{copy.doneSub}</p>
-              <a href={`/${loc}/workspace/mandates`} className="btn-primary mt-4">{copy.mandates}</a>
+              <a href={`/${loc}/workspace/proprietaire`} className="btn-primary mt-4">{copy.mandates}</a>
             </div>
           ) : (
             <form className="mt-6 space-y-4 rounded-[28px] bg-white p-6 shadow-card" onSubmit={(e) => { e.preventDefault(); if (step < 3) setStep(step + 1); else publish(); }}>
