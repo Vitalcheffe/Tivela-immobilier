@@ -117,6 +117,11 @@ export function LeadsTable({ leads }: { leads: Lead[]; csv: string }) {
             })}
           </tbody>
         </table>
+        {filtered.length === 0 ? (
+          <p className="py-10 text-center text-sm text-muted">
+            Aucun lead — le tableau se remplira dès les premières demandes réelles.
+          </p>
+        ) : null}
       </div>
     </div>
   );

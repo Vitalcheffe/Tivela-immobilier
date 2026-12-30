@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { Link, useRouter } from '@/i18n/navigation';
-import { TivelaLogo } from '@/components/brand/TivelaLogo';
-import { MixedHeading } from '@/components/ui/MixedHeading';
+import { WorkspaceShell } from '@/components/workspace-os/WorkspaceShell';
+import { osCopy } from '@/components/workspace-os/copy';
 import { buyerCopy } from './copy';
 import { workspaceHomeForRole } from './model';
 
@@ -18,6 +18,7 @@ function readKnownRole(queryRole: string | null): string | null {
 
 export function WorkspaceGateway({ locale }: { locale: string }) {
   const copy = buyerCopy(locale);
+  const os = osCopy(locale);
   const router = useRouter();
   const params = useSearchParams();
   const [ready, setReady] = useState(false);
@@ -36,68 +37,51 @@ export function WorkspaceGateway({ locale }: { locale: string }) {
 
   if (!ready || redirecting) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#FAF9F6] text-sm text-[#736E66]">
+      <div className="tivela-os grid min-h-screen place-items-center text-sm" style={{ color: 'var(--os-muted)' }}>
         {copy.redirecting}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#111111]">
-      <header className="border-b border-[#E7E3DC] bg-white">
-        <div className="mx-auto flex max-w-[1180px] items-center justify-between px-4 py-4 md:px-8">
-          <Link href="/" className="flex items-center gap-2" aria-label={copy.brand}>
-            <TivelaLogo variant="mark" size="sm" theme="light" />
-            <span className="text-sm font-semibold tracking-[0.18em]">{copy.brand}</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Link href="/login" className="rounded-full border border-[#E7E3DC] px-3 py-1.5 text-xs font-medium">
-              {copy.login}
-            </Link>
-            <Link href="/signup" className="rounded-full bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white">
-              {copy.gatewayAccount}
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-[1180px] px-4 py-12 md:px-8 md:py-16">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{copy.gatewayEyebrow}</p>
-        <MixedHeading
-          as="h1"
-          before={copy.gatewayBefore}
-          accent={locale === 'en' ? `${copy.gatewayAccent}?` : locale === 'ar' ? `${copy.gatewayAccent}؟` : copy.gatewayAccent}
-          after={locale === 'fr' ? '?' : undefined}
-          className="mt-3 text-4xl leading-[1.05] md:text-6xl"
-          accentClassName="text-[#111111]"
-        />
-        <p className="mt-4 max-w-2xl text-base leading-8 text-[#736E66]">{copy.gatewayLead}</p>
-
-        <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {copy.personas.map((persona) => (
-            <article key={persona.id} className="overflow-hidden rounded-[28px] border border-[#E7E3DC] bg-white">
-              <div className="relative h-40">
-                <Image src={persona.photo} alt={persona.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+    <WorkspaceShell
+      locale={locale}
+      roleLabel={os.dashboard}
+      activeId="home"
+      nav={[
+        { id: 'home', label: os.dashboard, href: '/workspace' },
+        { id: 'buyer', label: os.buyer, href: '/workspace/acheteur' },
+        { id: 'owner', label: os.owner, href: '/workspace/proprietaire' },
+        { id: 'agent', label: os.agent, href: '/workspace/agent' },
+        { id: 'agency', label: os.agency, href: '/workspace/agence' }
+      ]}
+    >
+      <p className="tivela-os-kicker">{copy.gatewayEyebrow}</p>
+      <h1 className="tivela-os-title">
+        {copy.gatewayBefore} <em>{copy.gatewayAccent}</em>
+      </h1>
+      <p className="tivela-os-lead">{copy.gatewayLead}</p>
+      <div className="tivela-os-grid" style={{ marginTop: 28, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+        {copy.personas.map((persona) => (
+          <article key={persona.id} className="tivela-os-panel" style={{ padding: 0, overflow: 'hidden' }}>
+            <div className="relative h-40">
+              <Image src={persona.photo} alt={persona.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+            </div>
+            <div style={{ padding: 18 }}>
+              <h2 style={{ margin: 0, fontSize: 20 }}>{persona.title}</h2>
+              <p className="tivela-os-lead">{persona.body}</p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+                <Link href={persona.href} className="tivela-os-btn tivela-os-btn-ink">
+                  {copy.gatewayOpen}
+                </Link>
+                <Link href={`/signup?role=${persona.signupRole}`} className="tivela-os-btn tivela-os-btn-ghost">
+                  {copy.gatewayAccount}
+                </Link>
               </div>
-              <div className="p-5">
-                <h2 className="text-xl font-semibold">{persona.title}</h2>
-                <p className="mt-2 text-sm leading-7 text-[#736E66]">{persona.body}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Link href={persona.href} className="rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white">
-                    {copy.gatewayOpen}
-                  </Link>
-                  <Link
-                    href={`/signup?role=${persona.signupRole}`}
-                    className="rounded-full border border-[#E7E3DC] px-4 py-2 text-xs font-semibold"
-                  >
-                    {copy.gatewayAccount}
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </main>
-    </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </WorkspaceShell>
   );
 }

@@ -31,6 +31,10 @@ import {
   type PublishCityId,
   type SourceFilter
 } from './command-center-model';
+import { DonutChart, GradientBars, KpiCounter, bucketByDay } from '@/components/workspace-os/charts';
+import { AdminDataHealth } from './AdminDataHealth';
+import { MarketBoard } from '@/components/workspace-os/MarketBoard';
+import '@/components/workspace-os/workspace-os.css';
 
 const TABS = [
   { id: 'leads', label: 'Leads & Revenue Pipeline' },
@@ -190,13 +194,13 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
         ))}
       </div>
 
-      <div className="rounded-[28px] bg-[#0B0B0F] text-white p-5 md:p-7 shadow-lift">
+      <div className="tivela-os-panel">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-white/50 font-semibold">Tivela founder desk</p>
-            <h1 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">Live Executive Command Center</h1>
-            <p className="mt-2 text-sm text-white/60 max-w-2xl">
-              Pipeline, live catalogue publishing, and agency verification. Admin session required.
+            <p className="tivela-os-kicker">Tivela · centre de commande</p>
+            <h1 className="tivela-os-title">Pilotage <em>en direct</em></h1>
+            <p className="tivela-os-lead">
+              Pipeline, publication du catalogue réel et vérification des agences. Session admin obligatoire.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -209,9 +213,9 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
               {live ? 'Live' : 'Hors ligne'}
             </span>
             {snapshot.sample ? (
-              <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/70">Demo mode — Supabase not configured</span>
+              <span className="tivela-os-chip tivela-os-chip-orange">Service role absent — listes vides, aucune donnée d’exemple</span>
             ) : (
-              <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/70">Supabase connecté</span>
+              <span className="tivela-os-chip tivela-os-chip-green">Données réelles</span>
             )}
             <button
               type="button"
@@ -226,17 +230,31 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
 
         <div className="mt-6 grid grid-cols-2 xl:grid-cols-5 gap-3">
           {kpiCards.map((card) => (
-            <div key={card.label} className="rounded-2xl bg-white text-[#0B0B0F] p-4 min-h-[112px]">
-              <div className="flex items-center justify-between gap-2 text-[#6B6B76]">
-                <p className="text-[11px] uppercase tracking-wide font-semibold">{card.label}</p>
-                <card.icon size={14} />
-              </div>
-              <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight">{card.value}</p>
-              {card.hint ? <p className="mt-1 text-[11px] text-[#6B6B76]">{card.hint}</p> : null}
+            <div key={card.label} className="tivela-os-panel tivela-os-panel-strong">
+              <KpiCounter label={card.label} value={String(card.value)} hint={card.hint} />
             </div>
           ))}
         </div>
+        <div className="tivela-os-grid mt-4" style={{ gridTemplateColumns: '1.2fr 0.8fr' }}>
+          <div>
+            <p className="tivela-os-kicker">Leads · 7 jours</p>
+            <GradientBars series={bucketByDay(snapshot.leads.map((lead) => lead.created_at), 7)} emptyLabel="Aucun lead réel sur cette période." />
+          </div>
+          <DonutChart
+            emptyLabel="Aucun lead réel."
+            center={String(snapshot.leads.length)}
+            caption="Leads"
+            slices={[
+              { label: 'Nouveaux', value: snapshot.leads.filter((lead) => lead.status === 'new').length, color: '#2f55ff' },
+              { label: 'Qualifiés', value: snapshot.leads.filter((lead) => lead.status === 'qualified').length, color: '#3ccb7f' },
+              { label: 'Clos', value: snapshot.leads.filter((lead) => lead.status === 'closed').length, color: '#ff5fa8' }
+            ]}
+          />
+        </div>
       </div>
+
+      <AdminDataHealth properties={snapshot.properties} agencies={snapshot.agencies} />
+      <MarketBoard locale="fr" />
 
       {notice ? (
         <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{notice}</p>

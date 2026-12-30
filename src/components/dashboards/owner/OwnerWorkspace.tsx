@@ -21,6 +21,11 @@ import { OwnerChrome } from './OwnerChrome';
 import { PitchComparator } from './PitchComparator';
 import { SellingTracker } from './SellingTracker';
 import { SmartEstimateAnchor } from './SmartEstimateAnchor';
+import { KpiCounter } from '@/components/workspace-os/charts';
+import { OsChecklist } from '@/components/workspace-os/primitives';
+import { osCopy } from '@/components/workspace-os/copy';
+import { MarketBoard } from '@/components/workspace-os/MarketBoard';
+import { NetProceeds } from './NetProceeds';
 
 const EMPTY_DOCS: Record<NotaryDocId, boolean> = {
   titre: false,
@@ -85,13 +90,40 @@ export function OwnerWorkspace({ locale }: { locale: DashLocale }) {
 
   return (
     <OwnerChrome locale={locale}>
-      <main className="mx-auto max-w-[1180px] px-4 py-8 md:px-6 md:py-10">
+      <main>
         <div className="max-w-3xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{copy.eyebrow}</p>
-          <h1 className="mt-3 font-display text-4xl tracking-tight text-[#111111] md:text-5xl">
-            {copy.workspaceTitle} <em className="font-editorial text-[#111111]">{copy.workspaceAccent}</em>
+          <p className="tivela-os-kicker">{copy.eyebrow}</p>
+          <h1 className="tivela-os-title">
+            {copy.workspaceTitle} <em>{copy.workspaceAccent}</em>
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#736E66] md:text-base">{copy.workspaceLead}</p>
+          <p className="tivela-os-lead">{copy.workspaceLead}</p>
+        </div>
+        <div className="tivela-os-grid mt-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+          <div className="tivela-os-panel">
+            <KpiCounter label={copy.workspaceAccent} value={String(pitchesLoad.pitches.length)} hint="propositions reçues" />
+          </div>
+          <div className="tivela-os-panel">
+            <KpiCounter label="Mandat" value={mandateAccepted ? '1' : '0'} hint="acceptation réelle" />
+          </div>
+        </div>
+        {pitchesLoad.pitches.length === 0 ? (
+          <div className="mt-4">
+            <OsChecklist
+              title={osCopy(locale).onboarding}
+              items={[
+                { id: 'estimate', label: copy.workspaceTitle, done: true },
+                { id: 'sell', label: copy.backSite, done: false, href: '/vendre-express' },
+                { id: 'login', label: osCopy(locale).login, done: false, href: '/login' }
+              ]}
+            />
+          </div>
+        ) : null}
+
+        <div className="mt-6">
+          <NetProceeds locale={locale} asking={runOwnerEstimate(estimateInput).mid} />
+        </div>
+        <div className="mt-6">
+          <MarketBoard locale={locale} />
         </div>
 
         <div className="mt-8">
