@@ -7,6 +7,7 @@ import { CurrencyProvider } from '@/components/providers/CurrencyProvider';
 import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { MetaPixel } from '@/components/analytics/MetaPixel';
+import { TivelaAdvisor } from '@/components/advisor/TivelaAdvisor';
 
 const jakarta = localFont({
   src: [
@@ -50,6 +51,7 @@ export async function DevelopmentsDocumentShell({
           <CurrencyProvider>
             <FavoritesProvider>
               <SiteChrome>{children}</SiteChrome>
+              <TivelaAdvisor />
               <MetaPixel />
             </FavoritesProvider>
           </CurrencyProvider>
