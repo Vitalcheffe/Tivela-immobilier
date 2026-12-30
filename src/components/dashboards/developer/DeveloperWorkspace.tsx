@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
+import { Link } from '@/i18n/navigation';
 import { AbsorptionBar } from './AbsorptionBar';
 import { BrokerPool } from './BrokerPool';
 import { developerCopy } from './copy';
@@ -56,7 +57,38 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
 
   const cta = station === 1 ? copy.ctaMatrix : station === 2 ? copy.ctaBrokers : station === 3 ? copy.ctaLeads : copy.ctaLeads;
 
-  if (!program) return null;
+  if (!program) {
+    return (
+      <DeveloperChrome locale={locale}>
+        <main className="mx-auto max-w-[1180px] px-4 py-8 md:px-6 md:py-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{copy.eyebrow}</p>
+          <h1 className="mt-3 font-display text-4xl tracking-tight md:text-5xl">
+            {copy.workspaceTitle} <em className="font-editorial">{copy.workspaceAccent}</em>
+          </h1>
+          <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white px-6 py-10">
+            <p className="font-display text-2xl tracking-tight">
+              {load.loading
+                ? locale === 'en' ? 'Loading programmes…' : locale === 'ar' ? 'جار تحميل المشاريع…' : 'Chargement des programmes…'
+                : locale === 'en' ? 'No programme in this workspace yet' : locale === 'ar' ? 'لا مشروع في هذا الفضاء بعد' : 'Aucun programme dans cet espace pour l’instant'}
+            </p>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#736E66]">
+              {locale === 'en'
+                ? 'The launch overview appears when a programme is published for this account. No inventory is invented.'
+                : locale === 'ar'
+                  ? 'تظهر نظرة الإطلاق عندما يُنشر مشروع لهذا الحساب. لا يُختلق أي مخزون.'
+                  : 'La vue de lancement apparaît lorsqu’un programme est publié pour ce compte. Aucun stock n’est inventé.'}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link href="/studio" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">Studio</Link>
+              <Link href="/programmes" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">
+                {locale === 'en' ? 'Public programmes' : locale === 'ar' ? 'المشاريع العامة' : 'Programmes publics'}
+              </Link>
+            </div>
+          </div>
+        </main>
+      </DeveloperChrome>
+    );
+  }
 
   return (
     <DeveloperChrome locale={locale}>
@@ -69,6 +101,9 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#736E66] md:text-base">{copy.workspaceLead}</p>
             <p className="mt-3 text-xs text-[#736E66]">{copy.demoNote}</p>
+            <p className="mt-2 text-sm font-semibold tabular-nums">
+              {locale === 'en' ? 'Published programmes' : locale === 'ar' ? 'المشاريع المنشورة' : 'Programmes publiés'} · {load.programs.length}
+            </p>
           </div>
           <div className="relative h-44 overflow-hidden rounded-[28px] border border-[#E7E3DC] md:h-52">
             <Image src={program.image} alt={program.name[locale]} fill className="object-cover" sizes="(min-width: 1024px) 420px, 100vw" />
