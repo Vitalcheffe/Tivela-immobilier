@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Sample floor plan placeholder">
+  <rect width="640" height="420" fill="#FAF9F6"/>
+  <rect x="24" y="24" width="592" height="372" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+  <rect x="48" y="48" width="220" height="200" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <rect x="268" y="48" width="160" height="120" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <rect x="428" y="48" width="164" height="120" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <rect x="268" y="168" width="160" height="80" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <rect x="48" y="248" width="200" height="124" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <rect x="248" y="248" width="180" height="124" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <rect x="428" y="168" width="164" height="204" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <text x="320" y="400" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#5C5852">PLAN D’EXEMPLE — DEV · 3 CH · 165 m²</text>
+</svg>

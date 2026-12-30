@@ -168,6 +168,52 @@ export interface PublicAgency {
   created_at: string | null;
 }
 
+export interface ProgrammeLocalizedText {
+  fr: string;
+  en: string;
+  ar: string;
+}
+
+export interface ProgrammeMilestone {
+  id: string;
+  label_fr: string;
+  label_en: string;
+  label_ar: string;
+  date: string | null;
+  done: boolean;
+  progress_pct: number;
+}
+
+export interface ProgrammeUnitType {
+  id: string;
+  name_fr: string;
+  name_en: string;
+  name_ar: string;
+  bedrooms: number | null;
+  surface_min: number;
+  surface_max: number;
+  price_from: number;
+  price_to: number | null;
+  currency: CurrencyCode;
+  available: number | null;
+}
+
+export interface ProgrammeFloorPlan {
+  id: string;
+  src: string;
+  label_fr: string;
+  label_en: string;
+  label_ar: string;
+  unit_type_id?: string | null;
+}
+
+export interface ProgrammeGalleryItem {
+  src: string;
+  alt_fr: string;
+  alt_en: string;
+  alt_ar: string;
+}
+
 /** Table `developer_projects` — hub /programmes (lignes réelles). */
 export interface DeveloperProject {
   id: string;
@@ -184,6 +230,30 @@ export interface DeveloperProject {
   delivery_quarter: string | null;
   status: string | null;
   created_at: string | null;
+  is_demo?: boolean;
+  developer_name?: string | null;
+  developer_slug?: string | null;
+  title_fr?: string | null;
+  title_en?: string | null;
+  title_ar?: string | null;
+  description_fr?: string | null;
+  description_en?: string | null;
+  description_ar?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  cover_src?: string | null;
+  gallery?: ProgrammeGalleryItem[] | null;
+  payment_plan?: PaymentStep[] | null;
+  milestones?: ProgrammeMilestone[] | null;
+  unit_types?: ProgrammeUnitType[] | null;
+  floor_plans?: ProgrammeFloorPlan[] | null;
+  amenities_fr?: string[] | null;
+  amenities_en?: string[] | null;
+  amenities_ar?: string[] | null;
+  progress_pct?: number | null;
+  brochure_url?: string | null;
+  hero_video_url?: string | null;
+  currency?: CurrencyCode | null;
 }
 
 /**

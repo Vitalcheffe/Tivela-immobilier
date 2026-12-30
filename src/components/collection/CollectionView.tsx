@@ -11,6 +11,8 @@ import { AlertDrawer } from './AlertDrawer';
 import { CollectionFilters } from './CollectionFilters';
 import { CollectionSearch } from './CollectionSearch';
 import { PropertyCard } from './PropertyCard';
+import { QuickView } from './QuickView';
+import { CompareTray } from './CompareTray';
 import {
   DEFAULT_FILTERS,
   STORAGE_KEY,
@@ -68,6 +70,8 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
   const catalogueEmpty = properties.length === 0;
   const [saved, setSaved] = useState<SavedSearch[]>([]);
   const [toast, setToast] = useState('');
+  const [quickView, setQuickView] = useState<Property | null>(null);
+  const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
 
   useEffect(() => {
     setSaved(readSaved());
@@ -136,7 +140,7 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
         <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
           {copy.titleLead} <em className="font-editorial">{copy.titleAccent}</em>
         </h1>
-        <p className="mt-3 max-w-2xl text-sm text-[#5C5852] md:text-base">{copy.subtitle}</p>
+        <p className="mt-3 max-w-2xl text-sm text-[#5C5852] md:text-base">{catalogueEmpty ? copy.subtitle : copy.subtitleLive}</p>
 
         {!catalogueEmpty && filters.q && zones.length > 0 ? (
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -162,7 +166,7 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
 
         {catalogueEmpty ? (
           <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-6">
-            <p className="text-sm text-[#5C5852]">{copy.empty}</p>
+            <p className="text-sm text-[#5C5852]">{copy.emptyCatalog}</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link href="/sell" className="rounded-full bg-[#111111] px-4 py-2.5 text-sm font-semibold text-white">
                 {locale === 'en' ? 'List a property' : locale === 'ar' ? 'انشر عقاراً' : 'Publier un bien'}
@@ -170,6 +174,12 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
               <button type="button" onClick={() => setDrawerOpen(true)} className="rounded-full border border-[#E7E3DC] px-4 py-2.5 text-sm font-semibold">
                 {copy.emptyCta}
               </button>
+              <Link href="/programmes" className="rounded-full border border-[#E7E3DC] px-4 py-2.5 text-sm font-semibold">
+                {locale === 'en' ? 'Off-plan programmes' : locale === 'ar' ? 'المشاريع على الخارطة' : 'Programmes off-plan'}
+              </Link>
+              <Link href="/marche" className="rounded-full border border-[#E7E3DC] px-4 py-2.5 text-sm font-semibold">
+                {locale === 'en' ? 'Market guides' : locale === 'ar' ? 'أدلة السوق' : 'Guides marché'}
+              </Link>
             </div>
             {zones.length > 0 ? (
               <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -317,6 +327,13 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
                 property={property}
                 active={activeSlug === property.slug || hoverSlug === property.slug}
                 onHover={setHoverSlug}
+                onQuickView={setQuickView}
+                compared={compareSlugs.includes(property.slug)}
+                onCompare={(item) =>
+                  setCompareSlugs((prev) =>
+                    prev.includes(item.slug) ? prev.filter((slug) => slug !== item.slug) : prev.length >= 3 ? prev : [...prev, item.slug]
+                  )
+                }
               />
             ))}
           </div>
@@ -335,6 +352,13 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
                     layout="list"
                     active={activeSlug === property.slug || hoverSlug === property.slug}
                     onHover={setHoverSlug}
+                    onQuickView={setQuickView}
+                    compared={compareSlugs.includes(property.slug)}
+                    onCompare={(item) =>
+                      setCompareSlugs((prev) =>
+                        prev.includes(item.slug) ? prev.filter((slug) => slug !== item.slug) : prev.length >= 3 ? prev : [...prev, item.slug]
+                      )
+                    }
                   />
                 </div>
               ))}
@@ -372,6 +396,13 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
         onRemove={(id) => persist(saved.filter((item) => item.id !== id))}
         onSaveLocal={saveCurrent}
         onAlertSaved={setToast}
+      />
+      <QuickView property={quickView} locale={locale} onClose={() => setQuickView(null)} />
+      <CompareTray
+        properties={properties.filter((item) => compareSlugs.includes(item.slug))}
+        locale={locale}
+        onRemove={(slug) => setCompareSlugs((prev) => prev.filter((item) => item !== slug))}
+        onClear={() => setCompareSlugs([])}
       />
     </div>
   );

@@ -8,6 +8,7 @@ import { absoluteUrl, languageAlternates, localePath } from '@/lib/seo';
 const INDEXABLE_STATIC_PAGES = [
   '',
   '/collection',
+  '/collection/comparer',
   '/programmes',
   '/carte',
   '/simulateur',

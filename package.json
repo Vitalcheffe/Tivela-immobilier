@@ -16,11 +16,12 @@
     "media:ingest": "tsx scripts/ingest-media.ts",
     "seed:zones": "tsx scripts/seed-zones.ts",
     "check:data": "node scripts/check-hardcoded-data.mjs",
-    "test": "tsx --test src/lib/search/parse-query.test.ts src/lib/market/compare-currency.test.ts"
+    "test": "tsx --test src/lib/search/parse-query.test.ts src/lib/market/compare-currency.test.ts src/lib/programmes.test.ts src/lib/data/dev-catalog.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.47.10",
     "framer-motion": "^12.4.2",
+    "hls.js": "^1.7.5",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.474.0",
     "maplibre-gl": "^6.23.1",

@@ -25,12 +25,18 @@ export function PropertyCard({
   property,
   active = false,
   layout = 'grid',
-  onHover
+  onHover,
+  onQuickView,
+  compared = false,
+  onCompare
 }: {
   property: Property;
   active?: boolean;
   layout?: 'grid' | 'list';
   onHover?: (slug: string | null) => void;
+  onQuickView?: (property: Property) => void;
+  compared?: boolean;
+  onCompare?: (property: Property) => void;
 }) {
   const locale = useLocale() as CollectionLocale;
   const copy = COLLECTION_COPY[locale];
@@ -119,6 +125,22 @@ export function PropertyCard({
         ) : null}
         {verified ? (
           <span className="rounded-full border border-[#E7E3DC] px-2.5 py-1 text-[11px] font-medium text-[#5C5852]">{copy.verifiedPill}</span>
+        ) : null}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {onQuickView ? (
+          <button type="button" onClick={() => onQuickView(property)} className="rounded-full border border-[#E7E3DC] px-3 py-1.5 text-[11px] font-semibold">
+            {copy.quickView}
+          </button>
+        ) : null}
+        {onCompare ? (
+          <button
+            type="button"
+            onClick={() => onCompare(property)}
+            className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold ${compared ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#E7E3DC]'}`}
+          >
+            {compared ? copy.compare : copy.compareAdd}
+          </button>
         ) : null}
       </div>
     </div>

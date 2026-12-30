@@ -1,0 +1,11 @@
+PLACEHOLDER MEDIA — NOT PRODUCTION ASSETS
+
+hero-kenburns.mp4
+  Assembled from local editorial stills already in /media/editorial
+  (dubai-aerial.jpg, aerial-community.jpg, villa-pool-modern.jpg).
+  This is a Ken Burns loop, not drone footage.
+  Replace with owner-supplied drone MP4 or HLS before launch.
+
+Floor-plan SVGs in /media/plans
+  Schematic placeholders labelled PLAN D’EXEMPLE — DEV.
+  Replace with developer-supplied floor plans.

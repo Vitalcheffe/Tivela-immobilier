@@ -109,6 +109,10 @@ html[dir='rtl'] select.input {
   box-shadow: 0 20px 60px -28px rgba(18, 18, 22, 0.28);
 }
 
+header .glass {
+  background: rgba(255, 255, 255, 0.92);
+}
+
 .pill-mint {
   @apply inline-flex items-center rounded-full bg-mint px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-800;
 }
