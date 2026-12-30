@@ -6,6 +6,7 @@ import { buildMetadata, realEstateAgentJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
 import { EMIRATES } from '@/lib/fees/acquisition';
+import { formatNumber, formatPercent } from '@/lib/currency';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -111,8 +112,8 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
                         <p className="text-xs text-muted">{n.cityLabel[loc]}</p>
                         <p className="font-bold text-lg mt-1">{zoneNameOf(n, loc)}</p>
                         <div className="mt-3 flex justify-between text-sm">
-                          <span className="tabular-nums">{n.medianPricePerSqm.toLocaleString()} {n.currency}/m²</span>
-                          <span className="text-yield font-semibold tabular-nums">{n.grossYieldPct.toFixed(1)}%</span>
+                          <span className="tabular-nums">{formatNumber(Math.round(n.medianPricePerSqm), loc)} {n.currency}/m²{n.country === 'MA' ? (loc === 'en' ? ' · indicative' : loc === 'ar' ? ' · استرشادي' : ' · indicatif') : ''}</span>
+                          <span className="text-yield font-semibold tabular-nums">{formatPercent(n.grossYieldPct, loc)}</span>
                         </div>
                       </Link>
                     ))}

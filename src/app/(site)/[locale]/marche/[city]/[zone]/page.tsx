@@ -49,8 +49,10 @@ export async function generateMetadata({
         : `Prix & rendement ${name} — ${cityName} | Tivela`;
   const description =
     loc === 'en'
-      ? `${name}, ${cityName}: median ${formatNumber(z.medianPricePerSqm, 'en')} ${unit}.`
-      : `${name}, ${cityName} : médiane ${formatNumber(z.medianPricePerSqm, 'fr')} ${unit}.`;
+      ? `${name}, ${cityName}: indicative median ${formatNumber(z.medianPricePerSqm, 'en')} ${unit}.${z.country === 'MA' ? ' No linked source listings.' : ''}`
+      : loc === 'ar'
+        ? `${name}، ${cityName}: وسيط استرشادي ${formatNumber(z.medianPricePerSqm, 'ar')} ${unit}.`
+        : `${name}, ${cityName} : médiane indicative ${formatNumber(z.medianPricePerSqm, 'fr')} ${unit}.${z.country === 'MA' ? ' Sans annonces sources liées.' : ''}`;
   return buildMetadata({ title, description: description.slice(0, 160), path: zonePathOf(z), locale: loc });
 }
 

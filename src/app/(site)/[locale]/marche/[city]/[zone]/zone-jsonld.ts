@@ -4,19 +4,13 @@ import type { Locale } from '@/i18n/routing';
 import type { ZoneMedian as MarketZone } from '@/lib/data';
 import { zoneCityNameOf as zoneCityName, zoneNameOf as zoneName, zonePathOf as zonePath } from '@/lib/data';
 
-const P10_Z = 1.2815515655446004;
-const P25_Z = 0.6744897501960817;
-const TAIL_RATIO = P10_Z / P25_Z;
-
 export type ZoneFaq = { question: string; answer: string };
 
-export function zonePercentiles(zone: MarketZone): { p10: number; p90: number } {
-  const lowSpread = Math.max(0, zone.medianPricePerSqm - zone.p25PricePerSqm);
-  const highSpread = Math.max(0, zone.p75PricePerSqm - zone.medianPricePerSqm);
-  return {
-    p10: Math.max(1, Math.round(zone.medianPricePerSqm - lowSpread * TAIL_RATIO)),
-    p90: Math.round(zone.medianPricePerSqm + highSpread * TAIL_RATIO)
-  };
+function indicativeNote(locale: Locale, zone: MarketZone): string {
+  if (zone.country !== 'MA') return '';
+  if (locale === 'en') return ' These Moroccan prices and sample counts are indicative and are not tied to linked source listings.';
+  if (locale === 'ar') return ' أسعار المغرب وأحجام العيّنات استرشادية وغير مرتبطة بإعلانات مصدر.';
+  return ' Les prix et les tailles d’échantillon marocains sont indicatifs et ne sont pas reliés à des annonces sources.';
 }
 
 export function zoneFaqs(
@@ -27,16 +21,14 @@ export function zoneFaqs(
   const cityName = zoneCityName(zone, locale);
   const unit = zone.currency === 'MAD' ? 'MAD/m²' : 'AED/m²';
   const median = formatNumber(zone.medianPricePerSqm, locale);
-  const { p10, p90 } = zonePercentiles(zone);
-  const p10Label = formatNumber(p10, locale);
-  const p90Label = formatNumber(p90, locale);
   const gross = zone.grossYieldPct.toFixed(1);
+  const note = indicativeNote(locale, zone);
 
   if (locale === 'en') {
     return [
       {
         question: `What is the median price per sqm in ${name}, ${cityName}?`,
-        answer: `The anonymised Tivela median for ${name} is ${median} ${unit}. The indicative P10–P90 range is ${p10Label}–${p90Label} ${unit}, derived from the published P25–P75 band. These figures are market aggregates, not listing prices or a contractual valuation.`
+        answer: `The anonymised Tivela median for ${name} is ${median} ${unit}. These figures are market aggregates, not listing prices or a contractual valuation.${note}`
       },
       {
         question: `What net rental yield can I expect in ${name}?`,
@@ -59,7 +51,7 @@ export function zoneFaqs(
     return [
       {
         question: `ما وسيط السعر للمتر المربع في ${name}، ${cityName}؟`,
-        answer: `الوسيط المجهول لدى Tivela في ${name} هو ${median} ${unit}. النطاق الإرشادي من الشريحة 10 إلى 90 هو ${p10Label}–${p90Label} ${unit}، مستخلص من نطاق الربيع المنشور. هذه تجميعات سوقية وليست سعر إعلان أو تقييماً تعاقدياً.`
+        answer: `الوسيط المجهول لدى Tivela في ${name} هو ${median} ${unit}. هذه تجميعات سوقية وليست سعر إعلان أو تقييماً تعاقدياً.${note}`
       },
       {
         question: `ما العائد الإيجاري الصافي المتوقع في ${name}؟`,
@@ -81,7 +73,7 @@ export function zoneFaqs(
   return [
     {
       question: `Quel est le prix médian au m² à ${name}, ${cityName} ?`,
-      answer: `La médiane anonymisée Tivela pour ${name} est de ${median} ${unit}. La fourchette indicative P10–P90 est de ${p10Label}–${p90Label} ${unit}, dérivée de la bande P25–P75 publiée. Il s’agit d’agrégats de marché, pas d’un prix d’annonce ni d’une valorisation contractuelle.`
+      answer: `La médiane anonymisée Tivela pour ${name} est de ${median} ${unit}. Il s’agit d’agrégats de marché, pas d’un prix d’annonce ni d’une valorisation contractuelle.${note}`
     },
     {
       question: `Quel rendement locatif net viser à ${name} ?`,
@@ -104,8 +96,8 @@ export function buildZoneDatasetJsonLd(locale: Locale, zone: MarketZone) {
   const name = zoneName(zone, locale);
   const cityName = zoneCityName(zone, locale);
   const unit = zone.currency === 'MAD' ? 'MAD/m²' : 'AED/m²';
-  const { p10, p90 } = zonePercentiles(zone);
   const url = absoluteUrl(localePath(locale, zonePath(zone)));
+  const note = indicativeNote(locale, zone);
   const temporalCoverage = '2026-07-01/2026-09-30';
 
   return {
@@ -119,10 +111,10 @@ export function buildZoneDatasetJsonLd(locale: Locale, zone: MarketZone) {
           : `Jeu de données prix et rendement ${name} — ${cityName}`,
     description:
       locale === 'en'
-        ? `Anonymised Tivela Q3 2026 aggregates for ${name}, ${cityName}: median ${formatNumber(zone.medianPricePerSqm, locale)} ${unit}, indicative P10–P90 ${formatNumber(p10, locale)}–${formatNumber(p90, locale)} ${unit}, gross yield ${zone.grossYieldPct.toFixed(1)}%. Indicative, not contractual.`
+        ? `Anonymised Tivela aggregates for ${name}, ${cityName}: median ${formatNumber(zone.medianPricePerSqm, locale)} ${unit}, gross yield ${zone.grossYieldPct.toFixed(1)}%. Indicative, not contractual.${note}`
         : locale === 'ar'
-          ? `تجميعات Tivela المجهولة للربع الثالث 2026 في ${name}، ${cityName}: الوسيط ${zone.medianPricePerSqm} ${unit}، نطاق إرشادي ${p10}–${p90} ${unit}، عائد إجمالي ${zone.grossYieldPct.toFixed(1)}٪. إرشادي وغير تعاقدي.`
-          : `Agrégats Tivela anonymisés T3 2026 pour ${name}, ${cityName} : médiane ${formatNumber(zone.medianPricePerSqm, locale)} ${unit}, fourchette indicative P10–P90 ${formatNumber(p10, locale)}–${formatNumber(p90, locale)} ${unit}, rendement brut ${zone.grossYieldPct.toFixed(1)} %. Indicatif, non contractuel.`,
+          ? `تجميعات Tivela المجهولة في ${name}، ${cityName}: الوسيط ${zone.medianPricePerSqm} ${unit}، عائد إجمالي ${zone.grossYieldPct.toFixed(1)}٪. إرشادي وغير تعاقدي.${note}`
+          : `Agrégats Tivela anonymisés pour ${name}, ${cityName} : médiane ${formatNumber(zone.medianPricePerSqm, locale)} ${unit}, rendement brut ${zone.grossYieldPct.toFixed(1)} %. Indicatif, non contractuel.${note}`,
     url,
     inLanguage: locale,
     temporalCoverage,
@@ -150,18 +142,6 @@ export function buildZoneDatasetJsonLd(locale: Locale, zone: MarketZone) {
         '@type': 'PropertyValue',
         name: locale === 'en' ? 'Median price per sqm' : locale === 'ar' ? 'وسيط السعر للمتر المربع' : 'Prix médian au m²',
         value: zone.medianPricePerSqm,
-        unitText: unit
-      },
-      {
-        '@type': 'PropertyValue',
-        name: locale === 'en' ? 'P10 price per sqm' : locale === 'ar' ? 'سعر المتر عند الشريحة 10' : 'Prix P10 au m²',
-        value: p10,
-        unitText: unit
-      },
-      {
-        '@type': 'PropertyValue',
-        name: locale === 'en' ? 'P90 price per sqm' : locale === 'ar' ? 'سعر المتر عند الشريحة 90' : 'Prix P90 au m²',
-        value: p90,
         unitText: unit
       },
       {
