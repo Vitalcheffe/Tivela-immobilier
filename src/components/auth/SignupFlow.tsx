@@ -153,15 +153,13 @@ export function SignupFlow() {
             exit={{ opacity: 0, x: locale === 'ar' ? -16 : 16 }}
             transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
           >
-            <span className="pill-mint">{copy.signupEyebrow}</span>
             <MixedHeading
               as="h1"
               before={copy.signupBefore}
               accent={copy.signupAccent}
               after={copy.signupAfter}
-              className="mt-3 text-4xl font-semibold leading-[1.08] md:text-[2.45rem]"
+              className="text-4xl font-semibold leading-[1.08] md:text-[2.45rem]"
             />
-            <p className="mt-2 text-sm leading-6 text-muted">{copy.signupLead}</p>
 
             <div className="mt-5 grid gap-2">
               {AUTH_ROLES.map((item, index) => {
@@ -188,10 +186,7 @@ export function SignupFlow() {
                     <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${selected ? 'bg-cobalt text-white' : 'bg-canvas text-ink'}`}>
                       <Icon size={18} />
                     </span>
-                    <span>
-                      <span className="block text-sm font-semibold">{copy.roles[item].title}</span>
-                      <span className="mt-0.5 block text-xs text-muted">{copy.roles[item].value}</span>
-                    </span>
+                    <span className="block text-sm font-semibold">{copy.roles[item].title}</span>
                   </motion.button>
                 );
               })}
@@ -218,15 +213,13 @@ export function SignupFlow() {
             transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
             className="space-y-4"
           >
-            <span className="pill-peach">{role ? copy.roles[role].title : copy.stepAccount}</span>
             <MixedHeading
               as="h1"
               before={copy.accountBefore}
               accent={copy.accountAccent}
               after={copy.accountAfter}
-              className="mt-4 text-4xl font-semibold leading-[1.08] md:text-[2.7rem]"
+              className="text-4xl font-semibold leading-[1.08] md:text-[2.7rem]"
             />
-            <p className="mt-3 text-sm leading-6 text-muted">{copy.accountLead}</p>
 
             <div>
               <label htmlFor="signup-name" className="field-label">

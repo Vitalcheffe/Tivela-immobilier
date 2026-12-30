@@ -33,10 +33,10 @@ function fieldClass() {
   return 'mt-1.5 w-full border border-[#E7E3DC] bg-white px-3 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111]';
 }
 
-export function MemoExperience({ locale }: { locale: MemoLocale }) {
+export function MemoExperience({ locale, allZones }: { locale: MemoLocale; allZones: MemoZone[] }) {
   const copy = memoCopy(locale);
   const initialMarket = ACTIVE[0];
-  const initial = initialMarket ? defaultSelection(initialMarket) : { city: '', zone: undefined };
+  const initial = initialMarket ? defaultSelection(initialMarket, allZones) : { city: '', zone: undefined };
 
   const [marketId, setMarketId] = useState(initialMarket?.id ?? 'ma');
   const [city, setCity] = useState(initial.city);
@@ -52,8 +52,8 @@ export function MemoExperience({ locale }: { locale: MemoLocale }) {
   const [unlocked, setUnlocked] = useState(false);
 
   const market = getMarket(marketId) ?? initialMarket;
-  const cities = market ? citiesForMarket(market, locale) : [];
-  const zones = market ? zonesForCity(market, city) : [];
+  const cities = market ? citiesForMarket(market, locale, allZones) : [];
+  const zones = market ? zonesForCity(market, city, allZones) : [];
   const zone: MemoZone | undefined = zones.find((item) => item.slug === zoneSlug) ?? zones[0];
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export function MemoExperience({ locale }: { locale: MemoLocale }) {
   }, []);
 
   function applyMarket(next: MarketConfig) {
-    const selection = defaultSelection(next);
+    const selection = defaultSelection(next, allZones);
     setMarketId(next.id);
     setCity(selection.city);
     setZoneSlug(selection.zone?.slug ?? '');
@@ -86,7 +86,7 @@ export function MemoExperience({ locale }: { locale: MemoLocale }) {
 
   function applyCity(nextCity: string) {
     if (!market) return;
-    const nextZones = zonesForCity(market, nextCity);
+    const nextZones = zonesForCity(market, nextCity, allZones);
     const nextZone = nextZones[0];
     setCity(nextCity);
     setZoneSlug(nextZone?.slug ?? '');
@@ -170,12 +170,10 @@ export function MemoExperience({ locale }: { locale: MemoLocale }) {
 
       <header className="border-b border-[#E7E3DC] px-4 pb-12 pt-28 md:px-8 md:pt-32">
         <div className="mx-auto max-w-[1120px]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.eyebrow}</p>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl tracking-tight text-[#111111] md:text-5xl">
+          <h1 className="max-w-3xl font-display text-4xl tracking-tight text-[#111111] md:text-5xl">
             {copy.title}{' '}
             <em className="font-editorial text-[#111111]">{copy.titleAccent}</em>
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#5C5852]">{copy.lead}</p>
         </div>
       </header>
 
@@ -476,8 +474,6 @@ export function MemoExperience({ locale }: { locale: MemoLocale }) {
               </div>
             )}
           </div>
-
-          <p className="mt-8 text-xs leading-relaxed text-[#6B6B6B]">{copy.disclaimer}</p>
         </section>
       </div>
     </div>

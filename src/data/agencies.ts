@@ -84,7 +84,7 @@ export const SPECIALTY_LABELS: Record<AgencySpecialty, Localized> = {
 
 export const BADGE_LABELS: Record<AgencyBadge, Localized> = {
   verified: { fr: 'Vérifié Tivela', en: 'Tivela Verified', ar: 'موثّق من تيڤيلا' },
-  top_closer: { fr: 'Top Closer', en: 'Top Closer', ar: 'الأكثر إغلاقاً' }
+  top_closer: { fr: 'Meilleur conclueur', en: 'Top closer', ar: 'الأكثر إغلاقاً' }
 };
 
 export const TIER_LABELS: Record<AgencyTier, Localized> = {

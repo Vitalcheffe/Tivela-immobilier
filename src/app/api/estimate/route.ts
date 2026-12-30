@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { computeSmartEstimate } from '@/lib/smart-estimate';
-import { getMarketZone } from '@/data/zones';
+import { getMarketZoneBySlug, toZoneMedian } from '@/lib/data';
 
 export const runtime = 'nodejs';
 
@@ -41,12 +41,13 @@ export async function POST(req: Request) {
   }
 
   const data = parsed.data;
-  if (!getMarketZone(data.city, data.zone)) {
+  const zoneRow = await getMarketZoneBySlug(data.zone);
+  if (!zoneRow || zoneRow.city !== data.city) {
     return NextResponse.json({ error: 'unknown_zone' }, { status: 404 });
   }
 
   try {
-    const estimate = computeSmartEstimate(data);
+    const estimate = computeSmartEstimate({ ...data, zoneMedian: toZoneMedian(zoneRow) });
     return NextResponse.json(estimate);
   } catch (e) {
     console.error('[estimate]', e);

@@ -11,7 +11,7 @@ Tivela Immobilier aide acheteurs, vendeurs, agents, agences, promoteurs, investi
 - Devises affichées : MAD, AED, EUR, USD.
 - Maroc : Casablanca (dont Bouskoura, Casa Anfa, Dar Bouazza), Rabat, Marrakech, Tanger, Agadir, Mohammedia, et autres villes IPAI.
 - Émirats : Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan), Abu Dhabi (Saadiyat, Yas, Al Reem), Ras Al Khaimah (Al Marjan), Charjah (Aljada, Maryam Island).
-- Guides marché indexables : 56 zones `/marche/{city}/{zone}` × FR/EN/AR = 168 pages.
+- Guides marché indexables : 62 zones sourcées `/marche/{city}/{zone}` (47 Maroc + 15 EAU) × FR/EN/AR. Les sept émirats sont navigables ; Ajman, Umm Al Quwain et Fujaïrah proposent une demande de couverture tant qu’aucune médiane n’est publiée.
 - Intelligence institutionnelle : mémo d’investissement `/memo`, data room off-market NDA `/off-market`, hub guides `/guides` et 6 dossiers d’autorité × FR/EN/AR.
 - Écosystème multi-rôles : acheteur, vendeur, agent indépendant, agence, promoteur, investisseur, opérateur admin.
 - Estimation : Smart Estimate Tivela produit une fourchette basse / médiane / haute. Ce n’est pas une expertise contractuelle.
@@ -31,7 +31,8 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 - `/fr/vendre-express` — Tunnel vendeur express
 - `/fr/tarifs` — Offres agents, agences, promoteurs
 - `/fr/marche` — Guides marché
-- `/fr/marche/{city}/{zone}` — Page quartier (56 zones × 3 langues = 168 pages)
+- `/fr/marche/{city}` — Hub ville ou émirat
+- `/fr/marche/{city}/{zone}` — Page quartier (62 zones sourcées × 3 langues)
 - `/fr/memo` — Mémo d’investissement institutionnel
 - `/fr/off-market` — Data Room off-market sous NDA
 - `/fr/guides` — Hub Guides & Dossiers

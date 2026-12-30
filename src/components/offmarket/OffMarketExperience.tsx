@@ -2,30 +2,20 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { Check, Lock } from 'lucide-react';
+import { Check, KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { offMarketCopy } from './copy';
-import {
-  OFF_MARKET_DOSSIERS,
-  formatVaultPrice,
-  matchesTicket,
-  pickText,
-  type OffMarketDossier
-} from './dossiers';
-import type { HubFilter, OffMarketCurrency, OffMarketLocale, TicketFilter } from './locale';
+import { formatBudgetTier, pickText } from './tiers';
+import type { OffMarketDossier } from './adapter';
+import type { BudgetTier, OffMarketLocale } from './locale';
 import { ConfidentialDossier } from './ConfidentialDossier';
 import { NdaVaultModal, type NdaSubmitPayload } from './NdaVaultModal';
-import { readVaultSession, unlockDossier, writeVaultSession, type VaultSession } from './vault';
+import { createAccessId, readVaultSession, writeVaultSession, type VaultSession } from './vault';
 
-const CURRENCIES: OffMarketCurrency[] = ['MAD', 'AED', 'EUR'];
+const TIERS: BudgetTier[] = ['core', 'prime', 'trophy'];
 
-export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
+export function OffMarketExperience({ locale, dossiers }: { locale: OffMarketLocale; dossiers: OffMarketDossier[] }) {
   const copy = offMarketCopy(locale);
-  const { rates } = useCurrency();
-  const [hub, setHub] = useState<HubFilter>('all');
-  const [ticket, setTicket] = useState<TicketFilter>('all');
-  const [currency, setCurrency] = useState<OffMarketCurrency>('MAD');
   const [session, setSession] = useState<VaultSession | null>(null);
   const [pending, setPending] = useState<OffMarketDossier | null>(null);
   const [openDossier, setOpenDossier] = useState<OffMarketDossier | null>(null);
@@ -34,13 +24,59 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
     setSession(readVaultSession());
   }, []);
 
-  const dossiers = useMemo(() => {
-    return OFF_MARKET_DOSSIERS.filter((dossier) => {
-      if (hub !== 'all' && dossier.hub !== hub) return false;
-      return matchesTicket(dossier, ticket, rates);
-    });
-  }, [hub, ticket, rates]);
+  /* --- Qualification (coffre vide ou accès à activer) --- */
+  const [qName, setQName] = useState('');
+  const [qPhone, setQPhone] = useState('');
+  const [qEmail, setQEmail] = useState('');
+  const [qAccepted, setQAccepted] = useState(false);
+  const [qTier, setQTier] = useState<BudgetTier>('prime');
+  const [qBusy, setQBusy] = useState(false);
+  const [qDone, setQDone] = useState(false);
+  const [qError, setQError] = useState('');
 
+  async function submitQualification(e: React.FormEvent) {
+    e.preventDefault();
+    const name = qName.trim();
+    const hasContact = qPhone.trim().length >= 6 || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(qEmail.trim());
+    if (name.length < 2 || !qAccepted || !hasContact) {
+      setQError(copy.qualifyError);
+      return;
+    }
+    setQError('');
+    setQBusy(true);
+    const accessId = session?.accessId ?? createAccessId();
+    const interest = ['Off-market qualification', qTier, accessId, name].join(' · ').slice(0, 600);
+    try {
+      await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          phone: qPhone.trim() || null,
+          email: qEmail.trim() || null,
+          interest,
+          source: 'concierge'
+        })
+      });
+    } catch {
+      /* la session NDA reste ouverte même si le desk est hors ligne */
+    }
+    const next: VaultSession = {
+      accessId,
+      signedAt: new Date().toISOString(),
+      buyerName: name,
+      phone: qPhone.trim(),
+      email: qEmail.trim(),
+      budgetTier: qTier,
+      unlockedIds: session?.unlockedIds ?? []
+    };
+    writeVaultSession(next);
+    setSession(next);
+    setQBusy(false);
+    setQDone(true);
+  }
+
+  /* --- Accès à un dossier réel (NDA nominatif) --- */
   function isUnlocked(id: string) {
     return Boolean(session?.unlockedIds.includes(id));
   }
@@ -50,47 +86,14 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
       setOpenDossier(dossier);
       return;
     }
-    if (session) {
-      const interest = ['Off-market NDA', dossier.slug, session.budgetTier, session.accessId, session.buyerName]
-        .join(' · ')
-        .slice(0, 600);
-      try {
-        await fetch('/api/leads', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: session.buyerName,
-            phone: session.phone || null,
-            email: session.email || null,
-            interest,
-            interest_property: dossier.slug,
-            source: 'concierge'
-          })
-        });
-      } catch {
-        /* keep the signed vault even if the desk is offline */
-      }
-      const next = unlockDossier(session, dossier.id);
-      writeVaultSession(next);
-      setSession(next);
-      setOpenDossier(dossier);
-      return;
-    }
     setPending(dossier);
   }
 
   async function submitNda(payload: NdaSubmitPayload) {
     if (!pending) return;
-    const interest = [
-      'Off-market NDA',
-      pending.slug,
-      payload.budgetTier,
-      payload.accessId,
-      payload.buyerName
-    ]
+    const interest = ['Off-market NDA', pending.slug, payload.budgetTier, payload.accessId, payload.buyerName]
       .join(' · ')
       .slice(0, 600);
-
     try {
       await fetch('/api/leads', {
         method: 'POST',
@@ -105,9 +108,8 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
         })
       });
     } catch {
-      /* unlock locally even if the desk is offline */
+      /* unlock localement même si le desk est hors ligne */
     }
-
     const next: VaultSession = {
       accessId: payload.accessId,
       signedAt: payload.signedAt,
@@ -115,7 +117,7 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
       phone: payload.phone,
       email: payload.email,
       budgetTier: payload.budgetTier,
-      unlockedIds: [pending.id]
+      unlockedIds: [...(session?.unlockedIds ?? []), pending.id]
     };
     writeVaultSession(next);
     setSession(next);
@@ -123,22 +125,28 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
     setPending(null);
   }
 
-  const certs = [
-    { title: copy.certMandate, hint: copy.certMandateHint },
-    { title: copy.certTitle, hint: copy.certTitleHint },
-    { title: copy.certShield, hint: copy.certShieldHint }
+  const certs = useMemo(
+    () => [
+      { title: copy.certMandate, hint: copy.certMandateHint },
+      { title: copy.certTitle, hint: copy.certTitleHint },
+      { title: copy.certShield, hint: copy.certShieldHint }
+    ],
+    [copy]
+  );
+
+  const mechanism = [
+    { icon: <ShieldCheck size={16} />, title: copy.vaultS1, hint: copy.vaultS1Hint },
+    { icon: <KeyRound size={16} />, title: copy.vaultS2, hint: copy.vaultS2Hint },
+    { icon: <Lock size={16} />, title: copy.vaultS3, hint: copy.vaultS3Hint }
   ];
 
   return (
     <div className="bg-[#FAF9F6] pb-28 text-[#111111] md:pb-16">
       <section className="mx-auto max-w-[1180px] px-4 pb-8 pt-4 md:px-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.eyebrow}</p>
-        <h1 className="mt-4 max-w-4xl font-display text-4xl tracking-tight text-[#111111] md:text-6xl">
+        <h1 className="max-w-4xl font-display text-4xl tracking-tight text-[#111111] md:text-6xl">
           {copy.titleBefore} <em className="font-editorial">{copy.titleAccent}</em>
           {copy.titleAfter}
         </h1>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#5C5852]">{copy.lead}</p>
-        <p className="mt-4 text-xs leading-relaxed text-[#6B6B6B]">{copy.demo}</p>
 
         <div className="mt-8 grid gap-3 md:grid-cols-3">
           {certs.map((cert) => (
@@ -168,98 +176,135 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1180px] px-4 py-8 md:px-6">
-        <div className="flex flex-col gap-4 rounded-[24px] border border-[#E7E3DC] bg-white p-4 md:sticky md:top-28 md:z-30 md:flex-row md:items-end md:justify-between md:bg-[#FAF9F6]">
-          <FilterGroup
-            label={copy.filterHub}
-            value={hub}
-            onChange={(value) => setHub(value as HubFilter)}
-            options={[
-              { id: 'all', label: copy.hubAll },
-              { id: 'MA', label: copy.hubMa },
-              { id: 'AE', label: copy.hubAe }
-            ]}
-          />
-          <FilterGroup
-            label={copy.filterTicket}
-            value={ticket}
-            onChange={(value) => setTicket(value as TicketFilter)}
-            options={[
-              { id: 'all', label: copy.ticketAll },
-              { id: 'core', label: copy.ticketCore },
-              { id: 'prime', label: copy.ticketPrime },
-              { id: 'trophy', label: copy.ticketTrophy }
-            ]}
-          />
-          <FilterGroup
-            label={copy.filterCurrency}
-            value={currency}
-            onChange={(value) => setCurrency(value as OffMarketCurrency)}
-            options={CURRENCIES.map((code) => ({ id: code, label: code }))}
-          />
-        </div>
-        <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#5C5852]">
-          {dossiers.length} {copy.results}
-        </p>
+      {dossiers.length === 0 ? (
+        /* Coffre vide — mécanisme réel + qualification, aucune fiche fabriquée. */
+        <section className="mx-auto max-w-[1180px] px-4 py-10 md:px-6">
+          <div className="grid gap-6 rounded-[28px] border border-[#E7E3DC] bg-white px-6 py-10 md:px-10 lg:grid-cols-[1.05fr_0.95fr]">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.vaultEyebrow}</p>
+              <h2 className={`mt-4 font-display text-3xl tracking-tight md:text-4xl ${locale === 'ar' ? 'leading-[1.35]' : ''}`}>
+                {copy.vaultTitle} <em className="font-editorial">{copy.vaultAccent}</em>
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-[#5C5852]">{copy.vaultLead}</p>
+              <div className="mt-8 space-y-3">
+                {mechanism.map((step) => (
+                  <div key={step.title} className="flex items-start gap-4 rounded-[24px] border border-[#E7E3DC] bg-[#FAF9F6] p-5">
+                    <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[#111111] shadow-[inset_0_0_0_1px_#E7E3DC]">
+                      {step.icon}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold">{step.title}</p>
+                      <p className="mt-1 text-sm leading-6 text-[#5C5852]">{step.hint}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
 
-        {dossiers.length === 0 ? (
-          <p className="mt-8 rounded-[24px] border border-[#E7E3DC] bg-white px-5 py-8 text-sm text-[#5C5852]">{copy.empty}</p>
-        ) : (
+            <div className="rounded-[24px] border border-[#E7E3DC] bg-[#FAF9F6] p-5 md:p-6">
+              {session ? (
+                <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1F7A4D]">
+                  <ShieldCheck size={13} />
+                  {copy.sessionActive} · {session.buyerName}
+                </p>
+              ) : null}
+
+              {qDone ? (
+                <div className="rounded-[20px] border border-[#E7E3DC] bg-white p-5">
+                  <div className="flex items-start gap-3">
+                    <Check className="mt-0.5 text-[#1F7A4D]" size={18} />
+                    <p className="text-sm leading-relaxed">{copy.qualifyDone}</p>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={submitQualification} className="space-y-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.qualifyEyebrow}</p>
+                  <h3 className="font-display text-2xl tracking-tight">
+                    {copy.qualifyTitle} <em className="font-editorial">{copy.qualifyAccent}</em>
+                  </h3>
+                  <p className="text-sm leading-6 text-[#5C5852]">{copy.qualifyLead}</p>
+                  <input
+                    className="w-full rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-sm outline-none focus:border-[#111111]"
+                    value={qName}
+                    onChange={(e) => setQName(e.target.value)}
+                    placeholder={copy.buyer}
+                    autoComplete="name"
+                  />
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <input
+                      className="w-full rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-sm outline-none focus:border-[#111111]"
+                      value={qPhone}
+                      onChange={(e) => setQPhone(e.target.value)}
+                      placeholder={copy.phone}
+                      autoComplete="tel"
+                      inputMode="tel"
+                    />
+                    <input
+                      className="w-full rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-sm outline-none focus:border-[#111111]"
+                      value={qEmail}
+                      onChange={(e) => setQEmail(e.target.value)}
+                      placeholder={copy.email}
+                      autoComplete="email"
+                      type="email"
+                    />
+                  </div>
+                  <fieldset>
+                    <legend className="text-xs font-semibold text-[#5C5852]">{copy.budget}</legend>
+                    <div className="mt-2 grid gap-2">
+                      {TIERS.map((tier) => (
+                        <label
+                          key={tier}
+                          className={`flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3 text-sm ${
+                            qTier === tier ? 'border-[#111111] bg-white text-[#111111]' : 'border-[#E7E3DC] bg-white/70 text-[#5C5852]'
+                          }`}
+                        >
+                          <span>{formatBudgetTier(tier, 'MAD', locale)}</span>
+                          <input
+                            type="radio"
+                            name="budget"
+                            className="accent-[#111111]"
+                            checked={qTier === tier}
+                            onChange={() => setQTier(tier)}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <label className="flex items-start gap-3 text-sm leading-relaxed">
+                    <input
+                      type="checkbox"
+                      className="mt-1 accent-[#111111]"
+                      checked={qAccepted}
+                      onChange={(e) => setQAccepted(e.target.checked)}
+                    />
+                    <span>{copy.ndaCheck}</span>
+                  </label>
+                  {qError ? <p className="text-sm text-[#B42318]">{qError}</p> : null}
+                  <button
+                    type="submit"
+                    disabled={qBusy}
+                    className="inline-flex w-full items-center justify-center rounded-full bg-[#111111] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"
+                  >
+                    {qBusy ? copy.qualifySending : copy.qualifySubmit}
+                  </button>
+                  <p className="text-xs leading-relaxed text-[#6B6B6B]">{copy.qualifyNote}</p>
+                </form>
+              )}
+            </div>
+          </div>
+        </section>
+      ) : (
+        /* Dossiers réels — révélation nominative après NDA. */
+        <section className="mx-auto max-w-[1180px] px-4 py-8 md:px-6">
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             {dossiers.map((dossier) => {
               const unlocked = isUnlocked(dossier.id);
               return (
                 <article key={dossier.id} className="overflow-hidden rounded-[28px] border border-[#E7E3DC] bg-white">
-                  <div className="relative h-52 md:h-60">
-                    <Image
-                      src={dossier.image}
-                      alt={pickText(locale, dossier.title)}
-                      fill
-                      className="object-cover"
-                      sizes="(min-width: 768px) 50vw, 100vw"
-                    />
-                    <span className="absolute start-3 top-3 rounded-full border border-[#E7E3DC] bg-[#FAF9F6] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#111111]">
-                      {dossier.hub === 'MA' ? copy.hubMa : copy.hubAe}
-                    </span>
-                  </div>
                   <div className="p-5">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">
-                      {pickText(locale, dossier.city)} · {pickText(locale, dossier.typology)}
-                    </p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{dossier.city}</p>
                     <h2 className="mt-2 font-display text-2xl tracking-tight text-[#111111]">{pickText(locale, dossier.title)}</h2>
                     <p className="mt-3 text-sm leading-relaxed text-[#5C5852]">{pickText(locale, dossier.teaser)}</p>
-
-                    <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
-                      <div>
-                        <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6B6B6B]">{copy.surface}</dt>
-                        <dd className="mt-1 font-semibold tabular-nums">
-                          {dossier.surfaceMin}–{dossier.surfaceMax} m²
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6B6B6B]">{copy.priceTier}</dt>
-                        <dd className="mt-1 font-semibold tabular-nums">
-                          {formatVaultPrice(dossier.price, dossier.currency, currency, locale, rates)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6B6B6B]">{copy.yield}</dt>
-                        <dd className="mt-1 font-semibold tabular-nums">{dossier.yieldNet.toFixed(1)} %</dd>
-                      </div>
-                    </dl>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {certs.map((cert) => (
-                        <span
-                          key={cert.title}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#E7E3DC] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#111111]"
-                        >
-                          <Check size={10} className="text-[#1F7A4D]" />
-                          {cert.title}
-                        </span>
-                      ))}
-                    </div>
-
                     <ul className="mt-4 space-y-2">
                       {[copy.lockedAddress, copy.lockedPlans, copy.lockedMotive, copy.lockedComps].map((label) => (
                         <li
@@ -276,7 +321,6 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
                         </li>
                       ))}
                     </ul>
-
                     <button
                       type="button"
                       onClick={() => requestAccess(dossier)}
@@ -289,8 +333,8 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
               );
             })}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       <section className="mx-auto max-w-[1180px] px-4 py-6 md:px-6">
         <h2 className="font-display text-3xl tracking-tight">{copy.faqTitle}</h2>
@@ -328,7 +372,7 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
 
       <NdaVaultModal
         locale={locale}
-        currency={currency}
+        currency="MAD"
         dossierTitle={pending ? pickText(locale, pending.title) : ''}
         open={Boolean(pending)}
         onClose={() => setPending(null)}
@@ -338,44 +382,11 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
       {openDossier && session ? (
         <ConfidentialDossier
           locale={locale}
-          currency={currency}
           dossier={openDossier}
           session={session}
           onClose={() => setOpenDossier(null)}
         />
       ) : null}
-    </div>
-  );
-}
-
-function FilterGroup({
-  label,
-  value,
-  onChange,
-  options
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: { id: string; label: string }[];
-}) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{label}</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {options.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            onClick={() => onChange(option.id)}
-            className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
-              value === option.id ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#E7E3DC] bg-[#FAF9F6] text-[#111111]'
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

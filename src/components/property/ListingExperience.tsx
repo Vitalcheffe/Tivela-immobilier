@@ -9,7 +9,7 @@ import { PrivateVisitForm } from '@/components/property/PrivateVisitForm';
 import { bathroomsOf, floorsOf, listingIntentOf } from '@/lib/property';
 import type { Property } from '@/lib/types';
 import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
-import { getMarketZoneBySlug } from '@/data/zones';
+import type { ZoneMedian } from '@/lib/data';
 import { propertyCopy } from './copy';
 import type { PropertyLocale } from './dossier-math';
 
@@ -18,13 +18,16 @@ export function ListingExperience({
   title,
   description,
   images,
-  locale
+  locale,
+  zones
 }: {
   property: Property;
   title: string;
   description: string;
   images: { src: string; alt: string }[];
   locale: PropertyLocale;
+  /** Médianes de zones (table `market_zones`) injectées par la page serveur. */
+  zones?: ZoneMedian[];
 }) {
   const copy = propertyCopy(locale);
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -151,7 +154,7 @@ export function ListingExperience({
             </section>
 
             <div className="py-10">
-              <TransactionDossier property={property} locale={locale} />
+              <TransactionDossier property={property} locale={locale} zones={zones} />
             </div>
 
             {intent !== 'rent' ? (
@@ -159,8 +162,9 @@ export function ListingExperience({
                 <SmartEstimateWidget
                   locale={locale}
                   compact
+                  zones={zones}
                   defaultCity={property.city}
-                  defaultZone={getMarketZoneBySlug(property.neighborhood_slug)?.slug ?? property.neighborhood_slug}
+                  defaultZone={zones?.find((z) => z.slug === property.neighborhood_slug)?.slug ?? property.neighborhood_slug}
                   defaultType={property.category === 'villa' ? 'villa' : property.category === 'penthouse' ? 'penthouse' : property.category === 'terrain' ? 'terrain' : 'apartment'}
                   defaultSurface={property.surface_max || property.surface_min || 120}
                   askingPrice={property.base_price}
