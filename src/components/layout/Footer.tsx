@@ -23,6 +23,9 @@ export function Footer() {
       agencies: 'Agences',
       market: 'Guides marché',
       contact: 'Contact',
+      offMarket: 'Off-Market NDA',
+      memo: "Mémo d'Investissement",
+      guides: 'Guides & Dossiers',
       profiles: 'Espaces par profil',
       profileLinks: [
         { href: '/pour-agences', label: 'Pour Agences' },
@@ -47,6 +50,9 @@ export function Footer() {
       agencies: 'Agencies',
       market: 'Market guides',
       contact: 'Contact',
+      offMarket: 'Off-Market NDA',
+      memo: 'Investment Memo',
+      guides: 'Guides & Dossiers',
       profiles: 'By Profile',
       profileLinks: [
         { href: '/pour-agences', label: 'For agencies' },
@@ -71,6 +77,9 @@ export function Footer() {
       agencies: 'الوكالات',
       market: 'أدلة السوق',
       contact: 'تواصل',
+      offMarket: 'خارج السوق · اتفاقية سرية',
+      memo: 'مذكرة الاستثمار',
+      guides: 'الأدلة والملفات',
       profiles: 'حسب ملفك',
       profileLinks: [
         { href: '/pour-agences', label: 'للوكالات' },
@@ -126,6 +135,9 @@ export function Footer() {
             <p className="text-sm font-semibold">{copy.company}</p>
             <ul className="mt-4 space-y-2 text-sm text-muted">
               <li><Link href="/marche" className="hover:text-ink">{copy.market}</Link></li>
+              <li><Link href="/guides" className="hover:text-ink">{copy.guides}</Link></li>
+              <li><Link href="/memo" className="hover:text-ink">{copy.memo}</Link></li>
+              <li><Link href="/off-market" className="hover:text-ink">{copy.offMarket}</Link></li>
               <li><Link href="/carte" className="hover:text-ink">{nav('mapPrices')}</Link></li>
               <li><Link href="/contact" className="hover:text-ink">{copy.contact}</Link></li>
               {SITE.contactEmail ? (

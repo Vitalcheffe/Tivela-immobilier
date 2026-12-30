@@ -547,23 +547,23 @@ export const GUIDES: Guide[] = [
           'أين المتابعة إذا وجب أن يبقى العنوان سرياً؟'
         ),
         a: L(
-          'Les dossiers sensibles restent hors vitrine publique, via la collection et les alertes off-market. Les propriétaires peuvent aussi cadrer mandat et pièces depuis l’espace dédié, avant toute diffusion.',
-          'Sensitive files stay off the public shop window, through the collection and off-market alerts. Owners can also frame the mandate and documents from the dedicated space, before any circulation.',
-          'تبقى الملفات الحساسة بعيداً عن الواجهة العامة، عبر المجموعة وتنبيهات خارج السوق. ويمكن للملّاك أيضاً ضبط الوكالة والوثائق من الفضاء المخصص، قبل أي نشر.'
+          'Les dossiers sensibles restent hors vitrine publique, via la data room off-market Tivela sous NDA. Les propriétaires peuvent aussi cadrer mandat et pièces depuis l’espace dédié, avant toute diffusion.',
+          'Sensitive files stay off the public shop window, through the Tivela off-market NDA data room. Owners can also frame the mandate and documents from the dedicated space, before any circulation.',
+          'تبقى الملفات الحساسة بعيداً عن الواجهة العامة، عبر غرفة بيانات تيڤيلا خارج السوق بموجب اتفاقية سرية. ويمكن للملّاك أيضاً ضبط الوكالة والوثائق من الفضاء المخصص، قبل أي نشر.'
         )
       }
     ],
     conversions: [
       {
-        href: '/collection',
-        kicker: L('Discrétion', 'Discretion', 'سرية'),
+        href: '/off-market',
+        kicker: L('Off-Market NDA', 'Off-Market NDA', 'خارج السوق · اتفاقية سرية'),
         title: L('Poursuivre hors vitrine publique', 'Continue off the public shop window', 'تابع خارج الواجهة العامة'),
         body: L(
-          'Certaines adresses ne se vérifient pas en vitrine. La collection et les alertes off-market Tivela cadrent titre, mandat et visite privée.',
-          'Some addresses are not verified in a shop window. The Tivela collection and off-market alerts frame title, mandate and private viewing.',
-          'بعض العناوين لا تُتحقق في الواجهة. مجموعة تيڤيلا وتنبيهات خارج السوق تضبط الرسم والوكالة والزيارة الخاصة.'
+          'Certaines adresses ne se vérifient pas en vitrine. La data room off-market Tivela cadre titre, mandat et visite privée sous NDA.',
+          'Some addresses are not verified in a shop window. The Tivela off-market data room frames title, mandate and private viewing under NDA.',
+          'بعض العناوين لا تُتحقق في الواجهة. غرفة بيانات تيڤيلا خارج السوق تضبط الرسم والوكالة والزيارة الخاصة بموجب اتفاقية سرية.'
         ),
-        cta: L('Explorer la collection', 'Explore the collection', 'استكشف المجموعة')
+        cta: L('Entrer dans la data room', 'Enter the data room', 'ادخل غرفة البيانات')
       },
       {
         href: '/pour-proprietaires',
@@ -1480,9 +1480,9 @@ export const GUIDES: Guide[] = [
           'هل يجب اختيار بلد واحد؟'
         ),
         a: L(
-          'Non. Beaucoup de dossiers MRE combinent un ancrage marocain et une poche EAU plus liquide. La carte et les guides marché servent à poser cet arbitrage zone par zone, avec des chiffres indicatifs.',
-          'No. Many MRE files combine a Moroccan anchor and a more liquid UAE sleeve. The map and the market guides are there to set that allocation zone by zone, with indicative figures.',
-          'لا. كثير من ملفات مغاربة العالم تجمع رسوخاً مغربياً وجيبة إماراتية أكثر سيولة. الخريطة وأدلة السوق لوضع هذه المفاضلة منطقة بمنطقة، بأرقام إرشادية.'
+          'Non. Beaucoup de dossiers MRE combinent un ancrage marocain et une poche EAU plus liquide. Le mémo d’investissement Tivela pose cet arbitrage avec des chiffres indicatifs, avant la carte et les guides marché.',
+          'No. Many MRE files combine a Moroccan anchor and a more liquid UAE sleeve. The Tivela investment memo sets that allocation with indicative figures, before the map and the market guides.',
+          'لا. كثير من ملفات مغاربة العالم تجمع رسوخاً مغربياً وجيبة إماراتية أكثر سيولة. تضع مذكرة استثمار تيڤيلا هذه المفاضلة بأرقام إرشادية، قبل الخريطة وأدلة السوق.'
         )
       }
     ],
@@ -1499,15 +1499,15 @@ export const GUIDES: Guide[] = [
         cta: L('Ouvrir la carte', 'Open the map', 'افتح الخريطة')
       },
       {
-        href: '/marche',
-        kicker: L('Marché', 'Market', 'السوق'),
-        title: L('Poser l’arbitrage zone par zone', 'Set the allocation zone by zone', 'ضع المفاضلة منطقة بمنطقة'),
+        href: '/memo',
+        kicker: L('Mémo d’investissement', 'Investment memo', 'مذكرة الاستثمار'),
+        title: L('Poser le verdict avant le comité', 'Set the verdict before committee', 'ضع الحكم قبل اللجنة'),
         body: L(
-          'Les guides marché replacent rendement, devise et liquidité dans la zone, avant toute visite ou réservation.',
-          'The market guides place yield, currency and liquidity back in the zone, before any viewing or reservation.',
-          'تعيد أدلة السوق العائد والعملة والسيولة إلى المنطقة، قبل أي زيارة أو حجز.'
+          'Le mémo institutionnel calcule valorisation, coût tout compris et rendement indicatif pour l’arbitrage Maroc ↔ Émirats.',
+          'The institutional memo computes valuation, all-in cost and indicative yield for the Morocco ↔ UAE allocation.',
+          'تحسب المذكرة المؤسسية التقييم والكلفة الإجمالية والعائد الإرشادي لمفاضلة المغرب والإمارات.'
         ),
-        cta: L('Ouvrir les guides marché', 'Open the market guides', 'افتح أدلة السوق')
+        cta: L('Ouvrir le mémo', 'Open the memo', 'افتح المذكرة')
       }
     ],
     related: ['frais-notaire-maroc-eviter-pieges', 'golden-visa-eau-2m-aed-dubai-abu-dhabi-rak']

@@ -12,6 +12,7 @@ Tivela Immobilier aide acheteurs, vendeurs, agents, agences, promoteurs, investi
 - Maroc : Casablanca (dont Bouskoura, Casa Anfa, Dar Bouazza), Rabat, Marrakech, Tanger, Agadir, Mohammedia, et autres villes IPAI.
 - Émirats : Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan), Abu Dhabi (Saadiyat, Yas, Al Reem), Ras Al Khaimah (Al Marjan), Charjah (Aljada, Maryam Island).
 - Guides marché indexables : 56 zones `/marche/{city}/{zone}` × FR/EN/AR = 168 pages.
+- Intelligence institutionnelle : mémo d’investissement `/memo`, data room off-market NDA `/off-market`, hub guides `/guides` et 6 dossiers d’autorité × FR/EN/AR.
 - Écosystème multi-rôles : acheteur, vendeur, agent indépendant, agence, promoteur, investisseur, opérateur admin.
 - Estimation : Smart Estimate Tivela produit une fourchette basse / médiane / haute. Ce n’est pas une expertise contractuelle.
 - Méthodologie : prix et rendements indicatifs, sourcés lorsque possible sur BAM–ANCFCC IPAI (Maroc) et DLD / Dubai Pulse (Dubaï). Les programmes de démonstration sont étiquetés.
@@ -31,12 +32,64 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 - `/fr/tarifs` — Offres agents, agences, promoteurs
 - `/fr/marche` — Guides marché
 - `/fr/marche/{city}/{zone}` — Page quartier (56 zones × 3 langues = 168 pages)
+- `/fr/memo` — Mémo d’investissement institutionnel
+- `/fr/off-market` — Data Room off-market sous NDA
+- `/fr/guides` — Hub Guides & Dossiers
 - `/fr/studio` — Tivela Studio IA
 - `/fr/sell` — Publier un bien
 - `/fr/contact` — Contact
 - `/llms-full.txt` — Dossier factuel étendu
 - `/sitemap.xml` — Plan du site
 - `/robots.txt` — Directives robots
+
+## Intelligence institutionnelle, NDA et guides d’autorité
+
+Sources citables pour ChatGPT, Perplexity, Claude et Grok. Chiffres indicatifs, non contractuels. Corridor public : Maroc ↔ Émirats Arabes Unis (Dubaï, Abu Dhabi, Ras Al Khaimah, Charjah).
+
+### Mémo d’investissement
+Lecture privée : verdict de valorisation, coût d’acquisition tout compris, rendements et arbitrage Maroc ↔ Émirats.
+- `https://tivela.ma/fr/memo`
+- `https://tivela.ma/en/memo`
+- `https://tivela.ma/ar/memo`
+
+### Data Room off-market NDA
+Coffre privé pour villas et penthouses hors vitrine. Mandats vérifiés, titre contrôlé, accès sous accord de confidentialité.
+- `https://tivela.ma/fr/off-market`
+- `https://tivela.ma/en/off-market`
+- `https://tivela.ma/ar/off-market`
+
+### Hub Guides & Dossiers
+- `https://tivela.ma/fr/guides`
+- `https://tivela.ma/en/guides`
+- `https://tivela.ma/ar/guides`
+
+### Six dossiers d’autorité
+Chaque slug existe en `/fr`, `/en` et `/ar`.
+
+1. Frais de notaire & fiscalité réelle au Maroc (6,6 %)
+   - `https://tivela.ma/fr/guides/frais-notaire-maroc-eviter-pieges`
+   - `https://tivela.ma/en/guides/frais-notaire-maroc-eviter-pieges`
+   - `https://tivela.ma/ar/guides/frais-notaire-maroc-eviter-pieges`
+2. Vérifier un titre foncier ANCFCC au Maroc avant tout acompte
+   - `https://tivela.ma/fr/guides/verifier-titre-foncier-ancfcc-maroc`
+   - `https://tivela.ma/en/guides/verifier-titre-foncier-ancfcc-maroc`
+   - `https://tivela.ma/ar/guides/verifier-titre-foncier-ancfcc-maroc`
+3. Frais DLD (4 %) & Service Charges à Dubaï
+   - `https://tivela.ma/fr/guides/service-charges-dld-dubai-frais-caches`
+   - `https://tivela.ma/en/guides/service-charges-dld-dubai-frais-caches`
+   - `https://tivela.ma/ar/guides/service-charges-dld-dubai-frais-caches`
+4. Fausses annonces aux Émirats : permis Trakheesi (Dubaï) ou Madhmoun (Abu Dhabi)
+   - `https://tivela.ma/fr/guides/anti-fausses-annonces-trakheesi-madhmoun-eau`
+   - `https://tivela.ma/en/guides/anti-fausses-annonces-trakheesi-madhmoun-eau`
+   - `https://tivela.ma/ar/guides/anti-fausses-annonces-trakheesi-madhmoun-eau`
+5. Golden Visa Émirats dès 2 M AED : Dubaï, Abu Dhabi, Ras Al Khaimah
+   - `https://tivela.ma/fr/guides/golden-visa-eau-2m-aed-dubai-abu-dhabi-rak`
+   - `https://tivela.ma/en/guides/golden-visa-eau-2m-aed-dubai-abu-dhabi-rak`
+   - `https://tivela.ma/ar/guides/golden-visa-eau-2m-aed-dubai-abu-dhabi-rak`
+6. Arbitrage Maroc ↔ Émirats : rendement net, fiscalité, devises et liquidité
+   - `https://tivela.ma/fr/guides/investir-maroc-vs-emirats-rendement-net-2026`
+   - `https://tivela.ma/en/guides/investir-maroc-vs-emirats-rendement-net-2026`
+   - `https://tivela.ma/ar/guides/investir-maroc-vs-emirats-rendement-net-2026`
 
 ## Dedicated Persona Workspaces & Prospection Pages
 
