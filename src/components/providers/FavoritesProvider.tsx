@@ -27,12 +27,39 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     }
+    void fetch('/api/favorites', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { favorites?: string[] } | null) => {
+        if (!body?.favorites?.length) return;
+        setIds((prev) => {
+          const next = [...new Set([...prev, ...body.favorites!])];
+          window.localStorage.setItem('tivela-favorites', JSON.stringify(next));
+          return next;
+        });
+      })
+      .catch(() => undefined);
   }, []);
 
   const toggleFavorite = useCallback((slug: string) => {
     setIds((prev) => {
-      const next = prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug];
+      const removing = prev.includes(slug);
+      const next = removing ? prev.filter((s) => s !== slug) : [...prev, slug];
       window.localStorage.setItem('tivela-favorites', JSON.stringify(next));
+      if (removing) {
+        void fetch(`/api/favorites?slug=${encodeURIComponent(slug)}`, { method: 'DELETE', credentials: 'include' });
+      } else {
+        void fetch('/api/favorites', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug })
+        });
+        void fetch('/api/analytics/events', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: 'favorite', listing_slug: slug })
+        });
+      }
       return next;
     });
   }, []);

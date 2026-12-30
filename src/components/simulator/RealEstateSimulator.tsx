@@ -14,6 +14,7 @@ import {
   GOLDEN_VISA_AED,
   clamp,
   computeCashflow,
+  computeBorrowingCapacity,
   computeMortgage,
   computeNotaryFees,
   computeUaeFees,
@@ -49,6 +50,7 @@ export function RealEstateSimulator({
   const [downPct, setDownPct] = useState(20);
   const [ratePct, setRatePct] = useState(DEFAULT_MORTGAGE_RATE);
   const [years, setYears] = useState(20);
+  const [incomeMad, setIncomeMad] = useState(25_000);
 
   const [emirate, setEmirate] = useState<UaeEmirate>('dubai');
   const [uaePrice, setUaePrice] = useState(2_200_000);
@@ -73,7 +75,12 @@ export function RealEstateSimulator({
     () => computeMortgage(creditPriceMad, downPct, ratePct, years),
     [creditPriceMad, downPct, ratePct, years]
   );
+  const capacity = useMemo(
+    () => computeBorrowingCapacity(incomeMad, ratePct, years, downPct),
+    [incomeMad, ratePct, years, downPct]
+  );
   const uae = useMemo(() => computeUaeFees(emirate, uaePrice), [emirate, uaePrice]);
+  const uaeMortgage = useMemo(() => computeMortgage(uaePrice, downPct, ratePct, years), [uaePrice, downPct, ratePct, years]);
   const cashflow = useMemo(
     () => computeCashflow(uaePrice, monthlyRent, chargesPct),
     [uaePrice, monthlyRent, chargesPct]
@@ -256,6 +263,15 @@ export function RealEstateSimulator({
                     value={years}
                     onChange={setYears}
                   />
+                  <PriceField
+                    label={locale === 'en' ? 'Net monthly income' : locale === 'ar' ? 'الدخل الشهري الصافي' : 'Revenu net mensuel'}
+                    value={fx === 'MAD' ? incomeMad : convertAmount(incomeMad, 'MAD', fx, rates)}
+                    display={moneyMa(incomeMad)}
+                    min={fx === 'MAD' ? 4_000 : convertAmount(4_000, 'MAD', fx, rates)}
+                    max={fx === 'MAD' ? 400_000 : convertAmount(400_000, 'MAD', fx, rates)}
+                    step={fx === 'MAD' ? 500 : 100}
+                    onChange={(value) => setIncomeMad(fx === 'MAD' ? value : convertAmount(value, fx, 'MAD', rates))}
+                  />
                   <p className="mt-5 text-xs leading-relaxed text-muted">{copy.mreHint}</p>
                 </div>
                 <ResultCard
@@ -265,7 +281,11 @@ export function RealEstateSimulator({
                   rows={[
                     { label: copy.loanAmount, value: moneyMa(mortgage.loan) },
                     { label: copy.totalInterest, value: moneyMa(mortgage.totalInterest) },
-                    { label: copy.minIncome, value: moneyMa(mortgage.minNetIncome) }
+                    { label: copy.minIncome, value: moneyMa(mortgage.minNetIncome) },
+                    {
+                      label: locale === 'en' ? 'Borrowing capacity' : locale === 'ar' ? 'القدرة على الاقتراض' : 'Capacité d’emprunt',
+                      value: moneyMa(capacity.maxPrice)
+                    }
                   ]}
                   footnote={copy.minIncomeHint}
                 />
@@ -302,6 +322,14 @@ export function RealEstateSimulator({
                   <dl className="mt-8 space-y-3">
                     <FeeRow label={copy.transferFee} value={moneyAe(uae.transferFee)} />
                     {uae.trusteeFee > 0 ? <FeeRow label={copy.trustee} value={moneyAe(uae.trusteeFee)} /> : null}
+                    <FeeRow
+                      label={locale === 'en' ? 'Indicative mortgage / month' : locale === 'ar' ? 'قسط تقديري / شهر' : 'Mensualité indicative'}
+                      value={moneyAe(uaeMortgage.monthly)}
+                    />
+                    <FeeRow
+                      label={locale === 'en' ? 'Cash needed incl. DLD' : locale === 'ar' ? 'النقد المطلوب مع رسوم الدائرة' : 'Apport + frais DLD'}
+                      value={moneyAe(uaeMortgage.downPayment + uae.totalFees)}
+                    />
                   </dl>
 
                   <div className="mt-8 rounded-card border border-line bg-surface p-5">

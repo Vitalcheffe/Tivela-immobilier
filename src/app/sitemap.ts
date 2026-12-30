@@ -13,6 +13,7 @@ const INDEXABLE_STATIC_PAGES = [
   '/programmes',
   '/carte',
   '/simulateur',
+  '/estimation',
   '/agences',
   '/vendre-express',
   '/tarifs',

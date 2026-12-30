@@ -60,7 +60,19 @@ export function PropertyActions({ property }: { property: Property }) {
   return (
     <div className="grid gap-4">
       {waHref ? (
-        <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn-primary w-full">
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-primary w-full"
+          onClick={() => {
+            void fetch('/api/analytics/events', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ event: 'whatsapp_click', listing_slug: property.slug })
+            });
+          }}
+        >
           <MessageCircle size={16} />
           {t('whatsapp_cta')}
         </a>
