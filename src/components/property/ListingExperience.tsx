@@ -9,7 +9,6 @@ import { PrivateVisitForm } from '@/components/property/PrivateVisitForm';
 import { bathroomsOf, floorsOf, listingIntentOf } from '@/lib/property';
 import type { Property } from '@/lib/types';
 import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
-import { getMarketZoneBySlug } from '@/data/zones';
 import { propertyCopy } from './copy';
 import type { PropertyLocale } from './dossier-math';
 
@@ -160,7 +159,7 @@ export function ListingExperience({
                   locale={locale}
                   compact
                   defaultCity={property.city}
-                  defaultZone={getMarketZoneBySlug(property.neighborhood_slug)?.slug ?? property.neighborhood_slug}
+                  defaultZone={property.neighborhood_slug}
                   defaultType={property.category === 'villa' ? 'villa' : property.category === 'penthouse' ? 'penthouse' : property.category === 'terrain' ? 'terrain' : 'apartment'}
                   defaultSurface={property.surface_max || property.surface_min || 120}
                   askingPrice={property.base_price}

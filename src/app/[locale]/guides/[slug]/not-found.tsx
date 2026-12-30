@@ -17,7 +17,7 @@ export default function GuideNotFound() {
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">Tivela</p>
       <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight">{t.title}</h1>
       <p className="mt-3 text-sm text-[#5C5852]">{t.lead}</p>
-      <Link href="/guides" className="mt-8 inline-flex border border-[#111111] px-5 py-3 text-sm font-semibold">
+      <Link href="/guides" className="mt-8 inline-flex rounded-full bg-[#111111] px-5 py-3 text-sm font-semibold text-white">
         {t.cta}
       </Link>
     </div>

@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Send } from 'lucide-react';
-import type { Development, DevLocale } from '@/data/developments';
-import { loc } from '@/data/developments';
+import type { DevLocale } from '@/lib/dev-locale';
 import { LEAD_COPY } from '@/components/developments/copy';
 
 async function postLead(payload: Record<string, string>) {
@@ -15,7 +14,7 @@ async function postLead(payload: Record<string, string>) {
   return res.ok;
 }
 
-export function BrochureLeadForm({ locale, development }: { locale: DevLocale; development: Development }) {
+export function BrochureLeadForm({ locale, projectSlug, projectTitle }: { locale: DevLocale; projectSlug: string; projectTitle: string }) {
   const t = LEAD_COPY[locale];
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,8 +30,8 @@ export function BrochureLeadForm({ locale, development }: { locale: DevLocale; d
     const budget = String(fd.get('budget') ?? '').trim();
     const interest = [
       'offplan_brochure',
-      loc(locale, development.name),
-      development.slug,
+      projectTitle,
+      projectSlug,
       budget ? `budget: ${budget}` : null
     ]
       .filter(Boolean)
@@ -48,7 +47,7 @@ export function BrochureLeadForm({ locale, development }: { locale: DevLocale; d
         phone,
         email,
         interest,
-        interest_property: development.slug,
+        interest_property: projectSlug,
         source: 'brochure'
       });
       if (!saved) {

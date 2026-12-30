@@ -1,5 +1,3 @@
-import { moroccoZones } from '@/data/morocco-zones';
-import { uaeZones } from '@/data/uae-zones';
 import type { LocalizedText, MarketConfig, MarketHub, MarketLocale } from '@/data/markets-registry';
 
 export interface MemoZone {
@@ -15,34 +13,7 @@ export interface MemoZone {
   transferFeeRate?: number;
 }
 
-export function zonesForMarket(market: MarketConfig): MemoZone[] {
-  if (market.zoneCatalog === 'morocco') {
-    return moroccoZones.map((zone) => ({
-      slug: zone.slug,
-      city: zone.city,
-      cityLabel: zone.cityLabel,
-      name: zone.name,
-      medianPricePerSqm: zone.medianPricePerSqm,
-      p25PricePerSqm: zone.p25PricePerSqm,
-      p75PricePerSqm: zone.p75PricePerSqm,
-      grossYieldPct: zone.grossYieldPct,
-      currency: zone.currency
-    }));
-  }
-  if (market.zoneCatalog === 'uae') {
-    return uaeZones.map((zone) => ({
-      slug: zone.slug,
-      city: zone.city,
-      cityLabel: zone.cityLabel,
-      name: zone.name,
-      medianPricePerSqm: zone.medianPricePerSqm,
-      p25PricePerSqm: zone.p25PricePerSqm,
-      p75PricePerSqm: zone.p75PricePerSqm,
-      grossYieldPct: zone.grossYieldPct,
-      currency: zone.currency,
-      transferFeeRate: zone.transferFeeRate
-    }));
-  }
+export function zonesForMarket(_market: MarketConfig): MemoZone[] {
   return [];
 }
 

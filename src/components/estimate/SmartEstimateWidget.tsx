@@ -3,13 +3,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import { MARKET_CITIES, getZonesByCity, type MarketZone } from '@/data/zones';
+import type { ZoneMedian } from '@/lib/data';
 import {
   computeSmartEstimate,
   type EstimateCondition,
   type EstimatePropertyType,
   type SmartEstimateResult
 } from '@/lib/smart-estimate';
+
+type MarketZone = ZoneMedian;
 import { formatNumber } from '@/lib/currency';
 
 type Locale = 'fr' | 'en' | 'ar';
@@ -162,7 +164,27 @@ export function SmartEstimateWidget({
   const t = COPY[locale];
   const { code, rates, fmt } = useCurrency();
   const [city, setCity] = useState(defaultCity);
-  const zones = useMemo(() => getZonesByCity(city), [city]);
+  const [catalog, setCatalog] = useState<ZoneMedian[]>([]);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/market-zones')
+      .then((res) => res.json())
+      .then((payload: { zones?: ZoneMedian[] }) => {
+        if (alive) setCatalog(payload.zones ?? []);
+      })
+      .catch(() => {
+        if (alive) setCatalog([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const cities = useMemo(() => {
+    const seen = new Map<string, ZoneMedian['cityLabel']>();
+    for (const zone of catalog) if (!seen.has(zone.city)) seen.set(zone.city, zone.cityLabel);
+    return Array.from(seen.entries()).map(([slug, label]) => ({ slug, label }));
+  }, [catalog]);
+  const zones = useMemo(() => catalog.filter((zone) => zone.city === city), [catalog, city]);
   const [zone, setZone] = useState(defaultZone);
   const [propertyType, setPropertyType] = useState<EstimatePropertyType>(defaultType);
   const [surfaceSqm, setSurfaceSqm] = useState(defaultSurface);
@@ -187,6 +209,8 @@ export function SmartEstimateWidget({
   const result: SmartEstimateResult | null = useMemo(() => {
     try {
       const parsedAsking = asking.trim() ? Number(asking) : undefined;
+      const selectedZone = zones.find((item) => item.slug === zone);
+      if (!selectedZone) return null;
       return computeSmartEstimate({
         city,
         zone,
@@ -200,11 +224,11 @@ export function SmartEstimateWidget({
         displayCurrency: code,
         locale,
         rates
-      });
+      }, selectedZone);
     } catch {
       return null;
     }
-  }, [city, zone, propertyType, surfaceSqm, condition, floor, pool, terrace, garden, asking, askingPrice, askingCurrency, code, locale, rates]);
+  }, [city, zone, zones, propertyType, surfaceSqm, condition, floor, pool, terrace, garden, asking, askingPrice, askingCurrency, code, locale, rates]);
 
   const selected: MarketZone | undefined = zones.find((z) => z.slug === zone);
   const confLabel = result?.confidence === 'high' ? t.highC : result?.confidence === 'medium' ? t.mediumC : t.lowC;
@@ -219,7 +243,7 @@ export function SmartEstimateWidget({
         <label className="block">
           <span className="field-label">{t.city}</span>
           <select className="input" value={city} onChange={(e) => setCity(e.target.value)}>
-            {MARKET_CITIES.map((c) => (
+            {cities.map((c) => (
               <option key={c.slug} value={c.slug}>{c.label[locale]}</option>
             ))}
           </select>

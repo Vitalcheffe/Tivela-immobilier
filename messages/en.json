@@ -204,7 +204,8 @@
     "email": "Email",
     "phone": "Phone",
     "form_title": "Your brief",
-    "success": "Thank you — we will get back within 24h."
+    "success": "Thank you — we will get back within 24h.",
+    "error": "The message could not be sent. Try again."
   },
   "concierge": {
     "title": "Tivela Concierge",

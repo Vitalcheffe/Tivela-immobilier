@@ -2,11 +2,8 @@
 
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { useCurrency } from '@/components/providers/CurrencyProvider';
-
 export function BentoGrid() {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
-  const { fmt } = useCurrency();
 
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-10 md:px-8 md:py-16">
@@ -36,11 +33,7 @@ export function BentoGrid() {
           <p className="mt-2 text-sm leading-6 text-muted">
             {locale === 'en' ? 'Track properties, income and growth metrics in one workspace.' : locale === 'ar' ? 'تابع العقارات والدخل والنمو في مساحة واحدة.' : 'Suivez biens, revenus et croissance dans un seul espace.'}
           </p>
-          <svg viewBox="0 0 280 120" className="mt-4 h-28 w-full">
-            <path d="M0 80 C 40 70, 60 40, 90 52 C 120 64, 140 30, 170 42 C 200 54, 230 28, 280 36 L 280 120 L 0 120 Z" fill="#F3E8FF" />
-            <path d="M0 80 C 40 70, 60 40, 90 52 C 120 64, 140 30, 170 42 C 200 54, 230 28, 280 36" fill="none" stroke="#C084FC" strokeWidth="2.5" />
-            <path d="M0 92 C 50 86, 80 70, 120 76 C 160 82, 190 58, 280 64" fill="none" stroke="#F9A8D4" strokeWidth="2" />
-          </svg>
+          <p className="mt-4 text-sm text-muted">{locale === 'en' ? 'Open the workspace' : locale === 'ar' ? 'افتح المساحة' : 'Ouvrir le workspace'}</p>
         </Link>
 
         <Link href="/workspace" className="relative min-h-[280px] overflow-hidden rounded-[28px] bg-[#111114] p-5 text-white shadow-lift">
@@ -80,9 +73,6 @@ export function BentoGrid() {
               {locale === 'en' ? 'Smart homes. Smarter investments.' : locale === 'ar' ? 'منازل أذكى. استثمار أذكى.' : 'Villas & résidences. Investissement intelligent.'}
             </p>
           </div>
-          <span className="glass absolute start-4 top-16 rounded-full px-3 py-1 text-xs font-semibold">{fmt(8900000, 'MAD')}</span>
-          <span className="glass absolute end-4 top-28 rounded-full px-3 py-1 text-xs font-semibold">{fmt(2450000, 'AED')}</span>
-          <span className="glass absolute start-10 bottom-24 rounded-full px-3 py-1 text-xs font-semibold">{fmt(12500000, 'MAD')}</span>
         </Link>
 
         <div className="relative min-h-[260px] overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#ffedd5_0%,#fce7f3_55%,#ede9fe_100%)] p-6 shadow-card lg:col-span-2">
@@ -97,19 +87,6 @@ export function BentoGrid() {
                 : 'Coordonnez mandats, visites et closings avec des agents indépendants entre le Maroc et Dubaï.'}
           </p>
           <Link href="/sell" className="btn-primary mt-6">{locale === 'en' ? 'Start now' : locale === 'ar' ? 'ابدأ الآن' : 'Commencer maintenant'}</Link>
-          <div className="absolute end-6 top-8 hidden w-64 rotate-[-8deg] rounded-[22px] bg-white p-4 shadow-lift md:block">
-            <p className="text-xs font-semibold">{locale === 'en' ? 'Top agencies' : 'Top agents & agences'}</p>
-            <div className="mt-3 space-y-2.5">
-              <div>
-                <div className="mb-1 flex justify-between text-[10px] text-muted"><span>Casa</span><span>82%</span></div>
-                <div className="flex gap-0.5">{Array.from({ length: 12 }).map((_, i) => <span key={i} className={`h-2 flex-1 rounded-sm ${i < 10 ? 'bg-emerald-400' : 'bg-mint'}`} />)}</div>
-              </div>
-              <div>
-                <div className="mb-1 flex justify-between text-[10px] text-muted"><span>Dubaï</span><span>64%</span></div>
-                <div className="flex gap-0.5">{Array.from({ length: 12 }).map((_, i) => <span key={i} className={`h-2 flex-1 rounded-sm ${i < 8 ? 'bg-cobalt' : 'bg-cobalt-soft'}`} />)}</div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </section>

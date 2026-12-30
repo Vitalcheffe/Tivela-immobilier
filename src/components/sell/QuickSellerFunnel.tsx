@@ -1,20 +1,20 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Shield } from 'lucide-react';
-import {
-  AGENCY_CITIES,
-  estimateSellerRange,
-  formatMoney,
-  loc,
-  zonesForCity,
-  type AgencyCity,
-  type AgencyLocale,
-  type SaleMode,
-  type SellerAmenity,
-  type SellerPropertyType
-} from '@/data/agencies';
+import type { AgencyLocale } from '@/components/agencies/agency-locale';
+import type { ZoneMedian } from '@/lib/data';
+
+type AgencyCity = string;
+type SaleMode = 'three_offers' | 'off_market';
+type SellerAmenity = 'pool' | 'garden' | 'view' | 'renovated';
+type SellerPropertyType = 'villa' | 'apartment' | 'penthouse' | 'land' | 'riad';
+
+function formatMoney(value: number, currency: 'MAD' | 'AED', locale: string): string {
+  const tag = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
+  return new Intl.NumberFormat(tag, { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
+}
 import { AnimatedCounter, FadeRise, MagneticButton } from '@/components/motion';
 
 const COPY = {
@@ -186,8 +186,22 @@ export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
   const t = COPY[locale];
   const [step, setStep] = useState(1);
   const [type, setType] = useState<SellerPropertyType | ''>('');
-  const [city, setCity] = useState<AgencyCity>('casablanca');
-  const [zone, setZone] = useState(zonesForCity('casablanca')[0]?.slug ?? '');
+  const [city, setCity] = useState<AgencyCity>('');
+  const [catalog, setCatalog] = useState<ZoneMedian[]>([]);
+  const [zone, setZone] = useState('');
+  useEffect(() => {
+    fetch('/api/market-zones')
+      .then((res) => res.json())
+      .then((payload: { zones?: ZoneMedian[] }) => {
+        const rows = payload.zones ?? [];
+        setCatalog(rows);
+        if (rows[0]) {
+          setCity(rows[0].city);
+          setZone(rows[0].slug);
+        }
+      })
+      .catch(() => setCatalog([]));
+  }, []);
   const [surface, setSurface] = useState('280');
   const [rooms, setRooms] = useState('5');
   const [amenities, setAmenities] = useState<SellerAmenity[]>([]);
@@ -200,22 +214,23 @@ export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
   const [done, setDone] = useState(false);
   const numberLocale = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
 
-  const zones = zonesForCity(city);
-  const estimate = useMemo(
-    () =>
-      estimateSellerRange({
-        type: type || 'villa',
-        zoneSlug: zone,
-        surface: Number(surface) || 0,
-        rooms: Number(rooms) || 0,
-        amenities
-      }),
-    [type, zone, surface, rooms, amenities]
-  );
+  const cities = useMemo(() => {
+    const seen = new Map<string, ZoneMedian>();
+    for (const row of catalog) if (!seen.has(row.city)) seen.set(row.city, row);
+    return Array.from(seen.values());
+  }, [catalog]);
+  const zones = catalog.filter((row) => row.city === city);
+  const estimate = useMemo(() => {
+    const selected = catalog.find((row) => row.slug === zone);
+    const area = Number(surface) || 0;
+    if (!selected || area <= 0) return null;
+    const mid = Math.round(selected.medianPricePerSqm * area);
+    return { low: Math.round(mid * 0.89), high: Math.round(mid * 1.11), mid, currency: selected.currency, zone: selected };
+  }, [catalog, zone, surface]);
 
   const progress = done ? 100 : (step / 4) * 100;
   const waPhone = process.env.NEXT_PUBLIC_WHATSAPP_PHONE?.replace(/[^\d]/g, '') ?? '';
-  const cityMarket = AGENCY_CITIES.find((c) => c.slug === city)?.market;
+  const cityMarket = cities.find((c) => c.city === city)?.country;
   const marketHint =
     cityMarket === 'AE'
       ? locale === 'ar' ? 'الإمارات العربية المتحدة' : locale === 'en' ? 'United Arab Emirates' : 'Émirats Arabes Unis'
@@ -228,7 +243,7 @@ export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
   function changeCity(next: AgencyCity) {
     clearError();
     setCity(next);
-    setZone(zonesForCity(next)[0]?.slug ?? '');
+    setZone(catalog.find((row) => row.city === next)?.slug ?? '');
   }
 
   function toggleAmenity(key: SellerAmenity) {
@@ -250,7 +265,7 @@ export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
     }
     setError('');
     setBusy(true);
-    const zoneName = loc(locale, estimate.zone.name);
+    const zoneName = estimate.zone.name[locale];
     const interest = [
       'Vente express',
       type,
@@ -265,7 +280,7 @@ export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
       .join(' · ')
       .slice(0, 600);
     try {
-      await fetch('/api/leads', {
+      const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -276,11 +291,15 @@ export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
           source: 'web'
         })
       });
+      if (!res.ok) {
+        setError(t.contactNeed);
+        return;
+      }
+      setDone(true);
     } catch {
-      /* écran de confirmation même si l’endpoint est indisponible */
+      setError(t.contactNeed);
     } finally {
       setBusy(false);
-      setDone(true);
     }
   }
 
@@ -397,9 +416,9 @@ export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
                       <label className="block">
                         <span className="field-label">{t.city}</span>
                         <select className="input" value={city} onChange={(e) => changeCity(e.target.value as AgencyCity)}>
-                          {AGENCY_CITIES.map((c) => (
-                            <option key={c.slug} value={c.slug}>
-                              {loc(locale, c.label)}
+                          {cities.map((c) => (
+                            <option key={c.city} value={c.city}>
+                              {c.cityLabel[locale]}
                             </option>
                           ))}
                         </select>
@@ -417,7 +436,7 @@ export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
                         >
                           {zones.map((z) => (
                             <option key={z.slug} value={z.slug}>
-                              {loc(locale, z.name)}
+                              {z.name[locale]}
                             </option>
                           ))}
                         </select>

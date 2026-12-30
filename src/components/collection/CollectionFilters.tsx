@@ -68,7 +68,7 @@ export function CollectionFilters({
         ))}
       </div>
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-3 pb-16 pe-16 md:pb-0 md:pe-0">
         <label className="min-w-[120px] flex-1">
           <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">
             {copy.price} · {copy.priceMin} {currency}
@@ -93,7 +93,7 @@ export function CollectionFilters({
             className="w-full rounded-full border border-[#E7E3DC] bg-white px-4 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111]"
           />
         </label>
-        <button type="button" onClick={() => onChange({ goldenVisa: !filters.goldenVisa })} className={chip(filters.goldenVisa)}>
+        <button type="button" onClick={() => onChange({ goldenVisa: !filters.goldenVisa })} className={`${chip(filters.goldenVisa)} max-w-full`}>
           {copy.goldenVisa}
         </button>
         <button type="button" onClick={() => onChange({ verified: !filters.verified })} className={chip(filters.verified)}>

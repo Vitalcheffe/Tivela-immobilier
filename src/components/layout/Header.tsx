@@ -35,15 +35,15 @@ export function Header() {
   }
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-4">
-      <div className="pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-full glass px-2 py-1.5">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-2 pt-3 md:px-6 md:pt-4">
+      <div className="pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-1.5 md:gap-3">
+        <div className="flex shrink-0 items-center gap-0.5 rounded-full glass px-1.5 py-1.5 md:gap-1 md:px-2">
           {(['fr', 'en', 'ar'] as const).map((l) => (
             <button
               key={l}
               type="button"
               onClick={() => switchLocale(l)}
-              className={`rounded-full px-2 py-1 text-[11px] font-semibold uppercase ${l === locale ? 'bg-ink text-white' : 'text-ink/70'}`}
+              className={`rounded-full px-1.5 py-1 text-[10px] font-semibold uppercase md:px-2 md:text-[11px] ${l === locale ? 'bg-ink text-white' : 'text-ink/70'}`}
             >
               {l}
             </button>
@@ -81,18 +81,18 @@ export function Header() {
           </div>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
           <select
             value={code}
             onChange={(e) => setCode(e.target.value as CurrencyCode)}
-            className="input !w-auto !rounded-full !py-1.5 !ps-3 text-xs font-semibold glass !bg-white/60"
+            className="input !w-auto max-w-[4.6rem] !rounded-full !py-1.5 !ps-2 text-[11px] font-semibold glass !bg-white/60 md:max-w-none md:!ps-3 md:text-xs"
             aria-label={t('currency')}
           >
             {CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>{c.label}</option>
             ))}
           </select>
-          <Link href="/login" className="rounded-full bg-ink px-3.5 py-2 text-[12px] font-semibold text-white">
+          <Link href="/login" className="whitespace-nowrap rounded-full bg-ink px-2.5 py-2 text-[11px] font-semibold text-white md:px-3.5 md:text-[12px]">
             {t('login')}
           </Link>
         </div>

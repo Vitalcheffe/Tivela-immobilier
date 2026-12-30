@@ -13,7 +13,7 @@ export const DEVELOPER_COPY = {
     workspaceAccent: 'lot par lot',
     workspaceLead:
       'Un corridor unique : lire l’absorption, ouvrir ou geler un lot, choisir les maisons qui commercialisent, puis rappeler les investisseurs déjà scorés.',
-    demoNote: 'Programmes de démonstration Tivela. Prix, stocks et leads sont indicatifs.',
+    demoNote: 'Programmes publiés depuis le catalogue. Les chiffres viennent des dossiers réels.',
     sourceApi: 'Projets lus depuis /api/developer/projects.',
     sourceDemo: 'Stock de démonstration — l’API exige une session promoteur, le catalogue local prend le relais.',
     launchEyebrow: 'Barre de lancement',
@@ -140,7 +140,7 @@ export const DEVELOPER_COPY = {
     workspaceAccent: 'unit by unit',
     workspaceLead:
       'One corridor: read absorption, hold or release a unit, choose which houses can sell, then call investors already scored.',
-    demoNote: 'Tivela demonstration programmes. Prices, stock and leads are indicative.',
+    demoNote: 'Programmes published from the catalogue. Figures come from real dossiers.',
     sourceApi: 'Projects loaded from /api/developer/projects.',
     sourceDemo: 'Demonstration stock — the API requires a developer session, so the local catalogue takes over.',
     launchEyebrow: 'Launch bar',
@@ -266,7 +266,7 @@ export const DEVELOPER_COPY = {
     workspaceAccent: 'وحدة بوحدة',
     workspaceLead:
       'ممر واحد: قراءة الامتصاص، تجميد أو تحرير وحدة، اختيار الدور التي تبيع، ثم الاتصال بالمستثمرين المقيَّمين.',
-    demoNote: 'مشاريع عرض تيڤيلا. الأسعار والمخزون والعملاء استرشادية.',
+    demoNote: 'برامج منشورة من الكتالوج. الأرقام تأتي من الملفات الحقيقية.',
     sourceApi: 'المشاريع محمّلة من /api/developer/projects.',
     sourceDemo: 'مخزون تجريبي — الواجهة تتطلب جلسة مطوّر، فيتولى الكتالوج المحلي.',
     launchEyebrow: 'شريط الإطلاق',

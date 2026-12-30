@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useLocale } from 'next-intl';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link } from '@/i18n/navigation';
@@ -25,11 +25,11 @@ const COPY = {
       buyer: { label: 'Pour Acheteurs', hint: 'Recherche et shortlist', href: '/pour-acheteurs', workspace: '/workspace/acheteur' }
     },
     preview: {
-      agency: { kicker: 'Workspace agence', title: 'Pipeline multi-villes', metric: '5 sièges', bars: [42, 68, 54, 86, 61, 74], rows: ['Mandat Anfa · visite', 'Lead MRE · qualifié', 'Offre Bouskoura'] },
-      agent: { kicker: 'Workspace agent', title: 'Visites du jour', metric: '3 RDV', bars: [36, 58, 80, 49, 72, 64], rows: ['10:30 · Gauthier', '14:00 · Marina', '17:15 · Palmeraie'] },
-      owner: { kicker: 'Workspace propriétaire', title: 'Mandat en cours', metric: 'Smart Estimate', bars: [48, 52, 60, 66, 71, 78], rows: ['Estimation indicative', 'Canal agence', 'Offres reçues'] },
-      developer: { kicker: 'Workspace promoteur', title: 'Stock programme', metric: 'Unités', bars: [70, 62, 55, 48, 41, 36], rows: ['Disponible', 'Réservé', 'Livraison'] },
-      buyer: { kicker: 'Workspace acheteur', title: 'Shortlist corridor', metric: 'Casa ↔ EAU', bars: [40, 57, 63, 72, 68, 81], rows: ['Anfa · MAD', 'Saadiyat · AED', 'Visite à planifier'] }
+      agency: { kicker: 'Workspace agence', title: 'Sièges, leads, mandats', rows: ['Pipeline', 'Équipe', 'Mandats'] },
+      agent: { kicker: 'Workspace agent', title: 'Pipeline et visites', rows: ['Visites', 'Matching', 'Suivi'] },
+      owner: { kicker: 'Workspace propriétaire', title: 'Prix, mandat, canal', rows: ['Estimation', 'Canal', 'Offres'] },
+      developer: { kicker: 'Workspace promoteur', title: 'Programmes et stocks', rows: ['Stock', 'Lots', 'Leads'] },
+      buyer: { kicker: 'Workspace acheteur', title: 'Recherche et shortlist', rows: ['Critères', 'Shortlist', 'Visite'] }
     }
   },
   en: {
@@ -46,11 +46,11 @@ const COPY = {
       buyer: { label: 'For buyers', hint: 'Search and shortlist', href: '/pour-acheteurs', workspace: '/workspace/acheteur' }
     },
     preview: {
-      agency: { kicker: 'Agency workspace', title: 'Multi-city pipeline', metric: '5 seats', bars: [42, 68, 54, 86, 61, 74], rows: ['Anfa mandate · viewing', 'MRE lead · qualified', 'Bouskoura offer'] },
-      agent: { kicker: 'Agent workspace', title: 'Today’s viewings', metric: '3 visits', bars: [36, 58, 80, 49, 72, 64], rows: ['10:30 · Gauthier', '14:00 · Marina', '17:15 · Palmeraie'] },
-      owner: { kicker: 'Owner workspace', title: 'Live mandate', metric: 'Smart Estimate', bars: [48, 52, 60, 66, 71, 78], rows: ['Indicative estimate', 'Agency channel', 'Offers received'] },
-      developer: { kicker: 'Developer workspace', title: 'Programme stock', metric: 'Units', bars: [70, 62, 55, 48, 41, 36], rows: ['Available', 'Reserved', 'Handover'] },
-      buyer: { kicker: 'Buyer workspace', title: 'Corridor shortlist', metric: 'Casa ↔ UAE', bars: [40, 57, 63, 72, 68, 81], rows: ['Anfa · MAD', 'Saadiyat · AED', 'Viewing to plan'] }
+      agency: { kicker: 'Agency workspace', title: 'Seats, leads, mandates', rows: ['Pipeline', 'Team', 'Mandates'] },
+      agent: { kicker: 'Agent workspace', title: 'Pipeline and viewings', rows: ['Viewings', 'Matching', 'Follow-up'] },
+      owner: { kicker: 'Owner workspace', title: 'Price, mandate, channel', rows: ['Estimate', 'Channel', 'Offers'] },
+      developer: { kicker: 'Developer workspace', title: 'Programmes and stock', rows: ['Stock', 'Units', 'Leads'] },
+      buyer: { kicker: 'Buyer workspace', title: 'Search and shortlist', rows: ['Criteria', 'Shortlist', 'Viewing'] }
     }
   },
   ar: {
@@ -67,11 +67,11 @@ const COPY = {
       buyer: { label: 'للمشترين', hint: 'البحث والقائمة المختصرة', href: '/pour-acheteurs', workspace: '/workspace/acheteur' }
     },
     preview: {
-      agency: { kicker: 'مساحة الوكالة', title: 'مسار متعدد المدن', metric: '5 مقاعد', bars: [42, 68, 54, 86, 61, 74], rows: ['تفويض أنفا · زيارة', 'عميل مغاربة العالم · مؤهل', 'عرض بوسكورة'] },
-      agent: { kicker: 'مساحة الوكيل', title: 'زيارات اليوم', metric: '3 مواعيد', bars: [36, 58, 80, 49, 72, 64], rows: ['10:30 · غوتييه', '14:00 · المارينا', '17:15 · النخيل'] },
-      owner: { kicker: 'مساحة المالك', title: 'تفويض جارٍ', metric: 'تقدير ذكي', bars: [48, 52, 60, 66, 71, 78], rows: ['تقدير إرشادي', 'قناة الوكالة', 'عروض واردة'] },
-      developer: { kicker: 'مساحة المطوّر', title: 'مخزون البرنامج', metric: 'وحدات', bars: [70, 62, 55, 48, 41, 36], rows: ['متاح', 'محجوز', 'التسليم'] },
-      buyer: { kicker: 'مساحة المشتري', title: 'قائمة الممر', metric: 'الدار البيضاء ↔ الإمارات', bars: [40, 57, 63, 72, 68, 81], rows: ['أنفا · درهم', 'السعديات · درهم إماراتي', 'زيارة للتخطيط'] }
+      agency: { kicker: 'مساحة الوكالة', title: 'المقاعد والعملاء والتفويضات', rows: ['المسار', 'الفريق', 'التفويضات'] },
+      agent: { kicker: 'مساحة الوكيل', title: 'المسار والزيارات', rows: ['الزيارات', 'المطابقة', 'المتابعة'] },
+      owner: { kicker: 'مساحة المالك', title: 'السعر والتفويض والقناة', rows: ['التقدير', 'القناة', 'العروض'] },
+      developer: { kicker: 'مساحة المطوّر', title: 'البرامج والمخزون', rows: ['المخزون', 'الوحدات', 'العملاء'] },
+      buyer: { kicker: 'مساحة المشتري', title: 'البحث والقائمة المختصرة', rows: ['المعايير', 'القائمة', 'الزيارة'] }
     }
   }
 } as const;
@@ -83,7 +83,6 @@ export function PersonaStrip() {
   const [role, setRole] = useState<RoleId>('agency');
   const current = t.roles[role];
   const preview = t.preview[role];
-  const bars = useMemo(() => preview.bars, [preview.bars]);
 
   return (
     <section id="espaces" className="border-y border-[#E5E1D8] bg-[#FAF9F6]" aria-labelledby="persona-strip-title">
@@ -131,19 +130,6 @@ export function PersonaStrip() {
                     <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{preview.kicker}</p>
                     <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">{preview.title}</h3>
                   </div>
-                  <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold shadow-sm">{preview.metric}</span>
-                </div>
-                <div className="mt-6 flex h-28 items-end gap-2">
-                  {bars.map((height, index) => (
-                    <motion.span
-                      key={`${role}-${index}`}
-                      className="flex-1 rounded-full bg-cobalt"
-                      initial={reduce ? false : { height: 8 }}
-                      animate={{ height: `${height}%` }}
-                      transition={{ duration: 0.45, delay: reduce ? 0 : index * 0.04, ease: EDITORIAL_EASE }}
-                      style={{ opacity: 0.4 + height / 180 }}
-                    />
-                  ))}
                 </div>
                 <ul className="mt-5 space-y-2">
                   {preview.rows.map((row) => (

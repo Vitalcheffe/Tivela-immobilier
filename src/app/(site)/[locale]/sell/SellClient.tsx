@@ -108,6 +108,10 @@ export function SellClient() {
   }[loc];
 
   async function publish() {
+    if (form.name.trim().length < 2 || form.phone.trim().length < 6) {
+      setError(copy.fail);
+      return;
+    }
     setBusy(true);
     setError('');
     const interest = ['Mandat vendeur', form.city, form.type, `${form.beds} ch`, `${form.area} m2`, form.price, form.photo]

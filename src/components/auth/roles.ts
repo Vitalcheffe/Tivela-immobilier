@@ -1,4 +1,4 @@
-import type { WorkspaceRole } from '@/lib/workspace-demo';
+export type WorkspaceRole = 'seller' | 'agent' | 'agency' | 'developer' | 'buyer';
 
 export const AUTH_ROLES = ['buyer', 'seller', 'agent', 'agency_owner', 'developer'] as const;
 

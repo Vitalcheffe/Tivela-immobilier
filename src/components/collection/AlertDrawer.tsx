@@ -62,8 +62,8 @@ export function AlertDrawer({
         onAlertSaved(copy.alertLocal);
       }
     } catch {
-      setStatus(copy.alertLocal);
-      onAlertSaved(copy.alertLocal);
+      const failed = locale === 'en' ? 'The alert could not be sent.' : locale === 'ar' ? 'تعذّر إرسال التنبيه.' : 'L’alerte n’a pas pu être envoyée.';
+      setStatus(failed);
     } finally {
       setBusy(false);
     }

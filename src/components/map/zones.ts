@@ -1,7 +1,7 @@
 import { FALLBACK_RATES } from '@/lib/constants';
-import { moroccoZones } from '@/data/morocco-zones';
-import { uaeZones, type UaeEmirate } from '@/data/uae-zones';
 import type { RateTable } from '@/lib/types';
+
+type UaeEmirate = 'dubai' | 'abu-dhabi' | 'ras-al-khaimah' | 'sharjah';
 
 export type CarteLocale = 'fr' | 'en' | 'ar';
 export type MarketId = 'MA' | 'AE';
@@ -88,52 +88,6 @@ function netFromGross(market: MarketId, gross: number): number {
   return Math.round((gross - drag) * 10) / 10;
 }
 
-interface ZoneMeta {
-  id: string;
-  source: string;
-  lat: number;
-  lng: number;
-}
-
-/** Verified WGS84 pins for Tivela luxury corridors. */
-const MOROCCO_ZONES: ZoneMeta[] = [
-  { id: 'bouskoura', source: 'bouskoura-golf', lat: 33.4489, lng: -7.6486 },
-  { id: 'anfa', source: 'anfa-prestige', lat: 33.5912, lng: -7.6695 },
-  { id: 'californie', source: 'californie', lat: 33.545, lng: -7.633 },
-  { id: 'racine', source: 'racine', lat: 33.588, lng: -7.632 },
-  { id: 'gauthier', source: 'gauthier', lat: 33.589, lng: -7.626 },
-  { id: 'dar-bouazza', source: 'dar-bouazza-ocean', lat: 33.533, lng: -7.783 },
-  { id: 'ain-diab', source: 'ain-diab', lat: 33.593, lng: -7.678 },
-  { id: 'souissi', source: 'souissi', lat: 33.9716, lng: -6.8498 },
-  { id: 'hay-riad', source: 'hay-riad', lat: 33.955, lng: -6.87 },
-  { id: 'agdal', source: 'agdal', lat: 33.998, lng: -6.85 },
-  { id: 'palmeraie', source: 'palmeraie', lat: 31.671, lng: -7.963 },
-  { id: 'gueliz', source: 'gueliz', lat: 31.634, lng: -8.013 },
-  { id: 'hivernage', source: 'hivernage', lat: 31.625, lng: -8.006 },
-  { id: 'amelkis', source: 'amelkis', lat: 31.612, lng: -7.945 },
-  { id: 'malabata', source: 'malabata', lat: 35.7806, lng: -5.7755 },
-  { id: 'agadir', source: 'founty', lat: 30.398, lng: -9.598 },
-  { id: 'marina-agadir', source: 'marina-agadir', lat: 30.42, lng: -9.615 }
-];
-
-const UAE_ZONES: ZoneMeta[] = [
-  { id: 'dubai-hills', source: 'dubai-hills', lat: 25.1056, lng: 55.245 },
-  { id: 'palm-jumeirah', source: 'palm-jumeirah', lat: 25.1124, lng: 55.139 },
-  { id: 'downtown-dubai', source: 'downtown-dubai', lat: 25.1972, lng: 55.2744 },
-  { id: 'dubai-marina', source: 'dubai-marina', lat: 25.08, lng: 55.14 },
-  { id: 'business-bay', source: 'business-bay', lat: 25.185, lng: 55.267 },
-  { id: 'creek-harbour', source: 'creek-harbour', lat: 25.205, lng: 55.348 },
-  { id: 'emirates-hills', source: 'emirates-hills', lat: 25.068, lng: 55.171 },
-  { id: 'jvc', source: 'jvc', lat: 25.065, lng: 55.209 },
-  { id: 'meydan', source: 'meydan', lat: 25.157, lng: 55.3 },
-  { id: 'saadiyat-island', source: 'saadiyat-island', lat: 24.54, lng: 54.434 },
-  { id: 'yas-island', source: 'yas-island', lat: 24.4958, lng: 54.6038 },
-  { id: 'al-reem-island', source: 'al-reem-island', lat: 24.498, lng: 54.406 },
-  { id: 'al-marjan-island', source: 'al-marjan-island', lat: 25.6762, lng: 55.744 },
-  { id: 'aljada', source: 'aljada', lat: 25.3167, lng: 55.475 },
-  { id: 'maryam-island', source: 'maryam-island', lat: 25.367, lng: 55.378 }
-];
-
 export const HUB_BOUNDS: Record<MarketId, LatLngBoundsTuple> = {
   MA: [
     [29.85, -10.15],
@@ -197,78 +151,70 @@ export const PLACE_BOUNDS: Record<string, LatLngBoundsTuple> = {
 
 export const TAGHAZOUT_AGADIR: { lat: number; lng: number } = { lat: 30.545, lng: -9.711 };
 
-const moroccoBySlug = Object.fromEntries(moroccoZones.map((z) => [z.slug, z]));
-const uaeBySlug = Object.fromEntries(uaeZones.map((z) => [z.slug, z]));
+export let ZONES: MapZone[] = [];
 
-function tails(median: number, p25: number, p75: number): { p10: number; p90: number } {
-  return {
-    p10: Math.round(median - (median - p25) * 1.65),
-    p90: Math.round(median + (p75 - median) * 1.65)
-  };
+export let ZONE_BY_ID: Record<string, MapZone> = {};
+
+export function hydrateMapZones(rows: MapZone[]) {
+  ZONES = rows;
+  ZONE_BY_ID = Object.fromEntries(rows.map((z) => [z.id, z]));
 }
 
-function moroccoZone(meta: ZoneMeta): MapZone {
-  const src = moroccoBySlug[meta.source];
-  if (!src) throw new Error(`Missing Morocco zone ${meta.source}`);
-  const { p10, p90 } = tails(src.medianPricePerSqm, src.p25PricePerSqm, src.p75PricePerSqm);
+export function mapZoneFromMarket(row: {
+  slug: string;
+  city: string;
+  country: string;
+  emirate?: string | null;
+  name_fr: string;
+  name_en: string;
+  name_ar: string;
+  city_label_fr: string | null;
+  city_label_en: string | null;
+  city_label_ar: string | null;
+  currency: string;
+  asset_class: string;
+  median_price_per_sqm: number;
+  p25_price_per_sqm: number | null;
+  p75_price_per_sqm: number | null;
+  gross_yield_pct: number | null;
+  yoy_delta_pct: number | null;
+  sample_count: number | null;
+  transfer_fee_rate: number | null;
+  lat: number;
+  lng: number;
+  description_fr: string | null;
+  description_en: string | null;
+  description_ar: string | null;
+}): MapZone {
+  const market: MarketId = row.country === 'AE' ? 'AE' : 'MA';
+  const medianMadSqm = market === 'AE' ? Math.round(row.median_price_per_sqm * (FALLBACK_RATES.MAD / FALLBACK_RATES.AED)) : row.median_price_per_sqm;
+  const p25 = row.p25_price_per_sqm ?? row.median_price_per_sqm;
+  const p75 = row.p75_price_per_sqm ?? row.median_price_per_sqm;
+  const p25Mad = market === 'AE' ? Math.round(p25 * (FALLBACK_RATES.MAD / FALLBACK_RATES.AED)) : p25;
+  const p75Mad = market === 'AE' ? Math.round(p75 * (FALLBACK_RATES.MAD / FALLBACK_RATES.AED)) : p75;
   return {
-    id: meta.id,
-    market: 'MA',
-    city: src.city,
-    name: src.name,
-    cityName: src.cityLabel,
-    medianMadSqm: src.medianPricePerSqm,
-    p10MadSqm: p10,
-    p25MadSqm: src.p25PricePerSqm,
-    p75MadSqm: src.p75PricePerSqm,
-    p90MadSqm: p90,
-    yoy: src.yoyDeltaPct,
-    grossYield: src.grossYieldPct,
-    netYield: netFromGross('MA', src.grossYieldPct),
-    liquidity: liquidityOf(src.sampleCount, src.assetClass),
-    assets: assetsOf(src.assetClass),
-    blurb: src.description,
-    feeRate: FEE_MA,
-    lat: meta.lat,
-    lng: meta.lng
-  };
-}
-
-function uaeZone(meta: ZoneMeta): MapZone {
-  const src = uaeBySlug[meta.source];
-  if (!src) throw new Error(`Missing UAE zone ${meta.source}`);
-  const medianMadSqm = aedToMad(src.medianPricePerSqm);
-  const p25MadSqm = aedToMad(src.p25PricePerSqm);
-  const p75MadSqm = aedToMad(src.p75PricePerSqm);
-  const { p10, p90 } = tails(medianMadSqm, p25MadSqm, p75MadSqm);
-  return {
-    id: meta.id,
-    market: 'AE',
-    city: src.city,
-    emirate: src.emirate,
-    name: src.name,
-    cityName: src.cityLabel,
-    emirateName: src.emirateLabel,
+    id: row.slug,
+    market,
+    city: row.city,
+    emirate: (row.emirate as UaeEmirate | undefined) ?? undefined,
+    name: { fr: row.name_fr, en: row.name_en, ar: row.name_ar },
+    cityName: { fr: row.city_label_fr ?? row.city, en: row.city_label_en ?? row.city, ar: row.city_label_ar ?? row.city },
     medianMadSqm,
-    p10MadSqm: p10,
-    p25MadSqm,
-    p75MadSqm,
-    p90MadSqm: p90,
-    yoy: src.yoyDeltaPct,
-    grossYield: src.grossYieldPct,
-    netYield: netFromGross('AE', src.grossYieldPct),
-    liquidity: liquidityOf(src.sampleCount, src.assetClass),
-    assets: assetsOf(src.assetClass),
-    blurb: src.description,
-    feeRate: src.transferFeeRate,
-    lat: meta.lat,
-    lng: meta.lng
+    p10MadSqm: p25Mad,
+    p25MadSqm: p25Mad,
+    p75MadSqm: p75Mad,
+    p90MadSqm: p75Mad,
+    yoy: row.yoy_delta_pct ?? 0,
+    grossYield: row.gross_yield_pct ?? 0,
+    netYield: row.gross_yield_pct ?? 0,
+    liquidity: (row.sample_count ?? 0) >= 80 ? 'A' : 'B',
+    assets: row.asset_class === 'villa' ? ['villa'] : row.asset_class === 'land' ? ['terrain'] : ['appartement'],
+    blurb: { fr: row.description_fr ?? '', en: row.description_en ?? '', ar: row.description_ar ?? '' },
+    feeRate: row.transfer_fee_rate ?? (market === 'AE' ? FEE_AE : FEE_MA),
+    lat: row.lat,
+    lng: row.lng
   };
 }
-
-export const ZONES: MapZone[] = [...MOROCCO_ZONES.map(moroccoZone), ...UAE_ZONES.map(uaeZone)];
-
-export const ZONE_BY_ID: Record<string, MapZone> = Object.fromEntries(ZONES.map((z) => [z.id, z]));
 
 export const MOROCCO_CITIES: { id: MoroccoCity | 'all'; label: Localized }[] = [
   { id: 'all', label: { fr: 'Tout le Maroc', en: 'All Morocco', ar: 'كل المغرب' } },

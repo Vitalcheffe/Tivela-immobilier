@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CollectionView } from '@/components/collection/CollectionView';
 import { COLLECTION_COPY, type CollectionLocale } from '@/components/collection/copy';
-import { getNeighborhoods, getProperties } from '@/lib/data';
+import { getMarketZones, getNeighborhoods, getProperties, toZoneMedian } from '@/lib/data';
 import { buildMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
@@ -27,7 +27,19 @@ export default async function CollectionPage({ params }: { params: Promise<{ loc
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as CollectionLocale;
   const copy = COLLECTION_COPY[loc];
 
-  const [properties, neighborhoods] = await Promise.all([getProperties(), getNeighborhoods()]);
+  const [properties, neighborhoods, zones] = await Promise.all([getProperties(), getNeighborhoods(), getMarketZones()]);
+  const zoneRefs = zones.map(toZoneMedian).map((zone) => ({
+    slug: zone.slug,
+    city: zone.city,
+    country: zone.country,
+    name: zone.name,
+    cityLabel: zone.cityLabel,
+    medianPricePerSqm: zone.medianPricePerSqm,
+    currency: zone.currency,
+    grossYieldPct: zone.grossYieldPct,
+    lat: zone.lat,
+    lng: zone.lng
+  }));
   const hoods = neighborhoods.map((n) => ({
     slug: n.slug,
     city: n.city,
@@ -47,7 +59,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ loc
         ]}
       />
       <Suspense fallback={<div className="px-4 py-16 text-sm text-[#5C5852]">…</div>}>
-        <CollectionView properties={properties} neighborhoods={hoods} />
+        <CollectionView properties={properties} neighborhoods={hoods} zones={zoneRefs} />
       </Suspense>
     </>
   );

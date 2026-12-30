@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { cookies } from 'next/headers';
 import localFont from 'next/font/local';
 import { NextIntlClientProvider } from 'next-intl';
@@ -42,8 +43,8 @@ export default async function PreviewLayout({ children }: { children: React.Reac
           <CurrencyProvider>
             <header className="px-4 pt-4">
               <div className="mx-auto flex max-w-[1180px] items-center justify-between rounded-full border border-[#E7E3DC] bg-white px-4 py-2">
-                <a href={`/${locale}`} className="text-sm font-semibold tracking-[0.16em]">TIVELA</a>
-                <a href={`/${locale}`} className="text-sm text-[#5C5852]">{locale === 'en' ? 'Site' : locale === 'ar' ? 'الموقع' : 'Site'}</a>
+                <Link href={`/${locale}`} className="text-sm font-semibold tracking-[0.16em]">TIVELA</Link>
+                <Link href={`/${locale}`} className="text-sm text-[#5C5852]">{locale === 'en' ? 'Site' : locale === 'ar' ? 'الموقع' : 'Site'}</Link>
               </div>
             </header>
             {children}

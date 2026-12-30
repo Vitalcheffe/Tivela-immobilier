@@ -1,8 +1,8 @@
 import { absoluteUrl, localePath } from '@/lib/seo';
 import { formatNumber } from '@/lib/currency';
 import type { Locale } from '@/i18n/routing';
-import type { MarketZone } from '@/data/zones';
-import { zoneCityName, zoneName, zonePath } from '@/data/zones';
+import type { ZoneMedian as MarketZone } from '@/lib/data';
+import { zoneCityNameOf as zoneCityName, zoneNameOf as zoneName, zonePathOf as zonePath } from '@/lib/data';
 
 const P10_Z = 1.2815515655446004;
 const P25_Z = 0.6744897501960817;

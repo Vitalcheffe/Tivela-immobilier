@@ -21,7 +21,7 @@ import { UnitMatrix } from './UnitMatrix';
 
 export function DeveloperLanding({ locale }: { locale: DashLocale }) {
   const copy = developerCopy(locale);
-  const [programId, setProgramId] = useState(DEVELOPER_PROGRAMS[0].id);
+  const [programId, setProgramId] = useState(DEVELOPER_PROGRAMS[0]?.id ?? '');
   const [units, setUnits] = useState<OffPlanUnit[]>(DEVELOPER_UNITS);
   const [currency, setCurrency] = useState<DisplayCurrency>('MAD');
   const [seats, setSeats] = useState<BrokerSeat[]>(DEFAULT_BROKERS);
@@ -55,7 +55,7 @@ export function DeveloperLanding({ locale }: { locale: DashLocale }) {
         <div className="relative h-72 overflow-hidden rounded-[32px] border border-[#E7E3DC] md:h-[420px]">
           <Image
             src="/media/editorial/dubai-palm.jpg"
-            alt={program.name[locale]}
+            alt={program?.name[locale] ?? copy.landingTitle}
             fill
             className="object-cover"
             sizes="(min-width: 1024px) 520px, 100vw"
@@ -68,6 +68,7 @@ export function DeveloperLanding({ locale }: { locale: DashLocale }) {
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{copy.previewEyebrow}</p>
         <h2 className="mt-2 font-display text-3xl tracking-tight md:text-4xl">{copy.previewTitle}</h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#736E66]">{copy.previewLead}</p>
+        {program ? (
         <div className="mt-6 grid gap-6">
           <AbsorptionBar
             locale={locale}
@@ -93,6 +94,16 @@ export function DeveloperLanding({ locale }: { locale: DashLocale }) {
           />
           <InvestorLeads locale={locale} program={program} units={units} />
         </div>
+        ) : (
+          <div className="mt-6 rounded-[28px] border border-[#E7E3DC] bg-white px-6 py-12 text-center">
+            <p className="font-display text-2xl tracking-tight">
+              {locale === 'en' ? 'No programme published yet' : locale === 'ar' ? 'لا مشروع منشور بعد' : 'Aucun programme publié pour l’instant'}
+            </p>
+            <Link href="/signup?role=developer" className="mt-6 inline-flex rounded-full bg-[#111111] px-5 py-3 text-sm font-semibold text-white">
+              {copy.ctaSignup}
+            </Link>
+          </div>
+        )}
       </section>
 
       <section className="mx-auto max-w-[1180px] px-4 py-10 md:px-6">

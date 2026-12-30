@@ -48,8 +48,8 @@ export function InvestmentComparator({
   const [copied, setCopied] = useState(false);
   const a = ZONES.find((z) => z.id === zoneA) ?? ZONES[0];
   const b = ZONES.find((z) => z.id === zoneB) ?? ZONES[ZONES.length - 1];
-  const quoteA = useMemo(() => quoteAcquisition(a, budgetMad), [a, budgetMad]);
-  const quoteB = useMemo(() => quoteAcquisition(b, budgetMad), [b, budgetMad]);
+  const quoteA = useMemo(() => (a ? quoteAcquisition(a, budgetMad) : null), [a, budgetMad]);
+  const quoteB = useMemo(() => (b ? quoteAcquisition(b, budgetMad) : null), [b, budgetMad]);
   const budgetDisplay = convertMad(budgetMad, unit, rates);
   const sliderMin = convertMad(BUDGET_MIN, unit, rates);
   const sliderMax = convertMad(BUDGET_MAX, unit, rates);
@@ -79,6 +79,16 @@ export function InvestmentComparator({
   function shareWhatsApp() {
     const text = `${copy.share} — ${tLocal(a.name, locale)} vs ${tLocal(b.name, locale)} · ${formatMoney(budgetMad, unit, locale, rates)}\n${shareUrl || window.location.href}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  }
+
+  if (!a || !b || !quoteA || !quoteB) {
+    return (
+      <section id="comparateur" className="px-4 py-10 md:px-6">
+        <p className="mx-auto max-w-[1180px] rounded-[28px] border border-[#E7E3DC] bg-white p-6 text-sm text-[#5C5852]">
+          {locale === 'en' ? 'No market zone is published yet.' : locale === 'ar' ? 'لا منطقة سوق منشورة بعد.' : 'Aucune zone de marché n’est encore publiée.'}
+        </p>
+      </section>
+    );
   }
 
   const maxSurface = Math.max(quoteA.surfaceSqm, quoteB.surfaceSqm, 1);

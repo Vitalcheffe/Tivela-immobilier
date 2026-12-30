@@ -1,7 +1,7 @@
 'use client';
 
 import { MessageCircle } from 'lucide-react';
-import type { AgencyLocale } from '@/data/agencies';
+import type { AgencyLocale } from '@/components/agencies/agency-locale';
 import { MagneticLink } from '@/components/agencies/MagneticLink';
 import { agencyWhatsAppHref } from '@/components/agencies/agency-dossier';
 

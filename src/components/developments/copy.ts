@@ -1,15 +1,15 @@
-import type { DevLocale, PaymentPlanId, PriceBand } from '@/data/developments';
+import type { DevLocale, PaymentPlanId, PriceBand } from '@/lib/dev-locale';
 
 export const HUB_COPY = {
   fr: {
     metaTitle: 'Programmes off-plan et neufs — Tivela Immobilier',
     metaDescription:
-      'Huit programmes phares au Maroc et à Dubaï : golf, océan, Palmeraie, Dubai Hills, Palm Jumeirah, Creek Harbour et Business Bay. Plans de paiement, rendements et Golden Visa.',
+      'Programmes publiés au Maroc et aux Émirats Arabes Unis. Plans de paiement, rendements et Golden Visa.',
     eyebrow: 'Off-plan & neuf',
     title: 'Programmes d’exception, de Casablanca à Dubaï.',
     intro:
-      'Une sélection éditoriale de huit développements : résidences golf, villas closes, front de mer atlantique, Palmeraie, et les master-plans de Dubaï. Prix, rendements et échéanciers indicatifs.',
-    demo: 'Programmes de démonstration — photographies architecturales réelles, chiffres indicatifs.',
+      'Programmes publiés au Maroc et aux Émirats Arabes Unis.',
+    demo: '',
     market: 'Marché',
     allMarkets: 'Tous',
     morocco: 'Maroc',
@@ -39,12 +39,12 @@ export const HUB_COPY = {
   en: {
     metaTitle: 'Off-plan and new developments — Tivela Immobilier',
     metaDescription:
-      'Eight flagship programmes in Morocco and Dubai: golf, ocean, Palmeraie, Dubai Hills, Palm Jumeirah, Creek Harbour and Business Bay. Payment plans, yields and Golden Visa.',
+      'Published programmes in Morocco and the United Arab Emirates. Payment plans, yields and Golden Visa.',
     eyebrow: 'Off-plan & new-build',
     title: 'Flagship developments, from Casablanca to Dubai.',
     intro:
-      'An editorial selection of eight developments: golf residences, gated villas, Atlantic oceanfront, Palmeraie, and Dubai’s master-plans. Prices, yields and schedules are indicative.',
-    demo: 'Demonstration programmes — real architectural photography, indicative figures.',
+      'Published programmes in Morocco and the United Arab Emirates.',
+    demo: '',
     market: 'Market',
     allMarkets: 'All',
     morocco: 'Morocco',
@@ -74,12 +74,12 @@ export const HUB_COPY = {
   ar: {
     metaTitle: 'مشاريع على الخارطة وجديدة — تيڤيلا العقارية',
     metaDescription:
-      'ثمانية مشاريع رائدة في المغرب ودبي: الغولف والمحيط والنخيل ودبي هيلز ونخيل جميرا وخور دبي والخليج التجاري. خطط الدفع والعوائد والتأشيرة الذهبية.',
+      'مشاريع منشورة في المغرب والإمارات العربية المتحدة. خطط الدفع والعوائد والتأشيرة الذهبية.',
     eyebrow: 'على الخارطة وجديد',
     title: 'مشاريع استثنائية، من الدار البيضاء إلى دبي.',
     intro:
-      'اختيار تحريري من ثمانية مشاريع: إقامات الغولف والفلل المسوّرة والواجهة الأطلسية والنخيل ومخططات دبي. الأسعار والعوائد والجداول استرشادية.',
-    demo: 'مشاريع عرض — صور معمارية حقيقية وأرقام استرشادية.',
+      'مشاريع منشورة في المغرب والإمارات العربية المتحدة.',
+    demo: '',
     market: 'السوق',
     allMarkets: 'الكل',
     morocco: 'المغرب',

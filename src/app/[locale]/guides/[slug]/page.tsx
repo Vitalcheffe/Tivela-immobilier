@@ -7,7 +7,7 @@ import { GUIDES, asGuideLocale, getGuide, locGuide } from '@/data/guides';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) => GUIDES.map((guide) => ({ locale, slug: guide.slug })));

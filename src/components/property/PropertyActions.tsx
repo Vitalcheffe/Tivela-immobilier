@@ -11,6 +11,7 @@ export function PropertyActions({ property }: { property: Property }) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const title = locale === 'ar' ? property.title_ar : locale === 'en' ? property.title_en : property.title_fr;
 
   const waHref = SITE.whatsappPhone
@@ -21,8 +22,9 @@ export function PropertyActions({ property }: { property: Property }) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     setBusy(true);
+    setError('');
     try {
-      await fetch('/api/leads', {
+      const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -34,10 +36,14 @@ export function PropertyActions({ property }: { property: Property }) {
           source: fd.get('visit') ? 'rdv' : 'brochure'
         })
       });
+      if (!res.ok) {
+        setError(locale === 'en' ? 'The request could not be sent.' : locale === 'ar' ? 'تعذّر إرسال الطلب.' : 'La demande n’a pas pu être envoyée.');
+        return;
+      }
       setSent(true);
       e.currentTarget.reset();
     } catch {
-      /* silent */
+      setError(locale === 'en' ? 'The request could not be sent.' : locale === 'ar' ? 'تعذّر إرسال الطلب.' : 'La demande n’a pas pu être envoyée.');
     } finally {
       setBusy(false);
     }
@@ -58,6 +64,7 @@ export function PropertyActions({ property }: { property: Property }) {
       )}
 
       <div className="card p-5">
+        {error ? <p className="mb-3 text-sm text-red-700">{error}</p> : null}
         {sent ? (
           <div className="flex items-center gap-3 py-2">
             <span className="w-9 h-9 rounded-full bg-yield-soft grid place-items-center">

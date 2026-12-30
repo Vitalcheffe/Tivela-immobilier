@@ -10,8 +10,8 @@ export const OFFMARKET_COPY = {
     titleBefore: 'Le hors-marché se lit',
     titleAccent: 'sous NDA',
     titleAfter: ', jamais en vitrine.',
-    lead: 'Six dossiers signatures. Assez d’architecture pour décider d’ouvrir la data room. L’adresse, les plans, la motivation vendeur et les comparables restent derrière un accord de confidentialité.',
-    demo: 'Dossiers de démonstration · prix, rendements et corridors de négociation indicatifs, non contractuels.',
+    lead: 'L’adresse, les plans et les comparables restent derrière un accord de confidentialité.',
+    demo: '',
     certMandate: 'Tivela Verified Mandate',
     certMandateHint: 'Mandat direct vérifié, zéro doublon',
     certTitle: 'Titre & Permis Contrôlés',
@@ -79,7 +79,7 @@ export const OFFMARKET_COPY = {
       },
       {
         q: 'Les prix et rendements sont-ils contractuels ?',
-        a: 'Non. Tickets, rendements nets et corridors de négociation sont indicatifs. Le dossier de démonstration est étiqueté comme tel.'
+        a: 'Non. Tickets, rendements nets et corridors de négociation sont indicatifs.'
       },
       {
         q: 'Que couvre l’accord NDA ?',
@@ -96,8 +96,8 @@ export const OFFMARKET_COPY = {
     titleBefore: 'Off-market is read',
     titleAccent: 'under NDA',
     titleAfter: ', never in a shop window.',
-    lead: 'Six signature files. Enough architecture to decide whether to open the data room. Exact address, plans, seller motivation and comparables stay behind a confidentiality agreement.',
-    demo: 'Demonstration files · prices, yields and negotiation corridors are indicative, not contractual.',
+    lead: 'The address, plans and comparables stay behind a confidentiality agreement.',
+    demo: '',
     certMandate: 'Tivela Verified Mandate',
     certMandateHint: 'Verified direct mandate, zero duplicates',
     certTitle: 'Title & Permits Checked',
@@ -165,7 +165,7 @@ export const OFFMARKET_COPY = {
       },
       {
         q: 'Are prices and yields contractual?',
-        a: 'No. Tickets, net yields and negotiation corridors are indicative. The demonstration file is labelled as such.'
+        a: 'No. Tickets, net yields and negotiation corridors are indicative.'
       },
       {
         q: 'What does the NDA cover?',
@@ -182,8 +182,8 @@ export const OFFMARKET_COPY = {
     titleBefore: 'خارج السوق يُقرأ',
     titleAccent: 'باتفاقية سرية',
     titleAfter: '، لا في الواجهة.',
-    lead: 'ستة ملفات موقّعة. ما يكفي من العمارة لتقرير فتح غرفة البيانات. العنوان والمخططات ودافع البائع والمقارنات تبقى خلف اتفاق سرية.',
-    demo: 'ملفات تجريبية · الأسعار والعوائد وممرات التفاوض استرشادية وغير تعاقدية.',
+    lead: 'العنوان والمخططات والمقارنات تبقى خلف اتفاق سرية.',
+    demo: '',
     certMandate: 'Tivela Verified Mandate',
     certMandateHint: 'تفويض مباشر موثّق بلا تكرار',
     certTitle: 'سند وتصاريح مراقبة',
@@ -251,7 +251,7 @@ export const OFFMARKET_COPY = {
       },
       {
         q: 'هل الأسعار والعوائد تعاقدية؟',
-        a: 'لا. أحجام الصفقات والعوائد الصافية وممرات التفاوض استرشادية. الملف التجريبي موسوم كذلك.'
+        a: 'لا. أحجام الصفقات والعوائد الصافية وممرات التفاوض استرشادية.'
       },
       {
         q: 'ماذا تغطي اتفاقية السرية؟',

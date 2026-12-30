@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { asDevLocale } from '@/data/developments';
+import { asDevLocale } from '@/lib/dev-locale';
 import { DETAIL_COPY } from '@/components/developments/copy';
 
 export function ProgrammeNotFoundView() {
