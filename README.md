@@ -38,16 +38,16 @@ Voir `.env.example`.
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `XAI_API_KEY` | Concierge LLM (sinon moteur local) |
 | `NEXT_PUBLIC_WHATSAPP_PHONE` | Bouton WhatsApp |
 | `WHATSAPP_APP_SECRET` | Signature HMAC obligatoire du webhook |
-| `RESEND_API_KEY` | E-mails transactionnels. Absent = no-op |
+| `RESEND_API_KEY` | E-mails transactionnels. Défini en production et preview Vercel |
 | `RESEND_FROM` | Expéditeur Resend, défaut `Tivela Immobilier <noreply@tivela.ma>` |
-| `NOTIFY_EMAIL` | Boîte admin qui reçoit les alertes lead |
+| `NOTIFY_EMAIL` | Boîte admin qui reçoit les alertes lead. Défini en production et preview Vercel |
 | `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PAYMENT_LINK_*` | Paiement en ligne (sinon onboarding WhatsApp VIP) |
 
 `/admin` s’ouvre avec un compte Supabase présent dans `admin_staff`. Il n’y a plus de mot de passe console partagé.
 
 ## Supabase
 
-Les migrations `0001` à `0009` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`.
+Les migrations `0001` à `0010` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`.
 
 1. `0001_schema.sql` — catalogue, leads, conversations
 2. `0002_rls_admin.sql` — RLS catalogue
@@ -59,8 +59,7 @@ Les migrations `0001` à `0009` sont appliquées en production, ainsi que `20261
 8. `0007_harden_auth_rls_leads.sql` — profil à l’inscription, leads isolés, lecture publique bornée
 9. `0008_admin_staff_accounts.sql` — staff, permissions, audit, paliers de compte
 10. `0009_lock_security_definer.sql` — fonctions security definer fermées au public
-
-`0010_rate_limit_hits.sql` n’est pas encore appliquée. Tant qu’elle manque, la limitation de débit retombe sur la mémoire du process Vercel.
+11. `0010_rate_limit_hits.sql` — compteur de limitation durable, appliqué en production
 
 Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 
@@ -95,7 +94,7 @@ Les grandes agences et les promoteurs sont ouverts par le staff depuis `/admin/a
 
 ## E-mails
 
-Sans `RESEND_API_KEY`, bienvenue, alerte lead et invitation sont ignorés. Avec la clé :
+`RESEND_API_KEY` et `NOTIFY_EMAIL` sont définis en production. Le SMTP Resend est actif dans Supabase Auth. Sans clé, bienvenue, alerte lead et invitation restent un no-op. Avec la clé :
 
 - bienvenue après confirmation d’e-mail
 - nouveau lead vers `NOTIFY_EMAIL`, puis vers l’agence ou l’agent affecté

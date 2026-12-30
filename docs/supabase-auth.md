@@ -1,6 +1,6 @@
 # Supabase Auth — état production et réglages restants
 
-Production : Site URL `https://tivela.ma`, Confirm email ON, Redirect URLs incluant `/{fr,en,ar}/auth/callback` et `/admin`. Les migrations `0001` à `0009` sont appliquées.
+Production : Site URL `https://tivela.ma`, Confirm email ON, Redirect URLs incluant `/{fr,en,ar}/auth/callback` et `/admin`. Les migrations `0001` à `0010` sont appliquées. Le SMTP Resend est actif.
 
 ## Authentication → Providers → Email
 
@@ -36,12 +36,12 @@ Les e-mails de confirmation, de lien magique et de reset reviennent sur `/auth/c
 
 ## Authentication → SMTP
 
-L’envoi intégré Supabase est limité. Garder un SMTP du domaine `tivela.ma` :
+Le SMTP Resend est actif en production pour le domaine `tivela.ma` :
 
 - Sender name : `Tivela Immobilier`
 - Sender email : une adresse du domaine, par ex. `noreply@tivela.ma`
 
-Les e-mails applicatifs (bienvenue, lead, invitation) passent par Resend lorsque `RESEND_API_KEY` est défini dans Vercel. Ils ne remplacent pas les e-mails Auth de Supabase.
+`RESEND_API_KEY` et `NOTIFY_EMAIL` sont définis dans Vercel (Production et Preview). Les e-mails applicatifs (bienvenue, lead, invitation) passent par Resend. Ils ne remplacent pas les e-mails Auth de Supabase.
 
 ## Authentication → Email templates
 
@@ -64,9 +64,9 @@ L’app utilise `@supabase/ssr` : cookies de session, rafraîchis par le middlew
 - Managed : le staff crée l’organisation et le compte propriétaire depuis `/admin/accounts/onboard`. Palier `premium`, drapeau `managed`.
 - Staff : invitation depuis la console, droits super admin ou permissions granulaires, journal `admin_audit_log`.
 
-## Migration encore à appliquer
+## Migration 0010
 
-`supabase/migrations/0010_rate_limit_hits.sql` crée la table de limitation durable. Sans elle, l’app utilise le compteur mémoire du process.
+`supabase/migrations/0010_rate_limit_hits.sql` est appliquée en production. La limitation de débit des routes sensibles utilise la table `rate_limit_hits`.
 
 ## Checklist de recette
 
