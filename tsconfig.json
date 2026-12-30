@@ -37,6 +37,7 @@
     "src/lib/billing.test.ts",
     "src/lib/payments.test.ts",
     "src/lib/estimate-comps.test.ts",
-    "src/lib/simulator-capacity.test.ts"
+    "src/lib/simulator-capacity.test.ts",
+    "src/lib/catalog/csv.test.ts"
   ]
 }

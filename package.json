@@ -4,7 +4,7 @@
   "private": true,
   "description": "Tivela Immobilier — Plateforme immobilière ultra-luxe & studio de commercialisation augmenté à l'IA. Casablanca ↔ Dubaï.",
   "engines": {
-    "node": ">=18.18.0"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "next dev",
@@ -16,11 +16,14 @@
     "media:ingest": "tsx scripts/ingest-media.ts",
     "seed:zones": "tsx scripts/seed-zones.ts",
     "check:data": "node scripts/check-hardcoded-data.mjs",
-    "test": "tsx --test src/lib/search/parse-query.test.ts src/lib/market/compare-currency.test.ts src/lib/programmes.test.ts src/lib/data/dev-catalog.test.ts src/lib/rate-limit.test.ts src/lib/whatsapp-signature.test.ts src/lib/lead-scope.test.ts src/lib/signup-role.test.ts src/lib/auth-access.test.ts src/lib/rbac-routes.test.ts src/lib/admin-permissions.test.ts src/lib/mail.test.ts src/lib/listing-workflow.test.ts src/lib/seo-hubs.test.ts src/lib/legacy-redirects.test.ts src/lib/lead-pipeline.test.ts src/lib/analytics.test.ts src/lib/billing.test.ts src/lib/payments.test.ts src/lib/estimate-comps.test.ts src/lib/simulator-capacity.test.ts"
+    "test": "tsx --test src/lib/search/parse-query.test.ts src/lib/market/compare-currency.test.ts src/lib/programmes.test.ts src/lib/data/dev-catalog.test.ts src/lib/rate-limit.test.ts src/lib/whatsapp-signature.test.ts src/lib/lead-scope.test.ts src/lib/signup-role.test.ts src/lib/auth-access.test.ts src/lib/rbac-routes.test.ts src/lib/admin-permissions.test.ts src/lib/mail.test.ts src/lib/listing-workflow.test.ts src/lib/seo-hubs.test.ts src/lib/legacy-redirects.test.ts src/lib/lead-pipeline.test.ts src/lib/analytics.test.ts src/lib/billing.test.ts src/lib/payments.test.ts src/lib/estimate-comps.test.ts src/lib/simulator-capacity.test.ts src/lib/catalog/csv.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.47.10",
+    "ai": "^6.0.356",
+    "exceljs": "^4.4.0",
+    "fast-xml-parser": "^5.12.2",
     "framer-motion": "^12.4.2",
     "hls.js": "^1.7.5",
     "leaflet": "^1.9.4",
@@ -30,7 +33,8 @@
     "next-intl": "^3.26.3",
     "react": "19.0.0",
     "react-dom": "19.0.0",
-    "zod": "^3.24.1"
+    "unpdf": "^3.1.1",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.16",

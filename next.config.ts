@@ -17,7 +17,8 @@ const nextConfig: NextConfig = {
     ]
   },
   eslint: { ignoreDuringBuilds: false },
-  typescript: { ignoreBuildErrors: false }
+  typescript: { ignoreBuildErrors: false },
+  serverExternalPackages: ['unpdf', 'exceljs', 'sharp']
 };
 
 export default withNextIntl(nextConfig);
