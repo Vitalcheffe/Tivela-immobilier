@@ -114,7 +114,8 @@ export async function POST(req: Request) {
     data.company || null
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join(' · ')
+    .slice(0, 600);
 
   try {
     const saved = await saveLead({

@@ -22,10 +22,10 @@ export function ContactForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: fd.get('name'),
-          phone: fd.get('phone'),
-          email: fd.get('email') || null,
-          interest: fd.get('interest'),
+          name: String(fd.get('name') || '').trim(),
+          phone: String(fd.get('phone') || '').trim() || null,
+          email: String(fd.get('email') || '').trim() || null,
+          interest: String(fd.get('interest') || '').slice(0, 600) || null,
           source: 'rdv'
         })
       });

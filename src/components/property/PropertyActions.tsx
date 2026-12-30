@@ -20,7 +20,15 @@ export function PropertyActions({ property }: { property: Property }) {
 
   async function onBrochure(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const name = String(fd.get('name') || '').trim();
+    const email = String(fd.get('email') || '').trim();
+    const phone = String(fd.get('phone') || '').trim();
+    if (name.length < 2 || (!email && phone.length < 6)) {
+      setError(locale === 'en' ? 'Add a name and an email or phone.' : locale === 'ar' ? 'أدخل اسماً وبريداً أو هاتفاً.' : 'Indiquez un nom et un email ou un téléphone.');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -28,10 +36,10 @@ export function PropertyActions({ property }: { property: Property }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: fd.get('name'),
-          email: fd.get('email'),
-          phone: fd.get('phone') || null,
-          interest: fd.get('visit') ? `Visite privée — ${title}` : title,
+          name,
+          email: email || null,
+          phone: phone || null,
+          interest: (fd.get('visit') ? `Visite privée — ${title}` : title).slice(0, 600),
           interest_property: property.slug,
           source: fd.get('visit') ? 'rdv' : 'brochure'
         })
@@ -41,7 +49,7 @@ export function PropertyActions({ property }: { property: Property }) {
         return;
       }
       setSent(true);
-      e.currentTarget.reset();
+      form.reset();
     } catch {
       setError(locale === 'en' ? 'The request could not be sent.' : locale === 'ar' ? 'تعذّر إرسال الطلب.' : 'La demande n’a pas pu être envoyée.');
     } finally {

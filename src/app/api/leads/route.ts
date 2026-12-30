@@ -4,14 +4,19 @@ import { saveLead } from '@/lib/leads';
 
 export const runtime = 'nodejs';
 
+const emptyToNull = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? null : value);
+
 const BodySchema = z.object({
-  name: z.string().min(2).max(120).optional().nullable(),
-  phone: z.string().min(6).max(30).optional().nullable(),
-  email: z.string().email().max(160).optional().nullable(),
-  interest: z.string().max(600).optional().nullable(),
-  interest_property: z.string().max(120).optional().nullable(),
+  name: z.preprocess(emptyToNull, z.string().min(2).max(120).optional().nullable()),
+  phone: z.preprocess(emptyToNull, z.string().min(6).max(30).optional().nullable()),
+  email: z.preprocess(emptyToNull, z.string().email().max(160).optional().nullable()),
+  interest: z.preprocess(
+    (value) => (typeof value === 'string' ? value.slice(0, 600) : emptyToNull(value)),
+    z.string().max(600).optional().nullable()
+  ),
+  interest_property: z.preprocess(emptyToNull, z.string().max(120).optional().nullable()),
   source: z.enum(['web', 'whatsapp', 'preview', 'rdv', 'concierge', 'brochure', 'billing_upgrade', 'simulator']),
-  company: z.string().max(0).optional().nullable()
+  company: z.string().max(120).optional().nullable()
 });
 
 const hits = new Map<string, number[]>();
@@ -47,7 +52,7 @@ export async function POST(req: Request) {
   }
 
   const d = parsed.data;
-  if (d.company) {
+  if (d.company?.trim()) {
     return NextResponse.json({ ok: true, saved: true });
   }
   if (rateLimited(clientIp(req))) {

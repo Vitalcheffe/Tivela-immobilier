@@ -109,7 +109,7 @@ export function BuyerWorkspace({
         body: JSON.stringify({
           name: visitName.trim(),
           phone: visitPhone.trim(),
-          interest,
+          interest: interest.slice(0, 600),
           interest_property: selected.id,
           source: visitMode === 'whatsapp-video' ? 'whatsapp' : 'rdv'
         })
@@ -308,7 +308,7 @@ function EmptyCatalog({ copy }: { copy: ReturnType<typeof buyerCopy> }) {
         body: JSON.stringify({
           name: name.trim(),
           phone: phone.trim(),
-          interest: project.trim() || null,
+          interest: project.trim().slice(0, 600) || null,
           source: 'web'
         })
       });

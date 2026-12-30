@@ -39,7 +39,8 @@ export function PrivateVisitForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     setBusy(true);
     setError(false);
     const visitLabel = mode === 'video' ? copy.video : copy.inPerson;
@@ -49,16 +50,16 @@ export function PrivateVisitForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: fd.get('name'),
-          email: fd.get('email'),
-          phone: fd.get('phone') || null,
-          interest: `${copy.visitTitle} — ${visitLabel} — ${title} — ${property.slug} — ${priceLabel}`,
+          email: String(fd.get('email') || '').trim() || null,
+          phone: String(fd.get('phone') || '').trim() || null,
+          interest: `${copy.visitTitle} — ${visitLabel} — ${title} — ${property.slug} — ${priceLabel}`.slice(0, 600),
           interest_property: property.slug,
           source: 'rdv'
         })
       });
       if (!res.ok) throw new Error('lead_failed');
       setSent(true);
-      e.currentTarget.reset();
+      form.reset();
     } catch {
       setError(true);
     } finally {

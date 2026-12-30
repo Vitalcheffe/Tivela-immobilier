@@ -5,7 +5,7 @@ import { Check, Send } from 'lucide-react';
 import type { DevLocale } from '@/lib/dev-locale';
 import { LEAD_COPY } from '@/components/developments/copy';
 
-async function postLead(payload: Record<string, string>) {
+async function postLead(payload: Record<string, string | null>) {
   const res = await fetch('/api/leads', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -44,9 +44,9 @@ export function BrochureLeadForm({ locale, projectSlug, projectTitle }: { locale
       // off-plan source in `interest` so high-ticket developer leads stay identifiable.
       const saved = await postLead({
         name,
-        phone,
-        email,
-        interest,
+        phone: phone || null,
+        email: email || null,
+        interest: interest.slice(0, 600),
         interest_property: projectSlug,
         source: 'brochure'
       });

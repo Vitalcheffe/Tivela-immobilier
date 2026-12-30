@@ -57,7 +57,9 @@ export function SellClient() {
       sideTitle: 'Un mandat clair, des agents qui proposent.',
       sideText: 'Photographie réelle, prix dans la devise active, et un workspace pour suivre les visites.',
       express: 'Vendre en express',
-      fail: 'Le mandat n’a pas pu être envoyé. Réessayez.'
+      fail: 'Le mandat n’a pas pu être envoyé. Réessayez.',
+      needName: 'Indiquez votre nom.',
+      needContact: 'Indiquez un WhatsApp ou un email.'
     },
     en: {
       pill: 'Seller',
@@ -80,7 +82,9 @@ export function SellClient() {
       sideTitle: 'A clear mandate, agents who pitch.',
       sideText: 'Real photography, prices in the active currency, and a workspace to track viewings.',
       express: 'Sell express',
-      fail: 'The mandate could not be sent. Try again.'
+      fail: 'The mandate could not be sent. Try again.',
+      needName: 'Add your name.',
+      needContact: 'Add a WhatsApp number or an email.'
     },
     ar: {
       pill: 'بائع',
@@ -103,13 +107,19 @@ export function SellClient() {
       sideTitle: 'تفويض واضح، ووكلاء يقترحون.',
       sideText: 'تصوير حقيقي، أسعار بالعملة النشطة، ومساحة لمتابعة الزيارات.',
       express: 'بيع سريع',
-      fail: 'تعذّر إرسال التفويض. أعد المحاولة.'
+      fail: 'تعذّر إرسال التفويض. أعد المحاولة.',
+      needName: 'أدخل اسمك.',
+      needContact: 'أدخل رقم واتساب أو بريداً إلكترونياً.'
     }
   }[loc];
 
   async function publish() {
-    if (form.name.trim().length < 2 || form.phone.trim().length < 6) {
-      setError(copy.fail);
+    if (form.name.trim().length < 2) {
+      setError(copy.needName);
+      return;
+    }
+    if (form.phone.trim().length < 6 && !form.email.trim()) {
+      setError(copy.needContact);
       return;
     }
     setBusy(true);
@@ -122,10 +132,10 @@ export function SellClient() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: form.name,
-          phone: form.phone,
-          email: form.email || null,
-          interest,
+          name: form.name.trim(),
+          phone: form.phone.trim() || null,
+          email: form.email.trim() || null,
+          interest: interest.slice(0, 600),
           source: 'web'
         })
       });

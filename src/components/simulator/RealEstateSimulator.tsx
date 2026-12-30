@@ -524,7 +524,7 @@ function LeadCapture({ locale, summary }: { locale: SimulatorLocale; summary: st
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: String(fd.get('name') || '').trim(),
-          phone: String(fd.get('phone') || '').trim(),
+          phone: String(fd.get('phone') || '').trim() || null,
           email: email || null,
           interest,
           source: 'whatsapp'

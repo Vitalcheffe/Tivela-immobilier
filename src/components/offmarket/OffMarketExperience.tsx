@@ -54,8 +54,12 @@ export function OffMarketExperience({ locale, catalog = OFF_MARKET_DOSSIERS }: {
       const interest = ['Off-market NDA', dossier.slug, session.budgetTier, session.accessId, session.buyerName]
         .join(' · ')
         .slice(0, 600);
+      if (!session.phone && !session.email) {
+        setPending(dossier);
+        return;
+      }
       try {
-        await fetch('/api/leads', {
+        const res = await fetch('/api/leads', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -67,8 +71,9 @@ export function OffMarketExperience({ locale, catalog = OFF_MARKET_DOSSIERS }: {
             source: 'concierge'
           })
         });
+        if (!res.ok) return;
       } catch {
-        /* keep the signed vault even if the desk is offline */
+        return;
       }
       const next = unlockDossier(session, dossier.id);
       writeVaultSession(next);
