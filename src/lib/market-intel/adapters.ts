@@ -71,8 +71,12 @@ export async function runAdapter(adapter: IntelAdapter): Promise<AdapterResult> 
   const aggregates: AdapterResult['aggregates'] = [];
   const leads: AdapterResult['leads'] = [];
   try {
-    const robotsTxt = await loadRobots(adapter.origin);
-    const robots = parseRobots(robotsTxt || 'User-agent: *\nAllow: /', INTEL_UA);
+    const robotsFile = await loadRobots(adapter.origin);
+    if (robotsFile.status !== 200 && robotsFile.status !== 404) {
+      events.push({ level: 'warn', message: `${adapter.id} robots.txt HTTP ${robotsFile.status}` });
+      return { adapter: adapter.id, aggregates, leads, events };
+    }
+    const robots = parseRobots(robotsFile.status === 404 ? 'User-agent: *\nAllow: /' : robotsFile.text, INTEL_UA);
     for (const target of adapter.targets) {
       if (!robots.allowed(target.path)) {
         events.push({ level: 'warn', message: `${adapter.id} robots interdit ${target.path}` });

@@ -1,6 +1,6 @@
 'use client';
 
-import { authedFetch, getWorkspaceAccessToken } from '@/lib/workspace-api';
+import { authedFetch } from '@/lib/workspace-api';
 
 export async function catalogFetch(path: string, init?: RequestInit, admin = false) {
   if (admin) {
@@ -18,20 +18,12 @@ export async function uploadCatalogFile(file: File, kind: 'brochure' | 'import',
   const signed = await signRes.json();
   const put = await fetch(signed.signedUrl, {
     method: 'PUT',
-    headers: { 'Content-Type': file.type || 'application/octet-stream', Authorization: `Bearer ${signed.token}` },
+    headers: {
+      'Content-Type': file.type || 'application/octet-stream',
+      'x-upsert': 'false'
+    },
     body: file
   });
-  if (!put.ok) {
-    const token = admin ? null : await getWorkspaceAccessToken();
-    const fallback = await fetch(signed.signedUrl, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': file.type || 'application/octet-stream',
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      },
-      body: file
-    });
-    if (!fallback.ok) throw new Error('upload_failed');
-  }
+  if (!put.ok) throw new Error('upload_failed');
   return signed.path as string;
 }

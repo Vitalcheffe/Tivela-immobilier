@@ -81,17 +81,19 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const flags = await loadPublisherFlags(admin, actor.userId, actor.agencyId);
   if (autoPublishFor(actor.role === 'developer' ? 'developer' : actor.role, flags.profile, flags.agency)) {
-    await admin
+    const published = await admin
       .from('developer_projects')
       .update({ publication_state: 'published', status: 'launching', published_at: new Date().toISOString(), rejection_reason: null })
       .eq('id', id);
+    if (published.error) return NextResponse.json({ error: 'server_error' }, { status: 500 });
     await notifyListingState({ to: flags.profile?.email ?? actor.email, title: parsed.data.title || row.title, state: 'published' });
     return NextResponse.json({ ok: true, publication_state: 'published' });
   }
-  await admin
+  const submitted = await admin
     .from('developer_projects')
     .update({ publication_state: 'submitted', submitted_at: new Date().toISOString(), rejection_reason: null })
     .eq('id', id);
+  if (submitted.error) return NextResponse.json({ error: 'server_error' }, { status: 500 });
   await notifyListingState({ to: flags.profile?.email ?? actor.email, title: parsed.data.title || row.title, state: 'submitted' });
   return NextResponse.json({ ok: true, publication_state: 'submitted' });
 }

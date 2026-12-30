@@ -6,7 +6,7 @@ export interface AggregateHint {
 export function parseAggregateHints(html: string): AggregateHint {
   const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ');
   const volumeMatch = text.match(/(\d[\d\s]{1,8})\s*(?:annonces|biens|properties|listings|نتائج)/i);
-  const priceMatch = text.match(/(\d[\d\s]{2,8})\s*(?:dh|mad|aed)\s*\/\s*m/i);
+  const priceMatch = text.match(/(\d[\d\s]{2,8})\s*(?:dh|mad|aed)\s*\/\s*(?:m²|m2|sqm)(?![a-z])/i);
   const listingVolume = volumeMatch ? Number(volumeMatch[1].replace(/\s/g, '')) : null;
   const pricePerSqm = priceMatch ? Number(priceMatch[1].replace(/\s/g, '')) : null;
   return {

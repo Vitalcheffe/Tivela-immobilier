@@ -21,12 +21,20 @@ export function MarketIntelConsole() {
   const [message, setMessage] = useState('');
 
   async function load() {
-    const res = await fetch('/api/admin/market-intel');
-    const body = await res.json();
-    setPending(Boolean(body.pending_migration));
-    setAggregates(body.aggregates ?? []);
-    setLeads(body.leads ?? []);
-    setEvents(body.events ?? []);
+    try {
+      const res = await fetch('/api/admin/market-intel');
+      if (!res.ok) {
+        setMessage('Lecture de la veille impossible.');
+        return;
+      }
+      const body = await res.json();
+      setPending(Boolean(body.pending_migration));
+      setAggregates(body.aggregates ?? []);
+      setLeads(body.leads ?? []);
+      setEvents(body.events ?? []);
+    } catch {
+      setMessage('Lecture de la veille impossible.');
+    }
   }
 
   useEffect(() => {

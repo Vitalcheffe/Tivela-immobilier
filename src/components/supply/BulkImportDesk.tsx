@@ -76,6 +76,7 @@ export function BulkImportDesk({ locale }: { locale: string }) {
             className="sr-only"
             onChange={(event) => {
               const file = event.target.files?.[0];
+              event.target.value = '';
               if (file) void onFile(file);
             }}
           />

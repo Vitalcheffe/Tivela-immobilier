@@ -16,12 +16,12 @@ export async function politeFetch(url: string): Promise<{ ok: boolean; status: n
     });
     const text = await response.text();
     return { ok: response.ok, status: response.status, text: text.slice(0, 400_000) };
-  } catch {
-    return { ok: false, status: 0, text: '' };
+  } catch (error) {
+    return { ok: false, status: 0, text: error instanceof Error ? error.message : 'fetch_failed' };
   }
 }
 
-export async function loadRobots(origin: string) {
+export async function loadRobots(origin: string): Promise<{ status: number; text: string }> {
   const result = await politeFetch(`${origin.replace(/\/$/, '')}/robots.txt`);
-  return result.ok ? result.text : '';
+  return { status: result.status, text: result.ok ? result.text : '' };
 }

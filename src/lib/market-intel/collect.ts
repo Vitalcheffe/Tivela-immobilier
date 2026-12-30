@@ -3,7 +3,10 @@ import { INTEL_ADAPTERS, runAdapter } from './adapters';
 
 export async function collectMarketIntel(admin: SupabaseClient): Promise<Record<string, unknown>> {
   const run = await admin.from('market_intel_runs').insert({ status: 'running' }).select('id').single();
-  const runId = run.data?.id ?? null;
+  if (run.error || !run.data?.id) {
+    return { run_id: null, ok: 0, failed: 1, status: 'failed', error: run.error?.message || 'run_insert_failed' };
+  }
+  const runId = run.data.id as string;
   const period = new Date().toISOString().slice(0, 7);
   let ok = 0;
   let failed = 0;
@@ -18,7 +21,8 @@ export async function collectMarketIntel(admin: SupabaseClient): Promise<Record<
         message: event.message
       });
     }
-    if (result.events.some((event) => event.level === 'error') && !result.aggregates.length) failed += 1;
+    const useful = result.aggregates.some((row) => row.pricePerSqm != null || row.listingVolume != null);
+    if (!useful) failed += 1;
     else ok += 1;
 
     for (const row of result.aggregates) {

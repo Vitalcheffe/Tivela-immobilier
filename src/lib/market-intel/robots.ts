@@ -22,7 +22,7 @@ function parseGroups(text: string): Array<{ agents: string[]; rules: Array<{ all
     }
     if (!current) continue;
     if (key === 'allow') current.rules.push({ allow: true, path: value || '/' });
-    if (key === 'disallow') current.rules.push({ allow: false, path: value });
+    if (key === 'disallow' && value) current.rules.push({ allow: false, path: value });
   }
   return groups;
 }

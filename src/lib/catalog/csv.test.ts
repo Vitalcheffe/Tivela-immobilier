@@ -71,5 +71,6 @@ test('robots.txt longest rule wins and aggregates stay numeric', () => {
   const hints = parseAggregateHints('<p>1 240 annonces</p><p>12 500 MAD / m²</p>');
   assert.equal(hints.listingVolume, 1240);
   assert.equal(hints.pricePerSqm, 12500);
+  assert.equal(parseAggregateHints('<p>12 000 MAD / mois</p>').pricePerSqm, null);
   assert.equal(median([10, 30, 20]), 20);
 });

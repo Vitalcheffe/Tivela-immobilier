@@ -14,7 +14,11 @@ export function BrochureIngest({ locale, admin = false }: { locale: string; admi
     for (let i = 0; i < 40; i += 1) {
       const path = admin ? `/api/admin/catalog/jobs/${id}` : `/api/workspace/catalog/jobs/${id}`;
       const res = await catalogFetch(path, undefined, admin);
-      const body = res ? await res.json() : null;
+      if (!res?.ok) {
+        setMessage(fr ? 'Suivi du job impossible. Reconnectez-vous puis réessayez.' : 'Could not poll the job.');
+        return;
+      }
+      const body = await res.json();
       if (body?.job?.status === 'succeeded') {
         setProgrammeId(body.job.result?.programme_id ?? null);
         setMessage(fr ? 'Brouillon prêt à relire.' : 'Draft ready for review.');
@@ -43,7 +47,15 @@ export function BrochureIngest({ locale, admin = false }: { locale: string; admi
       setMessage(fr ? 'Extraction en cours…' : 'Extracting…');
       await poll(body.job.id);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'error');
+      const code = error instanceof Error ? error.message : 'error';
+      const labels: Record<string, string> = {
+        too_large: fr ? 'Le PDF dépasse 50 Mo.' : 'PDF exceeds 50 MB.',
+        sign_failed: fr ? 'Préparation de l’envoi impossible.' : 'Could not prepare the upload.',
+        upload_failed: fr ? 'Envoi du PDF refusé.' : 'PDF upload rejected.',
+        job_failed: fr ? 'Lancement de l’extraction impossible.' : 'Could not start extraction.',
+        migration_required: fr ? 'Migration catalogue requise.' : 'Catalog migration required.'
+      };
+      setMessage(labels[code] || (fr ? 'Extraction impossible.' : 'Extraction failed.'));
     } finally {
       setBusy(false);
     }
@@ -67,6 +79,7 @@ export function BrochureIngest({ locale, admin = false }: { locale: string; admi
           disabled={busy}
           onChange={(event) => {
             const file = event.target.files?.[0];
+            event.target.value = '';
             if (file) void onFile(file);
           }}
         />

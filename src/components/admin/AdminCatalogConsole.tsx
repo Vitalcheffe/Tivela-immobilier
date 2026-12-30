@@ -8,8 +8,12 @@ export function AdminCatalogConsole() {
 
   useEffect(() => {
     void fetch('/api/admin/catalog/jobs')
-      .then((res) => res.json())
-      .then((body) => setJobs(body.jobs ?? []));
+      .then(async (res) => {
+        if (!res.ok) return;
+        const body = await res.json();
+        setJobs(body.jobs ?? []);
+      })
+      .catch(() => undefined);
   }, []);
 
   return (
