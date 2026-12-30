@@ -19,6 +19,7 @@ import { OwnerChrome } from './OwnerChrome';
 import { PitchComparator } from './PitchComparator';
 import { SellingTracker } from './SellingTracker';
 import { SmartEstimateAnchor } from './SmartEstimateAnchor';
+import { OwnerLaunchPanel } from './OwnerLaunchPanel';
 
 const EMPTY_DOCS: Record<NotaryDocId, boolean> = {
   titre: false,
@@ -90,6 +91,10 @@ export function OwnerWorkspace({ locale }: { locale: DashLocale }) {
             {copy.workspaceTitle} <em className="font-editorial text-[#111111]">{copy.workspaceAccent}</em>
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#736E66] md:text-base">{copy.workspaceLead}</p>
+        </div>
+
+        <div className="mt-8">
+          <OwnerLaunchPanel locale={locale} />
         </div>
 
         <div className="mt-8">
