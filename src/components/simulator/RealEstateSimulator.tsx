@@ -162,7 +162,7 @@ export function RealEstateSimulator({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-            className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]"
+            className={tab === 'cout' ? 'mt-8' : 'mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]'}
           >
             {tab === 'notaire' ? (
               <>

@@ -3,7 +3,8 @@
 import { Link } from '@/i18n/navigation';
 import { PropertyCard } from '@/components/collection/PropertyCard';
 import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
-import { AnimatedCounter, FadeRise, StaggerGrid, StaggerItem } from '@/components/motion';
+import { FadeRise, StaggerGrid, StaggerItem } from '@/components/motion';
+import { formatNumber, formatPercent } from '@/lib/currency';
 import { MagneticLink } from '@/components/agencies/MagneticLink';
 import type { Property } from '@/lib/types';
 import type { Locale } from '@/i18n/routing';
@@ -194,7 +195,6 @@ export function MarketZoneExperience({
   heroImage: string;
 }) {
   const t = COPY[locale];
-  const numberLocale = locale === 'ar' ? 'ar-u-nu-latn' : locale === 'en' ? 'en-GB' : 'fr-FR';
   const nameParts = name.split(' ');
   const accent = nameParts.slice(-1)[0];
   const before = nameParts.slice(0, -1).join(' ');
@@ -218,15 +218,15 @@ export function MarketZoneExperience({
               <div className="mt-7 flex flex-wrap gap-3">
                 <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold tabular-nums">
                   {t.price}
-                  <AnimatedCounter value={median} locale={numberLocale} />
+                  {formatNumber(Math.round(median), locale)}
                   <span className="font-medium text-muted">{unit}</span>
                 </span>
                 <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold tabular-nums">
                   {t.yield}
-                  <AnimatedCounter value={grossYield} decimals={1} locale={numberLocale} suffix="%" />
+                  {formatPercent(grossYield, locale)}
                 </span>
                 <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold tabular-nums">
-                  n = <AnimatedCounter value={sampleCount} locale={numberLocale} /> · {confidence}
+                  n = {formatNumber(sampleCount, locale)} · {confidence}
                 </span>
               </div>
               <div className="mt-7">
@@ -253,8 +253,8 @@ export function MarketZoneExperience({
               </h2>
               <p className="mt-3 text-sm text-muted">
                 {showBand
-                  ? `P25 ${p25.toLocaleString(numberLocale)} · ${t.median} ${median.toLocaleString(numberLocale)} · P75 ${p75.toLocaleString(numberLocale)} ${unit}`
-                  : `${t.median} ${median.toLocaleString(numberLocale)} ${unit}`}
+                  ? `P25 ${formatNumber(Math.round(p25), locale)} · ${t.median} ${formatNumber(Math.round(median), locale)} · P75 ${formatNumber(Math.round(p75), locale)} ${unit}`
+                  : `${t.median} ${formatNumber(Math.round(median), locale)} ${unit}`}
               </p>
               <div className="relative mt-8 h-2 rounded-full bg-canvas">
                 <div className="absolute inset-y-0 start-0 end-0 rounded-full bg-ink/10" />
@@ -267,7 +267,7 @@ export function MarketZoneExperience({
                 {t.yoy}{' '}
                 <span className="font-semibold text-ink tabular-nums">
                   {yoyDelta > 0 ? '+' : ''}
-                  {yoyDelta.toLocaleString(numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
+                  {formatPercent(yoyDelta, locale)}
                 </span>
               </p>
             </div>
@@ -281,14 +281,14 @@ export function MarketZoneExperience({
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">{t.gross}</dt>
                   <dd className="font-semibold tabular-nums">
-                    {grossYield.toLocaleString(numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
+                    {formatPercent(grossYield, locale)}
                   </dd>
                 </div>
                 {acquisition > 0 ? (
                   <div className="flex justify-between gap-4">
                     <dt className="text-muted">{t.acquisition}</dt>
                     <dd className="font-semibold tabular-nums">
-                      {acquisition.toLocaleString(numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
+                      {formatPercent(acquisition, locale)}
                     </dd>
                   </div>
                 ) : null}
@@ -388,7 +388,7 @@ export function MarketZoneExperience({
                   <p className="text-xs text-muted">{item.cityName}</p>
                   <p className="mt-1 font-semibold">{item.name}</p>
                   <p className="mt-2 text-sm tabular-nums">
-                    {item.median.toLocaleString(numberLocale)} {item.currency}/m²
+                    {formatNumber(Math.round(item.median), locale)} {item.currency}/m²
                   </p>
                 </Link>
               </StaggerItem>

@@ -7,8 +7,8 @@ import { Link, useRouter } from '@/i18n/navigation';
 import type { Neighborhood } from '@/lib/types';
 import { parseSearchQuery, searchToParams } from '@/lib/search/parse-query';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import { medianInCurrency } from '@/lib/market/compare-currency';
-import { formatNumber } from '@/lib/currency';
+import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
+import { formatNumber, formatPercent } from '@/lib/currency';
 
 export type HeroZone = {
   slug: string;
@@ -77,7 +77,7 @@ const COPY = {
 };
 
 export function Hero({
-  neighborhoods,
+  neighborhoods: _neighborhoods,
   zones = [],
   listingCount = 0
 }: {
@@ -100,33 +100,32 @@ export function Hero({
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const zoneHits = zones.map((zone) => ({
-      slug: zone.slug,
-      label: zone.name,
-      city: zone.city,
-      hood: zone.slug,
-      kind: 'zone' as const
-    }));
-    const cities = Array.from(new Map(neighborhoods.map((n) => [n.city, n])).values()).map((n) => ({
-      slug: n.city,
-      label: locale === 'ar' ? n.city_label_ar : locale === 'en' ? n.city_label_en : n.city_label_fr,
-      city: n.city,
-      hood: '',
-      kind: 'city' as const
-    }));
-    const hoods = neighborhoods.map((n) => ({
-      slug: n.slug,
-      label: locale === 'ar' ? n.name_ar : locale === 'en' ? n.name_en : n.name_fr,
-      city: n.city,
-      hood: n.slug,
-      kind: 'hood' as const
-    }));
-    const all = [...zoneHits, ...cities, ...hoods];
-    if (!q) return all.slice(0, 7);
-    const direct = all.filter((s) => s.label.toLowerCase().includes(q) || s.slug.includes(q) || s.city.includes(q));
-    if (direct.length > 0) return direct.slice(0, 7);
-    return all.filter((s) => (parsed.zoneSlug && s.slug === parsed.zoneSlug) || (parsed.city && s.city === parsed.city)).slice(0, 7);
-  }, [query, neighborhoods, locale, zones, parsed.city, parsed.zoneSlug]);
+    const budget = parsed.budget ?? 0;
+    const budgetCurrency = parsed.currency ?? code;
+    const ranked = zones
+      .map((zone) => {
+        const price = medianInCurrency({ medianPricePerSqm: zone.medianPricePerSqm, currency: zone.currency === 'AED' ? 'AED' : 'MAD' }, code, rates);
+        const area = budget > 0 ? areaForBudget(budget, budgetCurrency, { medianPricePerSqm: zone.medianPricePerSqm, currency: zone.currency === 'AED' ? 'AED' : 'MAD' }, rates) : 0;
+        let rank = 0;
+        if (parsed.zoneSlug && zone.slug === parsed.zoneSlug) rank += 50;
+        if (parsed.city && zone.city === parsed.city) rank += 30;
+        if (q && (zone.name.toLowerCase().includes(q) || zone.slug.includes(q) || zone.city.includes(q))) rank += 20;
+        if (parsed.minYield && zone.grossYieldPct >= parsed.minYield) rank += 12;
+        if (budget > 0 && area >= 70) rank += 10;
+        else if (budget > 0 && area >= 45) rank += 4;
+        if (!parsed.minYield && zone.grossYieldPct > 0) rank += zone.grossYieldPct;
+        return { zone, price, area, rank };
+      })
+      .filter((item) => {
+        if (!q) return true;
+        if (parsed.zoneSlug) return item.zone.slug === parsed.zoneSlug || item.zone.city === parsed.city;
+        if (parsed.city) return item.zone.city === parsed.city;
+        return item.zone.name.toLowerCase().includes(q) || item.zone.slug.includes(q) || item.zone.city.includes(q);
+      })
+      .sort((a, b) => b.rank - a.rank || b.zone.grossYieldPct - a.zone.grossYieldPct)
+      .slice(0, 6);
+    return ranked;
+  }, [query, zones, parsed, code, rates]);
 
   function go(city?: string, hood?: string) {
     if (query && !city) {
@@ -197,24 +196,34 @@ export function Hero({
             className="input !rounded-full !border-white/70 !bg-white/80 !ps-11 !py-3.5 shadow-search backdrop-blur"
           />
           {open && suggestions.length > 0 ? (
-            <ul className="absolute z-20 mt-2 max-h-72 w-full overflow-auto rounded-[24px] bg-white p-2 text-start shadow-lift">
-              {suggestions.map((s) => (
-                <li key={`${s.city}-${s.slug}`}>
+            <ul className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-[24px] bg-white p-2 text-start shadow-lift">
+              {query.trim() ? (
+                <li className="flex flex-wrap gap-1.5 px-2 pb-2 pt-1">
+                  {parsed.city ? <span className="rounded-full bg-canvas px-2.5 py-1 text-[11px] font-semibold">{parsed.city}</span> : null}
+                  {parsed.type ? <span className="rounded-full bg-canvas px-2.5 py-1 text-[11px] font-semibold">{parsed.type}</span> : null}
+                  {parsed.budget ? <span className="rounded-full bg-canvas px-2.5 py-1 text-[11px] font-semibold">{formatNumber(parsed.budget, locale)} {parsed.currency ?? code}</span> : null}
+                  {parsed.minYield ? <span className="rounded-full bg-canvas px-2.5 py-1 text-[11px] font-semibold">{formatPercent(parsed.minYield, locale)}</span> : null}
+                </li>
+              ) : null}
+              {suggestions.map((item) => (
+                <li key={`${item.zone.city}-${item.zone.slug}`}>
                   <button
                     type="button"
                     className="w-full rounded-2xl px-4 py-2.5 text-start text-sm hover:bg-canvas"
                     onClick={() => {
-                      setQuery(s.label);
                       setOpen(false);
-                      if (s.kind === 'zone') {
-                        router.push(`/marche/${s.city}/${s.slug}`);
-                        return;
-                      }
-                      go(s.city, s.hood || undefined);
+                      router.push(`/marche/${item.zone.city}/${item.zone.slug}`);
                     }}
                   >
-                    <span className="font-semibold">{s.label}</span>
-                    <span className="text-muted"> · {s.kind === 'zone' ? (locale === 'en' ? 'Zone' : locale === 'ar' ? 'منطقة' : 'Zone') : s.city}</span>
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="font-semibold">{item.zone.name}</span>
+                      <span className="text-xs text-muted">{item.zone.city}</span>
+                    </span>
+                    <span className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+                      <span>{formatNumber(Math.round(item.price), locale)} {code}/m²</span>
+                      {item.zone.grossYieldPct > 0 ? <span>{formatPercent(item.zone.grossYieldPct, locale)}</span> : null}
+                      {item.area > 0 ? <span>{formatNumber(Math.round(item.area), locale)} m²</span> : null}
+                    </span>
                   </button>
                 </li>
               ))}

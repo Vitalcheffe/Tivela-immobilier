@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { convert, formatNumber } from '@/lib/currency';
+import { LocaleNumberField } from '@/components/ui/LocaleNumberField';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
 
 type Locale = 'fr' | 'en' | 'ar';
@@ -45,7 +46,7 @@ export function ZoneBudgetCalculator({
           <div className="rounded-[22px] bg-[#FAF9F6] p-4">
             <p className="text-xs text-[#5C5852]">{code}/m²</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{formatNumber(Math.round(price), locale)} {code}</p>
-            <p className="mt-1 text-sm text-[#5C5852]">{formatNumber(Math.round(medianPricePerSqm), locale)} {currency}/m²</p>
+            {currency !== code ? <p className="mt-1 text-sm text-[#5C5852]">{formatNumber(Math.round(medianPricePerSqm), locale)} {currency}/m²</p> : null}
           </div>
           <div className="rounded-[22px] bg-[#FAF9F6] p-4">
             <p className="text-xs text-[#5C5852]">{locale === 'en' ? 'Sample' : locale === 'ar' ? 'العينة' : 'Échantillon'}</p>
@@ -54,10 +55,10 @@ export function ZoneBudgetCalculator({
           </div>
           <label className="rounded-[22px] bg-[#FAF9F6] p-4 text-sm">
             <span className="text-xs text-[#5C5852]">{locale === 'en' ? 'Budget' : locale === 'ar' ? 'الميزانية' : 'Budget'} ({code})</span>
-            <input
-              type="number"
+            <LocaleNumberField
               value={budget}
-              onChange={(event) => setBudget(Number(event.target.value) || 0)}
+              locale={locale}
+              onChange={setBudget}
               className="mt-2 w-full rounded-full border border-[#E7E3DC] bg-white px-3 py-2"
             />
             <p className="mt-3 text-lg font-semibold tabular-nums">{formatNumber(Math.round(area), locale)} m²</p>

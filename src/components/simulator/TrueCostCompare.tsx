@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { EMIRATES, publishedTransferRate, type EmirateId } from '@/lib/fees/acquisition';
 import type { ZoneMedian } from '@/lib/data';
-import { convert, formatNumber } from '@/lib/currency';
+import { convert, formatNumber, formatPercent } from '@/lib/currency';
+import { LocaleNumberField } from '@/components/ui/LocaleNumberField';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 
 type Locale = 'fr' | 'en' | 'ar';
@@ -145,18 +146,21 @@ export function TrueCostCompare({ locale, zones }: { locale: Locale; zones: Zone
     };
   }, [priceMa, priceAe, registration, landRegistry, notary, agencyMa, transfer, agencyAe, emirate, downMa, downAe, rateMa, rateAe, yearsMa, yearsAe, rentMa, rentAe, chargesMa, chargesAe, taxMa, serviceAe]);
 
-  const totalMaDisplay = convert(result.totalMa, 'MAD', code, rates);
-  const totalAeDisplay = convert(result.totalAe, 'AED', code, rates);
+  const upfrontMa = priceMa * (downMa / 100) + result.feesMa;
+  const upfrontAe = priceAe * (downAe / 100) + result.feesAe;
+  const totalMaDisplay = convert(upfrontMa, 'MAD', code, rates);
+  const totalAeDisplay = convert(upfrontAe, 'AED', code, rates);
   const maxFee = Math.max(result.registrationMa, result.registryMa, result.notaryMa, result.agencyCostMa, convert(result.transferAe, 'AED', 'MAD', rates), convert(result.trustee + result.title, 'AED', 'MAD', rates), 1);
 
   function field(label: string, value: number, onChange: (value: number) => void, suffix?: string) {
     return (
       <label className="block text-sm">
         <span className="text-[#5C5852]">{label}{suffix ? ` · ${suffix}` : ''}</span>
-        <input
-          type="number"
+        <LocaleNumberField
           value={value}
-          onChange={(event) => onChange(Number(event.target.value) || 0)}
+          locale={locale}
+          digits={suffix === '%' ? 2 : 0}
+          onChange={onChange}
           className="mt-1 w-full rounded-full border border-[#E7E3DC] bg-white px-3 py-2"
         />
       </label>
@@ -180,18 +184,18 @@ export function TrueCostCompare({ locale, zones }: { locale: Locale; zones: Zone
       <div className="rounded-[28px] border border-white/70 bg-white/80 p-5 shadow-card backdrop-blur md:p-7">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{locale === 'en' ? 'Same currency' : locale === 'ar' ? 'عملة واحدة' : 'Une seule devise'}</p>
         <h2 className="mt-2 font-display text-3xl font-semibold">
-          {locale === 'en' ? <>Cash needed, in <em className="font-editorial text-cobalt">{code}</em></> : locale === 'ar' ? <>المبلغ المطلوب، بـ <em className="font-editorial text-cobalt">{code}</em></> : <>Cash nécessaire, en <em className="font-editorial text-cobalt">{code}</em></>}
+          {locale === 'en' ? <>Cash at entry, in <em className="font-editorial text-cobalt">{code}</em></> : locale === 'ar' ? <>النقد عند الدخول، بـ <em className="font-editorial text-cobalt">{code}</em></> : <>Cash à l’entrée, en <em className="font-editorial text-cobalt">{code}</em></>}
         </h2>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           <div className="rounded-[22px] bg-[#FAF9F6] p-4">
             <p className="text-sm text-[#5C5852]">{locale === 'en' ? 'Morocco' : locale === 'ar' ? 'المغرب' : 'Maroc'}</p>
             <p className="mt-1 text-3xl font-semibold tabular-nums">{formatNumber(Math.round(totalMaDisplay), locale)} {code}</p>
-            <p className="mt-1 text-sm text-[#5C5852]">{formatNumber(Math.round(result.totalMa), locale)} MAD</p>
+            <p className="mt-1 text-sm text-[#5C5852]">{formatNumber(Math.round(upfrontMa), locale)} MAD · {locale === 'en' ? 'down payment + fees' : locale === 'ar' ? 'الدفعة الأولى + الرسوم' : 'apport + frais'}</p>
           </div>
           <div className="rounded-[22px] bg-[#FAF9F6] p-4">
             <p className="text-sm text-[#5C5852]">{locale === 'en' ? 'United Arab Emirates' : locale === 'ar' ? 'الإمارات' : 'Émirats'}</p>
             <p className="mt-1 text-3xl font-semibold tabular-nums">{formatNumber(Math.round(totalAeDisplay), locale)} {code}</p>
-            <p className="mt-1 text-sm text-[#5C5852]">{formatNumber(Math.round(result.totalAe), locale)} AED</p>
+            <p className="mt-1 text-sm text-[#5C5852]">{formatNumber(Math.round(upfrontAe), locale)} AED · {locale === 'en' ? 'down payment + fees' : locale === 'ar' ? 'الدفعة الأولى + الرسوم' : 'apport + frais'}</p>
           </div>
         </div>
       </div>
@@ -216,7 +220,7 @@ export function TrueCostCompare({ locale, zones }: { locale: Locale; zones: Zone
             <div className="flex justify-between gap-3"><dt>{locale === 'en' ? 'Land registry' : locale === 'ar' ? 'المحافظة العقارية' : 'Conservation foncière'}</dt><dd className="tabular-nums">{formatNumber(Math.round(result.registryMa), locale)} MAD</dd></div>
             <div className="flex justify-between gap-3"><dt>{locale === 'en' ? 'Acquisition costs' : locale === 'ar' ? 'تكاليف الاقتناء' : 'Frais d’acquisition'}</dt><dd className="tabular-nums">{formatNumber(Math.round(result.feesMa), locale)} MAD</dd></div>
             <div className="flex justify-between gap-3"><dt>{locale === 'en' ? 'Monthly payment' : locale === 'ar' ? 'القسط الشهري' : 'Mensualité'}</dt><dd className="tabular-nums">{formatNumber(Math.round(result.payMa), locale)} MAD</dd></div>
-            <div className="flex justify-between gap-3"><dt>{locale === 'en' ? 'Net yield' : locale === 'ar' ? 'العائد الصافي' : 'Rendement net'}</dt><dd className="tabular-nums">{formatNumber(result.netMa, locale, 1)} %</dd></div>
+            <div className="flex justify-between gap-3"><dt>{locale === 'en' ? 'Net yield' : locale === 'ar' ? 'العائد الصافي' : 'Rendement net'}</dt><dd className="tabular-nums">{formatPercent(result.netMa, locale)}</dd></div>
           </dl>
         </div>
 
@@ -265,7 +269,7 @@ export function TrueCostCompare({ locale, zones }: { locale: Locale; zones: Zone
             {emirate === 'dubai' ? <div className="flex justify-between gap-3"><dt>{locale === 'en' ? 'Title deed' : locale === 'ar' ? 'سند الملكية' : 'Titre de propriété'}</dt><dd className="tabular-nums">{formatNumber(result.title, locale)} AED</dd></div> : null}
             <div className="flex justify-between gap-3"><dt>{locale === 'en' ? 'Acquisition costs' : locale === 'ar' ? 'تكاليف الاقتناء' : 'Frais d’acquisition'}</dt><dd className="tabular-nums">{formatNumber(Math.round(result.feesAe), locale)} AED</dd></div>
             <div className="flex justify-between gap-3"><dt>{locale === 'en' ? 'Monthly payment' : locale === 'ar' ? 'القسط الشهري' : 'Mensualité'}</dt><dd className="tabular-nums">{formatNumber(Math.round(result.payAe), locale)} AED</dd></div>
-            <div className="flex justify-between gap-3"><dt>{locale === 'en' ? 'Net yield' : locale === 'ar' ? 'العائد الصافي' : 'Rendement net'}</dt><dd className="tabular-nums">{formatNumber(result.netAe, locale, 1)} %</dd></div>
+            <div className="flex justify-between gap-3"><dt>{locale === 'en' ? 'Net yield' : locale === 'ar' ? 'العائد الصافي' : 'Rendement net'}</dt><dd className="tabular-nums">{formatPercent(result.netAe, locale)}</dd></div>
           </dl>
         </div>
       </div>

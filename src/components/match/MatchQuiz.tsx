@@ -6,7 +6,7 @@ import { Building2, Compass, Home, Landmark, Palmtree, Shield, Timer, TrendingUp
 import { Link } from '@/i18n/navigation';
 import type { ZoneMedian } from '@/lib/data';
 import { zoneNameOf, zonePathOf } from '@/lib/data';
-import { convert, formatNumber } from '@/lib/currency';
+import { convert, formatNumber, formatPercent } from '@/lib/currency';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { writePrefs } from '@/components/layout/prefs';
@@ -26,7 +26,7 @@ const SLIDER: Record<CurrencyCode, { min: number; max: number; step: number; sta
 };
 
 function pct(value: number, locale: Locale) {
-  return `${formatNumber(value, locale, 1)} %`;
+  return formatPercent(value, locale);
 }
 
 export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
@@ -111,17 +111,13 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
           score += 8;
           reasons.push({ points: 8, label: locale === 'en' ? 'Readable from the published zone figures' : locale === 'ar' ? 'يمكن قراءتها من أرقام المنطقة المنشورة' : 'Lisible à partir des chiffres de zone publiés' });
         }
-        if (lifestyle === 'coast' && /marina|palm|saadiyat|yas|agadir|tanger|ain-diab|corniche|jbr|bluewaters/i.test(`${zone.slug} ${zone.city}`)) {
-          score += 14;
-          reasons.push({ points: 14, label: locale === 'en' ? 'Coastal or waterfront zone' : locale === 'ar' ? 'منطقة ساحلية أو على الواجهة البحرية' : 'Zone littorale ou front de mer' });
-        }
-        if (lifestyle === 'city' && /casablanca|dubai|rabat|abu-dhabi|downtown|maarif|gauthier|business/i.test(`${zone.city} ${zone.slug}`)) {
+        if (lifestyle === 'city' && (zone.assetClass === 'apartment' || zone.assetClass === 'mixed')) {
           score += 12;
-          reasons.push({ points: 12, label: locale === 'en' ? 'Urban core' : locale === 'ar' ? 'قلب حضري' : 'Cœur urbain' });
+          reasons.push({ points: 12, label: locale === 'en' ? 'Apartment or mixed zone' : locale === 'ar' ? 'منطقة شقق أو مختلطة' : 'Zone d’appartements ou mixte' });
         }
-        if (lifestyle === 'family' && /bouskoura|ville-verte|arabian|ranches|souissi|californie/i.test(`${zone.slug} ${zone.city}`)) {
+        if (lifestyle === 'family' && zone.assetClass === 'villa') {
           score += 12;
-          reasons.push({ points: 12, label: locale === 'en' ? 'Lower-density residential setting' : locale === 'ar' ? 'محيط سكني أقل كثافة' : 'Cadre résidentiel moins dense' });
+          reasons.push({ points: 12, label: locale === 'en' ? 'Villa zone' : locale === 'ar' ? 'منطقة فلل' : 'Zone de villas' });
         }
         if (risk === 'low' && Math.abs(zone.yoyDeltaPct) <= 3) {
           score += 12;
@@ -142,9 +138,16 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
         if (zone.sampleCount > 0 && zone.sampleCount < 20) {
           reasons.push({ points: 0, label: locale === 'en' ? `Thin sample (${formatNumber(zone.sampleCount, locale)}), treat as indicative` : locale === 'ar' ? `عيّنة قصيرة (${formatNumber(zone.sampleCount, locale)})، قراءة استرشادية` : `Échantillon court (${formatNumber(zone.sampleCount, locale)}), lecture indicative` });
         }
-        return { zone, score, reasons, area: Math.round(area), price };
+        const maxScore =
+          24 +
+          (goal === 'invest' ? 22 : goal === 'live' ? 12 : 8) +
+          (lifestyle === 'coast' ? 0 : 12) +
+          (risk === 'medium' ? 0 : 12) +
+          (horizon === 'medium' ? 0 : horizon === 'short' ? 8 : 6);
+        const match = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+        return { zone, score, match, reasons, area: Math.round(area), price };
       })
-      .sort((a, b) => b.score - a.score || b.zone.grossYieldPct - a.zone.grossYieldPct || b.area - a.area)
+      .sort((a, b) => b.match - a.match || b.zone.grossYieldPct - a.zone.grossYieldPct || a.price - b.price || a.zone.slug.localeCompare(b.zone.slug))
       .slice(0, 6);
   }, [zones, budget, code, rates, goal, lifestyle, risk, horizon, locale]);
 
@@ -178,13 +181,6 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
       <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
         {locale === 'en' ? <>Find the zone that <em className="font-editorial text-cobalt">fits</em></> : locale === 'ar' ? <>اعثر على المنطقة <em className="font-editorial text-cobalt">المناسبة</em></> : <>Trouver la zone qui <em className="font-editorial text-cobalt">correspond</em></>}
       </h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-[#5C5852]">
-        {locale === 'en'
-          ? `Scores use published medians converted to ${code}, gross yield, and the choices below. Sample size is a caveat, not a point.`
-          : locale === 'ar'
-            ? `تعتمد النتيجة على الوسطاء المنشورة المحوّلة إلى ${code} والعائد الإجمالي والاختيارات أدناه. حجم العينة تنبيه وليس نقطة.`
-            : `Le score utilise les médianes publiées converties en ${code}, le rendement brut et les choix ci-dessous. La taille d’échantillon est une réserve, pas un point.`}
-      </p>
 
       {step < 5 ? (
         <div className="mt-8 grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
@@ -283,7 +279,7 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
                       <p className="text-xs text-[#5C5852]">#{index + 1} · {item.zone.cityLabel[locale]}</p>
                       <h2 className="mt-1 font-semibold">{zoneNameOf(item.zone, locale)}</h2>
                     </div>
-                    <p className="text-xl font-semibold tabular-nums">{item.score}</p>
+                    <p className="text-xl font-semibold tabular-nums">{formatNumber(item.match, locale)}/100</p>
                   </div>
                   <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
                     <div><dt className="text-[#5C5852]">{locale === 'en' ? 'Yield' : locale === 'ar' ? 'العائد' : 'Rendement'}</dt><dd className="mt-1 font-semibold tabular-nums">{item.zone.grossYieldPct > 0 ? pct(item.zone.grossYieldPct, locale) : '—'}</dd></div>
@@ -305,12 +301,14 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
                   <p className="text-xs font-semibold text-cobalt">#{index + 1} · {item.zone.cityLabel[locale]}</p>
                   <h2 className="mt-1 font-display text-2xl font-semibold">{zoneNameOf(item.zone, locale)}</h2>
                 </div>
-                <p className="font-display text-3xl font-semibold tabular-nums">{item.score}</p>
+                <p className="font-display text-3xl font-semibold tabular-nums">{formatNumber(item.match, locale)}<span className="text-lg text-[#5C5852]">/100</span></p>
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
                 <div className="rounded-[18px] bg-[#FAF9F6] p-3"><dt className="text-xs text-[#5C5852]">{locale === 'en' ? 'Gross yield' : locale === 'ar' ? 'العائد الإجمالي' : 'Rendement brut'}</dt><dd className="mt-1 font-semibold tabular-nums">{item.zone.grossYieldPct > 0 ? pct(item.zone.grossYieldPct, locale) : '—'}</dd></div>
                 <div className="rounded-[18px] bg-[#FAF9F6] p-3"><dt className="text-xs text-[#5C5852]">{code}/m²</dt><dd className="mt-1 font-semibold tabular-nums">{formatNumber(Math.round(item.price), locale)}</dd></div>
-                <div className="rounded-[18px] bg-[#FAF9F6] p-3"><dt className="text-xs text-[#5C5852]">{locale === 'en' ? 'Published' : locale === 'ar' ? 'المنشور' : 'Publié'}</dt><dd className="mt-1 font-semibold tabular-nums">{formatNumber(Math.round(item.zone.medianPricePerSqm), locale)} {item.zone.currency}</dd></div>
+                {item.zone.currency !== code ? (
+                  <div className="rounded-[18px] bg-[#FAF9F6] p-3"><dt className="text-xs text-[#5C5852]">{item.zone.currency}/m²</dt><dd className="mt-1 font-semibold tabular-nums">{formatNumber(Math.round(item.zone.medianPricePerSqm), locale)}</dd></div>
+                ) : null}
                 <div className="rounded-[18px] bg-[#FAF9F6] p-3"><dt className="text-xs text-[#5C5852]">m²</dt><dd className="mt-1 font-semibold tabular-nums">{formatNumber(item.area, locale)}</dd></div>
               </dl>
               <ul className="mt-4 space-y-2 text-sm">
@@ -329,7 +327,23 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
               </div>
             </article>
           ))}
-          <button type="button" className="btn-secondary" onClick={() => setStep(0)}>{locale === 'en' ? 'Restart' : locale === 'ar' ? 'إعادة' : 'Recommencer'}</button>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className="btn-primary" onClick={() => setStep(0)}>{locale === 'en' ? 'Edit answers' : locale === 'ar' ? 'تعديل الإجابات' : 'Modifier les réponses'}</button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                setGoal('invest');
+                setBudget(SLIDER[code].start);
+                setHorizon('medium');
+                setLifestyle('city');
+                setRisk('medium');
+                setStep(0);
+              }}
+            >
+              {locale === 'en' ? 'Restart' : locale === 'ar' ? 'إعادة' : 'Recommencer'}
+            </button>
+          </div>
         </div>
       )}
     </div>

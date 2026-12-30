@@ -38,6 +38,17 @@ export function formatPrice(
 export function formatNumber(value: number, locale = 'fr', digits = 0): string {
   return new Intl.NumberFormat(intlLocale(locale), {
     maximumFractionDigits: digits,
-    minimumFractionDigits: 0
+    minimumFractionDigits: digits,
+    useGrouping: true
   }).format(value);
+}
+
+export function formatPercent(value: number, locale = 'fr'): string {
+  return `${formatNumber(value, locale, 1)} %`;
+}
+
+export function parseLocaleNumber(raw: string): number {
+  const normalized = raw.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+  const value = Number(normalized);
+  return Number.isFinite(value) ? value : 0;
 }

@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import { convert, formatNumber } from '@/lib/currency';
+import { convert, formatNumber, formatPercent } from '@/lib/currency';
+import { LocaleNumberField } from '@/components/ui/LocaleNumberField';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
 import { publishedTransferRate, type EmirateId } from '@/lib/fees/acquisition';
 import type { ZoneMedian } from '@/lib/data';
@@ -15,7 +16,7 @@ type Locale = 'fr' | 'en' | 'ar';
 const BAR = ['#1d6fd8', '#0f9d6e', '#c47b2b'];
 
 function pct(value: number, locale: Locale) {
-  return `${formatNumber(value, locale, 1)} %`;
+  return formatPercent(value, locale);
 }
 
 function dubaiFixedFees(priceAed: number) {
@@ -179,14 +180,6 @@ export function CompareExperience({
       <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
         {locale === 'en' ? <>Compare <em className="font-editorial text-cobalt">zones</em></> : locale === 'ar' ? <>قارن <em className="font-editorial text-cobalt">المناطق</em></> : <>Comparer les <em className="font-editorial text-cobalt">zones</em></>}
       </h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-[#5C5852]">
-        {locale === 'en'
-          ? `Every price is converted to ${code} before the bars are drawn. The published currency stays underneath.`
-          : locale === 'ar'
-            ? `يُحوَّل كل سعر إلى ${code} قبل رسم الأعمدة. تبقى العملة المنشورة ظاهرة تحت الرقم.`
-            : `Chaque prix est converti en ${code} avant le tracé des barres. La devise publiée reste sous le chiffre.`}
-      </p>
-
       <div className="mt-8 grid gap-3 rounded-[28px] border border-white/70 bg-white/70 p-4 shadow-card backdrop-blur md:grid-cols-4 md:p-6">
         {[0, 1, 2].map((index) => (
           <ZonePicker
@@ -200,11 +193,10 @@ export function CompareExperience({
         ))}
         <label className="text-sm">
           <span className="text-[#5C5852]">{locale === 'en' ? 'Budget' : locale === 'ar' ? 'الميزانية' : 'Budget'} ({code})</span>
-          <input
-            type="number"
+          <LocaleNumberField
             value={budget}
-            onChange={(event) => {
-              const next = Number(event.target.value) || 0;
+            locale={locale}
+            onChange={(next) => {
               setBudget(next);
               sync(slugs, next);
             }}
@@ -231,14 +223,12 @@ export function CompareExperience({
                   {formatNumber(Math.round(row.price), locale)} {code}
                   <span className="text-base font-medium text-[#5C5852]">/m²</span>
                 </p>
-                <p className="mt-1 text-sm text-[#5C5852]">
-                  {formatNumber(Math.round(row.zone.medianPricePerSqm), locale)} {row.zone.currency}/m²
-                </p>
+                {row.zone.currency !== code ? (
+                  <p className="mt-1 text-sm text-[#5C5852]">
+                    {formatNumber(Math.round(row.zone.medianPricePerSqm), locale)} {row.zone.currency}/m²
+                  </p>
+                ) : null}
                 <p className="mt-3 text-sm">{pct(row.zone.grossYieldPct, locale)} · {locale === 'en' ? 'gross yield' : locale === 'ar' ? 'عائد إجمالي' : 'rendement brut'}</p>
-                <p className="mt-2 text-xs leading-5 text-[#5C5852]">
-                  {row.zone.emirateLabel?.[locale] ? `${row.zone.emirateLabel[locale]} · ` : ''}
-                  {row.zone.lat.toFixed(3)}, {row.zone.lng.toFixed(3)}
-                </p>
                 <div className="mt-4 flex flex-wrap gap-3 text-sm">
                   <Link href={zonePathOf(row.zone)} className="underline">{locale === 'en' ? 'Zone report' : locale === 'ar' ? 'تقرير المنطقة' : 'Rapport de zone'}</Link>
                   <Link href={`/carte?hub=${row.zone.country}&zone=${row.zone.slug}`} className="underline">{locale === 'en' ? 'Map' : locale === 'ar' ? 'الخريطة' : 'Carte'}</Link>
@@ -250,10 +240,11 @@ export function CompareExperience({
 
           <div className="mt-8 space-y-6 rounded-[28px] border border-[#E7E3DC] bg-white p-5 shadow-card md:p-7">
             {metrics.map((metric) => {
-              const values = rows.map((row) => Math.abs(metric.value(row) ?? 0));
-              const max = Math.max(...values, 1);
+              const signed = rows.map((row) => metric.value(row) ?? 0);
+              const max = Math.max(...signed.map((value) => Math.abs(value)), 1);
               const lead = leader(metric);
               const leadZone = rows.find((row) => row.zone.slug === lead)?.zone;
+              const diverging = metric.key === 'yoy';
               return (
                 <div key={metric.key}>
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -262,20 +253,34 @@ export function CompareExperience({
                       <p className="text-xs text-[#5C5852]">
                         {locale === 'en' ? 'Ahead' : locale === 'ar' ? 'في المقدمة' : 'En tête'} · {zoneNameOf(leadZone, locale)}
                       </p>
-                    ) : metric.better === 'none' ? (
-                      <p className="text-xs text-[#5C5852]">{locale === 'en' ? 'Shown, not scored' : locale === 'ar' ? 'معروض دون تقييم' : 'Affiché, sans note'}</p>
                     ) : null}
                   </div>
                   <div className="mt-3 space-y-2">
                     {rows.map((row, index) => {
                       const value = metric.value(row);
-                      const width = value == null ? 0 : (Math.abs(value) / max) * 100;
+                      const width = value == null ? 0 : (Math.abs(value) / max) * 50;
                       return (
                         <div key={row.zone.slug} className="grid grid-cols-1 items-center gap-1 text-sm sm:grid-cols-[11rem_1fr_auto] sm:gap-3">
                           <span className="truncate">{zoneNameOf(row.zone, locale)}</span>
-                          <div className="h-2.5 overflow-hidden rounded-full bg-[#E7E3DC]">
-                            <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${width}%`, background: BAR[index] }} />
-                          </div>
+                          {diverging ? (
+                            <div className="relative h-2.5 rounded-full bg-[#E7E3DC]">
+                              <span className="absolute inset-y-0 start-1/2 w-px bg-[#111111]/30" />
+                              {value != null && value !== 0 ? (
+                                <div
+                                  className="absolute inset-y-0 rounded-full transition-[width] duration-500"
+                                  style={{
+                                    width: `${width}%`,
+                                    background: BAR[index],
+                                    insetInlineStart: value < 0 ? `${50 - width}%` : '50%'
+                                  }}
+                                />
+                              ) : null}
+                            </div>
+                          ) : (
+                            <div className="h-2.5 overflow-hidden rounded-full bg-[#E7E3DC]">
+                              <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${value == null ? 0 : (Math.abs(value) / max) * 100}%`, background: BAR[index] }} />
+                            </div>
+                          )}
                           <span className="tabular-nums">{value == null ? '—' : metric.format(value)}</span>
                         </div>
                       );
@@ -284,13 +289,6 @@ export function CompareExperience({
                 </div>
               );
             })}
-            <p className="text-xs leading-5 text-[#5C5852]">
-              {locale === 'en'
-                ? 'Sample size describes how much was published. It is not a buyer advantage. Fee bars use published registration rates only; notary and agency stay editable in the cost tool.'
-                : locale === 'ar'
-                  ? 'حجم العينة يصف ما نُشر، وليس ميزة للمشتري. أعمدة الرسوم تعتمد النسب المنشورة فقط؛ يبقى الموثق والوكالة قابلين للتعديل في أداة التكلفة.'
-                  : 'La taille d’échantillon décrit ce qui a été publié. Ce n’est pas un avantage acheteur. Les barres de frais utilisent seulement les taux publiés ; notaire et agence restent modifiables dans l’outil de coût.'}
-            </p>
           </div>
 
           <button
