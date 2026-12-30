@@ -20,6 +20,7 @@ import { PitchComparator } from './PitchComparator';
 import { SellingTracker } from './SellingTracker';
 import { SmartEstimateAnchor } from './SmartEstimateAnchor';
 import { OwnerLaunchPanel } from './OwnerLaunchPanel';
+import { OwnerMandateStatus } from './OwnerMandateStatus';
 
 const EMPTY_DOCS: Record<NotaryDocId, boolean> = {
   titre: false,
@@ -95,6 +96,10 @@ export function OwnerWorkspace({ locale }: { locale: DashLocale }) {
 
         <div className="mt-8">
           <OwnerLaunchPanel locale={locale} />
+        </div>
+
+        <div className="mt-6">
+          <OwnerMandateStatus locale={locale} />
         </div>
 
         <div className="mt-8">
