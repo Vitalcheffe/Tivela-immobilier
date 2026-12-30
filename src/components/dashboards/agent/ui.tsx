@@ -1,9 +1,11 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { WorkspaceAppChrome } from '@/components/layout/WorkspaceAppChrome';
 
 export function DeskShell({ children, preview = false }: { children: ReactNode; preview?: boolean }) {
-  return <div className={`${preview ? '' : 'min-h-screen'} bg-[#FAF9F6] text-[#111111]`}>{children}</div>;
+  if (preview) return <div className="bg-[#FAF9F6] text-[#111111]">{children}</div>;
+  return <WorkspaceAppChrome>{children}</WorkspaceAppChrome>;
 }
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {

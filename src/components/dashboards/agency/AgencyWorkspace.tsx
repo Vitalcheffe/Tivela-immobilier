@@ -280,7 +280,7 @@ export function AgencyWorkspace({
             <Kpi
               label={copy.kpiWeighted}
               value={formatDesk(weighted, currency, currency, locale, undefined, true)}
-              hint={`${copy.kpiWeightedHint} ${formatDesk(gross, currency, currency, locale, undefined, true)} brut.`}
+              hint={`${copy.kpiWeightedHint} ${formatDesk(gross, currency, currency, locale, undefined, true)}`}
             />
             <Kpi
               label={copy.kpiSeats}

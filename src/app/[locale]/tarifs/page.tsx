@@ -39,15 +39,21 @@ export default async function TarifsPage({ params }: { params: Promise<{ locale:
           buildFaqJsonLd(copy.faq.map((item) => ({ question: item.q, answer: item.a })))
         ]}
       />
-      <div className="border-b border-line bg-surface">
-        <div className="mx-auto max-w-site px-4 py-12 md:px-6 md:py-16">
-          <p className="eyebrow">{copy.eyebrow}</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight md:text-5xl">{copy.title}</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">{copy.subtitle}</p>
+      <div className="mx-auto max-w-[1180px] px-4 py-10 md:px-8 md:py-14">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.eyebrow}</p>
+        <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight md:text-5xl">
+          {loc === 'en' ? (
+            <>Plans built to <em className="font-editorial">close</em></>
+          ) : loc === 'ar' ? (
+            <>باقات مصممة <em className="font-editorial">للإغلاق</em></>
+          ) : (
+            <>Des plans conçus pour <em className="font-editorial">closer</em></>
+          )}
+        </h1>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">{copy.subtitle}</p>
+        <div className="mt-10">
+          <PricingPlans />
         </div>
-      </div>
-      <div className="mx-auto max-w-site px-4 py-10 md:px-6 md:py-14">
-        <PricingPlans />
       </div>
     </>
   );

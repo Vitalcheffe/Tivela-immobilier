@@ -1,9 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { TivelaLogo, type TivelaLogoSize, type TivelaLogoTheme, type TivelaLogoVariant } from '@/components/brand/TivelaLogo';
 import {
-  AnimatedCounter,
   ArchitecturalFrame,
   FadeRise,
   MagneticButton,
@@ -118,7 +118,6 @@ const SIZES: TivelaLogoSize[] = ['sm', 'md', 'lg', 'xl'];
 export function BrandIdentity({ locale }: { locale: Locale }) {
   const t = COPY[locale];
   const [replayKey, setReplayKey] = useState(0);
-  const numberLocale = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
 
   const frames = useMemo(
     () => [
@@ -152,7 +151,7 @@ export function BrandIdentity({ locale }: { locale: Locale }) {
                   >
                     {t.replay}
                   </MagneticButton>
-                  <MagneticButton className="border-[#E5E1D8] bg-white text-[#111111]">{t.cta}</MagneticButton>
+                  <Link href={`/${locale}/contact`} className="inline-flex rounded-full border border-[#E5E1D8] bg-white px-5 py-3 text-sm font-semibold text-[#111111]">{t.cta}</Link>
                 </div>
               </FadeRise>
               <FadeRise delay={0.12} className="flex justify-center lg:justify-end">
@@ -229,32 +228,7 @@ export function BrandIdentity({ locale }: { locale: Locale }) {
               <h2 className="mt-3 font-display text-3xl md:text-4xl">{t.counters}</h2>
               <p className="mt-3 max-w-xl text-sm text-[#5C5852]">{t.motionLead}</p>
             </FadeRise>
-            <StaggerGrid className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <StaggerItem className="border border-[#E5E1D8] bg-white p-6">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-[#6B6B6B]">{t.price}</p>
-                <p className="mt-3 text-2xl font-semibold">
-                  <AnimatedCounter value={4850000} locale={numberLocale} suffix=" MAD" />
-                </p>
-              </StaggerItem>
-              <StaggerItem className="border border-[#E5E1D8] bg-white p-6">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-[#6B6B6B]">{t.yield}</p>
-                <p className="mt-3 text-2xl font-semibold">
-                  <AnimatedCounter value={7.4} decimals={1} locale={numberLocale} suffix="%" />
-                </p>
-              </StaggerItem>
-              <StaggerItem className="border border-[#E5E1D8] bg-white p-6">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-[#6B6B6B]">{t.area}</p>
-                <p className="mt-3 text-2xl font-semibold">
-                  <AnimatedCounter value={640} locale={numberLocale} suffix=" m²" />
-                </p>
-              </StaggerItem>
-              <StaggerItem className="border border-[#E5E1D8] bg-white p-6">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-[#6B6B6B]">{t.deals}</p>
-                <p className="mt-3 text-2xl font-semibold">
-                  <AnimatedCounter value={128} locale={numberLocale} />
-                </p>
-              </StaggerItem>
-            </StaggerGrid>
+            <p className="mt-8 max-w-xl text-sm leading-6 text-[#5C5852]">{t.motionLead}</p>
           </section>
 
           <section className="border-t border-[#E5E1D8] bg-white">

@@ -22,6 +22,7 @@ export interface UpgradeIntent {
   plan: PlanId;
   interval: BillingInterval;
   currency: PricingCurrency;
+  consult?: boolean;
 }
 
 interface CheckoutIntentResponse {
@@ -161,7 +162,8 @@ export function UpgradeModal({
           <div className="mt-5 space-y-4">
             <p className="text-sm leading-relaxed text-muted">{copy.successLead}</p>
             <p className="text-sm tabular-nums text-ink">
-              {planCopy.name} · {formatPlanAmount(amountMad, currency, locale, rates)}
+              {planCopy.name}
+              {intent.consult ? '' : ` · ${formatPlanAmount(amountMad, currency, locale, rates)}`}
               {result.confirmationId ? ` · ${result.confirmationId}` : ''}
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -180,12 +182,16 @@ export function UpgradeModal({
         ) : (
           <form onSubmit={onSubmit} className="mt-5 space-y-4">
             <p className="text-sm leading-relaxed text-muted">{copy.modalLead}</p>
-            <p className="text-lg font-semibold tabular-nums">
-              {formatPlanAmount(amountMad, currency, locale, rates)}
-              <span className="ms-2 text-sm font-medium text-muted">
-                {plan.subscription ? (intent.interval === 'annual' ? copy.billedAnnual : copy.perMonth) : copy.oneShot}
-              </span>
-            </p>
+            {intent.consult ? (
+              <p className="text-sm leading-relaxed text-muted">{copy.modalLead}</p>
+            ) : (
+              <p className="text-lg font-semibold tabular-nums">
+                {formatPlanAmount(amountMad, currency, locale, rates)}
+                <span className="ms-2 text-sm font-medium text-muted">
+                  {plan.subscription ? (intent.interval === 'annual' ? copy.billedAnnual : copy.perMonth) : copy.oneShot}
+                </span>
+              </p>
+            )}
             <div>
               <label className="field-label" htmlFor="upgrade-name">
                 {copy.name}

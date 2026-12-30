@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import NextLink from 'next/link';
 import { Link } from '@/i18n/navigation';
 import { StudioScene, ConciergeScene, OffPlanScene } from '@/components/illustrations/Scenes';
 import { buildMetadata, realEstateAgentJsonLd } from '@/lib/seo';
@@ -34,17 +33,18 @@ export default async function StudioPage({ params }: { params: Promise<{ locale:
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
       <header className="px-4 pt-4 md:px-8">
-        <div className="mx-auto grid max-w-[1180px] items-center gap-8 rounded-[32px] bg-[linear-gradient(160deg,#dbeafe_0%,#f3e8ff_55%,#fce7f3_100%)] px-6 py-14 md:px-10 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-[1180px] items-center gap-8 overflow-hidden rounded-[32px] border border-[#E7E3DC] bg-white px-6 py-14 md:px-10 lg:grid-cols-2">
           <div>
             <span className="pill-lilac">{t('title')}</span>
             <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">{t('hero')}</h1>
             <p className="mt-4 text-muted leading-relaxed">{t('subtitle')}</p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3">
               <Link href="/contact" className="btn-primary">{t('pitch')}</Link>
-              <NextLink href="/preview/atlas-horizon?token=TIVELA-AH-2026" className="btn-secondary">{t('s3_cta')}</NextLink>
+              <Link href="/contact" className="btn-secondary">{t('s3_cta')}</Link>
             </div>
           </div>
-          <StudioScene className="w-full" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/media/editorial/villa-pool-modern.jpg" alt="" className="h-72 w-full rounded-[28px] object-cover" />
         </div>
       </header>
 

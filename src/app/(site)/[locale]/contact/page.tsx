@@ -26,8 +26,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
       <header className="px-4 pt-4 md:px-8">
-        <div className="mx-auto max-w-[1180px] rounded-[32px] bg-[linear-gradient(160deg,#dbeafe_0%,#f3e8ff_55%,#ffedd5_100%)] px-6 py-12 md:px-10">
-          <span className="pill-peach">Contact</span>
+        <div className="mx-auto max-w-[1180px] rounded-[32px] border border-[#E7E3DC] bg-white px-6 py-12 md:px-10">
+          <span className="pill-peach">{locale === 'en' ? 'Contact' : locale === 'ar' ? 'تواصل' : 'Contact'}</span>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">{t('title')}</h1>
           <p className="mt-3 text-muted">{t('subtitle')}</p>
         </div>
@@ -36,7 +36,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         <div className="space-y-4 text-sm">
           {SITE.contactEmail ? <p><strong>{t('email')}</strong> — {SITE.contactEmail}</p> : null}
           {SITE.contactPhone ? <p><strong>{t('phone')}</strong> — {SITE.contactPhone}</p> : null}
-          <p>Casablanca — Casa Anfa<br />Dubaï — Downtown</p>
+          <p>{locale === 'en' ? 'Casablanca — Casa Anfa' : locale === 'ar' ? 'الدار البيضاء — أنفا' : 'Casablanca — Casa Anfa'}<br />{locale === 'ar' ? 'دبي — وسط المدينة' : 'Dubai — Downtown'}</p>
         </div>
         <ContactForm />
       </section>
