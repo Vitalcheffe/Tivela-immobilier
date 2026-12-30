@@ -16,7 +16,7 @@ const BodySchema = z.object({
     z.string().max(600).optional().nullable()
   ),
   interest_property: z.preprocess(emptyToNull, z.string().max(120).optional().nullable()),
-  source: z.enum(['web', 'whatsapp', 'preview', 'rdv', 'concierge', 'brochure', 'billing_upgrade', 'simulator']),
+  source: z.enum(['web', 'whatsapp', 'preview', 'rdv', 'concierge', 'brochure', 'billing_upgrade', 'simulator', 'estimate']),
   company: z.string().max(120).optional().nullable()
 });
 

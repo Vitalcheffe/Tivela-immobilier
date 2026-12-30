@@ -1,4 +1,4 @@
-export const PIPELINE_STATUSES = ['new', 'contacted', 'qualified', 'closed'] as const;
+export const PIPELINE_STATUSES = ['new', 'contacted', 'qualified', 'visit', 'offer', 'won', 'lost', 'closed'] as const;
 export type PipelineStatus = (typeof PIPELINE_STATUSES)[number];
 
 export const SOURCE_FILTERS = [
@@ -242,6 +242,12 @@ export function pipelineStatusLabel(status: string): string {
       return 'Closed';
     case 'visit':
       return 'Visit';
+    case 'offer':
+      return 'Offer';
+    case 'won':
+      return 'Won';
+    case 'lost':
+      return 'Lost';
     default:
       return status;
   }

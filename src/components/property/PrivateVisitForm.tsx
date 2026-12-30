@@ -120,6 +120,13 @@ export function PrivateVisitForm({
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => {
+              void fetch('/api/analytics/events', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ event: 'whatsapp_click', listing_slug: property.slug })
+              });
+            }}
             className="inline-flex items-center justify-center border border-[#111111] bg-white px-4 py-3 text-sm font-semibold text-[#111111]"
           >
             {copy.whatsapp}

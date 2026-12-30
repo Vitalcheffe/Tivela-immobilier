@@ -1,46 +1,86 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { DEVELOPER_PROGRAMS, mapApiProject, type DeveloperProgram } from './model';
+import { authedFetch } from '@/lib/workspace-api';
+import { mapApiProject, type DeveloperProgram, type OffPlanUnit, type UnitStatus } from './model';
 
 type ProjectLoad = {
   programs: DeveloperProgram[];
-  source: 'demo' | 'api';
+  units: OffPlanUnit[];
+  raw: Array<{ id: string; slug: string; units: unknown }>;
+  source: 'api';
   loading: boolean;
+  refetch: () => void;
 };
 
-async function readJson(url: string): Promise<unknown | null> {
-  try {
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (!res.ok) return null;
-    return (await res.json()) as unknown;
-  } catch {
-    return null;
-  }
+function asRows(payload: unknown): Record<string, unknown>[] {
+  if (!payload || typeof payload !== 'object') return [];
+  const programmes = (payload as { programmes?: unknown; projects?: unknown }).programmes
+    ?? (payload as { projects?: unknown }).projects;
+  if (!Array.isArray(programmes)) return [];
+  return programmes.filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object');
 }
 
-function asProjectRows(payload: unknown): Record<string, unknown>[] | null {
-  if (!payload || typeof payload !== 'object') return null;
-  const projects = (payload as { projects?: unknown }).projects;
-  if (!Array.isArray(projects) || projects.length === 0) return null;
-  return projects.filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object');
+function asStatus(value: unknown): UnitStatus {
+  if (value === 'optionne' || value === 'reserve' || value === 'vendu' || value === 'disponible') return value;
+  return 'disponible';
+}
+
+export function unitsFromProgramme(row: Record<string, unknown>): OffPlanUnit[] {
+  const programId = String(row.slug ?? row.id ?? '');
+  const units = Array.isArray(row.units) ? row.units : [];
+  return units.flatMap((item, index) => {
+    if (!item || typeof item !== 'object') return [];
+    const unit = item as Record<string, unknown>;
+    const bedrooms = Number(unit.bedrooms ?? 0);
+    return [{
+      id: `${programId}-${String(unit.label ?? index)}`,
+      code: String(unit.label ?? `L${index + 1}`),
+      programId,
+      phase: String(unit.phase ?? 'A'),
+      typology: bedrooms >= 3 ? '3br' : bedrooms === 2 ? '2br' : 'villa',
+      bedrooms,
+      surfaceSqm: Number(unit.surface ?? unit.surfaceSqm ?? 0),
+      priceNative: Number(unit.price ?? unit.priceNative ?? 0),
+      status: asStatus(unit.status)
+    } satisfies OffPlanUnit];
+  });
 }
 
 export function useDeveloperPrograms(): ProjectLoad {
-  const [state, setState] = useState<ProjectLoad>({ programs: [], source: 'api', loading: true });
+  const [tick, setTick] = useState(0);
+  const [state, setState] = useState<Omit<ProjectLoad, 'refetch'>>({
+    programs: [],
+    units: [],
+    raw: [],
+    source: 'api',
+    loading: true
+  });
 
   useEffect(() => {
     let cancelled = false;
-    readJson('/api/developer/projects').then((payload) => {
+    void authedFetch('/api/workspace/programmes').then(async (res) => {
       if (cancelled) return;
-      const rows = asProjectRows(payload);
-      const mapped = rows?.map(mapApiProject).filter((p): p is DeveloperProgram => Boolean(p)) ?? [];
-      setState({ programs: mapped, source: 'api', loading: false });
+      if (!res?.ok) {
+        setState({ programs: [], units: [], raw: [], source: 'api', loading: false });
+        return;
+      }
+      const payload = await res.json();
+      const rows = asRows(payload);
+      const programs = rows.map(mapApiProject).filter((item): item is DeveloperProgram => Boolean(item));
+      const units = rows.flatMap(unitsFromProgramme);
+      setState({
+        programs,
+        units,
+        raw: rows.map((row) => ({ id: String(row.id ?? ''), slug: String(row.slug ?? ''), units: row.units })),
+        source: 'api',
+        loading: false
+      });
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [tick]);
 
-  return state;
+  return { ...state, refetch: () => setTick((n) => n + 1) };
 }

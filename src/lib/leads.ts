@@ -3,6 +3,7 @@ import { computeLeadScore, type LeadSignals } from './lead-score';
 import { detectLanguage } from './chat-engine';
 import { sendLeadAlert } from './notify';
 import { routeLeadToOwner } from './lead-routing';
+import { pushNotification, recordLeadEvent } from './notifications';
 import type { CurrencyCode, LeadProfile, LeadSource } from './types';
 
 /**
@@ -50,6 +51,16 @@ export async function saveLead(input: SaveLeadInput): Promise<{ saved: boolean; 
       .single();
     if (!error && data) {
       const routed = await routeLeadToOwner(admin, data.id as string, input.interest_property);
+      await recordLeadEvent({ leadId: data.id as string, kind: 'created', toStatus: 'new' });
+      if (routed.assignedUserId) {
+        await pushNotification({
+          userId: routed.assignedUserId,
+          kind: 'lead',
+          title: 'Nouveau lead Tivela',
+          body: input.name || input.interest || input.source,
+          href: '/workspace'
+        });
+      }
       await sendLeadAlert({
         name: input.name,
         phone: input.phone,

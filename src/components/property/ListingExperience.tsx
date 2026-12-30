@@ -9,6 +9,8 @@ import { PrivateVisitForm } from '@/components/property/PrivateVisitForm';
 import { bathroomsOf, floorsOf, listingIntentOf } from '@/lib/property';
 import type { Property } from '@/lib/types';
 import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
+import { FavoriteButton } from '@/components/property/FavoriteButton';
+import { Link } from '@/i18n/navigation';
 import { propertyCopy } from './copy';
 import type { PropertyLocale } from './dossier-math';
 
@@ -103,10 +105,23 @@ export function ListingExperience({
               <div>
                 <Price amount={property.base_price} from={property.currency} compact={false} className="text-5xl font-semibold tracking-tight" />
                 {intent !== 'rent' ? (
-                  <button type="button" onClick={() => setMortgage(true)} className="mt-3 text-sm underline underline-offset-4">
-                    {copy.mortgage}
-                  </button>
-                ) : null}
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    <button type="button" onClick={() => setMortgage(true)} className="text-sm underline underline-offset-4">
+                      {copy.mortgage}
+                    </button>
+                    <Link
+                      href={property.currency === 'AED' ? '/simulateur?tab=uae' : '/simulateur?tab=credit'}
+                      className="text-sm underline underline-offset-4"
+                    >
+                      {locale === 'en' ? 'Full simulator' : locale === 'ar' ? 'المحاكي الكامل' : 'Simulateur complet'}
+                    </Link>
+                    <FavoriteButton slug={property.slug} locale={locale} />
+                  </div>
+                ) : (
+                  <div className="mt-3">
+                    <FavoriteButton slug={property.slug} locale={locale} />
+                  </div>
+                )}
                 <div className="mt-6 flex items-center gap-3">
                   <div>
                     <p className="text-sm font-semibold">{copy.agent}</p>

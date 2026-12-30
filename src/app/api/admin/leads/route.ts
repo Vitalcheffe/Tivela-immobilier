@@ -11,7 +11,7 @@ export const runtime = 'nodejs';
 const BodySchema = z
   .object({
     id: z.string().min(1).max(80),
-    status: z.enum(['new', 'contacted', 'qualified', 'visit', 'closed']).optional(),
+    status: z.enum(['new', 'contacted', 'qualified', 'visit', 'offer', 'won', 'lost', 'closed']).optional(),
     assigned_agency_id: z.string().uuid().nullable().optional(),
     assigned_user_id: z.string().trim().min(1).max(80).nullable().optional()
   })

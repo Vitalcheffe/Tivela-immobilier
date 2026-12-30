@@ -138,6 +138,33 @@ export function computeNotaryFees(priceMad: number): NotaryBreakdown {
   };
 }
 
+export interface BorrowingCapacity {
+  monthlyCapacity: number;
+  maxLoan: number;
+  maxPrice: number;
+}
+
+export function computeBorrowingCapacity(
+  monthlyNetIncome: number,
+  annualRatePct: number,
+  years: number,
+  downPct: number
+): BorrowingCapacity {
+  const income = Math.max(0, monthlyNetIncome);
+  const monthlyCapacity = income * DEBT_RATIO;
+  const months = Math.round(clamp(years, 1, 40) * 12);
+  const monthlyRate = Math.max(0, annualRatePct) / 100 / 12;
+  const maxLoan =
+    monthlyCapacity <= 0
+      ? 0
+      : monthlyRate > 0
+        ? (monthlyCapacity * (1 - Math.pow(1 + monthlyRate, -months))) / monthlyRate
+        : monthlyCapacity * months;
+  const down = clamp(downPct, 0, 95) / 100;
+  const maxPrice = down >= 1 ? maxLoan : maxLoan / (1 - down);
+  return { monthlyCapacity, maxLoan, maxPrice };
+}
+
 export function computeMortgage(
   price: number,
   downPct: number,

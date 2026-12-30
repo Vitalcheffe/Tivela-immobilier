@@ -47,7 +47,7 @@ Voir `.env.example`.
 
 ## Supabase
 
-Les migrations `0001` à `0010` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`.
+Les migrations `0001` à `0012` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. `0013_ops_realtime_billing.sql` et `0014_purge_demo_rows.sql` suivent.
 
 1. `0001_schema.sql` — catalogue, leads, conversations
 2. `0002_rls_admin.sql` — RLS catalogue
@@ -60,6 +60,10 @@ Les migrations `0001` à `0010` sont appliquées en production, ainsi que `20261
 9. `0008_admin_staff_accounts.sql` — staff, permissions, audit, paliers de compte
 10. `0009_lock_security_definer.sql` — fonctions security definer fermées au public
 11. `0010_rate_limit_hits.sql` — compteur de limitation durable, appliqué en production
+12. `0011_supply_publication.sql` — publication self-serve et modération
+13. `0012_lead_routing_alerts.sql` — routage, SLA, recherches sauvegardées
+14. `0013_ops_realtime_billing.sql` — pipeline, notifications, analytics, plans, Realtime
+15. `0014_purge_demo_rows.sql` — suppression des lignes `is_demo`
 
 Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 

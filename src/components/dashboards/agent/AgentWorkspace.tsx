@@ -28,9 +28,10 @@ import {
   type ScriptLang
 } from './model';
 import { CurrencyToggle, DeskShell, Eyebrow, Field, Panel, Pill, inputClass } from './ui';
-import { LeadPipeline } from './LeadPipeline';
+import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
+import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
+import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
 import { SupplyDesk } from '@/components/supply/SupplyDesk';
-import { LeadStatusDesk } from '@/components/supply/LeadStatusDesk';
 
 type Section = 'today' | 'radar' | 'split' | 'match';
 type PitchState = 'idle' | 'sending' | 'sent' | 'error' | 'exists' | 'unauthorized';
@@ -171,8 +172,9 @@ export function AgentWorkspace({
         </p>
 
         {!preview ? <SupplyDesk locale={locale} mode="listing" /> : null}
-        <LeadPipeline locale={locale} />
-        {!preview ? <LeadStatusDesk locale={locale} /> : null}
+        {!preview ? <KpiBoard locale={locale} /> : null}
+        <LeadKanban locale={locale} />
+        {!preview ? <BillingPanel locale={locale} /> : null}
 
         <div className="mb-4 flex flex-wrap gap-2">
           {nav.map((item) => (

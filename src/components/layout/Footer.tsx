@@ -116,6 +116,7 @@ export function Footer() {
               <li><Link href="/programmes" className="hover:text-ink">{nav('programmes')}</Link></li>
               <li><Link href="/carte" className="hover:text-ink">{nav('mapPrices')}</Link></li>
               <li><Link href="/simulateur" className="hover:text-ink">{nav('simulator')}</Link></li>
+              <li><Link href="/estimation" className="hover:text-ink">{locale === 'en' ? 'Estimate' : locale === 'ar' ? 'تقدير' : 'Estimation'}</Link></li>
               <li><Link href="/match" className="hover:text-ink">Match</Link></li>
               <li><Link href="/marche/comparer" className="hover:text-ink">{locale === 'en' ? 'Compare zones' : locale === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}</Link></li>
               <li><Link href="/vendre-express" className="hover:text-ink">{nav('sellExpress')}</Link></li>

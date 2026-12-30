@@ -6,7 +6,7 @@ import { useWorkspaceLeads, type WorkspaceLead } from '@/lib/workspace-api';
 
 type Locale = 'fr' | 'en' | 'ar';
 
-const STATUSES: WorkspaceLead['status'][] = ['new', 'contacted', 'qualified', 'visit', 'closed'];
+const STATUSES: WorkspaceLead['status'][] = ['new', 'contacted', 'visit', 'offer', 'won', 'lost'];
 
 const COPY = {
   fr: {
@@ -17,7 +17,7 @@ const COPY = {
     empty: 'Aucun lead dans ce compte pour l’instant.',
     loading: 'Chargement des leads…',
     budget: 'Budget',
-    statuses: { new: 'Nouveau', contacted: 'Contacté', qualified: 'Qualifié', visit: 'Visite', closed: 'Clos' }
+    statuses: { new: 'Nouveau', contacted: 'Contacté', qualified: 'Qualifié', visit: 'Visite', offer: 'Offre', won: 'Gagné', lost: 'Perdu', closed: 'Clos' }
   },
   en: {
     title: 'Lead pipeline',
@@ -27,7 +27,7 @@ const COPY = {
     empty: 'No lead on this account yet.',
     loading: 'Loading leads…',
     budget: 'Budget',
-    statuses: { new: 'New', contacted: 'Contacted', qualified: 'Qualified', visit: 'Visit', closed: 'Closed' }
+    statuses: { new: 'New', contacted: 'Contacted', qualified: 'Qualified', visit: 'Visit', offer: 'Offer', won: 'Won', lost: 'Lost', closed: 'Closed' }
   },
   ar: {
     title: 'مسار العملاء',
@@ -37,7 +37,7 @@ const COPY = {
     empty: 'لا عميل في هذا الحساب بعد.',
     loading: 'جار تحميل العملاء…',
     budget: 'الميزانية',
-    statuses: { new: 'جديد', contacted: 'تم التواصل', qualified: 'مؤهل', visit: 'زيارة', closed: 'مغلق' }
+    statuses: { new: 'جديد', contacted: 'تم التواصل', qualified: 'مؤهل', visit: 'زيارة', offer: 'عرض', won: 'رابح', lost: 'ضائع', closed: 'مغلق' }
   }
 } as const;
 

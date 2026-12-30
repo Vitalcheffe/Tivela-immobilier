@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { AbsorptionBar } from './AbsorptionBar';
@@ -10,9 +10,9 @@ import { DeveloperChrome } from './DeveloperChrome';
 import { InvestorLeads } from './InvestorLeads';
 import type { DashLocale } from './locale';
 import { useDeveloperPrograms } from './api';
+import { authedFetch } from '@/lib/workspace-api';
 import {
   DEFAULT_BROKERS,
-  DEVELOPER_UNITS,
   type BrokerSeat,
   type DisplayCurrency,
   type OffPlanUnit,
@@ -20,15 +20,17 @@ import {
 } from './model';
 import { UnitMatrix } from './UnitMatrix';
 import { SupplyDesk } from '@/components/supply/SupplyDesk';
-import { LeadStatusDesk } from '@/components/supply/LeadStatusDesk';
+import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
+import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
+import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
 
 type Station = 1 | 2 | 3 | 4;
 
 export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
   const copy = developerCopy(locale);
   const load = useDeveloperPrograms();
-  const [programId, setProgramId] = useState(load.programs[0]?.id ?? 'cedres-bouskoura-villas');
-  const [units, setUnits] = useState<OffPlanUnit[]>(DEVELOPER_UNITS);
+  const [programId, setProgramId] = useState(load.programs[0]?.id ?? '');
+  const [units, setUnits] = useState<OffPlanUnit[]>([]);
   const [currency, setCurrency] = useState<DisplayCurrency>('MAD');
   const [seats, setSeats] = useState<BrokerSeat[]>(DEFAULT_BROKERS);
   const [station, setStation] = useState<Station>(1);
@@ -38,8 +40,32 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
     [load.programs, programId]
   );
 
+  useEffect(() => {
+    setUnits(load.units);
+    if (!programId && load.programs[0]) setProgramId(load.programs[0].id);
+  }, [load.units, load.programs, programId]);
+
   function setStatus(id: string, status: UnitStatus) {
-    setUnits((prev) => prev.map((u) => (u.id === id ? { ...u, status } : u)));
+    setUnits((prev) => {
+      const next = prev.map((u) => (u.id === id ? { ...u, status } : u));
+      const current = next.filter((unit) => unit.programId === (program?.id ?? programId));
+      const raw = load.raw.find((row) => row.slug === (program?.slug ?? programId) || row.id === programId);
+      if (raw?.id) {
+        void authedFetch(`/api/workspace/programmes/${raw.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            units: current.map((unit) => ({
+              label: unit.code,
+              bedrooms: unit.bedrooms,
+              surface: unit.surfaceSqm,
+              price: unit.priceNative,
+              status: unit.status
+            }))
+          })
+        });
+      }
+      return next;
+    });
   }
 
   function primary() {
@@ -123,7 +149,9 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
 
         <div className="mt-8">
           <SupplyDesk locale={locale} mode="programme" />
-          <LeadStatusDesk locale={locale} />
+          <KpiBoard locale={locale} />
+          <LeadKanban locale={locale} />
+          <BillingPanel locale={locale} />
         </div>
 
         <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-5">

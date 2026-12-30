@@ -1,10 +1,26 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/data';
 import { jsonError, resolveActor } from '@/lib/rbac-auth';
 import { autoPublishFor, loadPublisherFlags, missingRelation } from '@/lib/supply-store';
 import { notifyListingState } from '@/lib/supply-mail';
 
 export const runtime = 'nodejs';
+
+const UnitsSchema = z.object({
+  units: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(40),
+        bedrooms: z.number().int().min(0).max(12),
+        surface: z.number().positive().max(2000),
+        price: z.number().positive(),
+        status: z.enum(['disponible', 'optionne', 'reserve', 'vendu']).optional()
+      })
+    )
+    .min(1)
+    .max(400)
+});
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const actor = await resolveActor(req);
@@ -13,6 +29,25 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params;
   const admin = getSupabaseAdmin();
   if (!admin) return jsonError('store_unavailable', 503);
+
+  const body = await req.json().catch(() => null);
+  const unitsParsed = UnitsSchema.safeParse(body);
+  if (unitsParsed.success) {
+    const { data: owned } = await admin
+      .from('developer_projects')
+      .select('id, developer_user_id')
+      .eq('id', id)
+      .maybeSingle();
+    if (!owned || owned.developer_user_id !== actor.userId) return jsonError('not_found', 404);
+    const units = unitsParsed.data.units;
+    const available = units.filter((unit) => !unit.status || unit.status === 'disponible').length;
+    const updated = await admin
+      .from('developer_projects')
+      .update({ units, units_total: units.length, units_available: available })
+      .eq('id', id);
+    if (updated.error) return jsonError('server_error', 500);
+    return NextResponse.json({ ok: true, units_available: available });
+  }
 
   const { data: row, error } = await admin
     .from('developer_projects')

@@ -2,6 +2,7 @@ import { requireAdminPage } from '@/lib/admin-auth';
 import { loadCommandCenterSnapshot } from '@/app/api/admin/command-center';
 import { AdminCommandCenter } from '@/components/admin/AdminCommandCenter';
 import { AdminOverviewMetrics } from '@/components/admin/AdminOverviewMetrics';
+import { AdminLiveOps } from '@/components/admin/AdminLiveOps';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +11,7 @@ export default async function AdminHome() {
   const snapshot = await loadCommandCenterSnapshot();
   return (
     <div className="space-y-6">
+      <AdminLiveOps />
       <AdminOverviewMetrics />
       <AdminCommandCenter initial={snapshot} />
     </div>

@@ -206,7 +206,40 @@ export function SmartEstimateWidget({
     if (!zones.some((z) => z.slug === zone) && zones[0]) setZone(zones[0].slug);
   }, [zones, zone]);
 
-  const result: SmartEstimateResult | null = useMemo(() => {
+  const [serverNote, setServerNote] = useState<string | null>(null);
+  const [serverResult, setServerResult] = useState<SmartEstimateResult | null>(null);
+
+  useEffect(() => {
+    const selectedZone = zones.find((item) => item.slug === zone);
+    if (!selectedZone) return;
+    const parsedAsking = asking.trim() ? Number(asking) : undefined;
+    void fetch('/api/estimate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        city,
+        zone,
+        propertyType,
+        surfaceSqm,
+        condition,
+        floor: propertyType === 'apartment' || propertyType === 'penthouse' ? floor : undefined,
+        amenities: { pool, terrace, garden },
+        askingPrice: parsedAsking && parsedAsking > 0 ? parsedAsking : askingPrice,
+        askingCurrency: askingCurrency ?? code,
+        displayCurrency: code,
+        locale
+      })
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: (SmartEstimateResult & { dataNote?: { fr: string; en: string; ar: string } }) | null) => {
+        if (!body) return;
+        setServerResult(body);
+        setServerNote(body.dataNote?.[locale] ?? null);
+      })
+      .catch(() => undefined);
+  }, [city, zone, zones, propertyType, surfaceSqm, condition, floor, pool, terrace, garden, asking, askingPrice, askingCurrency, code, locale]);
+
+  const localResult: SmartEstimateResult | null = useMemo(() => {
     try {
       const parsedAsking = asking.trim() ? Number(asking) : undefined;
       const selectedZone = zones.find((item) => item.slug === zone);
@@ -230,6 +263,7 @@ export function SmartEstimateWidget({
     }
   }, [city, zone, zones, propertyType, surfaceSqm, condition, floor, pool, terrace, garden, asking, askingPrice, askingCurrency, code, locale, rates]);
 
+  const result = serverResult ?? localResult;
   const selected: MarketZone | undefined = zones.find((z) => z.slug === zone);
   const confLabel = result?.confidence === 'high' ? t.highC : result?.confidence === 'medium' ? t.mediumC : t.lowC;
 
@@ -380,6 +414,7 @@ export function SmartEstimateWidget({
         <Link href="/sell" className="btn-primary">{t.sell}</Link>
         <Link href="/contact" className="btn-secondary">{t.offmarket}</Link>
       </div>
+      {serverNote ? <p className="mt-4 text-xs leading-5 text-muted">{serverNote}</p> : null}
       <p className="mt-4 text-xs text-muted">{t.disclaimer}</p>
     </section>
   );

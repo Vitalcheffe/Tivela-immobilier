@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { computeSmartEstimate } from '@/lib/smart-estimate';
-import { getMarketZoneBySlug, toZoneMedian } from '@/lib/data';
+import { blendEstimate } from '@/lib/estimate-comps';
+import { getMarketZoneBySlug, getSupabaseAdmin, toZoneMedian } from '@/lib/data';
 
 export const runtime = 'nodejs';
 
@@ -47,7 +47,28 @@ export async function POST(req: Request) {
   }
 
   try {
-    const estimate = computeSmartEstimate(data, toZoneMedian(row));
+    const admin = getSupabaseAdmin();
+    let listings: Array<{
+      slug: string;
+      city: string;
+      neighborhood_slug: string | null;
+      category: string;
+      base_price: number;
+      currency: string;
+      surface_min: number;
+      surface_max: number;
+    }> = [];
+    if (admin) {
+      const { data: rows } = await admin
+        .from('properties')
+        .select('slug, city, neighborhood_slug, category, base_price, currency, surface_min, surface_max')
+        .eq('is_demo', false)
+        .eq('listing_state', 'published')
+        .eq('city', data.city)
+        .limit(80);
+      listings = (rows ?? []) as typeof listings;
+    }
+    const estimate = blendEstimate(data, toZoneMedian(row), listings);
     return NextResponse.json(estimate);
   } catch (e) {
     console.error('[estimate]', e);

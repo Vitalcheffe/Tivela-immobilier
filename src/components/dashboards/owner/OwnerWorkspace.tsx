@@ -22,7 +22,9 @@ import { SmartEstimateAnchor } from './SmartEstimateAnchor';
 import { OwnerLaunchPanel } from './OwnerLaunchPanel';
 import { OwnerMandateStatus } from './OwnerMandateStatus';
 import { SupplyDesk } from '@/components/supply/SupplyDesk';
-import { LeadStatusDesk } from '@/components/supply/LeadStatusDesk';
+import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
+import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
+import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
 
 const EMPTY_DOCS: Record<NotaryDocId, boolean> = {
   titre: false,
@@ -98,7 +100,9 @@ export function OwnerWorkspace({ locale }: { locale: DashLocale }) {
 
         <div className="mt-8">
           <SupplyDesk locale={locale} mode="listing" />
-          <LeadStatusDesk locale={locale} />
+          <KpiBoard locale={locale} />
+          <LeadKanban locale={locale} />
+          <BillingPanel locale={locale} />
           <OwnerLaunchPanel locale={locale} />
         </div>
 

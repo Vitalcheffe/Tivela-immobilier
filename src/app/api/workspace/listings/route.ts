@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from '@/lib/data';
 import { jsonError, readJsonBody, resolveActor } from '@/lib/rbac-auth';
 import { canManageSupply } from '@/lib/listing-workflow';
 import { missingRelation, uniquePropertySlug } from '@/lib/supply-store';
+import { loadActorPlan, withinLimit } from '@/lib/billing';
 
 export const runtime = 'nodejs';
 
@@ -52,6 +53,14 @@ export async function POST(req: Request) {
 
   const admin = getSupabaseAdmin();
   if (!admin) return jsonError('store_unavailable', 503);
+  const plan = await loadActorPlan(actor.userId, actor.role, actor.agencyId);
+  let countQuery = admin.from('properties').select('id', { count: 'exact', head: true }).eq('is_demo', false);
+  if (actor.agencyId) countQuery = countQuery.or(`owner_user_id.eq.${actor.userId},agency_id.eq.${actor.agencyId}`);
+  else countQuery = countQuery.eq('owner_user_id', actor.userId);
+  const counted = await countQuery;
+  if (!withinLimit(counted.count ?? 0, plan.limits.listingLimit)) {
+    return jsonError('listing_limit_reached', 409);
+  }
   const slug = await uniquePropertySlug(admin, parsed.data.title);
   const id = `lst-${slug}`.slice(0, 80);
   const status = parsed.data.category === 'off_plan' ? 'off_plan' : 'ready';
