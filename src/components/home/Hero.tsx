@@ -21,10 +21,11 @@ const COPY = {
     occupancy: 'Occupation',
     yield: 'Rendement',
     pipeline: 'Pipeline',
-    demo: 'Démo',
+    indicative: 'Lecture indicative',
     closed: 'Closé',
     projected: 'Projeté',
     desk: 'Desk Tivela',
+    deskMeta: 'Maroc ↔ EAU',
     volume: 'Volume actif'
   },
   en: {
@@ -38,10 +39,11 @@ const COPY = {
     occupancy: 'Occupancy',
     yield: 'Yield',
     pipeline: 'Pipeline',
-    demo: 'Demo',
+    indicative: 'Indicative reading',
     closed: 'Closed',
     projected: 'Projected',
     desk: 'Tivela desk',
+    deskMeta: 'Morocco ↔ UAE',
     volume: 'Active volume'
   },
   ar: {
@@ -55,10 +57,11 @@ const COPY = {
     occupancy: 'الإشغال',
     yield: 'العائد',
     pipeline: 'المسار',
-    demo: 'تجريبي',
+    indicative: 'قراءة إرشادية',
     closed: 'مغلق',
     projected: 'متوقع',
     desk: 'مكتب Tivela',
+    deskMeta: 'المغرب ↔ الإمارات',
     volume: 'الحجم النشط'
   }
 };
@@ -175,7 +178,7 @@ export function Hero({ neighborhoods }: { neighborhoods: Pick<Neighborhood, 'slu
             <li className="flex items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-full bg-violet-200" />15% {t.pipeline}</li>
           </ul>
         </div>
-        <p className="mt-2 text-[10px] text-muted">{t.demo}</p>
+        <p className="mt-2 text-[10px] text-muted">{t.indicative}</p>
       </motion.aside>
 
       <motion.aside
@@ -187,7 +190,7 @@ export function Hero({ neighborhoods }: { neighborhoods: Pick<Neighborhood, 'slu
           <div className="grid h-10 w-10 place-items-center rounded-full bg-ink text-xs font-semibold text-white">TV</div>
           <div>
             <p className="text-sm font-semibold">{t.desk}</p>
-            <p className="text-[11px] text-muted">{t.demo}</p>
+            <p className="text-[11px] text-muted">{t.deskMeta}</p>
           </div>
         </div>
         <p className="mt-3 text-[11px] text-muted">{t.volume}</p>
