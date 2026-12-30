@@ -17,6 +17,7 @@ export function AtlasFallback({
   locale,
   selectedId,
   labels,
+  names,
   onSelect
 }: {
   market: MarketId;
@@ -24,6 +25,7 @@ export function AtlasFallback({
   locale: Locale;
   selectedId: string;
   labels: Record<string, string>;
+  names?: Record<string, string>;
   onSelect: (slug: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -69,9 +71,9 @@ export function AtlasFallback({
     const markers = zones.map((zone) => {
       const icon = L.divIcon({
         className: '',
-        html: `<button type="button" class="tivela-atlas-pill${zone.slug === selectedId ? ' is-active' : ''}">${labels[zone.slug] ?? ''}</button>`,
-        iconSize: [72, 28],
-        iconAnchor: [36, 14]
+        html: `<button type="button" class="tivela-atlas-pill${zone.slug === selectedId ? ' is-active' : ''}"><span class="tivela-atlas-pill-name">${names?.[zone.slug] ?? zoneNameOf(zone, locale)}</span><span>${labels[zone.slug] ?? ''}</span></button>`,
+        iconSize: [132, 36],
+        iconAnchor: [66, 18]
       });
       const marker = L.marker([zone.lat, zone.lng], { icon, title: zoneNameOf(zone, locale) }).addTo(map);
       marker.on('click', () => onSelect(zone.slug));
@@ -82,7 +84,7 @@ export function AtlasFallback({
       markers.forEach((marker) => marker.remove());
       map.remove();
     };
-  }, [market, zones, locale, selectedId, labels, onSelect]);
+  }, [market, zones, locale, selectedId, labels, names, onSelect]);
 
   return <div ref={ref} className="tivela-atlas-fallback h-full w-full" />;
 }

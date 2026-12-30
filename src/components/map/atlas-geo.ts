@@ -25,13 +25,13 @@ export interface PlaceCamera {
 
 /** Full Moroccan territory, including the southern provinces down to Lagouira. */
 export const MOROCCO_BOUNDS: LngLatBounds = [
-  [-17.25, 20.75],
-  [-0.95, 35.98]
+  [-17.35, 20.55],
+  [-0.85, 36.08]
 ];
 
 export const MOROCCO_MAX_BOUNDS: LngLatBounds = [
-  [-17.7, 20.45],
-  [-0.55, 36.12]
+  [-18.2, 19.9],
+  [-0.2, 36.45]
 ];
 
 export const UAE_BOUNDS: LngLatBounds = [
@@ -126,4 +126,30 @@ export function hasWebGL(): boolean {
 
 export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export function boundsFromPoints(points: Array<{ lat: number; lng: number }>, pad = 0.018): LngLatBounds | null {
+  if (!points.length) return null;
+  let minLng = points[0].lng;
+  let maxLng = points[0].lng;
+  let minLat = points[0].lat;
+  let maxLat = points[0].lat;
+  for (const point of points) {
+    minLng = Math.min(minLng, point.lng);
+    maxLng = Math.max(maxLng, point.lng);
+    minLat = Math.min(minLat, point.lat);
+    maxLat = Math.max(maxLat, point.lat);
+  }
+  if (maxLng - minLng < pad * 2) {
+    minLng -= pad;
+    maxLng += pad;
+  }
+  if (maxLat - minLat < pad * 2) {
+    minLat -= pad;
+    maxLat += pad;
+  }
+  return [
+    [minLng - pad, minLat - pad],
+    [maxLng + pad, maxLat + pad]
+  ];
 }
