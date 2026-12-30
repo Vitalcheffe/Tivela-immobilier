@@ -16,13 +16,9 @@ export function AdminDataHealth({
 
   return (
     <section className="tivela-os-panel">
-      <p className="tivela-os-kicker">Santé des données</p>
       <h2 className="tivela-os-title" style={{ fontSize: 26 }}>
-        Couverture Maroc · sept émirats
+        Couverture
       </h2>
-      <p className="tivela-os-lead">
-        Les files de modération restent celles des leads, biens et agences réels. Une case vide signifie l’absence de donnée, pas un zéro inventé.
-      </p>
       <div className="tivela-os-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', marginTop: 12 }}>
         <div>
           <p className="tivela-os-kicker">Biens réels</p>

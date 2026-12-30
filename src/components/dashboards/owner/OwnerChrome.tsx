@@ -2,7 +2,6 @@
 
 import { WorkspaceShell } from '@/components/workspace-os/WorkspaceShell';
 import { osCopy } from '@/components/workspace-os/copy';
-import { ownerCopy } from './copy';
 import type { DashLocale } from './locale';
 
 export function OwnerChrome({
@@ -12,7 +11,6 @@ export function OwnerChrome({
   locale: DashLocale;
   children: React.ReactNode;
 }) {
-  const copy = ownerCopy(locale);
   const os = osCopy(locale);
   return (
     <WorkspaceShell
@@ -20,10 +18,10 @@ export function OwnerChrome({
       roleLabel={os.owner}
       activeId="home"
       nav={[
-        { id: 'home', label: os.dashboard, href: '/workspace/proprietaire' },
-        { id: 'estimate', label: copy.workspaceAccent, href: '/workspace/proprietaire' },
-        { id: 'map', label: os.map, href: '/carte' },
-        { id: 'site', label: os.site, href: '/' }
+        { id: 'home', label: os.dashboard, href: '/workspace/proprietaire', icon: 'grid' },
+        { id: 'sale', label: os.owner, href: '/workspace/proprietaire', icon: 'work' },
+        { id: 'map', label: os.map, href: '/carte', icon: 'folder' },
+        { id: 'site', label: os.site, href: '/', icon: 'building' }
       ]}
     >
       {children}

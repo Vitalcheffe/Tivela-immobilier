@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { authedFetch } from '@/lib/workspace-api';
 import { developerCopy } from './copy';
 import type { DashLocale } from './locale';
-import { DevCard, DevEyebrow } from './ui';
+import { DevCard } from './ui';
 
 const CITIES: Record<'MA' | 'AE', string[]> = {
   MA: ['Casablanca', 'Bouskoura', 'Rabat', 'Marrakech', 'Tanger', 'Agadir'],
@@ -119,11 +119,9 @@ export function ProgramForm({
     <DevCard>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <DevEyebrow>{copy.createEyebrow}</DevEyebrow>
           <h2 className="tivela-os-title" style={{ fontSize: 28 }}>
             {copy.createTitle}
           </h2>
-          <p className="tivela-os-lead">{copy.createLead}</p>
         </div>
         {collapsible ? (
           <button type="button" className="tivela-os-btn tivela-os-btn-ghost" onClick={() => setOpen((v) => !v)}>

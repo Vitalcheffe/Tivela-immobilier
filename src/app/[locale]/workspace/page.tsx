@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { WorkspaceSkeleton } from '@/components/workspace-os/WorkspaceSkeleton';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { WorkspaceGateway } from '@/components/dashboards/buyer/WorkspaceGateway';
@@ -27,7 +28,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ loca
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF9F6] p-8 text-sm text-[#736E66]">…</div>}>
+    <Suspense fallback={<WorkspaceSkeleton variant="gateway" />}>
       <WorkspaceGateway locale={locale} />
     </Suspense>
   );

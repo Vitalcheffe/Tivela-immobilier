@@ -1,8 +1,19 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Bell, Search } from 'lucide-react';
+import {
+  Bell,
+  Briefcase,
+  Building2,
+  CalendarDays,
+  Folder,
+  LayoutGrid,
+  MessageCircle,
+  Search,
+  Users
+} from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { TivelaLogo } from '@/components/brand/TivelaLogo';
 import { osCopy } from './copy';
 import './workspace-os.css';
 
@@ -11,7 +22,19 @@ export interface OsNavItem {
   label: string;
   href?: string;
   onSelect?: () => void;
+  icon?: 'grid' | 'work' | 'time' | 'calendar' | 'folder' | 'chat' | 'people' | 'building';
 }
+
+const ICONS = {
+  grid: LayoutGrid,
+  work: Briefcase,
+  time: CalendarDays,
+  calendar: CalendarDays,
+  folder: Folder,
+  chat: MessageCircle,
+  people: Users,
+  building: Building2
+} as const;
 
 export interface OsNotice {
   id: string;
@@ -51,6 +74,7 @@ export function WorkspaceShell({
       }
       if (event.key === 'Escape') {
         setPalette(false);
+        setQuery('');
         setNotes(false);
       }
     }
@@ -61,16 +85,26 @@ export function WorkspaceShell({
   const commands = useMemo(() => {
     const base = [
       ...nav.map((item) => ({ id: item.id, label: item.label, href: item.href, onSelect: item.onSelect })),
+      { id: 'buyer', label: copy.buyer, href: '/workspace/acheteur' },
+      { id: 'owner', label: copy.owner, href: '/workspace/proprietaire' },
+      { id: 'agent', label: copy.agent, href: '/workspace/agent' },
+      { id: 'agency', label: copy.agency, href: '/workspace/agence' },
+      { id: 'developer', label: copy.developer, href: '/workspace/promoteur' },
       { id: 'map', label: copy.map, href: '/carte' },
       { id: 'site', label: copy.site, href: '/' },
       { id: 'login', label: copy.login, href: '/login' }
     ];
     const q = query.trim().toLowerCase();
-    return q ? base.filter((item) => item.label.toLowerCase().includes(q)) : base;
+    return q ? base.filter((item) => item.label.toLowerCase().includes(q) || item.id.includes(q)) : base;
   }, [nav, copy, query]);
 
-  function go(item: { href?: string; onSelect?: () => void }) {
+  function closePalette() {
     setPalette(false);
+    setQuery('');
+  }
+
+  function go(item: { href?: string; onSelect?: () => void }) {
+    closePalette();
     if (item.onSelect) item.onSelect();
     else if (item.href) router.push(item.href);
   }
@@ -78,23 +112,26 @@ export function WorkspaceShell({
   return (
     <div className="tivela-os">
       <div className="tivela-os-shell">
-        <header className="tivela-os-top">
+        <header className="tivela-os-top" data-skel="top">
           <Link href="/" className="tivela-os-brand" aria-label={copy.brand}>
-            <span className="tivela-os-mark" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M2 12.5h12M3.2 12.5 8 3.5l4.8 9" stroke="white" strokeWidth="1.6" />
-              </svg>
-            </span>
+            <TivelaLogo variant="mark" size="sm" theme="light" />
             <span>{copy.brand}</span>
           </Link>
 
           <nav className="tivela-os-pills" aria-label={roleLabel}>
             {nav.map((item) => {
               const active = item.id === activeId;
+              const Icon = ICONS[item.icon ?? 'grid'];
+              const content = (
+                <>
+                  <Icon size={15} />
+                  <span>{item.label}</span>
+                </>
+              );
               if (item.href) {
                 return (
                   <Link key={item.id} href={item.href} className={`tivela-os-pill${active ? ' is-active' : ''}`} aria-current={active ? 'page' : undefined}>
-                    {item.label}
+                    {content}
                   </Link>
                 );
               }
@@ -106,7 +143,7 @@ export function WorkspaceShell({
                   aria-current={active ? 'page' : undefined}
                   onClick={item.onSelect}
                 >
-                  {item.label}
+                  {content}
                 </button>
               );
             })}
@@ -164,7 +201,7 @@ export function WorkspaceShell({
       </nav>
 
       {palette ? (
-        <div className="tivela-os-overlay" onClick={() => setPalette(false)}>
+        <div className="tivela-os-overlay" onClick={closePalette}>
           <div className="tivela-os-palette" onClick={(event) => event.stopPropagation()} role="dialog" aria-label={copy.command}>
             <input
               autoFocus
@@ -175,6 +212,11 @@ export function WorkspaceShell({
               onChange={(event) => setQuery(event.target.value)}
             />
             <ul style={{ listStyle: 'none', margin: 0, padding: 8, maxHeight: 320, overflow: 'auto' }}>
+              {commands.length === 0 ? (
+                <li style={{ padding: '12px', color: 'var(--os-muted)', fontSize: 13 }}>
+                  {locale === 'en' ? 'No matching view.' : locale === 'ar' ? 'لا نتيجة.' : 'Aucune vue correspondante.'}
+                </li>
+              ) : null}
               {commands.map((item) => (
                 <li key={item.id}>
                   <button

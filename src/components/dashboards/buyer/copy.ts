@@ -189,7 +189,7 @@ const FR: BuyerCopy = {
   emptyError: 'Envoi impossible pour le moment. Réessayez dans un instant.',
   emptyMarketTitle: 'En attendant, lisez le marché',
   emptyMarketBody: 'Médianes de zone, dynamiques de quartier et repères de rendement sur les deux rives du corridor.',
-  emptyMarketCta: 'Explorer l’intelligence de marché',
+  emptyMarketCta: 'Voir le marché',
   metric: 'Indicateur',
   priceSqm: 'Prix / m²',
   netYield: 'Rendement net / coût total',

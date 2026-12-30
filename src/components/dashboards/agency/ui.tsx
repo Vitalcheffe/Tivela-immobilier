@@ -3,8 +3,8 @@
 import type { ReactNode } from 'react';
 import '@/components/workspace-os/workspace-os.css';
 
-export function DeskShell({ children, preview = false }: { children: ReactNode; preview?: boolean }) {
-  return <div className={`${preview ? '' : 'min-h-screen'} tivela-os`}>{children}</div>;
+export function DeskShell({ children }: { children: ReactNode; preview?: boolean }) {
+  return <div>{children}</div>;
 }
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {

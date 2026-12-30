@@ -33,7 +33,6 @@ export function AbsorptionBar({
         <h2 className="tivela-os-title" style={{ fontSize: 28 }}>
           {copy.absorptionEmptyTitle}
         </h2>
-        <p className="tivela-os-lead">{copy.absorptionEmptyLead}</p>
       </DevCard>
     );
   }

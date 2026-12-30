@@ -106,6 +106,43 @@ export function GradientBars({
   );
 }
 
+export function HorizontalBars({
+  series,
+  emptyLabel,
+  unit
+}: {
+  series: { label: string; value: number; hint?: string; hot?: boolean }[];
+  emptyLabel: string;
+  unit?: string;
+}) {
+  const max = Math.max(...series.map((s) => s.value), 0);
+  if (series.length === 0 || max <= 0) {
+    return <p style={{ color: 'var(--os-muted)', fontSize: 13 }}>{emptyLabel}</p>;
+  }
+  return (
+    <ul className="tivela-os-hbars">
+      {series.map((item) => (
+        <li key={item.label}>
+          <div className="tivela-os-hbar-meta">
+            <span>{item.label}</span>
+            <strong>
+              {item.value.toLocaleString()}
+              {unit ? ` ${unit}` : ''}
+            </strong>
+          </div>
+          <div className="tivela-os-hbar-track">
+            <span
+              className={`tivela-os-hbar-fill${item.hot ? ' is-hot' : ''}`}
+              style={{ width: `${Math.max(6, (item.value / max) * 100)}%` }}
+            />
+          </div>
+          {item.hint ? <small>{item.hint}</small> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function TrendLine({
   points,
   emptyLabel
@@ -172,7 +209,7 @@ export function DonutChart({
           offset += length;
           return node;
         })}
-        <text x="60" y="58" textAnchor="middle" fontSize="18" fontWeight="700" fill="#111114">
+        <text x="60" y="58" textAnchor="middle" fontSize={center.length > 7 ? 11 : 18} fontWeight="700" fill="#111114">
           {center}
         </text>
         <text x="60" y="74" textAnchor="middle" fontSize="8" fill="#8a8f98">

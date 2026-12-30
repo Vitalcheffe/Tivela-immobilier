@@ -82,17 +82,9 @@ export function BuyerProtocol({ locale, askingPrice }: { locale: string; askingP
   return (
     <div className="tivela-os-grid" style={{ gridTemplateColumns: '1.1fr 0.9fr' }}>
       <section className="tivela-os-panel">
-        <p className="tivela-os-kicker">{lang === 'en' ? 'Remote purchase protocol' : lang === 'ar' ? 'بروتوكول الشراء عن بعد' : 'Protocole d’achat à distance'}</p>
         <h2 className="tivela-os-title" style={{ fontSize: 26 }}>
-          {lang === 'en' ? 'Seven steps, stored on this device' : lang === 'ar' ? 'سبع خطوات محفوظة على هذا الجهاز' : 'Sept étapes, enregistrées sur cet appareil'}
+          {lang === 'en' ? 'Seven steps' : lang === 'ar' ? 'سبع خطوات' : 'Sept étapes'}
         </h2>
-        <p className="tivela-os-lead">
-          {lang === 'en'
-            ? 'Draft checklist only — not a legal opinion. A declared title is not proof; confirm with ANCFCC or the UAE land authority.'
-            : lang === 'ar'
-              ? 'مسودة محلية فقط — ليست رأياً قانونياً. الصفة المعلنة ليست إثباتاً.'
-              : 'Brouillon local uniquement — pas un avis juridique. Un titre déclaré n’est pas une preuve : confirmer auprès de l’ANCFCC ou de l’autorité foncière de l’émirat.'}
-        </p>
         <ol style={{ margin: '12px 0 0', padding: 0, listStyle: 'none' }}>
           {STEPS[lang].map((label, index) => (
             <li key={label}>
@@ -113,9 +105,6 @@ export function BuyerProtocol({ locale, askingPrice }: { locale: string; askingP
             </button>
           ))}
         </div>
-        <p className="tivela-os-lead">
-          {lang === 'en' ? 'Local draft pipeline. It is not synced to a server.' : 'Pipeline brouillon local. Il n’est pas synchronisé serveur.'}
-        </p>
         {askingPrice ? (
           <dl style={{ marginTop: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -135,9 +124,7 @@ export function BuyerProtocol({ locale, askingPrice }: { locale: string; askingP
               <dd>{(askingPrice + totalFees).toLocaleString()} MAD</dd>
             </div>
           </dl>
-        ) : (
-          <p className="tivela-os-lead">Aucun bien réel sélectionné — le budget total s’affichera dès qu’une annonce du catalogue est ouverte.</p>
-        )}
+        ) : null}
       </section>
     </div>
   );

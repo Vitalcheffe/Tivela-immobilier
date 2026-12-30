@@ -18,12 +18,11 @@ export function OsPanel({
 export function OsEmpty({
   kicker,
   title,
-  body,
   action
 }: {
   kicker?: string;
   title: string;
-  body: string;
+  body?: string;
   action?: ReactNode;
 }) {
   return (
@@ -32,9 +31,6 @@ export function OsEmpty({
       <h2 className="tivela-os-title" style={{ fontSize: 28 }}>
         {title}
       </h2>
-      <p className="tivela-os-lead" style={{ marginInline: 'auto' }}>
-        {body}
-      </p>
       {action ? <div style={{ marginTop: 18 }}>{action}</div> : null}
     </div>
   );

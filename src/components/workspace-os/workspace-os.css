@@ -6,7 +6,7 @@
   --os-glass: rgba(255, 255, 255, 0.62);
   --os-glass-strong: rgba(255, 255, 255, 0.82);
   --os-ink: #111114;
-  --os-muted: #5c616a;
+  --os-muted: #5f6672;
   --os-cobalt: #2f55ff;
   --os-cobalt-soft: #dce4ff;
   --os-pink: #ff5fa8;
@@ -15,7 +15,7 @@
   --os-lavender: #a78bfa;
   --os-line: rgba(17, 17, 20, 0.08);
   --os-shadow: 0 24px 70px -32px rgba(28, 36, 64, 0.28);
-  --os-radius: 28px;
+  --os-radius: 24px;
   --os-radius-sm: 20px;
   min-height: 100vh;
   color: var(--os-ink);
@@ -36,7 +36,7 @@
 .tivela-os-shell {
   width: min(1440px, calc(100% - 24px));
   margin: 12px auto 28px;
-  padding: 14px 14px 28px;
+  padding: 14px 14px 18px;
   border-radius: 36px;
   background: rgba(255, 255, 255, 0.38);
   border: 1px solid rgba(255, 255, 255, 0.7);
@@ -88,17 +88,18 @@
 .tivela-os-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   border: 0;
   background: transparent;
   color: var(--os-muted);
   border-radius: 999px;
-  padding: 9px 14px;
+  padding: 8px 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .tivela-os-pill[aria-current='page'],
@@ -144,12 +145,12 @@
 }
 
 .tivela-os-panel {
-  background: var(--os-glass);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: var(--os-radius);
-  box-shadow: var(--os-shadow);
+  box-shadow: 0 18px 50px -28px rgba(47, 85, 255, 0.22);
   backdrop-filter: blur(18px);
-  padding: 20px;
+  padding: 18px;
 }
 
 .tivela-os-panel-strong {
@@ -445,4 +446,429 @@
 html[dir='rtl'] .tivela-os-title,
 html[dir='rtl'] .tivela-os-kpi {
   letter-spacing: 0;
+}
+
+.tivela-os-skel-top,
+.tivela-os-skel-title,
+.tivela-os-skel-next,
+.tivela-os-skel-card,
+.tivela-os-skel-budget,
+.tivela-os-skel-zones,
+.tivela-os-skel-donut,
+.tivela-os-skel-bars,
+.tivela-os-skel-cover {
+  border-radius: 24px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.55), rgba(220,228,255,0.7), rgba(255,255,255,0.55));
+  background-size: 200% 100%;
+  animation: tivela-os-shimmer 1.2s ease-out infinite;
+}
+
+.tivela-os-skel-top { height: 56px; margin-bottom: 16px; }
+.tivela-os-skel-title { height: 48px; width: min(420px, 70%); margin-bottom: 16px; }
+.tivela-os-skel-next { height: 72px; margin-bottom: 14px; }
+.tivela-os-skel-bento {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 0.92fr 1.4fr;
+}
+.tivela-os-skel-budget { height: 280px; }
+.tivela-os-skel-zones { height: 420px; grid-column: 2; grid-row: 1 / span 2; }
+.tivela-os-skel-donut { height: 220px; }
+.tivela-os-skel-bars { height: 260px; }
+.tivela-os-skel-cover { height: 220px; }
+.tivela-os-skel-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.tivela-os-skel-card { height: 280px; }
+
+@keyframes tivela-os-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (max-width: 980px) {
+  .tivela-os-skel-bento { grid-template-columns: 1fr; }
+  .tivela-os-skel-zones { grid-column: auto; grid-row: auto; height: 520px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tivela-os-skel-top,
+  .tivela-os-skel-title,
+  .tivela-os-skel-next,
+  .tivela-os-skel-card,
+  .tivela-os-skel-budget,
+  .tivela-os-skel-zones,
+  .tivela-os-skel-donut,
+  .tivela-os-skel-bars,
+  .tivela-os-skel-cover {
+    animation: none;
+  }
+}
+
+.tivela-os .tivela-os {
+  min-height: 0;
+  background: transparent;
+}
+
+.tivela-os-bento {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 0.92fr 1.4fr;
+  align-items: start;
+}
+
+.tivela-os-bento-budget {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(232, 237, 255, 0.7));
+}
+
+.tivela-os-bento-zones {
+  grid-column: 2;
+}
+
+.tivela-os-bento-foot {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr 1.15fr 0.9fr;
+  align-items: start;
+}
+
+.tivela-os-bento-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.tivela-os-bento-head h2,
+.tivela-os-bento-title {
+  margin: 4px 0 12px;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+
+.tivela-os-kpi span {
+  font-size: 16px;
+  color: var(--os-muted);
+  font-weight: 600;
+}
+
+.tivela-os-delta {
+  display: inline-flex;
+  margin: 10px 0 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(60, 203, 127, 0.16);
+  color: #147a48;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tivela-os-slider {
+  display: block;
+  margin: 16px 0 8px;
+}
+
+.tivela-os-slider input[type='range'] {
+  width: 100%;
+  accent-color: #2f55ff;
+}
+
+.tivela-os-bars-mini {
+  height: 96px;
+  margin-top: 8px;
+}
+
+.tivela-os-bars-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.tivela-os-bars-labels span {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--os-muted);
+}
+
+.tivela-os-photo-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tivela-os-photo-card h3 {
+  margin: 10px 0 2px;
+  font-size: 15px;
+}
+
+.tivela-os-photo-card p {
+  margin: 0;
+  color: var(--os-muted);
+  font-size: 12px;
+}
+
+.tivela-os-photo {
+  position: relative;
+  height: 132px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.tivela-os-photo .tivela-os-chip,
+.tivela-os-chip-onphoto {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  background: rgba(17, 17, 20, 0.78);
+  color: #fff;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.45);
+}
+
+.tivela-os-photo-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tivela-os-hbars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.tivela-os-hbar-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.tivela-os-hbar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #e7ebf5;
+  overflow: hidden;
+}
+
+.tivela-os-hbar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #9db0ff, #2f55ff);
+  transform-origin: left center;
+  animation: tivela-os-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tivela-os-grow {
+  from { transform: scaleX(0.2); opacity: 0.4; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+.tivela-os-next {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  background: linear-gradient(120deg, rgba(47, 85, 255, 0.12), rgba(255, 95, 168, 0.1), rgba(60, 203, 127, 0.1));
+}
+
+.tivela-os-next h2 {
+  margin: 4px 0;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+
+.tivela-os-next p {
+  margin: 0;
+  color: var(--os-muted);
+  font-size: 13px;
+}
+
+.tivela-os-lab-grid,
+.tivela-os-lab-kpis {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin: 12px 0;
+}
+
+.tivela-os-lab-kpis article {
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.tivela-os-lab-kpis small {
+  color: var(--os-muted);
+  font-size: 11px;
+}
+
+.tivela-os-bar {
+  animation: tivela-os-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tivela-os-rise {
+  from { transform: scaleY(0.35); opacity: 0.35; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+.tivela-os-hbar-fill.is-hot {
+  background: linear-gradient(90deg, #ff9ccc, #ff5fa8);
+}
+
+.tivela-os-hbars small {
+  color: var(--os-muted);
+  font-size: 11px;
+}
+
+.tivela-os-cover-list {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.tivela-os-cover-list span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  margin-inline-end: 8px;
+  background: #d5d9e2;
+}
+
+.tivela-os-cover-list span.is-on {
+  background: #3ccb7f;
+}
+
+.tivela-os-cover-compact {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 0;
+}
+
+.tivela-os-desk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.tivela-os-desk-tabs button {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--os-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tivela-os-desk-tabs button.is-active {
+  background: #111114;
+  color: #fff;
+}
+
+.tivela-os-brief-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr 1.2fr auto;
+  align-items: center;
+}
+
+.tivela-os-brief-msg {
+  margin: 8px 0 0;
+  color: var(--os-muted);
+  font-size: 13px;
+}
+
+.tivela-os-brief .tivela-os-btn-ghost {
+  margin-top: 10px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tivela-os-details {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--os-muted);
+}
+
+.tivela-os-details table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+.tivela-os-details th,
+.tivela-os-details td {
+  text-align: start;
+  padding: 6px 4px;
+  border-top: 1px solid var(--os-line);
+}
+
+.tivela-os .bg-\[\#FAF9F6\],
+.tivela-os .bg-\[\#FAF9F6\]\/92 {
+  background: rgba(255, 255, 255, 0.7) !important;
+}
+
+@media (max-width: 980px) {
+  .tivela-os-bento,
+  .tivela-os-bento-foot,
+  .tivela-os-brief-grid {
+    grid-template-columns: 1fr;
+  }
+  .tivela-os-bento-zones {
+    grid-column: auto;
+  }
+  .tivela-os-bento-head {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .tivela-os-bento-head h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  .tivela-os-photo-row {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tivela-os-photo-card {
+    flex: 0 0 min(78%, 280px);
+    scroll-snap-align: start;
+  }
+  .tivela-os-mobile a,
+  .tivela-os-mobile button {
+    white-space: nowrap;
+    font-size: 10px;
+  }
 }

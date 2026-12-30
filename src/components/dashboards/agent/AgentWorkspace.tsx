@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { authedFetch, useWorkspaceLeads, useWorkspaceMandates, useWorkspacePitches } from '@/lib/workspace-api';
 import { agentCopy } from './copy';
@@ -31,6 +31,10 @@ import { CurrencyToggle, DeskShell, Eyebrow, Field, Panel, Pill, inputClass } fr
 import { WorkspaceShell } from '@/components/workspace-os/WorkspaceShell';
 import { osCopy } from '@/components/workspace-os/copy';
 import { DonutChart, GradientBars, KpiCounter, bucketByDay } from '@/components/workspace-os/charts';
+import { NextAction } from '@/components/workspace-os/NextAction';
+import { ScenarioLab } from '@/components/workspace-os/ScenarioLab';
+import { DealRadar } from '@/components/workspace-os/DealRadar';
+import { ListingStudio } from '@/components/workspace-os/ListingStudio';
 import { OsChecklist } from '@/components/workspace-os/primitives';
 
 type Section = 'today' | 'radar' | 'split' | 'match';
@@ -152,11 +156,9 @@ export function AgentWorkspace({
         {!preview ? (
           <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <Eyebrow>{copy.workspaceEyebrow}</Eyebrow>
               <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight md:text-4xl">
                 {copy.workspaceTitle.split(' ')[0]} <em className="font-editorial">{copy.workspaceTitle.split(' ').slice(1).join(' ')}</em>
               </h1>
-              <p className="mt-2 max-w-2xl text-sm text-[#736E66]">{copy.workspaceLead}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <CurrencyToggle value={currency} onChange={setCurrency} />
@@ -172,15 +174,42 @@ export function AgentWorkspace({
           </div>
         )}
 
-        <p className="tivela-os-panel mb-4 text-xs" style={{ color: 'var(--os-muted)' }}>
-          {authState === 'authenticated' ? copy.connectedBanner : copy.signedOutBanner}
-        </p>
+        {!preview ? <AgentClocks locale={locale} /> : null}
         {!preview ? (
-          <p className="tivela-os-lead mb-4">
-            {new Date().toLocaleString(locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA', { timeZone: 'Africa/Casablanca' })} · Casablanca
-            {' · '}
-            {new Date().toLocaleString(locale === 'ar' ? 'ar-AE' : locale === 'en' ? 'en-GB' : 'fr-MA', { timeZone: 'Asia/Dubai' })} · Dubai
-          </p>
+          <div className="mb-4">
+            <NextAction
+              title={remaining > 0 ? copy.navToday : copy.navRadar}
+              cta={copy.navRadar}
+              onClick={() => setSection(remaining > 0 ? 'today' : 'radar')}
+            />
+          </div>
+        ) : null}
+        {!preview ? (
+          <div className="mb-4">
+            <ScenarioLab locale={locale} />
+          </div>
+        ) : null}
+        {!preview ? (
+          <div className="mb-4">
+            <DealRadar
+              locale={locale}
+              leads={leadsState.data.map((lead) => ({
+                id: lead.id,
+                name: lead.name,
+                budget: lead.budget,
+                currency: lead.currency,
+                interest: lead.interest,
+                score: lead.leadScore,
+                status: lead.status,
+                createdAt: lead.createdAt
+              }))}
+            />
+          </div>
+        ) : null}
+        {!preview ? (
+          <div className="mb-4">
+            <ListingStudio locale={locale} role="agent" />
+          </div>
         ) : null}
         {!preview ? (
           <div className="tivela-os-grid mb-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
@@ -567,6 +596,23 @@ export function AgentWorkspace({
       {body}
     </WorkspaceShell>
   );
+}
+
+function AgentClocks({ locale }: { locale: string }) {
+  const [label, setLabel] = useState('');
+  useEffect(() => {
+    const tag = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
+    const tick = () => {
+      const casa = new Date().toLocaleString(tag, { timeZone: 'Africa/Casablanca' });
+      const dubai = new Date().toLocaleString(locale === 'ar' ? 'ar-AE' : tag, { timeZone: 'Asia/Dubai' });
+      setLabel(`${casa} · Casablanca  ·  ${dubai} · Dubai`);
+    };
+    tick();
+    const id = window.setInterval(tick, 30000);
+    return () => window.clearInterval(id);
+  }, [locale]);
+  if (!label) return null;
+  return <p className="tivela-os-lead mb-4">{label}</p>;
 }
 
 function Row({ label, value }: { label: string; value: string }) {

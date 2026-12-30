@@ -29,7 +29,6 @@ import {
   pipelineGross,
   seatUtilization,
   slaBreaches,
-  waitingVerifiedMandates,
   weightedPipelineVolume,
   type AgencyDeal,
   type AgencyMarket,
@@ -44,6 +43,9 @@ import { osCopy } from '@/components/workspace-os/copy';
 import { DonutChart, GradientBars, KpiCounter, SegmentedProgress, bucketByDay } from '@/components/workspace-os/charts';
 import { OsChecklist } from '@/components/workspace-os/primitives';
 import { MarketBoard } from '@/components/workspace-os/MarketBoard';
+import { NextAction } from '@/components/workspace-os/NextAction';
+import { ScenarioLab } from '@/components/workspace-os/ScenarioLab';
+import { DealRadar } from '@/components/workspace-os/DealRadar';
 
 type Section = 'overview' | 'pipeline' | 'mandates' | 'team' | 'roi';
 
@@ -223,12 +225,10 @@ export function AgencyWorkspace({
         {!preview ? (
           <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <Eyebrow>{copy.workspaceEyebrow}</Eyebrow>
               <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight md:text-4xl">
                 {copy.workspaceTitle.split(' ')[0]}{' '}
                 <em className="font-editorial">{copy.workspaceTitle.split(' ').slice(1).join(' ')}</em>
               </h1>
-              <p className="mt-2 max-w-2xl text-sm text-[#736E66]">{copy.workspaceLead}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <CurrencyToggle value={currency} onChange={setCurrency} />
@@ -244,9 +244,6 @@ export function AgencyWorkspace({
           </div>
         )}
 
-        <p className="tivela-os-panel mb-4 text-xs" style={{ color: 'var(--os-muted)' }}>
-          {authState === 'authenticated' ? copy.connectedBanner : copy.signedOutBanner}
-        </p>
         {!preview && section === 'overview' ? (
           <div className="tivela-os-grid mb-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
             <Panel>
@@ -280,6 +277,38 @@ export function AgencyWorkspace({
                 ]}
               />
             </Panel>
+          </div>
+        ) : null}
+        {!preview && section === 'overview' ? (
+          <div className="mb-4">
+            <NextAction
+              title={copy.navOverview}
+              cta={nba ? copy.nbaCta : copy.signInCta}
+              href={!nba ? `/${locale}/signup?role=agency` : undefined}
+              onClick={nba ? () => setSection(nba.kind === 'mandates' ? 'mandates' : 'pipeline') : undefined}
+            />
+          </div>
+        ) : null}
+        {!preview && section === 'overview' ? (
+          <div className="mb-4">
+            <ScenarioLab locale={locale} />
+          </div>
+        ) : null}
+        {!preview && (section === 'overview' || section === 'pipeline') ? (
+          <div className="mb-4">
+            <DealRadar
+              locale={locale}
+              leads={leadsState.data.map((lead) => ({
+                id: lead.id,
+                name: lead.name,
+                budget: lead.budget,
+                currency: lead.currency,
+                interest: lead.interest,
+                score: lead.leadScore,
+                status: lead.status,
+                createdAt: lead.createdAt
+              }))}
+            />
           </div>
         ) : null}
         {!preview && section === 'overview' ? (

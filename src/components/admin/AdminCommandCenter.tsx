@@ -34,6 +34,9 @@ import {
 import { DonutChart, GradientBars, KpiCounter, bucketByDay } from '@/components/workspace-os/charts';
 import { AdminDataHealth } from './AdminDataHealth';
 import { MarketBoard } from '@/components/workspace-os/MarketBoard';
+import { NextAction } from '@/components/workspace-os/NextAction';
+import { ScenarioLab } from '@/components/workspace-os/ScenarioLab';
+import { LaunchDashboard } from './LaunchDashboard';
 import '@/components/workspace-os/workspace-os.css';
 
 const TABS = [
@@ -197,11 +200,7 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
       <div className="tivela-os-panel">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="tivela-os-kicker">Tivela · centre de commande</p>
             <h1 className="tivela-os-title">Pilotage <em>en direct</em></h1>
-            <p className="tivela-os-lead">
-              Pipeline, publication du catalogue réel et vérification des agences. Session admin obligatoire.
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span
@@ -253,7 +252,14 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
         </div>
       </div>
 
+      <NextAction
+        title={snapshot.agencies.some((agency) => !agency.verified) ? 'Vérifier les agences' : 'Traiter les leads'}
+        cta="Leads"
+        href="/admin/leads"
+      />
+      <LaunchDashboard snapshot={snapshot} />
       <AdminDataHealth properties={snapshot.properties} agencies={snapshot.agencies} />
+      <ScenarioLab locale="fr" />
       <MarketBoard locale="fr" />
 
       {notice ? (

@@ -25,7 +25,10 @@ import { KpiCounter } from '@/components/workspace-os/charts';
 import { OsChecklist } from '@/components/workspace-os/primitives';
 import { osCopy } from '@/components/workspace-os/copy';
 import { MarketBoard } from '@/components/workspace-os/MarketBoard';
+import { ScenarioLab } from '@/components/workspace-os/ScenarioLab';
+import { NextAction } from '@/components/workspace-os/NextAction';
 import { NetProceeds } from './NetProceeds';
+import { ListingStudio } from '@/components/workspace-os/ListingStudio';
 
 const EMPTY_DOCS: Record<NotaryDocId, boolean> = {
   titre: false,
@@ -92,11 +95,17 @@ export function OwnerWorkspace({ locale }: { locale: DashLocale }) {
     <OwnerChrome locale={locale}>
       <main>
         <div className="max-w-3xl">
-          <p className="tivela-os-kicker">{copy.eyebrow}</p>
           <h1 className="tivela-os-title">
             {copy.workspaceTitle} <em>{copy.workspaceAccent}</em>
           </h1>
-          <p className="tivela-os-lead">{copy.workspaceLead}</p>
+        </div>
+        <div className="mt-6">
+          <NextAction
+            title={mandateAccepted ? (locale === 'en' ? 'Prepare the visit file' : 'Préparer le dossier de visite') : locale === 'en' ? 'Price the sale' : 'Estimer la vente'}
+            cta={pitchesLoad.pitches.length === 0 ? (locale === 'en' ? 'Publish a brief' : 'Publier un brief') : locale === 'en' ? 'Review proposals' : 'Voir les propositions'}
+            href={pitchesLoad.pitches.length === 0 ? `/${locale}/vendre-express` : undefined}
+            onClick={pitchesLoad.pitches.length === 0 ? undefined : () => document.getElementById('owner-pitches')?.scrollIntoView({ behavior: 'smooth' })}
+          />
         </div>
         <div className="tivela-os-grid mt-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
           <div className="tivela-os-panel">
@@ -111,8 +120,8 @@ export function OwnerWorkspace({ locale }: { locale: DashLocale }) {
             <OsChecklist
               title={osCopy(locale).onboarding}
               items={[
-                { id: 'estimate', label: copy.workspaceTitle, done: true },
-                { id: 'sell', label: copy.backSite, done: false, href: '/vendre-express' },
+                { id: 'estimate', label: locale === 'en' ? 'Estimate the property' : locale === 'ar' ? 'تقدير العقار' : 'Estimer le bien', done: true },
+                { id: 'sell', label: locale === 'en' ? 'Publish a sale brief' : locale === 'ar' ? 'نشر موجز البيع' : 'Publier un brief de vente', done: false, href: '/vendre-express' },
                 { id: 'login', label: osCopy(locale).login, done: false, href: '/login' }
               ]}
             />
@@ -121,6 +130,12 @@ export function OwnerWorkspace({ locale }: { locale: DashLocale }) {
 
         <div className="mt-6">
           <NetProceeds locale={locale} asking={runOwnerEstimate(estimateInput).mid} />
+        </div>
+        <div className="mt-6">
+          <ListingStudio locale={locale} role="owner" />
+        </div>
+        <div className="mt-6">
+          <ScenarioLab locale={locale} />
         </div>
         <div className="mt-6">
           <MarketBoard locale={locale} />

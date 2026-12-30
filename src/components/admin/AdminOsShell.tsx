@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Bell, Search } from 'lucide-react';
+import { TivelaLogo } from '@/components/brand/TivelaLogo';
 import '@/components/workspace-os/workspace-os.css';
 
 const LINKS = [
@@ -45,7 +46,7 @@ export function AdminOsShell({ children }: { children: React.ReactNode }) {
       <div className="tivela-os-shell">
         <header className="tivela-os-top">
           <Link href="/admin" className="tivela-os-brand">
-            <span className="tivela-os-mark">T</span>
+            <TivelaLogo variant="mark" size="sm" theme="light" />
             <span>TIVELA</span>
           </Link>
           <nav className="tivela-os-pills" aria-label="Admin">

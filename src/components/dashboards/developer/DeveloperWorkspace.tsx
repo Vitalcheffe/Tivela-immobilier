@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { WorkspaceShell } from '@/components/workspace-os/WorkspaceShell';
-import { OsBanner, OsChecklist, OsEmpty } from '@/components/workspace-os/primitives';
+import { OsChecklist, OsEmpty } from '@/components/workspace-os/primitives';
 import { osCopy } from '@/components/workspace-os/copy';
 import { AbsorptionBar } from './AbsorptionBar';
 import { BrokerPool } from './BrokerPool';
@@ -16,6 +16,8 @@ import type { DisplayCurrency } from './model';
 import { UnitMatrix } from './UnitMatrix';
 import { FeasibilityPanel } from './FeasibilityPanel';
 import { MarketBoard } from '@/components/workspace-os/MarketBoard';
+import { NextAction } from '@/components/workspace-os/NextAction';
+import { ScenarioLab } from '@/components/workspace-os/ScenarioLab';
 
 type Station = 'home' | 'matrix' | 'brokers' | 'leads';
 
@@ -58,12 +60,24 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
         { id: 'leads', label: os.leads, onSelect: () => setStation('leads') }
       ]}
     >
-      <p className="tivela-os-kicker">{copy.eyebrow}</p>
       <h1 className="tivela-os-title">
         {copy.workspaceTitle} <em>{copy.workspaceAccent}</em>
       </h1>
-      <p className="tivela-os-lead">{copy.workspaceLead}</p>
-      <OsBanner>{signedOut ? copy.signInLead : os.connected}</OsBanner>
+      <div className="mb-4">
+        <NextAction
+          title={empty || signedOut ? copy.ctaCreate : copy.ctaMatrix}
+          cta={signedOut ? copy.signInCta : empty ? copy.ctaCreate : copy.ctaMatrix}
+          href={signedOut ? `/${locale}/login` : undefined}
+          onClick={
+            signedOut
+              ? undefined
+              : () => {
+                  if (empty) document.getElementById('dev-create')?.scrollIntoView({ behavior: 'smooth' });
+                  else setStation('matrix');
+                }
+          }
+        />
+      </div>
 
       {load.loading ? <p className="tivela-os-lead">{copy.loadingPrograms}</p> : null}
 
@@ -99,6 +113,7 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
       {!signedOut && !empty ? (
         <div className="tivela-os-grid">
           {station === 'home' ? <MarketBoard locale={locale} /> : null}
+          {station === 'home' ? <ScenarioLab locale={locale} /> : null}
           {station === 'home' ? <FeasibilityPanel locale={locale} program={program} /> : null}
           {station === 'home' ? (
             <AbsorptionBar

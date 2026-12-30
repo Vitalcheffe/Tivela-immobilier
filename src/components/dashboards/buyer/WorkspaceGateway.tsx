@@ -56,14 +56,12 @@ export function WorkspaceGateway({ locale }: { locale: string }) {
         { id: 'agency', label: os.agency, href: '/workspace/agence' }
       ]}
     >
-      <p className="tivela-os-kicker">{copy.gatewayEyebrow}</p>
       <h1 className="tivela-os-title">
         {copy.gatewayBefore} <em>{copy.gatewayAccent}</em>
       </h1>
-      <p className="tivela-os-lead">{copy.gatewayLead}</p>
       <div className="tivela-os-grid" style={{ marginTop: 28, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
         {copy.personas.map((persona) => (
-          <article key={persona.id} className="tivela-os-panel" style={{ padding: 0, overflow: 'hidden' }}>
+          <article key={persona.id} className="tivela-os-panel" data-skel="gateway-card" style={{ padding: 0, overflow: 'hidden' }}>
             <div className="relative h-40">
               <Image src={persona.photo} alt={persona.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
             </div>

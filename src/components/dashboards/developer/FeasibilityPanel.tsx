@@ -8,7 +8,8 @@ export function FeasibilityPanel({ locale, program }: { locale: string; program:
   const [land, setLand] = useState(0);
   const [build, setBuild] = useState(0);
   const [other, setOther] = useState(0);
-  const gdv = program?.priceFrom != null ? program.priceFrom * program.unitsTotal : null;
+  const [shock, setShock] = useState(0);
+  const gdv = program?.priceFrom != null ? Math.round(program.priceFrom * program.unitsTotal * (1 - shock / 100)) : null;
   const cost = land + build + other;
   const margin = gdv != null ? gdv - cost : null;
 
@@ -19,13 +20,9 @@ export function FeasibilityPanel({ locale, program }: { locale: string; program:
 
   return (
     <section className="tivela-os-panel">
-      <p className="tivela-os-kicker">{lang === 'en' ? 'Feasibility' : 'Faisabilité'}</p>
       <h2 className="tivela-os-title" style={{ fontSize: 26 }}>
-        {lang === 'en' ? 'User-entered costs, labelled assumptions' : 'Coûts saisis, hypothèses affichées'}
+        {lang === 'en' ? 'Feasibility' : 'Faisabilité'}
       </h2>
-      <p className="tivela-os-lead">
-        Constructibilité non vérifiée tant qu’un document n’est pas fourni. L’absorption affichée est un proxy lots totaux − disponibles, pas une vente confirmée lot par lot.
-      </p>
       <div className="tivela-os-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', marginTop: 12 }}>
         <label>
           <span className="tivela-os-kicker">Foncier</span>
@@ -38,6 +35,10 @@ export function FeasibilityPanel({ locale, program }: { locale: string; program:
         <label>
           <span className="tivela-os-kicker">Autres</span>
           <input className="tivela-os-input" type="number" value={other} onChange={(e) => setOther(Number(e.target.value) || 0)} />
+        </label>
+        <label>
+          <span className="tivela-os-kicker">{lang === 'en' ? 'Price shock %' : 'Choc prix %'}</span>
+          <input className="tivela-os-slider" type="range" min={0} max={20} value={shock} onChange={(e) => setShock(Number(e.target.value))} />
         </label>
       </div>
       <p className="tivela-os-lead">

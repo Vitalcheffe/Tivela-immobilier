@@ -25,8 +25,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   });
 }
 
-export default async function BuyerWorkspacePage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function BuyerWorkspacePage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ zone?: string }>;
+}) {
   const { locale } = await params;
+  const { zone } = await searchParams;
   setRequestLocale(locale);
 
   // Biens réels uniquement (is_demo = false). Base vide → état vide guidé.
@@ -35,5 +42,5 @@ export default async function BuyerWorkspacePage({ params }: { params: Promise<{
     .map((property) => listingFromProperty(property))
     .filter((listing): listing is BuyerListing => listing !== null);
 
-  return <BuyerWorkspace locale={locale} listings={listings} />;
+  return <BuyerWorkspace locale={locale} listings={listings} focusZone={zone ?? null} />;
 }
