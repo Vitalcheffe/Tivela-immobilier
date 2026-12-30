@@ -7,7 +7,8 @@ import { routing } from '@/i18n/routing';
 import { CurrencyProvider } from '@/components/providers/CurrencyProvider';
 import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
 import { SiteChrome } from '@/components/layout/SiteChrome';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, buildSiteGraphJsonLd } from '@/lib/seo';
+import { JsonLd } from '@/components/ui/JsonLd';
 import { MetaPixel } from '@/components/analytics/MetaPixel';
 import { TivelaAdvisor } from '@/components/advisor/TivelaAdvisor';
 import '@/styles/globals.css';
@@ -63,7 +64,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: 'nav' });
   return buildMetadata({
     title: `Tivela Immobilier — ${t('home')}`,
-    description: 'Marketplace immobilière Maroc ↔ Dubaï : achat, off-plan, investissement et studio IA.',
+    description:
+      'Marketplace immobilière Maroc ↔ Émirats Arabes Unis : achat, off-plan, investissement et studio IA. Casablanca, Marrakech, Dubaï, Abu Dhabi, Ras Al Khaimah, Charjah.',
     path: '',
     locale: locale as (typeof routing.locales)[number]
   });
@@ -86,6 +88,7 @@ export default async function SiteLayout({
     <html lang={locale} dir={dir} className={`${jakarta.variable} ${instrument.variable} ${amiri.variable} ${kufi.variable}`}>
       <body className="bg-canvas text-ink antialiased">
         <NextIntlClientProvider messages={messages}>
+          <JsonLd data={buildSiteGraphJsonLd(locale as (typeof routing.locales)[number])} />
           <CurrencyProvider>
             <FavoritesProvider>
               <SiteChrome>{children}</SiteChrome>

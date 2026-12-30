@@ -6,17 +6,19 @@ export default function manifest(): MetadataRoute.Manifest {
     name: SITE.name,
     short_name: SITE.shortName,
     description:
-      'Marketplace immobilière de luxe Maroc ↔ Dubaï. Catalogue, intelligence marché, estimation indicative et concierge trilingue.',
+      'Marketplace immobilière Maroc ↔ Émirats Arabes Unis. Catalogue, intelligence marché, estimation indicative et concierge trilingue.',
     start_url: '/fr',
     display: 'standalone',
-    background_color: '#FFFFFF',
-    theme_color: '#0A0A0A',
+    background_color: '#FAF9F6',
+    theme_color: '#111111',
     lang: 'fr',
     dir: 'ltr',
     categories: ['business', 'lifestyle'],
     icons: [
-      { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-      { src: '/apple-icon', sizes: '180x180', type: 'image/png', purpose: 'any' }
+      { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+      { src: '/icon', sizes: '32x32', type: 'image/png', purpose: 'any' },
+      { src: '/apple-icon', sizes: '180x180', type: 'image/png', purpose: 'any' },
+      { src: '/favicon.ico', sizes: '48x48', type: 'image/x-icon', purpose: 'any' }
     ]
   };
 }
