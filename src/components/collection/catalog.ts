@@ -155,6 +155,31 @@ export function countryOfCity(city: string): MarketCode {
   return MA_CITIES.has(city) ? 'MA' : 'AE';
 }
 
+const CITY_GPS: Record<string, [number, number]> = {
+  casablanca: [33.5731, -7.5898],
+  bouskoura: [33.4489, -7.6497],
+  anfa: [33.5883, -7.6542],
+  marrakech: [31.6295, -7.9811],
+  rabat: [34.0209, -6.8416],
+  tanger: [35.7595, -5.834],
+  agadir: [30.4278, -9.5981],
+  dubai: [25.2048, 55.2708],
+  'abu-dhabi': [24.4539, 54.3773],
+  'ras-al-khaimah': [25.7895, 55.9432],
+  sharjah: [25.3463, 55.4209]
+};
+
+function isValidCoord(lat: number, lng: number): boolean {
+  return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
+}
+
+export function coordsOf(property: Property): [number, number] {
+  if (isValidCoord(property.lat, property.lng)) return [property.lat, property.lng];
+  const zone = zoneOf(property);
+  if (zone && isValidCoord(zone.lat, zone.lng)) return [zone.lat, zone.lng];
+  return CITY_GPS[property.city] ?? CITY_GPS[property.neighborhood_slug] ?? CITY_GPS.casablanca;
+}
+
 export function zoneOf(property: Property): ZoneRef | undefined {
   return ZONE_BY_SLUG.get(property.neighborhood_slug);
 }

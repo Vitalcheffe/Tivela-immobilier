@@ -32,6 +32,10 @@ const CollectionHubMaps = dynamic(() => import('./CollectionMap').then((mod) => 
   loading: () => <div className="grid h-full min-h-[320px] place-items-center rounded-[20px] border border-[#E7E3DC] bg-white text-sm text-[#5C5852]">…</div>
 });
 
+function scrollToListing(slug: string) {
+  document.getElementById(`collection-listing-${slug}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 function readSaved(): SavedSearch[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -227,7 +231,11 @@ export function CollectionView({ properties }: { properties: Property[]; neighbo
             <div className="order-2 space-y-4 lg:order-1">
               <p className="text-xs text-[#5C5852]">{copy.mapHint}</p>
               {visible.map((property) => (
-                <div key={property.id} onClick={() => setActiveSlug(property.slug)}>
+                <div
+                  key={property.id}
+                  id={`collection-listing-${property.slug}`}
+                  onClick={() => setActiveSlug(property.slug)}
+                >
                   <PropertyCard
                     property={property}
                     layout="list"
@@ -237,14 +245,18 @@ export function CollectionView({ properties }: { properties: Property[]; neighbo
                 </div>
               ))}
             </div>
-            <div className="order-1 h-[520px] lg:order-2 lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]">
+            <div className="order-1 h-[min(68vh,520px)] min-h-[360px] lg:order-2 lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]">
               <CollectionHubMaps
                 properties={visible}
                 hub={filters.hub}
                 copy={copy}
+                locale={locale}
                 activeSlug={activeSlug}
                 hoverSlug={hoverSlug}
-                onSelect={setActiveSlug}
+                onSelect={(slug) => {
+                  setActiveSlug(slug);
+                  scrollToListing(slug);
+                }}
                 onHover={setHoverSlug}
               />
             </div>
