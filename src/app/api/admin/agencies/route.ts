@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/data';
-import { isAdminAuthenticated } from '@/lib/admin-auth';
+import { requireAdminActor } from '@/lib/admin-auth';
+import { writeAdminAudit } from '@/lib/admin-audit';
 import { loadAdminAgencies } from '../command-center';
 
 export const runtime = 'nodejs';
@@ -21,13 +22,14 @@ function unauthorized() {
 }
 
 export async function GET() {
-  if (!(await isAdminAuthenticated())) return unauthorized();
+  if (!(await requireAdminActor('agencies.verify'))) return unauthorized();
   const payload = await loadAdminAgencies();
   return NextResponse.json(payload);
 }
 
 export async function PATCH(req: Request) {
-  if (!(await isAdminAuthenticated())) return unauthorized();
+  const actor = await requireAdminActor('agencies.verify');
+  if (!actor) return unauthorized();
 
   let body: unknown;
   try {
@@ -52,5 +54,6 @@ export async function PATCH(req: Request) {
   const { error } = await admin.from('agencies').update(patch).eq('id', parsed.data.id);
   if (error) return NextResponse.json({ error: 'update_failed' }, { status: 500 });
 
+  await writeAdminAudit(actor, 'agencies.update', 'agency', parsed.data.id, patch);
   return NextResponse.json({ ok: true, persisted: true });
 }

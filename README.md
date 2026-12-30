@@ -38,11 +38,21 @@ Voir `.env.example`.
 
 ## Supabase
 
-1. Exécuter `supabase/migrations/0001_schema.sql` puis `0002_rls_admin.sql`, `0003_multirole.sql`, `0004_rbac_agency_seats.sql` et `0005_billing_upgrade_source.sql`.
+1. Exécuter `supabase/migrations/0001_schema.sql` puis `0002_rls_admin.sql`, `0003_multirole.sql`, `0004_rbac_agency_seats.sql`, `0005_billing_upgrade_source.sql`, `0006_widen_leads_status.sql`, `20261230_purge_demo_data.sql`, `0007_harden_auth_rls_leads.sql` et `0008_admin_staff_accounts.sql`.
 2. Renseigner les clés.
 3. `npm run seed`.
 
 RLS : lecture publique du catalogue ; insertion publique contrainte des leads ; lecture/écriture des leads réservée aux admins authentifiés et au service role.
+
+## Auth Supabase
+
+Parcours : `/login`, `/signup`, `/confirm-email`, `/forgot-password`, `/reset-password`, callback `/[locale]/auth/callback`.
+
+Réglages dashboard (SMTP, Confirm email, Redirect URLs, templates) : voir `docs/supabase-auth.md`.
+
+Le rôle vient de `user_profiles`, jamais d’un choix admin à l’inscription publique.
+
+La console `/admin` n’utilise plus de mot de passe partagé. Après 0008, `amine@tivela.ma` est super admin dès que ce compte Auth existe.
 
 ## Sécurité admin
 

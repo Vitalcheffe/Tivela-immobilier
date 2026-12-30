@@ -14,6 +14,7 @@ import { PasswordField } from './PasswordField';
 import { persistAuthSession, workspacePath } from './session';
 import { AUTH_ROLES, isProfessionalRole, type AuthRole } from './roles';
 import { getBrowserSupabase, isBrowserSupabaseConfigured, isValidEmail, mapAuthError } from './supabase-browser';
+import { syncLiveProfile } from './sync-profile';
 
 const ROLE_ICONS: Record<AuthRole, typeof Home> = {
   buyer: Home,
@@ -103,26 +104,23 @@ export function SignupFlow() {
             city: city || null,
             agency_name: organization.trim() || null
           },
-          emailRedirectTo: `${window.location.origin}/${locale}${workspacePath(role)}`
+          emailRedirectTo: `${window.location.origin}/${locale}/auth/callback?next=/${locale}/workspace`
         }
       });
       if (authError) {
         setError(mapAuthError(authError.message, copy.errors));
         return;
       }
-      if (data.session) {
-        await finish(role, copy.signupSuccess, 'live');
+      if (data.session && data.user?.email_confirmed_at) {
+        const synced = await syncLiveProfile(data.session.access_token);
+        if (!synced) {
+          setError(copy.errors.generic);
+          return;
+        }
+        await finish(synced.role, copy.signupSuccess, 'live');
         return;
       }
-      persistAuthSession({
-        role,
-        fullName: fullName.trim(),
-        email: email.trim(),
-        city: city || undefined,
-        organization: organization.trim() || undefined,
-        mode: 'live'
-      });
-      setSuccess(copy.confirmEmail);
+      router.replace(`/confirm-email?email=${encodeURIComponent(email.trim())}`);
     } catch {
       setError(copy.errors.generic);
     } finally {

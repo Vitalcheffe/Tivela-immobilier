@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/data';
-import { isAdminAuthenticated } from '@/lib/admin-auth';
+import { requireAdminActor } from '@/lib/admin-auth';
+import { writeAdminAudit } from '@/lib/admin-audit';
 import { loadAdminProperties, slugify } from '../command-center';
 
 export const runtime = 'nodejs';
@@ -70,13 +71,14 @@ async function resolveNeighborhoodSlug(
 }
 
 export async function GET() {
-  if (!(await isAdminAuthenticated())) return unauthorized();
+  if (!(await requireAdminActor('listings.manage'))) return unauthorized();
   const payload = await loadAdminProperties();
   return NextResponse.json(payload);
 }
 
 export async function POST(req: Request) {
-  if (!(await isAdminAuthenticated())) return unauthorized();
+  const actor = await requireAdminActor('listings.manage');
+  if (!actor) return unauthorized();
 
   let body: unknown;
   try {
@@ -158,5 +160,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'insert_failed' }, { status: 500 });
   }
 
+  await writeAdminAudit(actor, 'listings.create', 'property', data.id as string, { slug: data.slug });
   return NextResponse.json({ ok: true, persisted: true, id: data.id, slug: data.slug });
 }

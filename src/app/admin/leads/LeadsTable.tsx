@@ -6,7 +6,14 @@ import { StatusPill } from '@/components/admin/StatusPill';
 import { scoreBand } from '@/lib/lead-score';
 import type { Lead } from '@/lib/types';
 
-export function LeadsTable({ leads }: { leads: Lead[]; csv: string }) {
+export function LeadsTable({
+  leads,
+  agencies = []
+}: {
+  leads: Lead[];
+  agencies?: { id: string; name: string }[];
+  csv: string;
+}) {
   const [data, setData] = useState(leads);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
@@ -21,15 +28,15 @@ export function LeadsTable({ leads }: { leads: Lead[]; csv: string }) {
     });
   }, [data, q, status]);
 
-  async function updateStatus(id: string, next: Lead['status']) {
+  async function patchLead(id: string, body: Record<string, unknown>, optimistic: Partial<Lead>) {
     setSaving(id);
     const prev = data;
-    setData((rows) => rows.map((l) => (l.id === id ? { ...l, status: next } : l)));
+    setData((rows) => rows.map((l) => (l.id === id ? { ...l, ...optimistic } : l)));
     try {
       const res = await fetch('/api/admin/leads', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status: next })
+        body: JSON.stringify({ id, ...body })
       });
       if (!res.ok) throw new Error();
     } catch {
@@ -37,6 +44,15 @@ export function LeadsTable({ leads }: { leads: Lead[]; csv: string }) {
     } finally {
       setSaving(null);
     }
+  }
+
+  async function updateStatus(id: string, next: Lead['status']) {
+    await patchLead(id, { status: next }, { status: next });
+  }
+
+  async function assignAgency(id: string, agencyId: string) {
+    const assigned_agency_id = agencyId || null;
+    await patchLead(id, { assigned_agency_id }, { assigned_agency_id });
   }
 
   function exportCsv() {
@@ -83,6 +99,7 @@ export function LeadsTable({ leads }: { leads: Lead[]; csv: string }) {
               <th className="px-5 py-3">Source</th>
               <th className="px-5 py-3">Score</th>
               <th className="px-5 py-3">Statut</th>
+              <th className="px-5 py-3">Assignation</th>
               <th className="px-5 py-3">Intérêt</th>
             </tr>
           </thead>
@@ -110,6 +127,20 @@ export function LeadsTable({ leads }: { leads: Lead[]; csv: string }) {
                         <option value="closed">Closé</option>
                       </select>
                     </div>
+                  </td>
+                  <td className="px-5 py-3">
+                    <select
+                      value={l.assigned_agency_id ?? ''}
+                      onChange={(e) => assignAgency(l.id, e.target.value)}
+                      className="input !w-auto !py-1 text-xs"
+                    >
+                      <option value="">Non assigné</option>
+                      {agencies.map((agency) => (
+                        <option key={agency.id} value={agency.id}>
+                          {agency.name}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td className="px-5 py-3 text-muted max-w-56 truncate">{l.interest ?? '—'}</td>
                 </tr>

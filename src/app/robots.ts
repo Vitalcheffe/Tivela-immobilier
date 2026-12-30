@@ -14,7 +14,9 @@ const PRIVATE_PATHS = [
 
 function localizedDisallow(): string[] {
   const localized = routing.locales.flatMap((locale) =>
-    ['/workspace', '/login', '/signup', '/admin'].map((path) => `/${locale}${path}`)
+    ['/workspace', '/login', '/signup', '/forgot-password', '/reset-password', '/confirm-email', '/auth', '/admin'].map(
+      (path) => `/${locale}${path}`
+    )
   );
   return [...PRIVATE_PATHS, ...localized];
 }

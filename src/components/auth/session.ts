@@ -27,5 +27,9 @@ export function readStoredAuthRole(): AuthRole | null {
 
 export function workspacePath(role?: AuthRole | null): string {
   if (!role) return '/workspace';
-  return `/workspace?role=${workspaceRoleFromAuth(role)}`;
+  if (role === 'seller') return '/workspace/proprietaire';
+  if (role === 'agent') return '/workspace/agent';
+  if (role === 'agency_owner') return '/workspace/agence';
+  if (role === 'developer') return '/workspace/promoteur';
+  return '/workspace/acheteur';
 }

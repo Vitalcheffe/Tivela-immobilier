@@ -2,27 +2,23 @@ import { NextResponse } from 'next/server';
 import { jsonError, resolveActor } from '@/lib/rbac-auth';
 import { getSupabaseAdmin } from '@/lib/data';
 import { isLiveStore } from '@/lib/rbac-store';
+import { leadScopeForActor } from '@/lib/lead-scope';
 
 export const runtime = 'nodejs';
 
 /**
- * Leads réels visibles par les rôles commerciaux (agence / agent / admin).
- * La table `leads` n'a pas de colonne agence : aucun filtrage supplémentaire
- * n'est possible côté base, les lignes retournées sont donc les leads réels
- * du pipeline concierge. Contacts masqués (RGPD) : aucun numéro complet
- * ni e-mail complet ne sort de cette route.
+ * Leads visibles par les rôles commerciaux.
+ * Admin : tous. Agence : assigned_agency_id. Agent indépendant : assigned_user_id.
+ * Les leads non assignés restent dans la console admin.
+ * Contacts masqués : aucun numéro ni e-mail complet ne sort de cette route.
  */
 export async function GET(req: Request) {
   try {
     const actor = await resolveActor(req);
     if (!actor) return jsonError('unauthorized', 401);
 
-    const allowed =
-      actor.role === 'admin' ||
-      actor.role === 'agency_owner' ||
-      actor.role === 'agency_member' ||
-      actor.role === 'agent';
-    if (!allowed) return jsonError('forbidden', 403);
+    const scope = leadScopeForActor(actor);
+    if (scope.kind === 'none') return jsonError('forbidden', 403);
 
     if (!isLiveStore()) {
       return NextResponse.json({ ok: true, mode: actor.mode, leads: [] });
@@ -31,13 +27,18 @@ export async function GET(req: Request) {
     const admin = getSupabaseAdmin();
     if (!admin) return NextResponse.json({ ok: true, mode: actor.mode, leads: [] });
 
-    const { data, error } = await admin
+    let query = admin
       .from('leads')
       .select(
-        'id, created_at, name, phone, email, budget, currency, profile, interest, interest_property, source, language, lead_score, status'
+        'id, created_at, name, phone, email, budget, currency, profile, interest, interest_property, source, language, lead_score, status, assigned_agency_id, assigned_user_id'
       )
       .order('created_at', { ascending: false })
       .limit(200);
+
+    if (scope.kind === 'agency') query = query.eq('assigned_agency_id', scope.agencyId);
+    if (scope.kind === 'user') query = query.eq('assigned_user_id', scope.userId);
+
+    const { data, error } = await query;
 
     if (error) return jsonError('server_error', 500);
 

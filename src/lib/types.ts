@@ -123,6 +123,8 @@ export interface Lead {
   lead_score: number;
   status: LeadStatus;
   notes: string | null;
+  assigned_agency_id?: string | null;
+  assigned_user_id?: string | null;
 }
 
 export interface AiConversation {
@@ -164,7 +166,7 @@ export interface PublicAgency {
   plan_tier: string | null;
   max_seats: number | null;
   verified: boolean;
-  owner_id: string | null;
+  owner_id?: string | null;
   created_at: string | null;
 }
 

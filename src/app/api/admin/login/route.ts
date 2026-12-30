@@ -1,22 +1,20 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import {
-  ADMIN_COOKIE,
-  adminCookieOptions,
-  adminSecretsConfigured,
-  createAdminSessionToken,
-  timingSafePasswordEqual
-} from '@/lib/admin-session';
+import { createServerSupabase } from '@/lib/supabase/server';
+import { getAdminActor } from '@/lib/admin-actor';
+import { writeAdminAudit } from '@/lib/admin-audit';
+import { clientIp, rateLimited } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
 const BodySchema = z.object({
+  email: z.string().trim().email().max(160),
   password: z.string().min(1).max(200)
 });
 
 export async function POST(req: Request) {
-  if (!adminSecretsConfigured()) {
-    return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
+  if (rateLimited(`admin-login:${clientIp(req)}`, 5, 15 * 60 * 1000)) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
 
   let body: unknown;
@@ -29,15 +27,21 @@ export async function POST(req: Request) {
   const parsed = BodySchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: 'invalid_body' }, { status: 400 });
 
-  const expected = process.env.ADMIN_PASSWORD as string;
-  if (!timingSafePasswordEqual(parsed.data.password, expected)) {
-    return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 });
+  const supabase = await createServerSupabase();
+  if (!supabase) return NextResponse.json({ error: 'store_unavailable' }, { status: 503 });
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password
+  });
+  if (error) return NextResponse.json({ error: 'invalid_credentials' }, { status: 401 });
+
+  const actor = await getAdminActor();
+  if (!actor) {
+    await supabase.auth.signOut();
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
-  const token = await createAdminSessionToken();
-  if (!token) return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
-
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set(ADMIN_COOKIE, token, adminCookieOptions());
-  return res;
+  await writeAdminAudit(actor, 'admin.login');
+  return NextResponse.json({ ok: true, role: actor.roleSlug });
 }

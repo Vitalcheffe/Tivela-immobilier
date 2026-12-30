@@ -9,7 +9,10 @@ const LINKS = [
   { href: '/admin/leads', label: 'Leads', icon: Users },
   { href: '/admin/programs', label: 'Programmes', icon: Building2 },
   { href: '/admin/conversations', label: 'Conversations', icon: MessageSquare },
-  { href: '/admin/previews', label: 'Previews', icon: Presentation }
+  { href: '/admin/previews', label: 'Previews', icon: Presentation },
+  { href: '/admin/accounts', label: 'Comptes', icon: Users },
+  { href: '/admin/staff', label: 'Staff', icon: Users },
+  { href: '/admin/audit', label: 'Audit', icon: Users }
 ];
 
 export function AdminNav() {

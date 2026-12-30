@@ -3,6 +3,8 @@ import { getSupabaseAdmin, isSupabaseConfigured } from './data';
 import { ADMIN_COOKIE, verifyAdminSessionToken } from './admin-session';
 import { isTivelaRole, type TivelaRole } from './rbac';
 import { DEMO_ACTORS, type RbacActor } from './rbac-store';
+import { ensureUserProfile } from './user-profile';
+import { createServerSupabase } from './supabase/server';
 
 export type { RbacActor };
 
@@ -40,31 +42,39 @@ function demoActorFromRequest(req: Request): RbacActor {
   };
 }
 
-async function liveActorFromBearer(req: Request): Promise<RbacActor | null> {
-  const auth = header(req, 'authorization');
-  if (!auth?.toLowerCase().startsWith('bearer ')) return null;
-  const token = auth.slice(7).trim();
-  if (!token) return null;
-
+async function liveUserFromRequest(req: Request) {
   const admin = getSupabaseAdmin();
   if (!admin) return null;
 
-  const { data, error } = await admin.auth.getUser(token);
-  if (error || !data.user) return null;
+  const auth = header(req, 'authorization');
+  if (auth?.toLowerCase().startsWith('bearer ')) {
+    const token = auth.slice(7).trim();
+    if (token) {
+      const { data, error } = await admin.auth.getUser(token);
+      if (!error && data.user) return data.user;
+    }
+  }
 
-  const userId = data.user.id;
-  const { data: profile } = await admin
-    .from('user_profiles')
-    .select('role, agency_id, email')
-    .eq('user_id', userId)
-    .maybeSingle();
+  const supabase = await createServerSupabase();
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getUser();
+  return data.user ?? null;
+}
 
-  const role: TivelaRole = isTivelaRole(profile?.role) ? profile.role : 'buyer';
+async function liveActorFromRequest(req: Request): Promise<RbacActor | null> {
+  const admin = getSupabaseAdmin();
+  if (!admin) return null;
+  const user = await liveUserFromRequest(req);
+  if (!user) return null;
+  if (!user.email_confirmed_at) return null;
+
+  const profile = await ensureUserProfile(admin, user);
+  if (profile.status === 'suspended') return null;
   return {
-    userId,
-    role,
-    agencyId: (profile?.agency_id as string | null) ?? null,
-    email: (profile?.email as string | null) ?? data.user.email ?? null,
+    userId: profile.userId,
+    role: profile.role,
+    agencyId: profile.agencyId,
+    email: profile.email,
     mode: 'live'
   };
 }
@@ -76,18 +86,14 @@ async function liveActorFromBearer(req: Request): Promise<RbacActor | null> {
  * - Mode démo (Supabase non configuré) → en-têtes x-tivela-* ou identité démo
  */
 export async function resolveActor(req: Request): Promise<RbacActor | null> {
+  // Le staff admin n'accorde pas le rôle marketplace `admin`.
+  // Les API /api/admin/* vérifient admin_staff et les permissions.
   if (await adminCookieValid()) {
-    return {
-      userId: 'admin-session',
-      role: 'admin',
-      agencyId: header(req, 'x-tivela-agency-id'),
-      email: null,
-      mode: isSupabaseConfigured() ? 'live' : 'demo'
-    };
+    return null;
   }
 
   if (isSupabaseConfigured()) {
-    return liveActorFromBearer(req);
+    return liveActorFromRequest(req);
   }
 
   return demoActorFromRequest(req);

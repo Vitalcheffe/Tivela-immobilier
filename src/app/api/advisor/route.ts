@@ -6,6 +6,7 @@ import type { AdvisorResponse } from '@/components/advisor/types';
 import { buildCloserBrief, runDeterministicAdvisor, whatsappCloserUrl } from './engine';
 import { enhanceAdvisorReply } from './llm';
 import { persistAdvisorLead } from './persist';
+import { clientIp, rateLimited } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -39,6 +40,10 @@ const BodySchema = z
   .strict();
 
 export async function POST(req: Request) {
+  if (rateLimited(`advisor:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+  }
+
   let body: unknown;
   try {
     body = await req.json();

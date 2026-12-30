@@ -72,7 +72,27 @@ export interface AuthCopy {
     rateLimit: string;
     generic: string;
     magicUnavailable: string;
+    passwordMismatch: string;
+    callback: string;
   };
+  forgotLink: string;
+  forgotEyebrow: string;
+  forgotTitle: string;
+  forgotLead: string;
+  forgotSubmit: string;
+  forgotSent: string;
+  resetEyebrow: string;
+  resetTitle: string;
+  resetLead: string;
+  resetSubmit: string;
+  resetSuccess: string;
+  confirmPassword: string;
+  confirmEyebrow: string;
+  confirmTitle: string;
+  confirmLead: string;
+  confirmResend: string;
+  confirmResent: string;
+  backToLogin: string;
 }
 
 const CITIES_FR = [
@@ -162,8 +182,28 @@ export const AUTH_COPY: Record<AuthLocale, AuthCopy> = {
       alreadyRegistered: 'Un compte existe déjà avec cet e-mail. Connectez-vous.',
       rateLimit: 'Trop de tentatives. Patientez un instant puis réessayez.',
       generic: 'Impossible de finaliser pour le moment. Réessayez.',
-      magicUnavailable: 'Le lien magique nécessite Supabase. Utilisez le mode démo ou un mot de passe.'
-    }
+      magicUnavailable: 'Le lien magique nécessite Supabase. Utilisez le mode démo ou un mot de passe.',
+      passwordMismatch: 'Les deux mots de passe ne correspondent pas.',
+      callback: 'Le lien est invalide ou expiré. Demandez-en un nouveau.'
+    },
+    forgotLink: 'Mot de passe oublié ?',
+    forgotEyebrow: 'Récupération',
+    forgotTitle: 'Réinitialiser le mot de passe',
+    forgotLead: 'Indiquez l’e-mail du compte. Si un accès existe, un lien de réinitialisation sera envoyé.',
+    forgotSubmit: 'Envoyer le lien',
+    forgotSent: 'Si un compte existe pour cet e-mail, un lien vient d’être envoyé.',
+    resetEyebrow: 'Nouveau mot de passe',
+    resetTitle: 'Choisissez un mot de passe',
+    resetLead: 'Au moins 8 caractères. Le lien de récupération doit encore être valide.',
+    resetSubmit: 'Enregistrer le mot de passe',
+    resetSuccess: 'Mot de passe mis à jour. Ouverture de votre espace…',
+    confirmPassword: 'Confirmer le mot de passe',
+    confirmEyebrow: 'Vérification',
+    confirmTitle: 'Confirmez votre e-mail',
+    confirmLead: 'Un message de confirmation a été envoyé. Ouvrez le lien pour activer le compte, puis connectez-vous.',
+    confirmResend: 'Renvoyer l’e-mail',
+    confirmResent: 'Si le compte existe et n’est pas encore confirmé, un nouvel e-mail vient d’être envoyé.',
+    backToLogin: 'Retour à la connexion'
   },
   en: {
     back: 'Back to site',
@@ -249,8 +289,28 @@ export const AUTH_COPY: Record<AuthLocale, AuthCopy> = {
       alreadyRegistered: 'An account already exists with this email. Sign in.',
       rateLimit: 'Too many attempts. Wait a moment and try again.',
       generic: 'Unable to complete this right now. Try again.',
-      magicUnavailable: 'Magic link requires Supabase. Use demo mode or a password.'
-    }
+      magicUnavailable: 'Magic link requires Supabase. Use demo mode or a password.',
+      passwordMismatch: 'The two passwords do not match.',
+      callback: 'This link is invalid or expired. Request a new one.'
+    },
+    forgotLink: 'Forgot password?',
+    forgotEyebrow: 'Recovery',
+    forgotTitle: 'Reset your password',
+    forgotLead: 'Enter the account email. If an access exists, a reset link will be sent.',
+    forgotSubmit: 'Send the link',
+    forgotSent: 'If an account exists for this email, a link has just been sent.',
+    resetEyebrow: 'New password',
+    resetTitle: 'Choose a password',
+    resetLead: 'At least 8 characters. The recovery link must still be valid.',
+    resetSubmit: 'Save password',
+    resetSuccess: 'Password updated. Opening your workspace…',
+    confirmPassword: 'Confirm password',
+    confirmEyebrow: 'Verification',
+    confirmTitle: 'Confirm your email',
+    confirmLead: 'A confirmation message was sent. Open the link to activate the account, then sign in.',
+    confirmResend: 'Resend the email',
+    confirmResent: 'If the account exists and is not confirmed yet, a new email has just been sent.',
+    backToLogin: 'Back to sign in'
   },
   ar: {
     back: 'العودة إلى الموقع',
@@ -336,8 +396,28 @@ export const AUTH_COPY: Record<AuthLocale, AuthCopy> = {
       alreadyRegistered: 'يوجد حساب بهذا البريد. سجّل الدخول.',
       rateLimit: 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.',
       generic: 'تعذر الإكمال الآن. أعد المحاولة.',
-      magicUnavailable: 'الرابط السحري يحتاج Supabase. استخدم الوضع التجريبي أو كلمة المرور.'
-    }
+      magicUnavailable: 'الرابط السحري يحتاج Supabase. استخدم الوضع التجريبي أو كلمة المرور.',
+      passwordMismatch: 'كلمتا المرور غير متطابقتين.',
+      callback: 'الرابط غير صالح أو منتهٍ. اطلب رابطاً جديداً.'
+    },
+    forgotLink: 'نسيت كلمة المرور؟',
+    forgotEyebrow: 'الاستعادة',
+    forgotTitle: 'إعادة تعيين كلمة المرور',
+    forgotLead: 'أدخل بريد الحساب. إذا وُجد وصول، سيُرسل رابط إعادة التعيين.',
+    forgotSubmit: 'إرسال الرابط',
+    forgotSent: 'إذا وُجد حساب لهذا البريد، فقد أُرسل رابط للتو.',
+    resetEyebrow: 'كلمة مرور جديدة',
+    resetTitle: 'اختر كلمة مرور',
+    resetLead: 'ثمانية أحرف على الأقل. يجب أن يبقى رابط الاستعادة صالحاً.',
+    resetSubmit: 'حفظ كلمة المرور',
+    resetSuccess: 'تم تحديث كلمة المرور. جارٍ فتح مساحتك…',
+    confirmPassword: 'تأكيد كلمة المرور',
+    confirmEyebrow: 'التحقق',
+    confirmTitle: 'أكّد بريدك الإلكتروني',
+    confirmLead: 'أُرسلت رسالة تأكيد. افتح الرابط لتفعيل الحساب ثم سجّل الدخول.',
+    confirmResend: 'إعادة إرسال البريد',
+    confirmResent: 'إذا وُجد الحساب ولم يُؤكَّد بعد، فقد أُرسل بريد جديد للتو.',
+    backToLogin: 'العودة إلى تسجيل الدخول'
   }
 };
 
