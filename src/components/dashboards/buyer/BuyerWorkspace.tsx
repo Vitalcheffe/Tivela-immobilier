@@ -3,14 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
+import { TivelaLogo } from '@/components/brand/TivelaLogo';
+import { MixedHeading } from '@/components/ui/MixedHeading';
 import { buyerCopy } from './copy';
-import { WorkspaceShell } from '@/components/workspace-os/WorkspaceShell';
-import { osCopy } from '@/components/workspace-os/copy';
-import { DonutChart, GradientBars, HatchedRange, KpiCounter } from '@/components/workspace-os/charts';
-import { OsChecklist } from '@/components/workspace-os/primitives';
-import { MarketBoard } from '@/components/workspace-os/MarketBoard';
-import { BuyerProtocol } from './BuyerProtocol';
-import '@/components/workspace-os/workspace-os.css';
 import {
   DEFAULT_CRITERIA,
   HUBS,
@@ -138,94 +133,46 @@ export function BuyerWorkspace({
     setAlertMsg(copy.alertSaved);
   }
 
-  const os = osCopy(locale);
-  const hubCounts = listings.reduce<Record<string, number>>((acc, listing) => {
-    acc[listing.hub] = (acc[listing.hub] ?? 0) + 1;
-    return acc;
-  }, {});
-  const priceSeries = listings.slice(0, 8).map((listing) => ({
-    label: listing.hub.slice(0, 3),
-    a: listing.price,
-    b: Math.round(listing.price * 0.82)
-  }));
-  const inner = (
-    <div className={`${preview ? '' : 'tivela-os'}`} style={preview ? undefined : { minHeight: 'auto', background: 'transparent' }}>
-      <div className={preview ? 'py-4' : ''}>
+  return (
+    <div className={`bg-[#FAF9F6] text-[#111111] ${preview ? '' : 'min-h-screen'}`}>
+      {!preview ? (
+        <header className="border-b border-[#E7E3DC] bg-white">
+          <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-3 px-4 py-4 md:px-8">
+            <Link href="/" className="flex items-center gap-2" aria-label={copy.brand}>
+              <TivelaLogo variant="mark" size="sm" theme="light" />
+              <span className="text-sm font-semibold tracking-[0.18em]">{copy.brand}</span>
+            </Link>
+            <span className="hidden text-[#E7E3DC] md:inline">/</span>
+            <span className="text-sm text-[#736E66]">{copy.corridorEyebrow}</span>
+            <div className="ms-auto flex flex-wrap items-center gap-2">
+              <Link href="/pour-acheteurs" className="rounded-full border border-[#E7E3DC] px-3 py-1.5 text-xs font-medium hover:border-[#111111]">
+                {copy.backSite}
+              </Link>
+              <Link href="/signup?role=buyer" className="rounded-full bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white">
+                {copy.signup}
+              </Link>
+            </div>
+          </div>
+        </header>
+      ) : null}
+
+      <div className={`mx-auto max-w-[1280px] px-4 ${preview ? 'py-4' : 'py-8 md:px-8 md:py-10'}`}>
         {!preview ? (
           <div className="mb-8 max-w-3xl">
-            <p className="tivela-os-kicker">{copy.corridorEyebrow}</p>
-            <h1 className="tivela-os-title">
-              {copy.corridorTitle} <em>{copy.corridorAccent}</em>
-            </h1>
-            <p className="tivela-os-lead">{copy.corridorLead}</p>
-          </div>
-        ) : null}
-
-        {!preview && !empty ? (
-          <div className="tivela-os-grid mb-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
-            <div className="tivela-os-panel">
-              <KpiCounter label={copy.corridorEyebrow} value={String(listings.length)} hint="biens réels du catalogue" />
-            </div>
-            <div className="tivela-os-panel">
-              <KpiCounter label={os.saved} value={String(shortlist.length)} hint="shortlist locale" />
-            </div>
-            <div className="tivela-os-panel">
-              <KpiCounter label={copy.steps[0]} value={String(matches.length)} hint="annonces filtrées" />
-            </div>
-          </div>
-        ) : null}
-        {!preview ? (
-          <div className="mb-6">
-            <MarketBoard locale={locale} />
-          </div>
-        ) : null}
-        {!preview ? (
-          <div className="mb-6">
-            <BuyerProtocol locale={locale} askingPrice={selected?.currency === 'MAD' ? selected.price : null} />
-          </div>
-        ) : null}
-
-        {!preview && !empty ? (
-          <div className="tivela-os-grid mb-6" style={{ gridTemplateColumns: '1fr 1fr' }}>
-            <div className="tivela-os-panel">
-              <GradientBars
-                emptyLabel={os.emptyChart}
-                series={Object.entries(hubCounts).map(([label, value], index) => ({ label, value, hot: index === 0 }))}
-              />
-            </div>
-            <div className="tivela-os-panel">
-              <DonutChart
-                emptyLabel={os.emptyChart}
-                center={String(listings.filter((l) => l.country === 'MA').length)}
-                caption={os.morocco}
-                slices={[
-                  { label: os.morocco, value: listings.filter((l) => l.country === 'MA').length, color: '#2f55ff' },
-                  { label: os.uae, value: listings.filter((l) => l.country === 'AE').length, color: '#ff5fa8' }
-                ]}
-              />
-            </div>
-            <div className="tivela-os-panel" style={{ gridColumn: '1 / -1' }}>
-              <HatchedRange series={priceSeries} emptyLabel={os.emptyChart} />
-            </div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{copy.corridorEyebrow}</p>
+            <MixedHeading
+              as="h1"
+              before={copy.corridorTitle}
+              accent={copy.corridorAccent}
+              className="mt-3 text-4xl leading-[1.05] md:text-5xl"
+              accentClassName="text-[#111111]"
+            />
+            <p className="mt-4 text-sm leading-7 text-[#736E66] md:text-base">{copy.corridorLead}</p>
           </div>
         ) : null}
 
         {empty ? (
-          <>
-            <EmptyCatalog copy={copy} />
-            {!preview ? (
-              <div className="mt-4">
-                <OsChecklist
-                  title={os.onboarding}
-                  items={[
-                    { id: 'brief', label: copy.emptyCta, done: false },
-                    { id: 'map', label: os.map, done: false, href: '/carte' },
-                    { id: 'account', label: os.signup, done: false, href: '/signup?role=buyer' }
-                  ]}
-                />
-              </div>
-            ) : null}
-          </>
+          <EmptyCatalog copy={copy} />
         ) : (
           <>
             <ol className="grid gap-2 md:grid-cols-4">
@@ -357,24 +304,6 @@ export function BuyerWorkspace({
         )}
       </div>
     </div>
-  );
-
-  if (preview) return inner;
-
-  return (
-    <WorkspaceShell
-      locale={locale}
-      roleLabel={os.buyer}
-      activeId={String(step)}
-      notices={shortlist.length > 0 ? [{ id: 'shortlist', title: os.saved, body: String(shortlist.length) }] : []}
-      nav={copy.steps.map((label, index) => ({
-        id: String(index),
-        label,
-        onSelect: () => setStep(index)
-      }))}
-    >
-      {inner}
-    </WorkspaceShell>
   );
 }
 

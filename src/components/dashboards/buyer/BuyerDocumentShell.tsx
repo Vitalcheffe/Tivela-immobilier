@@ -8,7 +8,6 @@ import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { MetaPixel } from '@/components/analytics/MetaPixel';
 import { TivelaAdvisor } from '@/components/advisor/TivelaAdvisor';
-import '@/components/workspace-os/workspace-os.css';
 
 const jakarta = localFont({
   src: [
@@ -66,7 +65,7 @@ export async function BuyerDocumentShell({
 
   return (
     <html lang={locale} dir={dir} className={`${jakarta.variable} ${instrument.variable} ${amiri.variable} ${kufi.variable}`}>
-      <body className="bg-[#EEF1F5] text-[#111114] antialiased">
+      <body className="bg-[#FAF9F6] text-[#111111] antialiased">
         <NextIntlClientProvider messages={messages}>
           <CurrencyProvider>
             <FavoritesProvider>

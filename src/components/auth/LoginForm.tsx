@@ -11,7 +11,7 @@ import { authCopy } from './copy';
 import { AuthAlert } from './AuthAlert';
 import { AuthShell } from './AuthShell';
 import { PasswordField } from './PasswordField';
-import { persistAuthSession, readStoredAuthRole, safeInternalPath, workspacePath } from './session';
+import { persistAuthSession, readStoredAuthRole, workspacePath } from './session';
 import { authRoleFromUnknown } from './roles';
 import { getBrowserSupabase, isBrowserSupabaseConfigured, isValidEmail, mapAuthError } from './supabase-browser';
 
@@ -88,8 +88,7 @@ export function LoginForm() {
         mode: 'live'
       });
       setSuccess(copy.loginSuccess);
-      const next = safeInternalPath(new URLSearchParams(window.location.search).get('next'));
-      router.replace(next ?? workspacePath(role));
+      router.replace(workspacePath(role));
     } catch {
       setError(copy.errors.generic);
     } finally {
@@ -132,13 +131,15 @@ export function LoginForm() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
       >
+        <span className="pill-lilac">{copy.loginEyebrow}</span>
         <MixedHeading
           as="h1"
           before={copy.loginBefore}
           accent={copy.loginAccent}
           after={copy.loginAfter}
-          className="text-4xl font-semibold leading-[1.08] md:text-[2.7rem]"
+          className="mt-4 text-4xl font-semibold leading-[1.08] md:text-[2.7rem]"
         />
+        <p className="mt-3 text-sm leading-6 text-muted">{copy.loginLead}</p>
       </motion.div>
 
       {demo ? (
@@ -184,7 +185,9 @@ export function LoginForm() {
               hideLabel={copy.hidePassword}
               error={fieldErrors.password}
             />
-          ) : null}
+          ) : (
+            <p className="text-sm leading-6 text-muted">{copy.magicLinkLead}</p>
+          )}
 
           {error ? <AuthAlert tone="error">{error}</AuthAlert> : null}
           {success ? <AuthAlert tone="success">{success}</AuthAlert> : null}

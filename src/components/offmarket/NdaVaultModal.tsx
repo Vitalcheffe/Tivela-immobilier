@@ -3,7 +3,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { offMarketCopy } from './copy';
-import { formatBudgetTier } from './tiers';
+import { formatBudgetTier } from './dossiers';
 import type { BudgetTier, OffMarketCurrency, OffMarketLocale } from './locale';
 import { createAccessId } from './vault';
 

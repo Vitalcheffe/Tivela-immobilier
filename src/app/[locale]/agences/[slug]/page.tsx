@@ -2,10 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { AgencyProfileView } from '@/components/agencies/AgencyProfileView';
-import { asAgencyLocale } from '@/components/agencies/agency-locale';
 import { agencyProfileDescription, agencyProfileTitle } from '@/components/agencies/agency-dossier';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { getAgencyBySlug } from '@/lib/data';
+import { agencies, asAgencyLocale, getAgencyBySlug } from '@/data/agencies';
 import { routing, type Locale } from '@/i18n/routing';
 import { buildMetadata } from '@/lib/seo';
 import { agencyProfileJsonLd } from './agency-profile-seo';
@@ -13,9 +12,7 @@ import { agencyProfileJsonLd } from './agency-profile-seo';
 export const dynamicParams = true;
 
 export function generateStaticParams() {
-  // Aucun slug pré-généré : les profils réels (base `agencies`) sont rendus à
-  // la demande ; une base vide ne fabrique aucune page.
-  return routing.locales.map((locale) => ({ locale }));
+  return routing.locales.flatMap((locale) => agencies.map((agency) => ({ locale, slug: agency.slug })));
 }
 
 export async function generateMetadata({
@@ -24,7 +21,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const agency = await getAgencyBySlug(slug);
+  const agency = getAgencyBySlug(slug);
   if (!agency) {
     return {
       title: locale === 'ar' ? 'الملف غير موجود — تيڤيلا' : locale === 'en' ? 'Profile not found — Tivela' : 'Profil introuvable — Tivela',
@@ -36,7 +33,8 @@ export async function generateMetadata({
     title: agencyProfileTitle(locKey, agency),
     description: agencyProfileDescription(locKey, agency),
     path: `/agences/${slug}`,
-    locale: locKey as Locale
+    locale: locKey as Locale,
+    ogImage: agency.coverImage
   });
 }
 
@@ -48,7 +46,7 @@ export default async function AgencyProfilePage({
   const { locale, slug } = await params;
   const locKey = asAgencyLocale(locale);
   setRequestLocale(locale);
-  const agency = await getAgencyBySlug(slug);
+  const agency = getAgencyBySlug(slug);
   if (!agency) notFound();
 
   return (

@@ -6,7 +6,6 @@ import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
 import { AnimatedCounter, FadeRise, StaggerGrid, StaggerItem } from '@/components/motion';
 import { MagneticLink } from '@/components/agencies/MagneticLink';
 import type { Property } from '@/lib/types';
-import type { ZoneMedian } from '@/lib/data';
 import type { Locale } from '@/i18n/routing';
 
 type FaqItem = { question: string; answer: string };
@@ -39,9 +38,6 @@ const COPY = {
     yield: 'Rendement brut',
     net: 'Rendement net',
     sample: 'Échantillon',
-    confidenceHigh: 'confiance élevée',
-    confidenceMedium: 'confiance moyenne',
-    confidenceLow: 'confiance basse',
     distribution: 'Distribution',
     distributionAccent: 'P25–P75',
     median: 'Médiane',
@@ -77,9 +73,6 @@ const COPY = {
     yield: 'Gross yield',
     net: 'Net yield',
     sample: 'Sample',
-    confidenceHigh: 'high confidence',
-    confidenceMedium: 'medium confidence',
-    confidenceLow: 'low confidence',
     distribution: 'P25–P75',
     distributionAccent: 'distribution',
     median: 'Median',
@@ -115,9 +108,6 @@ const COPY = {
     yield: 'العائد الإجمالي',
     net: 'العائد الصافي',
     sample: 'العينة',
-    confidenceHigh: 'ثقة مرتفعة',
-    confidenceMedium: 'ثقة متوسطة',
-    confidenceLow: 'ثقة منخفضة',
     distribution: 'توزيع',
     distributionAccent: 'الربيع',
     median: 'الوسيط',
@@ -175,8 +165,7 @@ export function MarketZoneExperience({
   defaultZone,
   defaultType,
   defaultSurface,
-  heroImage,
-  estimateZones
+  heroImage
 }: {
   locale: Locale;
   name: string;
@@ -205,7 +194,6 @@ export function MarketZoneExperience({
   defaultType: 'villa' | 'apartment' | 'terrain';
   defaultSurface: number;
   heroImage: string;
-  estimateZones: ZoneMedian[];
 }) {
   const t = COPY[locale];
   const numberLocale = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
@@ -219,7 +207,11 @@ export function MarketZoneExperience({
         <FadeRise>
           <div className="mx-auto grid max-w-[1180px] overflow-hidden rounded-[32px] border border-white/70 bg-[linear-gradient(160deg,#f7f4ee_0%,#ffffff_46%,#eef2ff_100%)] shadow-card lg:grid-cols-[1.15fr_0.85fr]">
             <div className="px-6 py-10 md:px-12 md:py-12">
-              <p className="text-sm font-semibold text-muted">{cityName}</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="pill-lilac">{t.market}</span>
+                <span className="glass rounded-full px-3 py-1 text-[11px] font-semibold">{t.corridor}</span>
+              </div>
+              <p className="mt-5 text-sm font-semibold text-muted">{cityName}</p>
               <h1 className={`mt-2 font-display text-[clamp(2.2rem,5vw,4.2rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
                 {before ? `${before} ` : null}
                 <em className="font-editorial text-cobalt">{accent}</em>
@@ -240,20 +232,13 @@ export function MarketZoneExperience({
                   <AnimatedCounter value={netYield} decimals={1} locale={numberLocale} suffix="%" />
                 </span>
                 <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold tabular-nums">
-                  {t.sample} <AnimatedCounter value={sampleCount} locale={numberLocale} /> ·{' '}
-                  {confidence === 'high' ? t.confidenceHigh : confidence === 'low' ? t.confidenceLow : t.confidenceMedium}
+                  n = <AnimatedCounter value={sampleCount} locale={numberLocale} /> · {confidence}
                 </span>
               </div>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-7">
                 <MagneticLink href="/vendre-express" className="bg-ink text-white shadow-[0_10px_30px_-12px_rgba(18,18,22,0.55)]">
                   {t.sell}
                 </MagneticLink>
-                <button type="button" onClick={() => window.print()} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-card">
-                  {locale === 'en' ? 'Print zone report' : locale === 'ar' ? 'اطبع تقرير المنطقة' : 'Imprimer le rapport de zone'}
-                </button>
-                <button type="button" onClick={() => void navigator.clipboard.writeText(window.location.href)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-card">
-                  {locale === 'en' ? 'Copy link' : locale === 'ar' ? 'نسخ الرابط' : 'Copier le lien'}
-                </button>
               </div>
             </div>
             <div className="relative min-h-[240px] self-stretch overflow-hidden lg:min-h-[420px]">
@@ -354,7 +339,6 @@ export function MarketZoneExperience({
         <section className="mt-10">
           <SmartEstimateWidget
             locale={locale}
-            zones={estimateZones}
             defaultCity={defaultCity}
             defaultZone={defaultZone}
             defaultType={defaultType}
@@ -379,16 +363,10 @@ export function MarketZoneExperience({
           ) : (
             <div className="mt-6 rounded-[28px] border border-line bg-white p-10 text-center shadow-card">
               <p className="text-sm text-muted">{t.empty}</p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <div className="mt-6 flex justify-center">
                 <MagneticLink href="/vendre-express" className="bg-ink text-white shadow-[0_10px_30px_-12px_rgba(18,18,22,0.55)]">
                   {t.sell}
                 </MagneticLink>
-                <button type="button" onClick={() => window.print()} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-card">
-                  {locale === 'en' ? 'Print zone report' : locale === 'ar' ? 'اطبع تقرير المنطقة' : 'Imprimer le rapport de zone'}
-                </button>
-                <button type="button" onClick={() => void navigator.clipboard.writeText(window.location.href)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-card">
-                  {locale === 'en' ? 'Copy link' : locale === 'ar' ? 'نسخ الرابط' : 'Copier le lien'}
-                </button>
               </div>
             </div>
           )}

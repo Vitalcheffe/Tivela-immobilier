@@ -1,13 +1,12 @@
+import { dubaiZones, type DubaiZoneAggregate } from './dubai-zones';
 import { moroccoZones, type MoroccoZoneAggregate } from './morocco-zones';
-import { uaeZones, type UaeZoneAggregate } from './uae-zones';
 import type { LocalizedText, ZoneAssetClass, ZoneConfidence } from './dubai-zones';
 
-export type { MoroccoZoneAggregate, UaeZoneAggregate, LocalizedText, ZoneAssetClass, ZoneConfidence };
+export type { DubaiZoneAggregate, MoroccoZoneAggregate, LocalizedText, ZoneAssetClass, ZoneConfidence };
 
-/** File catalog: 47 Morocco zones + 15 UAE zones across Dubai, Abu Dhabi, Sharjah and RAK. */
-export type MarketZone = MoroccoZoneAggregate | UaeZoneAggregate;
+export type MarketZone = MoroccoZoneAggregate | DubaiZoneAggregate;
 
-export const MARKET_ZONES: MarketZone[] = [...moroccoZones, ...uaeZones];
+export const MARKET_ZONES: MarketZone[] = [...moroccoZones, ...dubaiZones];
 
 export const MARKET_ZONE_COUNT = MARKET_ZONES.length;
 
@@ -50,6 +49,6 @@ export function zonePath(zone: MarketZone): string {
   return `/marche/${zone.city}/${zone.slug}`;
 }
 
-if (MARKET_ZONE_COUNT !== 62) {
-  throw new Error(`Expected 62 market zones, got ${MARKET_ZONE_COUNT}`);
+if (MARKET_ZONE_COUNT !== 56) {
+  throw new Error(`Expected 56 market zones, got ${MARKET_ZONE_COUNT}`);
 }

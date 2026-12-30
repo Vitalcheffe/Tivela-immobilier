@@ -1,10 +1,10 @@
+import { moroccoZones } from '@/data/morocco-zones';
+import { uaeZones } from '@/data/uae-zones';
 import type { LocalizedText, MarketConfig, MarketHub, MarketLocale } from '@/data/markets-registry';
-import type { ZoneMedian } from '@/lib/data';
 
 export interface MemoZone {
   slug: string;
   city: string;
-  country: 'MA' | 'AE';
   cityLabel: LocalizedText;
   name: LocalizedText;
   medianPricePerSqm: number;
@@ -15,35 +15,39 @@ export interface MemoZone {
   transferFeeRate?: number;
 }
 
-/** Projection des lignes `market_zones` (vue ZoneMedian) vers les zones du mémo. */
-export function memoZonesFromDb(rows: ZoneMedian[]): MemoZone[] {
-  return rows.map((zone) => ({
-    slug: zone.slug,
-    city: zone.city,
-    country: zone.country,
-    cityLabel: zone.cityLabel,
-    name: zone.name,
-    medianPricePerSqm: zone.medianPricePerSqm,
-    p25PricePerSqm: zone.p25PricePerSqm,
-    p75PricePerSqm: zone.p75PricePerSqm,
-    grossYieldPct: zone.grossYieldPct,
-    currency: zone.currency,
-    transferFeeRate: zone.transferFeeRate ?? undefined
-  }));
-}
-
-export function zonesForMarket(market: MarketConfig, all: MemoZone[]): MemoZone[] {
-  if (market.zoneCatalog === 'morocco') return all.filter((zone) => zone.country === 'MA');
-  if (market.zoneCatalog === 'uae') return all.filter((zone) => zone.country === 'AE');
+export function zonesForMarket(market: MarketConfig): MemoZone[] {
+  if (market.zoneCatalog === 'morocco') {
+    return moroccoZones.map((zone) => ({
+      slug: zone.slug,
+      city: zone.city,
+      cityLabel: zone.cityLabel,
+      name: zone.name,
+      medianPricePerSqm: zone.medianPricePerSqm,
+      p25PricePerSqm: zone.p25PricePerSqm,
+      p75PricePerSqm: zone.p75PricePerSqm,
+      grossYieldPct: zone.grossYieldPct,
+      currency: zone.currency
+    }));
+  }
+  if (market.zoneCatalog === 'uae') {
+    return uaeZones.map((zone) => ({
+      slug: zone.slug,
+      city: zone.city,
+      cityLabel: zone.cityLabel,
+      name: zone.name,
+      medianPricePerSqm: zone.medianPricePerSqm,
+      p25PricePerSqm: zone.p25PricePerSqm,
+      p75PricePerSqm: zone.p75PricePerSqm,
+      grossYieldPct: zone.grossYieldPct,
+      currency: zone.currency,
+      transferFeeRate: zone.transferFeeRate
+    }));
+  }
   return [];
 }
 
-export function citiesForMarket(
-  market: MarketConfig,
-  locale: MarketLocale,
-  all: MemoZone[]
-): { slug: string; label: string }[] {
-  const zones = zonesForMarket(market, all);
+export function citiesForMarket(market: MarketConfig, locale: MarketLocale): { slug: string; label: string }[] {
+  const zones = zonesForMarket(market);
   const seen = new Map<string, string>();
   for (const hub of market.hubs) {
     const zoneCity = hub.zoneCity ?? hub.slug;
@@ -60,10 +64,10 @@ export function citiesForMarket(
   return Array.from(seen.entries()).map(([slug, label]) => ({ slug, label }));
 }
 
-export function zonesForCity(market: MarketConfig, citySlug: string, all: MemoZone[]): MemoZone[] {
+export function zonesForCity(market: MarketConfig, citySlug: string): MemoZone[] {
   const hub = market.hubs.find((item) => item.slug === citySlug);
   const zoneCity = hub?.zoneCity ?? citySlug;
-  const zones = zonesForMarket(market, all).filter((zone) => zone.city === zoneCity);
+  const zones = zonesForMarket(market).filter((zone) => zone.city === zoneCity);
   if (citySlug === 'bouskoura') {
     const bouskoura = zones.filter((zone) => zone.slug.includes('bouskoura') || zone.slug.includes('dar-bouazza'));
     return bouskoura.length > 0 ? bouskoura : zones;
@@ -78,9 +82,9 @@ export function hubForZoneCity(market: MarketConfig, citySlug: string): MarketHu
   );
 }
 
-export function defaultSelection(market: MarketConfig, all: MemoZone[]): { city: string; zone: MemoZone | undefined } {
-  const cities = citiesForMarket(market, 'fr', all);
+export function defaultSelection(market: MarketConfig): { city: string; zone: MemoZone | undefined } {
+  const cities = citiesForMarket(market, 'fr');
   const city = cities[0]?.slug ?? market.hubs[0]?.slug ?? '';
-  const zone = zonesForCity(market, city, all)[0];
+  const zone = zonesForCity(market, city)[0];
   return { city, zone };
 }

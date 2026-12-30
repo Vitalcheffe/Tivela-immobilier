@@ -1,25 +1,22 @@
 'use client';
 
 import { useEffect } from 'react';
+import Image from 'next/image';
 import { X } from 'lucide-react';
 import { offMarketCopy } from './copy';
-import { pickText } from './tiers';
-import type { OffMarketDossier } from './adapter';
-import { whatsappHref, type OffMarketLocale } from './locale';
+import { formatVaultPrice, pickText, type OffMarketDossier } from './dossiers';
+import { whatsappHref, type OffMarketCurrency, type OffMarketLocale } from './locale';
 import type { VaultSession } from './vault';
 
-/**
- * Dossier confidentiel — ne rend que les champs réels du bien d'exception
- * (titre, ville, description, prix, surface). L'adresse, les plans et la
- * motivation vendeur restent échangés par le desk, jamais affichés ici.
- */
 export function ConfidentialDossier({
   locale,
+  currency,
   dossier,
   session,
   onClose
 }: {
   locale: OffMarketLocale;
+  currency: OffMarketCurrency;
   dossier: OffMarketDossier;
   session: VaultSession;
   onClose: () => void;
@@ -83,40 +80,93 @@ export function ConfidentialDossier({
         </div>
 
         <div className="relative">
-          <h2 className="font-display text-3xl tracking-tight text-[#111111] md:text-5xl">{title}</h2>
-          <p className="mt-3 text-sm text-[#5C5852]">{dossier.city}</p>
+          <div className="grid gap-4 md:grid-cols-3">
+            {dossier.gallery.map((src) => (
+              <div key={src} className="relative h-44 overflow-hidden rounded-[24px] border border-[#E7E3DC] md:h-52">
+                <Image src={src} alt={title} fill className="object-cover" sizes="(min-width: 768px) 33vw, 100vw" />
+              </div>
+            ))}
+          </div>
+
+          <h2 className="mt-8 font-display text-3xl tracking-tight text-[#111111] md:text-5xl">
+            {title}
+          </h2>
+          <p className="mt-3 text-sm text-[#5C5852]">
+            {pickText(locale, dossier.city)} · {pickText(locale, dossier.district)}
+          </p>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#5C5852]">{pickText(locale, dossier.teaser)}</p>
 
-          {(dossier.price != null || dossier.surfaceMin != null || dossier.surfaceMax != null) && (
-            <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-              {dossier.price != null ? (
-                <div className="rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{copy.priceTier}</dt>
-                  <dd className="mt-1 text-lg font-semibold tabular-nums text-[#111111]" dir="ltr">
-                    {new Intl.NumberFormat(locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA').format(
-                      dossier.price
-                    )}{' '}
-                    {dossier.currency}
-                  </dd>
-                </div>
-              ) : null}
-              {dossier.surfaceMin != null || dossier.surfaceMax != null ? (
-                <div className="rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{copy.surface}</dt>
-                  <dd className="mt-1 text-lg font-semibold tabular-nums text-[#111111]" dir="ltr">
-                    {dossier.surfaceMin != null && dossier.surfaceMax != null
-                      ? `${dossier.surfaceMin}–${dossier.surfaceMax} m²`
-                      : dossier.surfaceMin != null
-                        ? `${dossier.surfaceMin} m²`
-                        : `${dossier.surfaceMax} m²`}
-                  </dd>
-                </div>
-              ) : null}
-            </dl>
-          )}
+          <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3">
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{copy.priceTier}</dt>
+              <dd className="mt-1 text-lg font-semibold tabular-nums text-[#111111]">
+                {formatVaultPrice(dossier.price, dossier.currency, currency, locale)}
+              </dd>
+            </div>
+            <div className="rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3">
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{copy.surface}</dt>
+              <dd className="mt-1 text-lg font-semibold tabular-nums text-[#111111]">
+                {dossier.surfaceMin}–{dossier.surfaceMax} m²
+              </dd>
+            </div>
+            <div className="rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3">
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{copy.yield}</dt>
+              <dd className="mt-1 text-lg font-semibold tabular-nums text-[#111111]">{dossier.yieldNet.toFixed(1)} %</dd>
+            </div>
+          </dl>
 
           <section className="mt-8 rounded-[24px] border border-[#E7E3DC] bg-white p-5 md:p-6">
-            <p className="text-sm leading-relaxed text-[#111111]">{copy.vaultLead}</p>
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.lockedAddress}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#111111]">{pickText(locale, dossier.address)}</p>
+            <h3 className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.lockedPlans}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#111111]">{pickText(locale, dossier.floorplans)}</p>
+            <h3 className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.lockedMotive}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#111111]">{pickText(locale, dossier.motivation)}</p>
+          </section>
+
+          <section className="mt-6">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.specs}</h3>
+            <ul className="mt-3 space-y-2">
+              {dossier.specs.map((spec) => (
+                <li key={spec.fr} className="rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-sm text-[#111111]">
+                  {pickText(locale, spec)}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="mt-6 rounded-[24px] border border-[#E7E3DC] bg-white p-5 md:p-6">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.corridor}</h3>
+            <p className="mt-2 font-display text-2xl tabular-nums text-[#111111]">
+              {formatVaultPrice(dossier.corridorLow, dossier.currency, currency, locale)}
+              {' — '}
+              {formatVaultPrice(dossier.corridorHigh, dossier.currency, currency, locale)}
+            </p>
+            <p className="mt-2 text-xs text-[#6B6B6B]">{copy.corridorNote}</p>
+          </section>
+
+          <section className="mt-6">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.comps}</h3>
+            <div className="mt-3 divide-y divide-[#E7E3DC] overflow-hidden rounded-[24px] border border-[#E7E3DC] bg-white">
+              {dossier.comparables.map((row) => (
+                <div key={row.label.fr} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-[#111111]">{pickText(locale, row.label)}</p>
+                  <p className="text-sm font-semibold tabular-nums text-[#111111]">{pickText(locale, row.value)}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-6">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.diligence}</h3>
+            <ol className="mt-3 space-y-2">
+              {dossier.diligence.map((item, index) => (
+                <li key={item.fr} className="flex gap-3 rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-sm text-[#111111]">
+                  <span className="font-semibold tabular-nums text-[#5C5852]">{String(index + 1).padStart(2, '0')}</span>
+                  <span>{pickText(locale, item)}</span>
+                </li>
+              ))}
+            </ol>
           </section>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">

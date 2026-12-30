@@ -1,212 +1,243 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { KeyRound, Landmark, MapPin, Search, ShieldCheck, Users } from 'lucide-react';
-import type { PublicAgency } from '@/lib/types';
-import { InitialsMark } from '@/components/agencies/InitialsMark';
-import { MagneticLink } from '@/components/agencies/MagneticLink';
+import { Clock, MapPin, Search, ShieldCheck, Star } from 'lucide-react';
 import {
-  countryLabel,
-  intlTagOf,
-  planTierLabel,
-  type AgencyLocale
-} from '@/components/agencies/agency-locale';
-import { AnimatedCounter, FadeRise, StaggerGrid, StaggerItem } from '@/components/motion';
+  AGENCY_CITIES,
+  BADGE_LABELS,
+  EMPTY_FILTERS,
+  LANGUAGE_LABELS,
+  SPECIALTY_LABELS,
+  agencies,
+  agencyInitials,
+  cityLabel,
+  filterAgencies,
+  loc,
+  type AgencyBadge,
+  type AgencyFilters,
+  type AgencyLanguage,
+  type AgencyLocale,
+  type AgencySpecialty,
+  type MandateFilter
+} from '@/data/agencies';
+import { InitialsMark } from '@/components/agencies/InitialsMark';
+import { AnimatedCounter, FadeRise, MagneticButton, StaggerGrid, StaggerItem } from '@/components/motion';
 
 const COPY = {
   fr: {
-    search: 'Agence, ville…',
+    search: 'Agence, quartier, spécialité…',
     market: 'Marché',
     allMarkets: 'Maroc & Émirats Arabes Unis',
     morocco: 'Maroc',
-    uae: 'Émirats Arabes Unis',
+    dubai: 'Émirats Arabes Unis',
+    city: 'Ville',
+    allCities: 'Toutes les villes',
+    specialty: 'Spécialité',
+    allSpecialties: 'Toutes spécialités',
+    badge: 'Badge',
+    allBadges: 'Tous les badges',
+    language: 'Langue',
+    allLanguages: 'Toutes langues',
+    response: 'Délai de réponse',
+    allResponse: 'Tous délais',
+    under1: 'Moins d’1 h',
+    under4: 'Moins de 4 h',
+    sameDay: 'Dans la journée',
+    mandates: 'Mandats actifs',
+    anyMandates: 'Tous volumes',
+    m5: '5+',
+    m10: '10+',
+    m15: '15+',
     reset: 'Réinitialiser',
-    results: 'agences vérifiées',
-    noMatch: 'Aucune agence vérifiée ne correspond à ces filtres.',
-    license: 'Licence',
-    seats: 'sièges',
+    results: 'profils',
+    empty: 'Aucun profil ne correspond à ces filtres.',
+    mandatesLabel: 'mandats',
+    days: 'j. de closing',
+    independent: 'Conseiller indépendant',
+    agency: 'Agence partenaire',
     open: 'Voir le profil',
-    emptyEyebrow: 'Réseau d’agences vérifiées — ouverture par invitation',
-    emptyTitleBefore: 'Un annuaire qui ne publie',
-    emptyTitleAccent: 'que du vérifié',
-    emptyLead:
-      'Chaque profil Tivela passe trois contrôles avant d’apparaître ici : licence et identité du titulaire, mandats réellement détenus, délais de réponse mesurés en exploitation. Tant qu’une agence n’a pas franchi ces trois seuils, elle n’est pas dans l’annuaire — aucune note, aucun mandat, aucun délai n’est affiché par défaut.',
-    emptyS1: 'Licence & identité contrôlées',
-    emptyS1Hint: 'Le numéro de licence est vérifié et publié sur le dossier public.',
-    emptyS2: 'Mandats réels vérifiés',
-    emptyS2Hint: 'Seuls les mandats effectivement détenus apparaissent sur le profil.',
-    emptyS3: 'Délais mesurés, pas déclarés',
-    emptyS3Hint: 'Les temps de réponse et de closing sont mesurés en exploitation, jamais saisis à la main.',
-    emptyCtaOwner: 'Vous dirigez une agence ? Rejoignez le réseau',
-    emptyCtaSell: 'Vendre en 30 secondes',
-    emptyCtaPricing: 'Voir les tarifs'
+    filters: 'Affiner l’annuaire'
   },
   en: {
-    search: 'Agency, city…',
+    search: 'Agency, district, specialty…',
     market: 'Market',
     allMarkets: 'Morocco & United Arab Emirates',
     morocco: 'Morocco',
-    uae: 'United Arab Emirates',
+    dubai: 'United Arab Emirates',
+    city: 'City',
+    allCities: 'All cities',
+    specialty: 'Specialty',
+    allSpecialties: 'All specialties',
+    badge: 'Badge',
+    allBadges: 'All badges',
+    language: 'Language',
+    allLanguages: 'All languages',
+    response: 'Response time',
+    allResponse: 'Any response time',
+    under1: 'Under 1 hour',
+    under4: 'Under 4 hours',
+    sameDay: 'Same day',
+    mandates: 'Active mandates',
+    anyMandates: 'Any volume',
+    m5: '5+',
+    m10: '10+',
+    m15: '15+',
     reset: 'Reset',
-    results: 'verified agencies',
-    noMatch: 'No verified agency matches these filters.',
-    license: 'Licence',
-    seats: 'seats',
+    results: 'profiles',
+    empty: 'No profile matches these filters.',
+    mandatesLabel: 'mandates',
+    days: 'closing days',
+    independent: 'Independent advisor',
+    agency: 'Partner agency',
     open: 'View profile',
-    emptyEyebrow: 'Verified agency network — invite-only opening',
-    emptyTitleBefore: 'A directory that only publishes',
-    emptyTitleAccent: 'the verified',
-    emptyLead:
-      'Every Tivela profile clears three checks before appearing here: licence and identity of the holder, mandates actually held, response times measured in operation. Until an agency passes these three gates, it is not in the directory — no rating, mandate or turnaround is displayed by default.',
-    emptyS1: 'Checked licence & identity',
-    emptyS1Hint: 'The licence number is verified and published on the public dossier.',
-    emptyS2: 'Real mandates verified',
-    emptyS2Hint: 'Only mandates actually held appear on the profile.',
-    emptyS3: 'Measured, not declared, timings',
-    emptyS3Hint: 'Response and closing times are measured in operation, never hand-entered.',
-    emptyCtaOwner: 'Run an agency? Join the network',
-    emptyCtaSell: 'Sell in 30 seconds',
-    emptyCtaPricing: 'View pricing'
+    filters: 'Refine the directory'
   },
   ar: {
-    search: 'وكالة أو مدينة…',
+    search: 'وكالة أو حي أو تخصص…',
     market: 'السوق',
     allMarkets: 'المغرب والإمارات العربية المتحدة',
     morocco: 'المغرب',
-    uae: 'الإمارات العربية المتحدة',
+    dubai: 'الإمارات العربية المتحدة',
+    city: 'المدينة',
+    allCities: 'كل المدن',
+    specialty: 'التخصص',
+    allSpecialties: 'كل التخصصات',
+    badge: 'الشارة',
+    allBadges: 'كل الشارات',
+    language: 'اللغة',
+    allLanguages: 'كل اللغات',
+    response: 'زمن الرد',
+    allResponse: 'كل الآجال',
+    under1: 'أقل من ساعة',
+    under4: 'أقل من 4 ساعات',
+    sameDay: 'خلال اليوم',
+    mandates: 'التفويضات النشطة',
+    anyMandates: 'كل الأحجام',
+    m5: '+5',
+    m10: '+10',
+    m15: '+15',
     reset: 'إعادة الضبط',
-    results: 'وكالات موثّقة',
-    noMatch: 'لا وكالة موثّقة تطابق هذه المرشحات.',
-    license: 'الرخصة',
-    seats: 'مقاعد',
+    results: 'ملفاً',
+    empty: 'لا يوجد ملف يطابق هذه المرشحات.',
+    mandatesLabel: 'تفويضات',
+    days: 'يوم إغلاق',
+    independent: 'مستشار مستقل',
+    agency: 'وكالة شريكة',
     open: 'عرض الملف',
-    emptyEyebrow: 'شبكة وكالات موثّقة — افتتاح بالدعوة',
-    emptyTitleBefore: 'دليل لا ينشر إلا',
-    emptyTitleAccent: 'الموثّق',
-    emptyLead:
-      'يجتاز كل ملف في تيڤيلا ثلاث مراحل قبل ظهوره هنا: الرخصة وهوية صاحبها، والتفويضات الممتلكة فعلاً، وآجال الرد المقيسة في التشغيل. ما لم تجتز الوكالة هذه المراحل الثلاث فهي ليست في الدليل — ولا يُعرض أي تقييم أو تفويض أو أجل افتراضياً.',
-    emptyS1: 'رخصة وهوية مراقبتان',
-    emptyS1Hint: 'يُتحقق من رقم الرخصة ويُنشر في الملف العام.',
-    emptyS2: 'تفويضات حقيقية موثّقة',
-    emptyS2Hint: 'لا تظهر في الملف إلا التفويضات الممتلكة فعلاً.',
-    emptyS3: 'آجال مقيسة لا معلنة',
-    emptyS3Hint: 'تُقاس أزمنة الرد والإغلاق في التشغيل ولا تُدخل يدوياً أبداً.',
-    emptyCtaOwner: 'تدير وكالة؟ انضم إلى الشبكة',
-    emptyCtaSell: 'بيع سريع في 30 ثانية',
-    emptyCtaPricing: 'عرض الأسعار'
+    filters: 'تصفية الدليل'
   }
 } as const;
 
-export function AgencyDirectory({ locale, agencies }: { locale: AgencyLocale; agencies: PublicAgency[] }) {
+export function AgencyDirectory({ locale }: { locale: AgencyLocale }) {
   const t = COPY[locale];
-  const numberLocale = intlTagOf(locale);
-  const [query, setQuery] = useState('');
-  const [market, setMarket] = useState<'all' | 'MA' | 'AE'>('all');
+  const [filters, setFilters] = useState<AgencyFilters>(EMPTY_FILTERS);
+  const results = useMemo(() => filterAgencies(agencies, filters, locale), [filters, locale]);
+  const numberLocale = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
+  const resultKey = results.map((agency) => agency.slug).join('|') || 'empty';
 
-  const results = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return agencies.filter((agency) => {
-      if (market !== 'all' && agency.country !== market) return false;
-      if (!needle) return true;
-      return (
-        agency.name.toLowerCase().includes(needle) ||
-        agency.city.toLowerCase().includes(needle) ||
-        (agency.license_number ?? '').toLowerCase().includes(needle)
-      );
-    });
-  }, [agencies, query, market]);
-
-  /* État vide guidé : aucune agence réelle vérifiée en base aujourd'hui.
-     On convertit le visiteur au lieu d'afficher des profils fabriqués. */
-  if (agencies.length === 0) {
-    return (
-      <FadeRise>
-        <section className="overflow-hidden rounded-[32px] border border-[#E7E1D8] bg-white shadow-card">
-          <div className="grid gap-10 px-6 py-12 md:px-12 md:py-16 lg:grid-cols-[1.05fr_0.95fr]">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{t.emptyEyebrow}</p>
-              <h2 className={`mt-5 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.1]'}`}>
-                {t.emptyTitleBefore} <em className="font-editorial">{t.emptyTitleAccent}</em>
-              </h2>
-              <p className="mt-5 max-w-xl text-sm leading-7 text-[#5C5852]">{t.emptyLead}</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <MagneticLink href="/pour-agences" className="bg-[#111111] text-white hover:bg-black">
-                  {t.emptyCtaOwner}
-                </MagneticLink>
-                <MagneticLink href="/tarifs" className="border border-[#E7E1D8] bg-[#FAF9F6] text-[#111111]">
-                  {t.emptyCtaPricing}
-                </MagneticLink>
-              </div>
-            </div>
-            <div className="space-y-3">
-              {[
-                { icon: <Landmark size={16} />, title: t.emptyS1, hint: t.emptyS1Hint },
-                { icon: <KeyRound size={16} />, title: t.emptyS2, hint: t.emptyS2Hint },
-                { icon: <ShieldCheck size={16} />, title: t.emptyS3, hint: t.emptyS3Hint }
-              ].map((item) => (
-                <div key={item.title} className="flex items-start gap-4 rounded-[24px] border border-[#E7E1D8] bg-[#FAF9F6] p-5">
-                  <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[#111111] shadow-[inset_0_0_0_1px_#E7E1D8]">
-                    {item.icon}
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold">{item.title}</p>
-                    <p className="mt-1 text-sm leading-6 text-[#5C5852]">{item.hint}</p>
-                  </div>
-                </div>
-              ))}
-              <div className="flex flex-wrap gap-3 pt-2">
-                <MagneticLink href="/vendre-express" className="border border-[#E7E1D8] bg-white text-[#111111]">
-                  {t.emptyCtaSell}
-                </MagneticLink>
-                <MagneticLink href="/workspace/agence" className="border border-[#E7E1D8] bg-white text-[#111111]">
-                  {locale === 'en' ? 'Agency workspace ↗' : locale === 'ar' ? 'مساحة الوكالة ↗' : 'Espace agence ↗'}
-                </MagneticLink>
-              </div>
-            </div>
-          </div>
-        </section>
-      </FadeRise>
-    );
+  function patch(partial: Partial<AgencyFilters>) {
+    setFilters((prev) => ({ ...prev, ...partial }));
   }
 
   return (
     <div>
       <FadeRise>
         <div className="rounded-[32px] border border-line bg-white/80 p-5 shadow-card backdrop-blur-md md:p-7">
+          <p className="eyebrow mb-4">{t.filters}</p>
           <label className="relative block">
             <Search size={16} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted" />
             <input
               className="input !rounded-full !ps-11"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              value={filters.query}
+              onChange={(e) => patch({ query: e.target.value })}
               placeholder={t.search}
             />
           </label>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <label className="block">
-              <span className="field-label">{t.market}</span>
-              <select
-                className="input"
-                value={market}
-                onChange={(e) => setMarket(e.target.value as 'all' | 'MA' | 'AE')}
-              >
-                <option value="all">{t.allMarkets}</option>
-                <option value="MA">{t.morocco}</option>
-                <option value="AE">{t.uae}</option>
-              </select>
-            </label>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <FilterSelect
+              label={t.market}
+              value={filters.market}
+              onChange={(v) => patch({ market: v as AgencyFilters['market'], city: 'all' })}
+              options={[
+                ['all', t.allMarkets],
+                ['MA', t.morocco],
+                ['AE', t.dubai]
+              ]}
+            />
+            <FilterSelect
+              label={t.city}
+              value={filters.city}
+              onChange={(v) => patch({ city: v as AgencyFilters['city'] })}
+              options={[
+                ['all', t.allCities],
+                ...AGENCY_CITIES.filter((c) => filters.market === 'all' || c.market === filters.market).map(
+                  (c) => [c.slug, loc(locale, c.label)] as [string, string]
+                )
+              ]}
+            />
+            <FilterSelect
+              label={t.specialty}
+              value={filters.specialty}
+              onChange={(v) => patch({ specialty: v as AgencyFilters['specialty'] })}
+              options={[
+                ['all', t.allSpecialties],
+                ...(['villas', 'penthouses', 'off_plan', 'mre'] as AgencySpecialty[]).map(
+                  (s) => [s, loc(locale, SPECIALTY_LABELS[s])] as [string, string]
+                )
+              ]}
+            />
+            <FilterSelect
+              label={t.badge}
+              value={filters.badge}
+              onChange={(v) => patch({ badge: v as AgencyFilters['badge'] })}
+              options={[
+                ['all', t.allBadges],
+                ...(['verified', 'top_closer'] as AgencyBadge[]).map(
+                  (b) => [b, loc(locale, BADGE_LABELS[b])] as [string, string]
+                )
+              ]}
+            />
+            <FilterSelect
+              label={t.language}
+              value={filters.language}
+              onChange={(v) => patch({ language: v as AgencyFilters['language'] })}
+              options={[
+                ['all', t.allLanguages],
+                ...(['fr', 'en', 'ar'] as AgencyLanguage[]).map((l) => [l, LANGUAGE_LABELS[l]] as [string, string])
+              ]}
+            />
+            <FilterSelect
+              label={t.response}
+              value={filters.response}
+              onChange={(v) => patch({ response: v as AgencyFilters['response'] })}
+              options={[
+                ['all', t.allResponse],
+                ['under_1h', t.under1],
+                ['under_4h', t.under4],
+                ['same_day', t.sameDay]
+              ]}
+            />
+            <FilterSelect
+              label={t.mandates}
+              value={filters.mandates}
+              onChange={(v) => patch({ mandates: v as MandateFilter })}
+              options={[
+                ['any', t.anyMandates],
+                ['5', t.m5],
+                ['10', t.m10],
+                ['15', t.m15]
+              ]}
+            />
             <div className="flex items-end">
-              <button
+              <MagneticButton
                 type="button"
-                className="!w-full rounded-full border border-line bg-[#F6F1E8] px-5 py-3 text-sm font-semibold text-ink hover:border-ink"
-                onClick={() => {
-                  setQuery('');
-                  setMarket('all');
-                }}
+                className="!w-full !border-line bg-[#F6F1E8] !px-5 !py-3 !tracking-normal text-ink hover:border-ink"
+                onClick={() => setFilters(EMPTY_FILTERS)}
               >
                 {t.reset}
-              </button>
+              </MagneticButton>
             </div>
           </div>
         </div>
@@ -217,47 +248,60 @@ export function AgencyDirectory({ locale, agencies }: { locale: AgencyLocale; ag
       </p>
 
       {results.length === 0 ? (
-        <div className="mt-6 rounded-[28px] border border-line bg-white px-6 py-16 text-center text-sm text-muted shadow-card">{t.noMatch}</div>
+        <div className="mt-6 rounded-[28px] border border-line bg-white px-6 py-16 text-center text-sm text-muted shadow-card">{t.empty}</div>
       ) : (
-        <StaggerGrid className="mt-5 grid gap-5 md:grid-cols-2" key={results.map((a) => a.slug).join('|') || 'empty'}>
+        <StaggerGrid key={resultKey} className="mt-5 grid gap-5 md:grid-cols-2">
           {results.map((agency) => {
-            const tier = planTierLabel(agency.plan_tier);
+            const name = loc(locale, agency.name);
             return (
               <StaggerItem key={agency.slug}>
                 <Link
                   href={`/${locale}/agences/${agency.slug}`}
-                  className="group block overflow-hidden rounded-[28px] border border-line bg-white p-5 shadow-card transition hover:shadow-lift md:p-6"
+                  className="group block overflow-hidden rounded-[28px] border border-line bg-white shadow-card transition hover:shadow-lift"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <InitialsMark initials={agency.name.slice(0, 2).toUpperCase()} size="sm" />
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-[11px] font-semibold">
-                        <ShieldCheck size={12} />
-                        {locale === 'ar' ? 'موثّقة' : locale === 'en' ? 'Verified' : 'Vérifiée'}
+                  <div className="relative h-48">
+                    <Image src={agency.coverImage} alt="" fill className="object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width: 768px) 50vw, 100vw" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
+                    <div className="absolute bottom-3 start-3 flex items-center gap-2">
+                      <InitialsMark initials={agencyInitials(name)} size="sm" />
+                      <span className="glass rounded-full px-2.5 py-1 text-[11px] font-semibold">
+                        {agency.kind === 'independent' ? t.independent : t.agency}
                       </span>
                     </div>
-                    {tier ? <span className="rounded-full bg-canvas px-2.5 py-1 text-[11px] font-semibold">{tier}</span> : null}
                   </div>
-                  <h2 className="mt-4 font-display text-2xl font-semibold tracking-tight">{agency.name}</h2>
-                  <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">
-                    <MapPin size={14} />
-                    {agency.city} · {countryLabel(agency.country, locale)}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {agency.license_number ? (
+                  <div className="p-5 md:p-6">
+                    <div className="flex flex-wrap gap-1.5">
+                      {agency.badges.map((badge) => (
+                        <span key={badge} className="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-1 text-[11px] font-semibold">
+                          <ShieldCheck size={12} />
+                          {loc(locale, BADGE_LABELS[badge])}
+                        </span>
+                      ))}
+                    </div>
+                    <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight">{name}</h2>
+                    <p className="mt-1 text-sm leading-6 text-muted">{loc(locale, agency.tagline)}</p>
+                    <p className="mt-3 flex items-center gap-1.5 text-xs text-muted">
+                      <MapPin size={13} />
+                      {cityLabel(agency.city, locale)} · {agency.areas.map((a) => loc(locale, a)).join(' · ')}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2">
                       <span className="glass inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold">
-                        <Landmark size={12} />
-                        {t.license} {agency.license_number}
+                        <Star size={12} className="text-gold" />
+                        {agency.rating.toFixed(1)} · {agency.reviewCount}
                       </span>
-                    ) : null}
-                    {agency.max_seats ? (
+                      <span className="glass inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold">
+                        <Clock size={12} />
+                        {agency.responseHours} {locale === 'ar' ? 'س' : 'h'}
+                      </span>
                       <span className="glass inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums">
-                        <Users size={12} />
-                        <AnimatedCounter value={agency.max_seats} locale={numberLocale} /> {t.seats}
+                        <AnimatedCounter value={agency.activeMandates} locale={numberLocale} /> {t.mandatesLabel}
                       </span>
-                    ) : null}
+                      <span className="glass inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums">
+                        <AnimatedCounter value={agency.avgClosingDays} locale={numberLocale} /> {t.days}
+                      </span>
+                    </div>
+                    <p className="mt-5 text-sm font-semibold">{t.open} ↗</p>
                   </div>
-                  <p className="mt-5 text-sm font-semibold">{t.open} ↗</p>
                 </Link>
               </StaggerItem>
             );
@@ -265,5 +309,30 @@ export function AgencyDirectory({ locale, agencies }: { locale: AgencyLocale; ag
         </StaggerGrid>
       )}
     </div>
+  );
+}
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: [string, string][];
+}) {
+  return (
+    <label className="block">
+      <span className="field-label">{label}</span>
+      <select className="input" value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

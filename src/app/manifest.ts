@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
       'Marketplace immobilière Maroc ↔ Émirats Arabes Unis. Catalogue, intelligence marché, estimation indicative et concierge trilingue.',
     start_url: '/fr',
     display: 'standalone',
-    background_color: '#EEF1F5',
+    background_color: '#FAF9F6',
     theme_color: '#111111',
     lang: 'fr',
     dir: 'ltr',

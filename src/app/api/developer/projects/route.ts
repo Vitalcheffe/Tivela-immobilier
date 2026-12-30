@@ -6,23 +6,7 @@ import { createDeveloperProject, listDeveloperProjects } from '@/lib/rbac-store'
 
 export const runtime = 'nodejs';
 
-const ALLOWED_CITIES = [
-  'Casablanca',
-  'Bouskoura',
-  'Rabat',
-  'Marrakech',
-  'Tanger',
-  'Agadir',
-  'Dubai',
-  'Dubaï',
-  'Abu Dhabi',
-  'Abu-Dhabi',
-  'Sharjah',
-  'Ajman',
-  'Umm Al Quwain',
-  'Ras Al Khaimah',
-  'Fujairah'
-] as const;
+const ALLOWED_CITIES = ['Casablanca', 'Bouskoura', 'Dubai', 'Dubaï'] as const;
 
 const CreateSchema = z.object({
   title: z.string().min(2).max(160),
@@ -93,7 +77,7 @@ export async function POST(req: Request) {
       developer_user_id: developerUserId,
       title: parsed.data.title,
       slug: parsed.data.slug,
-      city: cityNorm === 'Dubaï' ? 'Dubai' : cityNorm === 'Abu-Dhabi' ? 'Abu Dhabi' : cityNorm,
+      city: cityNorm === 'Dubaï' ? 'Dubai' : cityNorm,
       zone: parsed.data.zone ?? null,
       country: parsed.data.country,
       units_total: parsed.data.units_total,

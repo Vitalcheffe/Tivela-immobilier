@@ -2,11 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import localFont from 'next/font/local';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { CurrencyProvider } from '@/components/providers/CurrencyProvider';
 import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
-import { MarketProvider } from '@/components/providers/MarketProvider';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { buildMetadata, buildSiteGraphJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
@@ -62,29 +61,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const safe = (locale === 'en' || locale === 'ar' ? locale : 'fr') as (typeof routing.locales)[number];
-  const meta = {
-    fr: {
-      title: 'Tivela Immobilier — Achat, vente et investissement au Maroc et aux Émirats',
-      description:
-        'Marketplace immobilière Maroc et Émirats Arabes Unis : zones de marché, estimation indicative, off-plan et studio. Casablanca, Marrakech, Dubaï, Abu Dhabi, Ras Al Khaimah, Charjah.'
-    },
-    en: {
-      title: 'Tivela Immobilier — Buy, Sell & Invest in Morocco and the UAE',
-      description:
-        'Real-estate marketplace for Morocco and the United Arab Emirates: market zones, indicative estimates, off-plan and studio. Casablanca, Marrakech, Dubai, Abu Dhabi, Ras Al Khaimah, Sharjah.'
-    },
-    ar: {
-      title: 'تيفيلا العقارية — شراء وبيع واستثمار في المغرب والإمارات',
-      description:
-        'منصة عقارية للمغرب والإمارات: مناطق السوق والتقدير الإرشادي والمشاريع على الخارطة. الدار البيضاء ومراكش ودبي وأبوظبي ورأس الخيمة والشارقة.'
-    }
-  }[safe];
+  const t = await getTranslations({ locale, namespace: 'nav' });
   return buildMetadata({
-    title: meta.title,
-    description: meta.description,
+    title: `Tivela Immobilier — ${t('home')}`,
+    description:
+      'Marketplace immobilière Maroc ↔ Émirats Arabes Unis : achat, off-plan, investissement et studio IA. Casablanca, Marrakech, Dubaï, Abu Dhabi, Ras Al Khaimah, Charjah.',
     path: '',
-    locale: safe
+    locale: locale as (typeof routing.locales)[number]
   });
 }
 
@@ -108,11 +91,9 @@ export default async function SiteLayout({
           <JsonLd data={buildSiteGraphJsonLd(locale as (typeof routing.locales)[number])} />
           <CurrencyProvider>
             <FavoritesProvider>
-              <MarketProvider>
-                <SiteChrome>{children}</SiteChrome>
-                <TivelaAdvisor />
-                <MetaPixel />
-              </MarketProvider>
+              <SiteChrome>{children}</SiteChrome>
+              <TivelaAdvisor />
+              <MetaPixel />
             </FavoritesProvider>
           </CurrencyProvider>
         </NextIntlClientProvider>

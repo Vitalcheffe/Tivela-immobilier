@@ -10,8 +10,8 @@ Public corridor is **Morocco ↔ United Arab Emirates**, never Dubai-only.
 ## Coverage to name
 
 - Morocco: Casablanca, Bouskoura, Marrakech, Rabat, Tanger, Agadir
-- UAE: all seven emirates — Dubai, Abu Dhabi, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah, Fujairah
-- Market guides: derive the zone count from data (currently 62 sourced zones: 47 Morocco + 15 UAE). Keep every live `/marche/{city}/{zone}` URL working.
+- UAE: Dubai, Abu Dhabi, Ras Al Khaimah, Sharjah
+- Market guides: 56 `/marche/{city}/{zone}` zones × FR/EN/AR = **168** pages
 - Product routes: `/programmes`, `/simulateur`, `/carte`, `/agences`, `/vendre-express`, `/tarifs`
 
 ## Canonicals and hreflang

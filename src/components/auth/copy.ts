@@ -96,7 +96,7 @@ export const AUTH_COPY: Record<AuthLocale, AuthCopy> = {
     back: 'Retour au site',
     localeLabel: 'Langue',
     visualAlt: 'Villa contemporaine en plein jour, volumes blancs et bassin',
-    trust: 'Maroc et Émirats Arabes Unis · accès sécurisé',
+    trust: 'Maroc & Émirats Arabes Unis · 56+ zones analysées · Accès sécurisé',
     live: 'Marché suivi',
     loginEyebrow: 'Espace privé',
     loginBefore: 'Accédez à votre',

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/data';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
-import { loadAdminAgencies } from '../command-center';
+import { loadAdminAgencies, updateDemoAgency } from '../command-center';
 
 export const runtime = 'nodejs';
 
@@ -41,7 +41,12 @@ export async function PATCH(req: Request) {
 
   const admin = getSupabaseAdmin();
   if (!admin) {
-    return NextResponse.json({ error: 'store_unavailable' }, { status: 503 });
+    const patch: { verified?: boolean; max_seats?: number } = {};
+    if (parsed.data.verified !== undefined) patch.verified = parsed.data.verified;
+    if (parsed.data.max_seats !== undefined) patch.max_seats = parsed.data.max_seats;
+    const updated = updateDemoAgency(parsed.data.id, patch);
+    if (!updated) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    return NextResponse.json({ ok: true, persisted: false, message: 'demo_mode' });
   }
 
   const patch: { verified?: boolean; max_seats?: number } = {};

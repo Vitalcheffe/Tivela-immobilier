@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Check, Send } from 'lucide-react';
-import type { DeveloperProject } from '@/lib/types';
+import type { Development, DevLocale } from '@/data/developments';
+import { loc } from '@/data/developments';
 import { LEAD_COPY } from '@/components/developments/copy';
 
 async function postLead(payload: Record<string, string>) {
@@ -14,7 +15,7 @@ async function postLead(payload: Record<string, string>) {
   return res.ok;
 }
 
-export function BrochureLeadForm({ locale, project }: { locale: 'fr' | 'en' | 'ar'; project: DeveloperProject }) {
+export function BrochureLeadForm({ locale, development }: { locale: DevLocale; development: Development }) {
   const t = LEAD_COPY[locale];
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -30,8 +31,8 @@ export function BrochureLeadForm({ locale, project }: { locale: 'fr' | 'en' | 'a
     const budget = String(fd.get('budget') ?? '').trim();
     const interest = [
       'offplan_brochure',
-      project.title,
-      project.slug,
+      loc(locale, development.name),
+      development.slug,
       budget ? `budget: ${budget}` : null
     ]
       .filter(Boolean)
@@ -47,7 +48,7 @@ export function BrochureLeadForm({ locale, project }: { locale: 'fr' | 'en' | 'a
         phone,
         email,
         interest,
-        interest_property: project.slug,
+        interest_property: development.slug,
         source: 'brochure'
       });
       if (!saved) {
@@ -76,7 +77,8 @@ export function BrochureLeadForm({ locale, project }: { locale: 'fr' | 'en' | 'a
 
   return (
     <form onSubmit={onSubmit} className="rounded-card border border-line bg-white p-5 shadow-card md:p-6">
-      <h2 className="text-lg font-semibold">{t.title}</h2>
+      <p className="eyebrow">{t.title}</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{t.intro}</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="field-label">{t.name}</span>

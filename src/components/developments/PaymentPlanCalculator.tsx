@@ -1,38 +1,35 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { DeveloperProject } from '@/lib/types';
 import {
   CALCULATOR_PLANS,
   computePaymentPlan,
   nativeCurrency,
-  type CalculatorPlanId
-} from '@/components/developments/plan-math';
+  startingPriceNative,
+  type CalculatorPlanId,
+  type Development,
+  type DevLocale
+} from '@/data/developments';
 import { formatNumber } from '@/lib/currency';
 import { CALC_COPY } from '@/components/developments/copy';
 
 const DEPOSITS = [10, 15, 20] as const;
-const FREE_INPUT_FLOOR = 500_000;
 
-/**
- * Outil interactif — conservé. Le prix de départ vient du programme réel
- * (price_from natif) ; sans prix publié, l'acquéreur saisit son propre prix.
- */
-export function PaymentPlanCalculator({ locale, project }: { locale: 'fr' | 'en' | 'ar'; project: DeveloperProject }) {
+export function PaymentPlanCalculator({ locale, development }: { locale: DevLocale; development: Development }) {
   const t = CALC_COPY[locale];
-  const market = project.country === 'AE' ? 'AE' : 'MA';
-  const currency = nativeCurrency(market);
-  const publishedPrice = market === 'MA' ? project.price_from_mad : project.price_from_aed;
-  const minPrice = publishedPrice != null && publishedPrice > 0 ? publishedPrice : FREE_INPUT_FLOOR;
-  const maxPrice = publishedPrice != null && publishedPrice > 0 ? Math.round(publishedPrice * 1.85) : 100_000_000;
+  const currency = nativeCurrency(development.market);
+  const minPrice = startingPriceNative(development);
+  const maxPrice = Math.round(minPrice * 1.85);
+  const defaultPlan: CalculatorPlanId =
+    development.paymentPlan === '70/30' || development.paymentPlan === '80/20' ? development.paymentPlan : '60/40';
 
   const [price, setPrice] = useState(minPrice);
-  const [plan, setPlan] = useState<CalculatorPlanId>('60/40');
-  const [deposit, setDeposit] = useState<(typeof DEPOSITS)[number]>(market === 'AE' ? 10 : 20);
+  const [plan, setPlan] = useState<CalculatorPlanId>(defaultPlan);
+  const [deposit, setDeposit] = useState<(typeof DEPOSITS)[number]>(development.market === 'AE' ? 10 : 20);
 
   const breakdown = useMemo(
-    () => computePaymentPlan(price, plan, deposit, market),
-    [price, plan, deposit, market]
+    () => computePaymentPlan(price, plan, deposit, development.market),
+    [price, plan, deposit, development.market]
   );
 
   function money(amount: number, code: 'MAD' | 'AED' = currency) {
@@ -41,7 +38,8 @@ export function PaymentPlanCalculator({ locale, project }: { locale: 'fr' | 'en'
 
   return (
     <section className="rounded-card border border-line bg-white p-5 shadow-card md:p-6">
-      <h2 className="text-lg font-semibold">{t.title}</h2>
+      <p className="eyebrow">{t.title}</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{t.intro}</p>
 
       <div className="mt-5 grid gap-4 md:grid-cols-3">
         <label className="block md:col-span-3">
@@ -52,17 +50,17 @@ export function PaymentPlanCalculator({ locale, project }: { locale: 'fr' | 'en'
               min={minPrice}
               max={maxPrice}
               step={10_000}
-              value={Math.min(price, maxPrice)}
+              value={price}
               onChange={(e) => setPrice(Number(e.target.value))}
               className="w-full min-w-0 accent-ink"
-              disabled={publishedPrice == null || publishedPrice <= 0}
             />
             <input
               type="number"
               min={minPrice}
+              max={maxPrice}
               step={10_000}
               value={price}
-              onChange={(e) => setPrice(Math.max(0, Number(e.target.value) || minPrice))}
+              onChange={(e) => setPrice(Number(e.target.value) || minPrice)}
               className="input w-full tabular-nums sm:w-44"
               dir="ltr"
             />
