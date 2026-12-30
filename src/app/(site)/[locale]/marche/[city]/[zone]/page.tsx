@@ -1,11 +1,18 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
-import { getProperties } from '@/lib/data';
+import {
+  getMarketZones,
+  getProperties,
+  nearbyZonesOf,
+  toZoneMedian,
+  zoneCityNameOf,
+  zoneNameOf,
+  zonePathOf
+} from '@/lib/data';
 import { buildMetadata, breadcrumbJsonLd, faqJsonLd, realEstateAgentJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
-import { MARKET_ZONES, getMarketZone, getNearbyZones, zoneCityName, zoneName, zonePath } from '@/data/zones';
 import { getIpaiAnchor, getNationalIpai } from '@/data/ipai-anchors';
 import { formatNumber } from '@/lib/currency';
 import { MarketZoneExperience } from './MarketZoneExperience';
@@ -14,8 +21,18 @@ import { buildZoneDatasetJsonLd, zoneFaqs, zoneNetYield } from './zone-jsonld';
 
 const LOCALES = ['fr', 'en', 'ar'] as const;
 
-export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => MARKET_ZONES.map((z) => ({ locale, city: z.city, zone: z.slug })));
+export async function generateStaticParams() {
+  try {
+    const zones = await getMarketZones();
+    return LOCALES.flatMap((locale) => zones.map((z) => ({ locale, city: z.city, zone: z.slug })));
+  } catch {
+    return [];
+  }
+}
+
+async function findZoneRow(city: string, zone: string) {
+  const all = await getMarketZones();
+  return all.find((z) => z.city === city && z.slug === zone) ?? null;
 }
 
 export async function generateMetadata({
@@ -24,11 +41,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string; city: string; zone: string }>;
 }): Promise<Metadata> {
   const { locale, city, zone } = await params;
-  const z = getMarketZone(city, zone);
-  if (!z) return {};
+  const row = await findZoneRow(city, zone);
+  if (!row) return {};
+  const z = toZoneMedian(row);
   const loc = locale as Locale;
-  const name = zoneName(z, loc);
-  const cityName = zoneCityName(z, loc);
+  const name = zoneNameOf(z, loc);
+  const cityName = zoneCityNameOf(z, loc);
   const unit = z.currency === 'MAD' ? 'MAD/m²' : 'AED/m²';
   const title =
     loc === 'en'
@@ -45,7 +63,7 @@ export async function generateMetadata({
   return buildMetadata({
     title,
     description: description.slice(0, 160),
-    path: zonePath(z),
+    path: zonePathOf(z),
     locale: loc
   });
 }
@@ -58,13 +76,17 @@ export default async function MarketZonePage({
   const { locale, city, zone } = await params;
   setRequestLocale(locale as Locale);
   const loc = locale as Locale;
-  const z = getMarketZone(city, zone);
-  if (!z) notFound();
 
-  const name = zoneName(z, loc);
-  const cityName = zoneCityName(z, loc);
+  const allRows = await getMarketZones();
+  const row = allRows.find((z) => z.city === city && z.slug === zone);
+  if (!row) notFound();
+
+  const z = toZoneMedian(row);
+  const allZones = allRows.map(toZoneMedian);
+  const name = zoneNameOf(z, loc);
+  const cityName = zoneCityNameOf(z, loc);
   const unit = z.currency === 'MAD' ? 'MAD/m²' : 'AED/m²';
-  const nearby = getNearbyZones(z);
+  const nearby = nearbyZonesOf(row, allRows).map(toZoneMedian);
   const props = (await getProperties()).filter((p) => p.neighborhood_slug === z.slug);
   const ipai = z.country === 'MA' ? getIpaiAnchor(z.city) : null;
   const national = getNationalIpai();
@@ -89,7 +111,7 @@ export default async function MarketZonePage({
             { name: 'Tivela', url: `/${locale}` },
             { name: marketTitle, url: `/${locale}/marche` },
             { name: cityName, url: `/${locale}/marche` },
-            { name, url: `/${locale}${zonePath(z)}` }
+            { name, url: `/${locale}${zonePathOf(z)}` }
           ]),
           buildZoneDatasetJsonLd(loc, z, netYield),
           faqJsonLd(faqs)
@@ -132,9 +154,9 @@ export default async function MarketZonePage({
         faqs={faqs}
         nearby={nearby.map((n) => ({
           slug: n.slug,
-          href: zonePath(n),
-          cityName: zoneCityName(n, loc),
-          name: zoneName(n, loc),
+          href: zonePathOf(n),
+          cityName: zoneCityNameOf(n, loc),
+          name: zoneNameOf(n, loc),
           median: n.medianPricePerSqm,
           currency: n.currency
         }))}
@@ -143,6 +165,7 @@ export default async function MarketZonePage({
         defaultType={defaultType}
         defaultSurface={z.assetClass === 'land' ? 700 : z.assetClass === 'villa' ? 380 : 120}
         heroImage={z.country === 'AE' ? '/media/editorial/dubai-marina.jpg' : '/media/editorial/villa-lumen.jpg'}
+        estimateZones={allZones}
       />
       <ZoneExploreLinks locale={loc} city={z.city} zone={z.slug} />
     </>

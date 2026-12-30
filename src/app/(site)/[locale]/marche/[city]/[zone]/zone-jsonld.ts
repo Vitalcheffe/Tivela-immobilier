@@ -1,8 +1,8 @@
 import { absoluteUrl, localePath } from '@/lib/seo';
 import { formatNumber } from '@/lib/currency';
 import type { Locale } from '@/i18n/routing';
-import type { MarketZone } from '@/data/zones';
-import { zoneCityName, zoneName, zonePath } from '@/data/zones';
+import type { ZoneMedian } from '@/lib/data';
+import { zoneCityNameOf, zoneNameOf, zonePathOf } from '@/lib/data';
 
 const P10_Z = 1.2815515655446004;
 const P25_Z = 0.6744897501960817;
@@ -10,7 +10,7 @@ const TAIL_RATIO = P10_Z / P25_Z;
 
 export type ZoneFaq = { question: string; answer: string };
 
-export function zonePercentiles(zone: MarketZone): { p10: number; p90: number } {
+export function zonePercentiles(zone: ZoneMedian): { p10: number; p90: number } {
   const lowSpread = Math.max(0, zone.medianPricePerSqm - zone.p25PricePerSqm);
   const highSpread = Math.max(0, zone.p75PricePerSqm - zone.medianPricePerSqm);
   return {
@@ -19,7 +19,7 @@ export function zonePercentiles(zone: MarketZone): { p10: number; p90: number } 
   };
 }
 
-export function zoneNetYield(zone: MarketZone): number {
+export function zoneNetYield(zone: ZoneMedian): number {
   const acquisition = zone.country === 'MA' ? 6.6 : 4.5;
   const holding = zone.country === 'MA' ? 18 : 16;
   return Math.round(((zone.grossYieldPct * (1 - holding / 100)) / (1 + acquisition / 100)) * 10) / 10;
@@ -27,11 +27,11 @@ export function zoneNetYield(zone: MarketZone): number {
 
 export function zoneFaqs(
   locale: Locale,
-  zone: MarketZone,
+  zone: ZoneMedian,
   netYield: number
 ): ZoneFaq[] {
-  const name = zoneName(zone, locale);
-  const cityName = zoneCityName(zone, locale);
+  const name = zoneNameOf(zone, locale);
+  const cityName = zoneCityNameOf(zone, locale);
   const unit = zone.currency === 'MAD' ? 'MAD/m²' : 'AED/m²';
   const median = formatNumber(zone.medianPricePerSqm, locale);
   const { p10, p90 } = zonePercentiles(zone);
@@ -108,12 +108,12 @@ export function zoneFaqs(
   ];
 }
 
-export function buildZoneDatasetJsonLd(locale: Locale, zone: MarketZone, netYield: number) {
-  const name = zoneName(zone, locale);
-  const cityName = zoneCityName(zone, locale);
+export function buildZoneDatasetJsonLd(locale: Locale, zone: ZoneMedian, netYield: number) {
+  const name = zoneNameOf(zone, locale);
+  const cityName = zoneCityNameOf(zone, locale);
   const unit = zone.currency === 'MAD' ? 'MAD/m²' : 'AED/m²';
   const { p10, p90 } = zonePercentiles(zone);
-  const url = absoluteUrl(localePath(locale, zonePath(zone)));
+  const url = absoluteUrl(localePath(locale, zonePathOf(zone)));
   const temporalCoverage = '2026-07-01/2026-09-30';
 
   return {

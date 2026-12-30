@@ -6,6 +6,7 @@ import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
 import { AnimatedCounter, FadeRise, StaggerGrid, StaggerItem } from '@/components/motion';
 import { MagneticLink } from '@/components/agencies/MagneticLink';
 import type { Property } from '@/lib/types';
+import type { ZoneMedian } from '@/lib/data';
 import type { Locale } from '@/i18n/routing';
 
 type FaqItem = { question: string; answer: string };
@@ -38,6 +39,9 @@ const COPY = {
     yield: 'Rendement brut',
     net: 'Rendement net',
     sample: 'Échantillon',
+    confidenceHigh: 'confiance élevée',
+    confidenceMedium: 'confiance moyenne',
+    confidenceLow: 'confiance basse',
     distribution: 'Distribution',
     distributionAccent: 'P25–P75',
     median: 'Médiane',
@@ -73,6 +77,9 @@ const COPY = {
     yield: 'Gross yield',
     net: 'Net yield',
     sample: 'Sample',
+    confidenceHigh: 'high confidence',
+    confidenceMedium: 'medium confidence',
+    confidenceLow: 'low confidence',
     distribution: 'P25–P75',
     distributionAccent: 'distribution',
     median: 'Median',
@@ -108,6 +115,9 @@ const COPY = {
     yield: 'العائد الإجمالي',
     net: 'العائد الصافي',
     sample: 'العينة',
+    confidenceHigh: 'ثقة مرتفعة',
+    confidenceMedium: 'ثقة متوسطة',
+    confidenceLow: 'ثقة منخفضة',
     distribution: 'توزيع',
     distributionAccent: 'الربيع',
     median: 'الوسيط',
@@ -165,7 +175,8 @@ export function MarketZoneExperience({
   defaultZone,
   defaultType,
   defaultSurface,
-  heroImage
+  heroImage,
+  estimateZones
 }: {
   locale: Locale;
   name: string;
@@ -194,6 +205,7 @@ export function MarketZoneExperience({
   defaultType: 'villa' | 'apartment' | 'terrain';
   defaultSurface: number;
   heroImage: string;
+  estimateZones: ZoneMedian[];
 }) {
   const t = COPY[locale];
   const numberLocale = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
@@ -232,13 +244,20 @@ export function MarketZoneExperience({
                   <AnimatedCounter value={netYield} decimals={1} locale={numberLocale} suffix="%" />
                 </span>
                 <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold tabular-nums">
-                  n = <AnimatedCounter value={sampleCount} locale={numberLocale} /> · {confidence}
+                  {t.sample} <AnimatedCounter value={sampleCount} locale={numberLocale} /> ·{' '}
+                  {confidence === 'high' ? t.confidenceHigh : confidence === 'low' ? t.confidenceLow : t.confidenceMedium}
                 </span>
               </div>
-              <div className="mt-7">
+              <div className="mt-7 flex flex-wrap gap-3">
                 <MagneticLink href="/vendre-express" className="bg-ink text-white shadow-[0_10px_30px_-12px_rgba(18,18,22,0.55)]">
                   {t.sell}
                 </MagneticLink>
+                <button type="button" onClick={() => window.print()} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-card">
+                  {locale === 'en' ? 'Print zone report' : locale === 'ar' ? 'اطبع تقرير المنطقة' : 'Imprimer le rapport de zone'}
+                </button>
+                <button type="button" onClick={() => void navigator.clipboard.writeText(window.location.href)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-card">
+                  {locale === 'en' ? 'Copy link' : locale === 'ar' ? 'نسخ الرابط' : 'Copier le lien'}
+                </button>
               </div>
             </div>
             <div className="relative min-h-[240px] self-stretch overflow-hidden lg:min-h-[420px]">
@@ -339,6 +358,7 @@ export function MarketZoneExperience({
         <section className="mt-10">
           <SmartEstimateWidget
             locale={locale}
+            zones={estimateZones}
             defaultCity={defaultCity}
             defaultZone={defaultZone}
             defaultType={defaultType}
@@ -363,10 +383,16 @@ export function MarketZoneExperience({
           ) : (
             <div className="mt-6 rounded-[28px] border border-line bg-white p-10 text-center shadow-card">
               <p className="text-sm text-muted">{t.empty}</p>
-              <div className="mt-6 flex justify-center">
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <MagneticLink href="/vendre-express" className="bg-ink text-white shadow-[0_10px_30px_-12px_rgba(18,18,22,0.55)]">
                   {t.sell}
                 </MagneticLink>
+                <button type="button" onClick={() => window.print()} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-card">
+                  {locale === 'en' ? 'Print zone report' : locale === 'ar' ? 'اطبع تقرير المنطقة' : 'Imprimer le rapport de zone'}
+                </button>
+                <button type="button" onClick={() => void navigator.clipboard.writeText(window.location.href)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-card">
+                  {locale === 'en' ? 'Copy link' : locale === 'ar' ? 'نسخ الرابط' : 'Copier le lien'}
+                </button>
               </div>
             </div>
           )}

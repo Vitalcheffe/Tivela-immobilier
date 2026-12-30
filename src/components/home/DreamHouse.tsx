@@ -7,12 +7,12 @@ const CARDS = {
   fr: [
     { title: 'Propriétés sélectionnées', text: 'Villas, penthouses et off-plan photographiés, avec prix lisibles dans la devise active.', href: '/collection' },
     { title: 'Prévision de plus-value', text: 'Smart Estimate et historique indicatif pour lire le potentiel d’un bien avant la visite.', href: '/collection' },
-    { title: 'Optimisation portefeuille', text: 'Workspace multi-rôles pour suivre mandats, visites et pipeline Casa ↔ Dubaï.', href: '/workspace' }
+    { title: 'Optimisation portefeuille', text: 'Espace multi-rôles pour suivre mandats, visites et pipeline Maroc ↔ Émirats.', href: '/workspace' }
   ],
   en: [
     { title: 'Selected properties', text: 'Photographed villas, penthouses and off-plan homes, priced in the active currency.', href: '/collection' },
     { title: 'Capital-gain forecast', text: 'Smart Estimate and an indicative history to read a home’s potential before the visit.', href: '/collection' },
-    { title: 'Portfolio optimization', text: 'A multi-role workspace to track mandates, viewings and the Casa ↔ Dubai pipeline.', href: '/workspace' }
+    { title: 'Portfolio optimization', text: 'A multi-role workspace to track mandates, viewings and the Morocco ↔ UAE pipeline.', href: '/workspace' }
   ],
   ar: [
     { title: 'عقارات مختارة', text: 'فلل وبنتهاوس ومشاريع مصوّرة بأسعار واضحة بالعملة النشطة.', href: '/collection' },

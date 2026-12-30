@@ -3,22 +3,18 @@ import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { DevelopmentDetail } from '@/components/developments/DevelopmentDetail';
 import { DETAIL_COPY } from '@/components/developments/copy';
+import { asDevLocale } from '@/components/developments/plan-math';
 import { JsonLd } from '@/components/ui/JsonLd';
-import {
-  asDevLocale,
-  developments,
-  getDevelopmentBySlug,
-  loc,
-  nativeCurrency,
-  startingPriceNative
-} from '@/data/developments';
+import { getDeveloperProjectBySlug } from '@/lib/data';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
 export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => developments.map((development) => ({ locale, slug: development.slug })));
+  // Aucun slug pré-généré : les programmes réels (base `developer_projects`)
+  // sont rendus à la demande ; une base vide ne fabrique aucune page.
+  return routing.locales.map((locale) => ({ locale }));
 }
 
 export async function generateMetadata({
@@ -27,22 +23,20 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const development = getDevelopmentBySlug(slug);
   const locKey = asDevLocale(locale);
-  if (!development) {
+  const project = await getDeveloperProjectBySlug(slug);
+  if (!project) {
     return {
       title: DETAIL_COPY[locKey].missing,
       robots: { index: false, follow: true }
     };
   }
-  const name = loc(locKey, development.name);
-  const place = loc(locKey, development.neighborhood);
+  const place = [project.zone, project.city].filter(Boolean).join(', ');
   return buildMetadata({
-    title: `${name} — ${place} | Tivela`,
-    description: loc(locKey, development.tagline).slice(0, 155),
+    title: `${project.title} — ${place} | Tivela`,
+    description: DETAIL_COPY[locKey].realFields.slice(0, 155),
     path: `/programmes/${slug}`,
-    locale: locKey as Locale,
-    ogImage: development.gallery[0]?.src
+    locale: locKey as Locale
   });
 }
 
@@ -54,46 +48,38 @@ export default async function ProgrammeDetailPage({
   const { locale, slug } = await params;
   const locKey = asDevLocale(locale);
   setRequestLocale(locale);
-  const development = getDevelopmentBySlug(slug);
+  const project = await getDeveloperProjectBySlug(slug);
   const t = DETAIL_COPY[locKey];
 
-  if (!development) notFound();
+  if (!project) notFound();
 
-  const name = loc(locKey, development.name);
-  const url = absoluteUrl(localePath(locKey, `/programmes/${slug}`));
-  const currency = nativeCurrency(development.market);
-
-  const residence = {
+  const residence: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Residence',
-    name,
-    description: loc(locKey, development.description),
-    url,
-    image: development.gallery.map((image) => absoluteUrl(image.src)),
+    name: project.title,
+    url: absoluteUrl(localePath(locKey, `/programmes/${slug}`)),
     address: {
       '@type': 'PostalAddress',
-      addressLocality: loc(locKey, development.city),
-      addressRegion: loc(locKey, development.neighborhood),
-      addressCountry: development.market
-    },
-    numberOfRooms: development.bedroomsMax,
-    floorSize: {
-      '@type': 'QuantitativeValue',
-      minValue: development.surfaceMin,
-      maxValue: development.surfaceMax,
-      unitCode: 'MTK'
-    },
-    makesOffer: {
-      '@type': 'Offer',
-      price: startingPriceNative(development),
-      priceCurrency: currency,
-      availability: 'https://schema.org/PreOrder',
-      availableAtOrFrom: {
-        '@type': 'Place',
-        name: loc(locKey, development.neighborhood)
-      }
+      addressLocality: project.city,
+      ...(project.zone ? { addressRegion: project.zone } : {}),
+      addressCountry: project.country
     }
   };
+  if (project.price_from_mad != null) {
+    residence.makesOffer = {
+      '@type': 'Offer',
+      price: project.price_from_mad,
+      priceCurrency: 'MAD',
+      availability: 'https://schema.org/PreOrder'
+    };
+  } else if (project.price_from_aed != null) {
+    residence.makesOffer = {
+      '@type': 'Offer',
+      price: project.price_from_aed,
+      priceCurrency: 'AED',
+      availability: 'https://schema.org/PreOrder'
+    };
+  }
 
   return (
     <>
@@ -103,11 +89,11 @@ export default async function ProgrammeDetailPage({
           breadcrumbJsonLd([
             { name: 'Tivela', url: localePath(locKey) },
             { name: t.crumbs, url: localePath(locKey, '/programmes') },
-            { name, url: localePath(locKey, `/programmes/${slug}`) }
+            { name: project.title, url: localePath(locKey, `/programmes/${slug}`) }
           ])
         ]}
       />
-      <DevelopmentDetail locale={locKey} development={development} />
+      <DevelopmentDetail locale={locKey} project={project} />
     </>
   );
 }

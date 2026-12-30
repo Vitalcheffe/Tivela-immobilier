@@ -8,7 +8,12 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
-import { MARKET_ZONES } from '../src/data/zones';
+// Corridor complet : Maroc (47) + Émirats arabes unis (15 — Dubaï, Abu Dhabi,
+// Charjah, Ras Al Khaimah). Plus de "carte monde" : deux hubs réels seulement.
+import { moroccoZones } from '../src/data/morocco-zones';
+import { uaeZones } from '../src/data/uae-zones';
+
+const MARKET_ZONES = [...moroccoZones, ...uaeZones];
 
 type ZoneRow = {
   id: string;

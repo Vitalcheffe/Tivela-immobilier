@@ -5,32 +5,39 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        /* Daylight Estateo tokens — alignés sur le référentiel ivoire/encre/pierre.
-           Toute page utilisant bg-canvas/text-ink/border-line est automatiquement
-           dans le bon système, sans réécriture. */
-        canvas: '#FAF9F6',
+        canvas: '#EEF1F5',
         surface: '#FFFFFF',
-        stone: '#E5E1D8',
-        ink: '#111111',
-        muted: '#5C5852',
-        line: '#E5E1D8',
+        stone: '#E4E8EE',
+        ink: '#111114',
+        muted: '#5F6672',
+        faint: '#8A8F98',
+        line: 'rgba(17, 17, 20, 0.08)',
         cobalt: {
-          DEFAULT: '#3B5BFF',
-          deep: '#2A46E0',
-          soft: '#E8EDFF'
+          DEFAULT: '#2F55FF',
+          deep: '#1E3FE0',
+          soft: '#E7ECFF'
         },
         brand: {
-          DEFAULT: '#111111',
+          DEFAULT: '#111114',
           deep: '#000000',
-          soft: '#FAF9F6'
+          soft: '#EEF1F5'
         },
         yield: {
-          DEFAULT: '#1F7A4D',
-          soft: '#DCFCE7'
+          DEFAULT: '#1F9A5B',
+          soft: '#D9F8E8'
         },
-        mint: '#DCFCE7',
-        lilac: '#F3E8FF',
-        peach: '#FFEDD5',
+        mint: '#D9F8E8',
+        lilac: '#EDE7FF',
+        peach: '#FFE8D6',
+        pink: {
+          DEFAULT: '#FF5FA8'
+        },
+        leaf: '#3CCB7F',
+        orange: {
+          DEFAULT: '#F59A4A',
+          800: '#9A3412'
+        },
+        lavender: '#A78BFA',
         gold: '#8A6A2F'
       },
       fontFamily: {
@@ -43,14 +50,17 @@ const config: Config = {
         editorial: '78rem'
       },
       boxShadow: {
-        card: '0 18px 50px -28px rgba(18, 18, 22, 0.18)',
-        lift: '0 30px 80px -36px rgba(18, 18, 22, 0.28)',
-        search: '0 18px 50px -24px rgba(18, 18, 22, 0.22)',
-        glass: '0 20px 60px -24px rgba(18, 18, 22, 0.28)'
+        card: '0 18px 50px -28px rgba(18, 22, 40, 0.18)',
+        lift: '0 30px 80px -36px rgba(18, 22, 40, 0.28)',
+        search: '0 18px 50px -24px rgba(18, 22, 40, 0.22)',
+        glass: '0 20px 60px -24px rgba(18, 22, 40, 0.28)'
       },
       borderRadius: {
         card: '28px',
         panel: '32px'
+      },
+      transitionTimingFunction: {
+        estate: 'cubic-bezier(0.22, 1, 0.36, 1)'
       }
     }
   },

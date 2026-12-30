@@ -47,7 +47,7 @@ export function SellClient() {
       photo: 'Real photo link (optional in demo)',
       price: 'Target price',
       sideTitle: 'A clear mandate, agents who pitch.',
-      sideText: 'Real photography, prices in the active currency, and a workspace to track Casa ↔ Dubai viewings.',
+      sideText: 'Real photography, prices in the active currency, and a workspace to track Morocco ↔ UAE viewings.',
       express: 'Sell express'
     },
     ar: {

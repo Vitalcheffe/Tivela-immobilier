@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { EDITORIAL_EASE } from '@/components/motion/ease';
+import { TIVELA_MARK_NODES, TIVELA_MARK_PATHS, TIVELA_MARK_VIEWBOX } from './mark';
 
 export type TivelaLogoVariant = 'mark' | 'lockup' | 'stacked';
 export type TivelaLogoTheme = 'dark' | 'light' | 'champagne';
@@ -20,30 +21,17 @@ export interface TivelaLogoProps {
 }
 
 const SIZE = {
-  sm: { mark: 28, word: 13, caption: 8, tracking: '0.28em', gap: 10 },
-  md: { mark: 44, word: 16, caption: 9, tracking: '0.32em', gap: 12 },
-  lg: { mark: 72, word: 22, caption: 10, tracking: '0.34em', gap: 16 },
-  xl: { mark: 128, word: 32, caption: 11, tracking: '0.38em', gap: 18 }
+  sm: { mark: 28, word: 15, caption: 8, tracking: '-0.04em', gap: 8 },
+  md: { mark: 36, word: 18, caption: 9, tracking: '-0.045em', gap: 10 },
+  lg: { mark: 64, word: 26, caption: 10, tracking: '-0.05em', gap: 14 },
+  xl: { mark: 112, word: 36, caption: 11, tracking: '-0.05em', gap: 16 }
 } as const;
 
 const THEME = {
-  light: { stroke: '#111111', mute: 'rgba(17,17,17,0.42)', text: '#111111', caption: '#6B6B6B' },
-  dark: { stroke: '#F6F1E8', mute: 'rgba(246,241,232,0.45)', text: '#F6F1E8', caption: 'rgba(246,241,232,0.62)' },
-  champagne: { stroke: '#F6F1E8', mute: 'rgba(246,241,232,0.45)', text: '#F6F1E8', caption: 'rgba(246,241,232,0.62)' }
+  light: { stroke: '#111114', text: '#111114', caption: '#8A8F98', node: '#2F55FF' },
+  dark: { stroke: '#F7F8FB', text: '#F7F8FB', caption: 'rgba(247,248,251,0.62)', node: '#8EA2FF' },
+  champagne: { stroke: '#F7F8FB', text: '#F7F8FB', caption: 'rgba(247,248,251,0.62)', node: '#8EA2FF' }
 } as const;
-
-const DRAW_PATHS = [
-  { d: 'M8 46.5 H72', delay: 0 },
-  { d: 'M8 43.2 V49.8', delay: 0.08 },
-  { d: 'M72 43.2 V49.8', delay: 0.08 },
-  { d: 'M12 46.5 L28.5 20.5 L40 31.2', delay: 0.16 },
-  { d: 'M40 31.2 L51.5 16.8 L68 46.5', delay: 0.28 },
-  { d: 'M20.5 46.5 L28.5 29.2 L35.4 34.4', delay: 0.4 },
-  { d: 'M44.6 34.4 L51.5 25.6 L59.5 46.5', delay: 0.5 },
-  { d: 'M40 31.2 V64.5', delay: 0.58 },
-  { d: 'M29.5 64.5 H50.5', delay: 0.7 },
-  { d: 'M40 27.4 L42.4 31.2 L40 35 L37.6 31.2 Z', delay: 0.78 }
-] as const;
 
 function MarkSvg({
   theme,
@@ -66,7 +54,7 @@ function MarkSvg({
   return (
     <svg
       key={replayKey}
-      viewBox="0 0 80 80"
+      viewBox={TIVELA_MARK_VIEWBOX}
       width={pixel}
       height={pixel}
       role="img"
@@ -74,23 +62,25 @@ function MarkSvg({
       className="block shrink-0 overflow-visible"
     >
       <title>{title}</title>
-      <g fill="none" stroke={colors.stroke} strokeWidth="2.05" strokeLinecap="square" strokeLinejoin="miter">
-        {DRAW_PATHS.map((path, index) => (
+      <g fill="none" stroke={colors.stroke} strokeLinecap="round" strokeLinejoin="round">
+        {TIVELA_MARK_PATHS.map((path, index) => (
           <motion.path
             key={`${uid}-${path.d}`}
             d={path.d}
+            strokeWidth={path.w}
             initial={play ? { pathLength: 0, opacity: 0 } : false}
             animate={{ pathLength: 1, opacity: 1 }}
             transition={
               play
-                ? { pathLength: { duration: 1.05, delay: path.delay, ease: EDITORIAL_EASE }, opacity: { duration: 0.2, delay: path.delay } }
+                ? { pathLength: { duration: 0.9, delay: index * 0.12, ease: EDITORIAL_EASE }, opacity: { duration: 0.2, delay: index * 0.12 } }
                 : { duration: 0 }
             }
-            stroke={index >= 5 && index <= 6 ? colors.mute : colors.stroke}
-            strokeWidth={index >= 5 && index <= 6 ? 1.2 : 2.05}
           />
         ))}
       </g>
+      {TIVELA_MARK_NODES.map((node) => (
+        <circle key={`${node.cx}-${node.cy}`} cx={node.cx} cy={node.cy} r={node.r} fill={colors.node} />
+      ))}
     </svg>
   );
 }
@@ -118,7 +108,7 @@ function Wordmark({
       className={`inline-flex flex-col ${stacked ? 'items-center text-center' : 'items-start'}`}
       initial={play ? { opacity: 0, y: 8 } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={play ? { duration: 0.8, delay: 0.72, ease: EDITORIAL_EASE } : { duration: 0 }}
+      transition={play ? { duration: 0.7, delay: 0.42, ease: EDITORIAL_EASE } : { duration: 0 }}
     >
       <span
         className="font-semibold leading-none"
@@ -129,7 +119,7 @@ function Wordmark({
           fontFamily: 'var(--font-sans)'
         }}
       >
-        TIVELA
+        tivela
       </span>
       {caption ? (
         <span
@@ -137,10 +127,10 @@ function Wordmark({
           style={{
             color: colors.caption,
             fontSize: metrics.caption,
-            letterSpacing: '0.22em'
+            letterSpacing: '0.18em'
           }}
         >
-          Maroc · Émirats
+          Maroc · EAU
         </span>
       ) : null}
     </motion.span>
@@ -158,9 +148,7 @@ export function TivelaLogo({
   title = 'Tivela'
 }: TivelaLogoProps) {
   const metrics = SIZE[size];
-  const mark = (
-    <MarkSvg theme={theme} animated={animated} replayKey={replayKey} pixel={metrics.mark} title={title} />
-  );
+  const mark = <MarkSvg theme={theme} animated={animated} replayKey={replayKey} pixel={metrics.mark} title={title} />;
 
   if (variant === 'mark') {
     return (
@@ -187,34 +175,28 @@ export function TivelaLogo({
   );
 }
 
-/** Compact mark used by header, footer, and workspace chrome. */
 export function TivelaMark({ className = 'h-7 w-7' }: { className?: string }) {
   return (
     <span dir="ltr" className={`inline-flex items-center justify-center ${className}`}>
-      <svg viewBox="0 0 80 80" className="h-full w-full overflow-visible" aria-hidden="true">
-        <g fill="none" stroke="currentColor" strokeWidth="2.05" strokeLinecap="square" strokeLinejoin="miter">
-          {DRAW_PATHS.map((path, index) => (
-            <path
-              key={path.d}
-              d={path.d}
-              opacity={index >= 5 && index <= 6 ? 0.45 : 1}
-              strokeWidth={index >= 5 && index <= 6 ? 1.2 : 2.05}
-            />
+      <svg viewBox={TIVELA_MARK_VIEWBOX} className="h-full w-full overflow-visible" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+          {TIVELA_MARK_PATHS.map((path) => (
+            <path key={path.d} d={path.d} strokeWidth={path.w} />
           ))}
         </g>
+        {TIVELA_MARK_NODES.map((node) => (
+          <circle key={`${node.cx}-${node.cy}`} cx={node.cx} cy={node.cy} r={node.r} fill="#2F55FF" />
+        ))}
       </svg>
     </span>
   );
 }
 
-/** Horizontal lockup used by header and footer. */
 export function TivelaWordmark({ className = '' }: { className?: string }) {
   return (
-    <span dir="ltr" className={`inline-flex items-center gap-2.5 text-ink ${className}`}>
+    <span dir="ltr" className={`inline-flex items-center gap-2 text-ink ${className}`}>
       <TivelaMark className="h-7 w-7" />
-      <span className="inline-flex flex-col">
-        <span className="text-[13px] font-semibold leading-none tracking-[0.28em]">TIVELA</span>
-      </span>
+      <span className="text-[15px] font-semibold leading-none tracking-[-0.04em]">tivela</span>
     </span>
   );
 }

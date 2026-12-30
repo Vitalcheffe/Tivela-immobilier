@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { AgencyDirectory } from '@/components/agencies/AgencyDirectory';
 import { AgencyDirectoryHero } from '@/components/agencies/AgencyDirectoryHero';
+import { asAgencyLocale } from '@/components/agencies/agency-locale';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { agencies, asAgencyLocale, loc } from '@/data/agencies';
+import { getAgencies } from '@/lib/data';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
@@ -44,7 +45,9 @@ export default async function AgencesPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   const locKey = asAgencyLocale(locale);
   setRequestLocale(locale);
-  const avgClosingDays = Math.round(agencies.reduce((sum, agency) => sum + agency.avgClosingDays, 0) / agencies.length);
+  // Agences réelles vérifiées uniquement (is_demo=false, verified=true).
+  // Base vide aujourd'hui → l'annuaire affiche son état vide guidé.
+  const agencies = await getAgencies();
 
   const itemList = {
     '@context': 'https://schema.org',
@@ -55,7 +58,7 @@ export default async function AgencesPage({ params }: { params: Promise<{ locale
       '@type': 'ListItem',
       position: index + 1,
       url: absoluteUrl(localePath(locKey, `/agences/${agency.slug}`)),
-      name: loc(locKey, agency.name)
+      name: agency.name
     }))
   };
 
@@ -70,9 +73,9 @@ export default async function AgencesPage({ params }: { params: Promise<{ locale
           ])
         ]}
       />
-      <AgencyDirectoryHero locale={locKey} profileCount={agencies.length} avgClosingDays={avgClosingDays} />
+      <AgencyDirectoryHero locale={locKey} profileCount={agencies.length} />
       <div className="mx-auto max-w-[1180px] px-4 py-12 md:px-8 md:py-16">
-        <AgencyDirectory locale={locKey} />
+        <AgencyDirectory locale={locKey} agencies={agencies} />
       </div>
     </>
   );

@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { convert, formatNumber } from '@/lib/currency';
 import type { Property } from '@/lib/types';
+import type { ZoneMedian } from '@/lib/data';
 import { propertyCopy } from './copy';
 import {
   acquisitionBreakdown,
@@ -20,18 +21,21 @@ const CURRENCIES: DossierCurrency[] = ['MAD', 'AED', 'EUR'];
 
 export function TransactionDossier({
   property,
-  locale
+  locale,
+  zones
 }: {
   property: Property;
   locale: PropertyLocale;
+  /** Médianes de zones (table `market_zones`) injectées par la page serveur. */
+  zones?: ZoneMedian[];
 }) {
   const copy = propertyCopy(locale);
   const { rates } = useCurrency();
   const native: DossierCurrency = property.currency === 'AED' ? 'AED' : property.currency === 'EUR' ? 'EUR' : 'MAD';
   const [currency, setCurrency] = useState<DossierCurrency>(native);
-  const proof = useMemo(() => valuationProof(property, rates), [property, rates]);
-  const acquisition = useMemo(() => acquisitionBreakdown(property, rates), [property, rates]);
-  const yields = useMemo(() => yieldPreview(property, rates), [property, rates]);
+  const proof = useMemo(() => valuationProof(property, rates, zones), [property, rates, zones]);
+  const acquisition = useMemo(() => acquisitionBreakdown(property, rates, zones), [property, rates, zones]);
+  const yields = useMemo(() => yieldPreview(property, rates, zones), [property, rates, zones]);
   const country = countryOfProperty(property);
 
   const money = (amount: number, from: Property['currency']) => {

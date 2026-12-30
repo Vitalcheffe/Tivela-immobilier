@@ -2,50 +2,45 @@
 
 import { AnimatedCounter, FadeRise } from '@/components/motion';
 import { MagneticLink } from '@/components/agencies/MagneticLink';
-import type { AgencyLocale } from '@/data/agencies';
+import type { AgencyLocale } from '@/components/agencies/agency-locale';
+import { intlTagOf } from '@/components/agencies/agency-locale';
 
 const COPY = {
   fr: {
-    pill: 'Partenaires vérifiés',
+    pill: 'Réseau vérifié · ouverture par invitation',
     before: 'Des maisons de confiance, du Maroc aux',
     accent: 'Émirats Arabes Unis',
     after: '',
     subtitle:
-      'Profils vitrine pour Casablanca, Bouskoura, Rabat, Marrakech, Tanger et les Émirats. Badges et métriques indicatifs jusqu’à la vérification opérationnelle.',
+      'L’annuaire n’affiche que des agences vérifiées : licence contrôlée, mandats réels, délais mesurés en exploitation. Aucun profil, aucune note, aucun mandat n’est publié avant vérification.',
     sell: 'Vendre en 30 secondes',
-    profiles: 'Profils vitrine',
-    closing: 'Closing moyen',
-    days: 'j',
+    profiles: 'Agences vérifiées en exploitation',
     markets: 'Marchés couverts',
     morocco: 'Maroc',
     uae: 'EAU'
   },
   en: {
-    pill: 'Verified partners',
+    pill: 'Verified network · invite-only opening',
     before: 'Trusted houses, from Morocco to the',
     accent: 'United Arab Emirates',
     after: '',
     subtitle:
-      'Showcase profiles for Casablanca, Bouskoura, Rabat, Marrakesh, Tangier and the Emirates. Badges and metrics stay indicative until operational verification.',
+      'The directory only lists verified agencies: checked licence, real mandates, response times measured in operation. No profile, rating or mandate is published before verification.',
     sell: 'Sell in 30 seconds',
-    profiles: 'Showcase profiles',
-    closing: 'Average close',
-    days: 'd',
+    profiles: 'Agencies verified in operation',
     markets: 'Markets covered',
     morocco: 'Morocco',
     uae: 'UAE'
   },
   ar: {
-    pill: 'شركاء موثّقون',
+    pill: 'شبكة موثّقة · افتتاح بالدعوة',
     before: 'دور موثوقة، من المغرب إلى',
     accent: 'الإمارات العربية المتحدة',
     after: '',
     subtitle:
-      'ملفات عرض للدار البيضاء وبوسكورة والرباط ومراكش وطنجة والإمارات. الشارات والمؤشرات استرشادية إلى حين التحقق التشغيلي.',
+      'لا يعرض الدليل إلا وكالات موثّقة: رخصة مراقبة وتفويضات حقيقية وآجال مقيسة في التشغيل. لا يُنشر أي ملف أو تقييم أو تفويض قبل التحقق.',
     sell: 'بيع سريع في 30 ثانية',
-    profiles: 'ملفات العرض',
-    closing: 'متوسط الإغلاق',
-    days: 'ي',
+    profiles: 'وكالات موثّقة في التشغيل',
     markets: 'الأسواق المغطاة',
     morocco: 'المغرب',
     uae: 'الإمارات'
@@ -54,15 +49,14 @@ const COPY = {
 
 export function AgencyDirectoryHero({
   locale,
-  profileCount,
-  avgClosingDays
+  profileCount
 }: {
   locale: AgencyLocale;
+  /** Nombre réel d'agences vérifiées (getAgencies), 0 aujourd'hui. */
   profileCount: number;
-  avgClosingDays: number;
 }) {
   const t = COPY[locale];
-  const numberLocale = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
+  const numberLocale = intlTagOf(locale);
 
   return (
     <header className="px-4 pt-4 md:px-8">
@@ -83,12 +77,8 @@ export function AgencyDirectoryHero({
                 <span className="font-medium text-muted">{t.profiles}</span>
               </span>
               <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold">
-                <AnimatedCounter value={avgClosingDays} locale={numberLocale} />
-                <span className="font-medium text-muted">
-                  {t.days} · {t.closing}
-                </span>
-              </span>
-              <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold">
+                {t.markets}
+                <span className="text-muted">·</span>
                 {t.morocco}
                 <span className="text-muted">·</span>
                 {t.uae}

@@ -11,7 +11,7 @@ import { authCopy } from './copy';
 import { AuthAlert } from './AuthAlert';
 import { AuthShell } from './AuthShell';
 import { PasswordField } from './PasswordField';
-import { persistAuthSession, readStoredAuthRole, workspacePath } from './session';
+import { persistAuthSession, readStoredAuthRole, safeInternalPath, workspacePath } from './session';
 import { authRoleFromUnknown } from './roles';
 import { getBrowserSupabase, isBrowserSupabaseConfigured, isValidEmail, mapAuthError } from './supabase-browser';
 
@@ -88,7 +88,8 @@ export function LoginForm() {
         mode: 'live'
       });
       setSuccess(copy.loginSuccess);
-      router.replace(workspacePath(role));
+      const next = safeInternalPath(new URLSearchParams(window.location.search).get('next'));
+      router.replace(next ?? workspacePath(role));
     } catch {
       setError(copy.errors.generic);
     } finally {

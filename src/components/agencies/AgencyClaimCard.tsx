@@ -1,4 +1,4 @@
-import type { AgencyLocale } from '@/data/agencies';
+import type { AgencyLocale } from '@/components/agencies/agency-locale';
 import { MagneticLink } from '@/components/agencies/MagneticLink';
 
 const COPY = {

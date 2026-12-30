@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { usePathname, useRouter } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import type { Property } from '@/lib/types';
 import { AlertDrawer } from './AlertDrawer';
@@ -17,13 +17,17 @@ import {
   filterProperties,
   filtersFromSearchParams,
   filtersToSearchParams,
+  getZones,
+  registerCatalogZones,
+  registerVerifiedSlugs,
   sortProperties,
   summarizeFilters,
   type CollectionFilters as Filters,
   type SavedSearch,
   type SearchHit,
   type SortKey,
-  type ViewMode
+  type ViewMode,
+  type ZoneRef
 } from './catalog';
 import { COLLECTION_COPY, type CollectionLocale } from './copy';
 
@@ -47,9 +51,24 @@ function readSaved(): SavedSearch[] {
   }
 }
 
-export function CollectionView({ properties }: { properties: Property[]; neighborhoods?: unknown }) {
+export function CollectionView({
+  properties,
+  zones,
+  verifiedSlugs
+}: {
+  properties: Property[];
+  /** Zones de marché réelles (market_zones Supabase), passées par la page. */
+  zones?: ZoneRef[];
+  /** Slugs mandatés par des agences réelles vérifiées — vide tant qu'aucune agence réelle n'existe. */
+  verifiedSlugs?: string[];
+}) {
   const locale = useLocale() as CollectionLocale;
   const copy = COLLECTION_COPY[locale];
+  const activeZones = zones ?? getZones();
+  // Enregistrement synchrone et idempotent : les helpers du catalogue
+  // (zoneOf, valuationOf, suggestions) lisent ce registre alimenté en base.
+  registerCatalogZones(activeZones);
+  registerVerifiedSlugs(verifiedSlugs ?? []);
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -123,7 +142,7 @@ export function CollectionView({ properties }: { properties: Property[]; neighbo
   ];
 
   return (
-    <div className="bg-[#FAF9F6] pb-24 text-[#111111]">
+    <div className="bg-canvas pb-36 text-ink md:pb-16">
       <div className="mx-auto max-w-[1240px] px-4 py-10 md:px-8 md:py-14">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.eyebrow}</p>
         <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
@@ -137,6 +156,7 @@ export function CollectionView({ properties }: { properties: Property[]; neighbo
             copy={copy}
             filters={filters}
             properties={properties}
+            zones={activeZones}
             onIntent={(intent) =>
               patch({
                 intent,
@@ -205,15 +225,19 @@ export function CollectionView({ properties }: { properties: Property[]; neighbo
         {toast ? <p className="mt-3 text-sm text-[#5C5852]">{toast}</p> : null}
 
         {visible.length === 0 ? (
-          <div className="mt-8 rounded-[24px] border border-[#E7E3DC] bg-white p-8">
-            <p className="text-sm text-[#5C5852]">{copy.empty}</p>
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="mt-4 rounded-full bg-[#111111] px-4 py-2.5 text-sm font-semibold text-white"
-            >
-              {copy.emptyCta}
-            </button>
+          <div className="mt-8 rounded-[28px] bg-white p-8 shadow-card">
+            <p className="text-lg font-semibold">
+              {locale === 'en' ? 'No published listing matches yet' : locale === 'ar' ? 'لا إعلان منشور يطابق بعد' : 'Aucune annonce publiée ne correspond encore'}
+            </p>
+            <p className="mt-2 text-sm text-muted">{copy.empty}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button type="button" onClick={() => setDrawerOpen(true)} className="btn-primary">
+                {copy.emptyCta}
+              </button>
+              <Link href="/marche" className="btn-secondary">{locale === 'en' ? 'Read zone medians' : locale === 'ar' ? 'اقرأ متوسطات المناطق' : 'Lire les médianes de zone'}</Link>
+              <Link href="/simulateur" className="btn-secondary">{locale === 'en' ? 'Estimate a home' : locale === 'ar' ? 'قدّر عقاراً' : 'Estimer un bien'}</Link>
+              <Link href="/sell" className="btn-secondary">{locale === 'en' ? 'List a property' : locale === 'ar' ? 'انشر عقاراً' : 'Publier un bien'}</Link>
+            </div>
           </div>
         ) : filters.view === 'grid' ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

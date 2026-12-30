@@ -7,7 +7,7 @@ import { BrandIdentity } from './BrandIdentity';
 const META = {
   fr: {
     title: 'Identité Tivela — monogramme et mouvement',
-    description: 'Système d’identité Tivela : monogramme architectural encre sur ivoire, wordmark éditorial et animations fluides.'
+    description: 'Système d’identité Tivela : monogramme original, wordmark tivela et variantes claire et sombre.'
   },
   en: {
     title: 'Tivela identity — monogram and motion',

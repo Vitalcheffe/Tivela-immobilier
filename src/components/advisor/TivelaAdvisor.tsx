@@ -112,10 +112,11 @@ export function TivelaAdvisor() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="tivela-advisor-drawer"
-        className="fixed z-[72] end-4 md:end-5 bottom-[max(5.75rem,calc(env(safe-area-inset-bottom)+5.75rem))] inline-flex items-center gap-2 rounded-full border border-[#E5E1D8] bg-[#111111] px-4 py-2.5 text-[12px] font-semibold tracking-[0.08em] text-[#FAF9F6] shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)]"
+        className="concierge-fab fixed z-[72] start-3 md:start-auto md:end-5 bottom-[max(6.4rem,calc(env(safe-area-inset-bottom)+6.4rem))] inline-flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-lift md:bottom-5 md:h-auto md:w-auto md:gap-2 md:px-4 md:py-2.5 md:text-[12px] md:font-semibold"
+        aria-label={copy.pill}
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-[#FAF9F6]" aria-hidden />
-        {copy.pill}
+        <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden />
+        <span className="hidden md:inline">{copy.pill}</span>
       </button>
 
       <div

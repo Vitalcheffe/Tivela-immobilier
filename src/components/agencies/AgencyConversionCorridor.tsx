@@ -1,7 +1,7 @@
 'use client';
 
 import { MessageCircle } from 'lucide-react';
-import type { AgencyLocale } from '@/data/agencies';
+import type { AgencyLocale } from '@/components/agencies/agency-locale';
 import { MagneticLink } from '@/components/agencies/MagneticLink';
 import { agencyWhatsAppHref } from '@/components/agencies/agency-dossier';
 
@@ -12,8 +12,7 @@ const COPY = {
     accent: 'sans diluer le mandat.',
     lead: 'Le tunnel express pré-sélectionne cette maison. WhatsApp ouvre une conversation déjà nommée, sans exposer d’autres agences.',
     mandate: 'Confier un mandat à cette agence',
-    whatsapp: 'WhatsApp direct',
-    sla: 'Réponse moyenne déclarée'
+    whatsapp: 'WhatsApp direct'
   },
   en: {
     eyebrow: 'Homeowners',
@@ -21,8 +20,7 @@ const COPY = {
     accent: 'without diluting the mandate.',
     lead: 'The express funnel pre-selects this house. WhatsApp opens a conversation already named, without exposing other agencies.',
     mandate: 'Entrust a mandate to this agency',
-    whatsapp: 'Direct WhatsApp',
-    sla: 'Declared average response'
+    whatsapp: 'Direct WhatsApp'
   },
   ar: {
     eyebrow: 'المالكون',
@@ -30,24 +28,20 @@ const COPY = {
     accent: 'دون تشتيت التفويض.',
     lead: 'المسار السريع يختار هذه الدار مسبقاً. واتساب يفتح محادثة باسم الوكالة، دون كشف وكالات أخرى.',
     mandate: 'عهد بتفويض إلى هذه الوكالة',
-    whatsapp: 'واتساب مباشر',
-    sla: 'متوسط الرد المعلن'
+    whatsapp: 'واتساب مباشر'
   }
 } as const;
 
 export function AgencyConversionCorridor({
   locale,
   agencyName,
-  agencySlug,
-  slaHours
+  agencySlug
 }: {
   locale: AgencyLocale;
   agencyName: string;
   agencySlug: string;
-  slaHours: number;
 }) {
   const t = COPY[locale];
-  const hours = locale === 'ar' ? 'س' : 'h';
 
   return (
     <section className="rounded-[28px] border border-[#E7E3DC] bg-white p-6 md:p-7">
@@ -56,9 +50,6 @@ export function AgencyConversionCorridor({
         {t.title} <em className="font-editorial">{t.accent}</em>
       </h2>
       <p className="mt-3 text-sm leading-7 text-[#5C5852]">{t.lead}</p>
-      <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#6B6B6B]">
-        {t.sla} · {slaHours} {hours}
-      </p>
       <div className="mt-6 flex flex-col gap-3">
         <MagneticLink
           href={`/vendre-express?agency=${encodeURIComponent(agencySlug)}`}

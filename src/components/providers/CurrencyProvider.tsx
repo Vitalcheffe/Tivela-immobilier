@@ -6,6 +6,7 @@ import { useLocale } from 'next-intl';
 import type { CurrencyCode, RateTable } from '@/lib/types';
 import { convert, formatPrice } from '@/lib/currency';
 import { FALLBACK_RATES } from '@/lib/constants';
+import { readPrefs, writePrefs } from '@/components/layout/prefs';
 
 interface CurrencyContextValue {
   code: CurrencyCode;
@@ -25,8 +26,12 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [live, setLive] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem('tivela-currency') as CurrencyCode | null;
-    if (saved && ['MAD', 'AED', 'EUR', 'USD'].includes(saved)) setCodeState(saved);
+    const prefs = readPrefs();
+    if (['MAD', 'AED', 'EUR', 'USD'].includes(prefs.currency)) setCodeState(prefs.currency);
+    else {
+      const saved = window.localStorage.getItem('tivela-currency') as CurrencyCode | null;
+      if (saved && ['MAD', 'AED', 'EUR', 'USD'].includes(saved)) setCodeState(saved);
+    }
   }, []);
 
   useEffect(() => {
@@ -46,6 +51,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const setCode = useCallback((c: CurrencyCode) => {
     setCodeState(c);
     window.localStorage.setItem('tivela-currency', c);
+    writePrefs({ currency: c });
   }, []);
 
   const value = useMemo<CurrencyContextValue>(
