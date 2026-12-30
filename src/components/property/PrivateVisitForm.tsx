@@ -113,7 +113,7 @@ export function PrivateVisitForm({
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{property.slug}</p>
             <p className="mt-2 text-lg font-semibold text-[#111111]">{title}</p>
-            <p className="mt-1 text-sm tabular-nums text-[#5C5852]">{priceLabel}</p>
+            <p className="mt-1 text-sm tabular-nums text-[#5C5852]" dir="ltr">{priceLabel}</p>
           </div>
           <a
             href={waHref}

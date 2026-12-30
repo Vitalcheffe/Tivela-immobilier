@@ -85,23 +85,23 @@ export function TransactionDossier({
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-xs text-[#5C5852]">{copy.listingPsm}</p>
-                  <p className="mt-1 text-xl font-semibold tabular-nums text-[#111111]">{psm(proof.zonePricePerSqm, proof.zone.currency)}</p>
+                  <p className="mt-1 text-xl font-semibold tabular-nums text-[#111111]" dir="ltr">{psm(proof.zonePricePerSqm, proof.zone.currency)}</p>
                 </div>
                 <div>
                   <p className="text-xs text-[#5C5852]">{copy.medianPsm}</p>
-                  <p className="mt-1 text-xl font-semibold tabular-nums text-[#111111]">{psm(proof.median, proof.zone.currency)}</p>
+                  <p className="mt-1 text-xl font-semibold tabular-nums text-[#111111]" dir="ltr">{psm(proof.median, proof.zone.currency)}</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-end justify-between gap-3 border-t border-[#E7E3DC] pt-4">
                 <div>
                   <p className="text-xs text-[#5C5852]">{copy.delta}</p>
-                  <p className="mt-1 text-2xl font-semibold tabular-nums text-[#111111]">{formatDelta(proof.deltaPct, locale)}</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-[#111111]" dir="ltr">{formatDelta(proof.deltaPct, locale)}</p>
                 </div>
                 <p className="text-sm text-[#5C5852]">{corridorLabel}</p>
               </div>
               <div>
                 <p className="text-xs text-[#5C5852]">{copy.corridor}</p>
-                <p className="mt-1 text-sm tabular-nums text-[#111111]">
+                <p className="mt-1 text-sm tabular-nums text-[#111111]" dir="ltr">
                   {psm(proof.p10, proof.zone.currency)} — {psm(proof.p90, proof.zone.currency)}
                 </p>
                 <CorridorBar listing={proof.zonePricePerSqm} p10={proof.p10} median={proof.median} p90={proof.p90} />
@@ -122,12 +122,12 @@ export function TransactionDossier({
               {acquisition.lines.map((line) => (
                 <div key={line.key} className="flex items-baseline justify-between gap-4 text-sm">
                   <span className="text-[#5C5852]">{copy[line.key as keyof typeof copy] ?? line.key}</span>
-                  <span className="tabular-nums text-[#111111]">{money(line.amount, line.currency)}</span>
+                  <span className="tabular-nums text-[#111111]" dir="ltr">{money(line.amount, line.currency)}</span>
                 </div>
               ))}
               <div className="flex items-baseline justify-between gap-4 border-t border-[#111111] pt-3">
                 <span className="text-sm font-semibold text-[#111111]">{copy.totalAllIn}</span>
-                <span className="text-lg font-semibold tabular-nums text-[#111111]">{money(acquisition.totalAllIn, acquisition.currency)}</span>
+                <span className="text-lg font-semibold tabular-nums text-[#111111]" dir="ltr">{money(acquisition.totalAllIn, acquisition.currency)}</span>
               </div>
               {country === 'AE' ? (
                 <div className="mt-4 space-y-2">
@@ -172,7 +172,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3">
       <p className="text-[11px] uppercase tracking-[0.12em] text-[#5C5852]">{label}</p>
-      <p className="mt-1 text-lg font-semibold tabular-nums text-[#111111]">{value}</p>
+      <p className="mt-1 text-lg font-semibold tabular-nums text-[#111111]" dir="ltr">{value}</p>
     </div>
   );
 }

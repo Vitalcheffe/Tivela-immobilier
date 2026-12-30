@@ -7,7 +7,9 @@ import { mapFocus, resolveZoneBand, type PropertyLocale } from './dossier-math';
 import { propertyCopy } from './copy';
 import type { Property } from '@/lib/types';
 
-const PLAN_TILES = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+/** Esri Light Gray Canvas — keyless architectural plan. Carto Positron public tiles now watermark “API KEY REQUIRED”. */
+const PLAN_BASE = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const PLAN_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
 const SATELLITE_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
 function pinHtml(): string {
@@ -29,7 +31,7 @@ export function PropertyNeighborhoodMap({
   const focus = mapFocus(property, zone);
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const planRef = useRef<L.TileLayer | null>(null);
+  const planRef = useRef<L.LayerGroup | null>(null);
   const satRef = useRef<L.TileLayer | null>(null);
   const overlayRef = useRef<L.LayerGroup | null>(null);
   const [mode, setMode] = useState<'plan' | 'satellite'>('plan');
@@ -52,11 +54,18 @@ export function PropertyNeighborhoodMap({
         maxZoom: 18
       });
       mapRef.current = map;
-      const plan = L.tileLayer(PLAN_TILES, {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 20
-      });
+      const plan = L.layerGroup([
+        L.tileLayer(PLAN_BASE, {
+          attribution: 'Tiles &copy; Esri',
+          maxNativeZoom: 16,
+          maxZoom: 18
+        }),
+        L.tileLayer(PLAN_LABELS, {
+          attribution: 'Tiles &copy; Esri',
+          maxNativeZoom: 16,
+          maxZoom: 18
+        })
+      ]);
       const satellite = L.tileLayer(SATELLITE_TILES, {
         attribution: 'Tiles &copy; Esri',
         maxZoom: 19
@@ -102,6 +111,7 @@ export function PropertyNeighborhoodMap({
       if (map.hasLayer(satellite)) map.removeLayer(satellite);
       if (!map.hasLayer(plan)) plan.addTo(map);
     }
+    map.invalidateSize();
   }, [mode, ready]);
 
   useEffect(() => {
@@ -132,7 +142,7 @@ export function PropertyNeighborhoodMap({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E3DC] px-4 py-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.gps}</p>
-          <p className="mt-1 text-sm tabular-nums text-[#111111]">
+          <p className="mt-1 text-sm tabular-nums text-[#111111]" dir="ltr">
             {focus.lat.toFixed(4)} · {focus.lng.toFixed(4)}
           </p>
         </div>
@@ -153,10 +163,12 @@ export function PropertyNeighborhoodMap({
           </button>
         </div>
       </div>
-      <div ref={ref} className="h-[320px] w-full md:h-[440px]" aria-label={copy.mapTitle} />
+      <div className="h-[320px] w-full md:h-[440px]">
+        <div ref={ref} className="h-full w-full" style={{ minHeight: 320, background: '#FAF9F6' }} aria-label={copy.mapTitle} />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E3DC] px-4 py-3 text-xs text-[#5C5852]">
         <span>
-          {copy.radius} · {focus.radiusM} m
+          {copy.radius} · <span dir="ltr">{focus.radiusM} m</span>
         </span>
         {focus.discreet ? <span>{copy.discreet}</span> : null}
       </div>

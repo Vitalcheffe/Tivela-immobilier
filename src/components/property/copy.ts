@@ -3,6 +3,7 @@ import type { PropertyLocale } from './dossier-math';
 export const PROPERTY_COPY = {
   fr: {
     photos: 'Toutes les photos',
+    photosNav: 'Photos',
     close: 'Fermer',
     available: 'Disponible',
     offMarket: 'Off-market',
@@ -80,6 +81,7 @@ export const PROPERTY_COPY = {
   },
   en: {
     photos: 'Show all photos',
+    photosNav: 'Photos',
     close: 'Close',
     available: 'Available',
     offMarket: 'Off-market',
@@ -157,6 +159,7 @@ export const PROPERTY_COPY = {
   },
   ar: {
     photos: 'كل الصور',
+    photosNav: 'الصور',
     close: 'إغلاق',
     available: 'متاح',
     offMarket: 'خارج السوق',

@@ -89,7 +89,7 @@ export function ListingExperience({
         <div className="mt-10 grid gap-10 lg:grid-cols-[180px_1fr]">
           <nav className="hidden lg:block">
             <div className="sticky top-28 space-y-3 text-sm text-[#5C5852]">
-              <a href="#photos" className="block hover:text-[#111111]">Photos</a>
+              <a href="#photos" className="block hover:text-[#111111]">{copy.photosNav}</a>
               <a href="#description" className="block hover:text-[#111111]">{copy.description}</a>
               <a href="#specs" className="block hover:text-[#111111]">{copy.specs}</a>
               <a href="#dossier" className="block font-medium text-[#111111]">→ {copy.dossier}</a>
