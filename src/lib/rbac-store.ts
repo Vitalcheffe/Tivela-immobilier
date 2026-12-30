@@ -495,7 +495,7 @@ export async function listDeveloperProjects(actor: RbacActor, city?: string | nu
   if (isLiveStore()) {
     const admin = getSupabaseAdmin();
     if (!admin) return [];
-    let query = admin.from('developer_projects').select('*').order('created_at', { ascending: false });
+    let query = admin.from('developer_projects').select('*').eq('is_demo', false).order('created_at', { ascending: false });
     if (actor.role !== 'admin') query = query.eq('developer_user_id', actor.userId);
     if (city) query = query.ilike('city', city);
     const { data } = await query;

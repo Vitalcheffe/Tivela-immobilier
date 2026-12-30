@@ -29,3 +29,10 @@ export function workspacePath(role?: AuthRole | null): string {
   if (!role) return '/workspace';
   return `/workspace?role=${workspaceRoleFromAuth(role)}`;
 }
+
+/** Accept only internal relative paths. Reject protocol-relative and external URLs. */
+export function safeInternalPath(value: string | null | undefined): string | null {
+  if (!value) return null;
+  if (!value.startsWith('/') || value.startsWith('//') || value.includes('://')) return null;
+  return value;
+}

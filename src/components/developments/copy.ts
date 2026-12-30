@@ -1,24 +1,17 @@
-import type { DevLocale, PaymentPlanId, PriceBand } from '@/data/developments';
 
 export const HUB_COPY = {
   fr: {
     metaTitle: 'Programmes off-plan et neufs — Tivela Immobilier',
     metaDescription:
-      'Huit programmes phares au Maroc et à Dubaï : golf, océan, Palmeraie, Dubai Hills, Palm Jumeirah, Creek Harbour et Business Bay. Plans de paiement, rendements et Golden Visa.',
+      'Le hub off-plan Tivela : programmes de promoteurs partenaires au Maroc et aux Émirats Arabes Unis, plans de paiement, calculateur d’échéancier et suivi de disponibilités en temps réel.',
     eyebrow: 'Off-plan & neuf',
     title: 'Programmes d’exception, de Casablanca à Dubaï.',
     intro:
-      'Une sélection éditoriale de huit développements : résidences golf, villas closes, front de mer atlantique, Palmeraie, et les master-plans de Dubaï. Prix, rendements et échéanciers indicatifs.',
-    demo: 'Programmes de démonstration — photographies architecturales réelles, chiffres indicatifs.',
+      'Le hub publie uniquement les programmes des promoteurs partenaires Tivela, avec leurs prix, volumes et échéances réels. Chaque fiche est alimentée par le promoteur, sans chiffre indicatif.',
     market: 'Marché',
     allMarkets: 'Tous',
     morocco: 'Maroc',
-    dubai: 'Dubaï',
-    payment: 'Plan de paiement',
-    allPlans: 'Tous les plans',
-    goldenVisa: 'Golden Visa',
-    allVisa: 'Tous',
-    visaOnly: 'Éligible ≥ 2 M AED',
+    dubai: 'Émirats Arabes Unis',
     price: 'Prix de départ',
     allPrices: 'Tous budgets',
     under5: 'Moins de 5 M MAD',
@@ -28,32 +21,38 @@ export const HUB_COPY = {
     results: 'programmes',
     empty: 'Aucun programme ne correspond à ces filtres.',
     from: 'À partir de',
-    yield: 'Rendement net',
     delivery: 'Livraison',
-    psm: 'Prix / m²',
-    vsMedian: 'vs médiane quartier',
     units: 'unités dispo.',
     open: 'Voir le programme',
-    planMonthly: '1 % mensuel'
+    status: 'Statut',
+    zone: 'Zone',
+    emptyEyebrow: 'Ouverture du hub promoteurs',
+    emptyTitle: 'Les programmes s’ouvrent avec',
+    emptyAccent: 'les premiers promoteurs partenaires',
+    emptyLead:
+      'Tivela publie ici les programmes réels de ses promoteurs partenaires : prix de départ constatés, volumes de lots et trimestres de livraison déclarés par le promoteur. Aucune fiche n’est publiée avant la signature d’un promoteur — pas de matrice de lots, de rendement ou de prix simulé.',
+    emptyS1: 'Fiches alimentées par le promoteur',
+    emptyS1Hint: 'Prix, volumes et livraisons déclarés par le promoteur partenaire, sans estimation.',
+    emptyS2: 'Disponibilités tenues à jour',
+    emptyS2Hint: 'Les compteurs de lots disponibles reflètent le stock réel du programme.',
+    emptyS3: 'Calculateur d’échéancier',
+    emptyS3Hint: '60/40, 70/30, 80/20 — un outil interactif pour projeter vos appels de fonds.',
+    emptyCtaDev: 'Vous êtes promoteur ? Ouvrir votre programme',
+    emptyCtaWorkspace: 'Espace promoteur',
+    emptyCtaBuyers: 'Définir mon projet avec un conseiller'
   },
   en: {
     metaTitle: 'Off-plan and new developments — Tivela Immobilier',
     metaDescription:
-      'Eight flagship programmes in Morocco and Dubai: golf, ocean, Palmeraie, Dubai Hills, Palm Jumeirah, Creek Harbour and Business Bay. Payment plans, yields and Golden Visa.',
+      'The Tivela off-plan hub: partner-developer programmes in Morocco and the UAE, payment plans, an interactive schedule calculator and live availability.',
     eyebrow: 'Off-plan & new-build',
     title: 'Flagship developments, from Casablanca to Dubai.',
     intro:
-      'An editorial selection of eight developments: golf residences, gated villas, Atlantic oceanfront, Palmeraie, and Dubai’s master-plans. Prices, yields and schedules are indicative.',
-    demo: 'Demonstration programmes — real architectural photography, indicative figures.',
+      'The hub only lists programmes from Tivela’s partner developers, with their real prices, volumes and timelines. Every listing is developer-fed, with no indicative figures.',
     market: 'Market',
     allMarkets: 'All',
     morocco: 'Morocco',
-    dubai: 'Dubai',
-    payment: 'Payment plan',
-    allPlans: 'All plans',
-    goldenVisa: 'Golden Visa',
-    allVisa: 'All',
-    visaOnly: 'Eligible ≥ 2M AED',
+    dubai: 'United Arab Emirates',
     price: 'Starting price',
     allPrices: 'Any budget',
     under5: 'Under 5M MAD',
@@ -63,32 +62,38 @@ export const HUB_COPY = {
     results: 'programmes',
     empty: 'No programme matches these filters.',
     from: 'From',
-    yield: 'Net yield',
     delivery: 'Handover',
-    psm: 'Price / m²',
-    vsMedian: 'vs neighbourhood median',
     units: 'units left',
     open: 'View programme',
-    planMonthly: '1% monthly'
+    status: 'Status',
+    zone: 'Zone',
+    emptyEyebrow: 'Developer hub opening',
+    emptyTitle: 'The hub opens with',
+    emptyAccent: 'the first partner developers',
+    emptyLead:
+      'Tivela publishes its partner developers’ real programmes here: observed starting prices, unit volumes and delivery quarters declared by the developer. No listing goes live before a developer signs — no simulated unit matrix, yield or price.',
+    emptyS1: 'Developer-fed listings',
+    emptyS1Hint: 'Prices, volumes and timelines declared by the partner developer, never estimated.',
+    emptyS2: 'Availability kept current',
+    emptyS2Hint: 'Available-unit counters reflect the programme’s real stock.',
+    emptyS3: 'Schedule calculator',
+    emptyS3Hint: '60/40, 70/30, 80/20 — an interactive tool to project your payment calls.',
+    emptyCtaDev: 'A developer? List your programme',
+    emptyCtaWorkspace: 'Developer workspace',
+    emptyCtaBuyers: 'Shape my brief with an advisor'
   },
   ar: {
     metaTitle: 'مشاريع على الخارطة وجديدة — تيڤيلا العقارية',
     metaDescription:
-      'ثمانية مشاريع رائدة في المغرب ودبي: الغولف والمحيط والنخيل ودبي هيلز ونخيل جميرا وخور دبي والخليج التجاري. خطط الدفع والعوائد والتأشيرة الذهبية.',
+      'مركز المشاريع على الخارطة من تيڤيلا: برامج مطوّرين شركاء في المغرب والإمارات، خطط دفع وحاسبة جدول تفاعلية وتوفر محدّث.',
     eyebrow: 'على الخارطة وجديد',
     title: 'مشاريع استثنائية، من الدار البيضاء إلى دبي.',
     intro:
-      'اختيار تحريري من ثمانية مشاريع: إقامات الغولف والفلل المسوّرة والواجهة الأطلسية والنخيل ومخططات دبي. الأسعار والعوائد والجداول استرشادية.',
-    demo: 'مشاريع عرض — صور معمارية حقيقية وأرقام استرشادية.',
+      'لا ينشر المركز إلا مشاريع مطوّري تيڤيلا الشركاء بأسعارهم وأحجامهم ومواعيدهم الحقيقية. كل بطاقة يغذّيها المطوّر دون أي رقم استرشادي.',
     market: 'السوق',
     allMarkets: 'الكل',
     morocco: 'المغرب',
-    dubai: 'دبي',
-    payment: 'خطة الدفع',
-    allPlans: 'كل الخطط',
-    goldenVisa: 'التأشيرة الذهبية',
-    allVisa: 'الكل',
-    visaOnly: 'مؤهل ≥ 2 مليون درهم',
+    dubai: 'الإمارات العربية المتحدة',
     price: 'سعر البداية',
     allPrices: 'كل الميزانيات',
     under5: 'أقل من 5 ملايين درهم مغربي',
@@ -98,97 +103,85 @@ export const HUB_COPY = {
     results: 'مشاريع',
     empty: 'لا يوجد مشروع يطابق هذه المرشحات.',
     from: 'ابتداءً من',
-    yield: 'العائد الصافي',
     delivery: 'التسليم',
-    psm: 'السعر / م²',
-    vsMedian: 'مقابل وسيط الحي',
     units: 'وحدات متاحة',
     open: 'عرض المشروع',
-    planMonthly: '1٪ شهرياً'
+    status: 'الحالة',
+    zone: 'المنطقة',
+    emptyEyebrow: 'افتتاح مركز المطوّرين',
+    emptyTitle: 'يفتتح المركز مع',
+    emptyAccent: 'أول المطوّرين الشركاء',
+    emptyLead:
+      'تنشر تيڤيلا هنا مشاريع مطوّريها الشركاء الحقيقية: أسعار بداية ملاحظة وأحجام وحدات وأرباع تسليم يعلنها المطوّر. لا تُنشر أي بطاقة قبل توقيع مطوّر — لا مصفوفة وحدات ولا عائد ولا سعر محاكى.',
+    emptyS1: 'بطاقات يغذّيها المطوّر',
+    emptyS1Hint: 'أسعار وأحجام ومواعيد يعلنها المطوّر الشريك دون تقدير.',
+    emptyS2: 'توفر محدّث باستمرار',
+    emptyS2Hint: 'عدادات الوحدات المتاحة تعكس المخزون الحقيقي للمشروع.',
+    emptyS3: 'حاسبة الجدول',
+    emptyS3Hint: '60/40، 70/30، 80/20 — أداة تفاعلية لتوقّع دفعاتك.',
+    emptyCtaDev: 'أنت مطوّر؟ افتتح مشروعك',
+    emptyCtaWorkspace: 'فضاء المطوّر',
+    emptyCtaBuyers: 'تحديد مشروعي مع مستشار'
   }
 } as const;
 
 export const DETAIL_COPY = {
   fr: {
     back: 'Tous les programmes',
-    developer: 'Promoteur',
     delivery: 'Livraison',
-    plan: 'Plan de paiement',
-    yield: 'Rendement net projeté',
     surface: 'Surfaces',
     from: 'À partir de',
-    visa: 'Golden Visa',
-    visaYes: 'Éligible (≥ 2 M AED)',
-    visaNo: 'Hors seuil Dubaï',
-    psm: 'Prix / m² d’entrée',
-    median: 'Médiane quartier',
     availability: 'Disponibilités',
-    type: 'Typologie',
-    stock: 'Stock',
-    amenities: 'Prestations',
-    gallery: 'Galerie architecturale',
-    metrics: 'Indicateurs d’investissement',
-    calculator: 'Calculateur d’échéancier',
+    metrics: 'Indicateurs du programme',
     brochure: 'Brochure et plans',
+    calculator: 'Calculateur d’échéancier',
     missing: 'Programme introuvable',
     missingBody: 'Ce développement n’est pas dans la sélection Tivela.',
     crumbs: 'Programmes',
-    demo: 'Fiche de démonstration — prix, rendements et disponibilités indicatifs.',
-    planMonthly: '1 % mensuel'
+    status: 'Statut',
+    city: 'Ville',
+    zone: 'Zone',
+    units: 'Unités disponibles',
+    of: 'sur',
+    realFields: 'Champs publiés par le promoteur partenaire — aucun rendement ni disponibilité simulés.'
   },
   en: {
     back: 'All programmes',
-    developer: 'Developer',
     delivery: 'Handover',
-    plan: 'Payment plan',
-    yield: 'Projected net yield',
     surface: 'Surfaces',
     from: 'From',
-    visa: 'Golden Visa',
-    visaYes: 'Eligible (≥ 2M AED)',
-    visaNo: 'Below Dubai threshold',
-    psm: 'Entry price / m²',
-    median: 'Neighbourhood median',
     availability: 'Availability',
-    type: 'Type',
-    stock: 'Stock',
-    amenities: 'Amenities',
-    gallery: 'Architectural gallery',
-    metrics: 'Investment metrics',
-    calculator: 'Payment-plan calculator',
+    metrics: 'Programme metrics',
     brochure: 'Brochure and floorplans',
+    calculator: 'Payment-plan calculator',
     missing: 'Programme not found',
     missingBody: 'This development is not in the Tivela selection.',
     crumbs: 'Programmes',
-    demo: 'Demonstration listing — prices, yields and availability are indicative.',
-    planMonthly: '1% monthly'
+    status: 'Status',
+    city: 'City',
+    zone: 'Zone',
+    units: 'Units available',
+    of: 'of',
+    realFields: 'Fields published by the partner developer — no simulated yields or availability.'
   },
   ar: {
     back: 'كل المشاريع',
-    developer: 'المطوّر',
     delivery: 'التسليم',
-    plan: 'خطة الدفع',
-    yield: 'العائد الصافي المتوقع',
     surface: 'المساحات',
     from: 'ابتداءً من',
-    visa: 'التأشيرة الذهبية',
-    visaYes: 'مؤهل (≥ 2 مليون درهم)',
-    visaNo: 'دون عتبة دبي',
-    psm: 'سعر الدخول / م²',
-    median: 'وسيط الحي',
     availability: 'التوفر',
-    type: 'النمط',
-    stock: 'المخزون',
-    amenities: 'المرافق',
-    gallery: 'المعرض المعماري',
-    metrics: 'مؤشرات الاستثمار',
-    calculator: 'حاسبة خطة الدفع',
+    metrics: 'مؤشرات المشروع',
     brochure: 'الكتيّب والمخططات',
+    calculator: 'حاسبة خطة الدفع',
     missing: 'المشروع غير موجود',
     missingBody: 'هذا المشروع ليس ضمن اختيار تيڤيلا.',
     crumbs: 'المشاريع',
-    demo: 'بطاقة عرض — الأسعار والعوائد والتوفر استرشادية.',
-    planMonthly: '1٪ شهرياً'
+    status: 'الحالة',
+    city: 'المدينة',
+    zone: 'المنطقة',
+    units: 'الوحدات المتاحة',
+    of: 'من',
+    realFields: 'حقول ينشرها المطوّر الشريك — لا عوائد ولا توفر محاكى.'
   }
 } as const;
 
@@ -207,7 +200,7 @@ export const CALC_COPY = {
     dubai: 'Dubaï DLD 4 %',
     allInMa: 'Ticket Maroc frais inclus',
     allInAe: 'Ticket Dubaï DLD inclus',
-    note: 'Simulation indicative. Les pourcentages contractuels figurent dans le SPA du promoteur.'
+    note: 'Simulation indicative de votre outillage. Les pourcentages contractuels figurent dans le SPA du promoteur.'
   },
   en: {
     title: 'Interactive schedule',
@@ -223,7 +216,7 @@ export const CALC_COPY = {
     dubai: 'Dubai DLD 4%',
     allInMa: 'Morocco ticket incl. fees',
     allInAe: 'Dubai ticket incl. DLD',
-    note: 'Indicative simulation. Contractual percentages sit in the developer SPA.'
+    note: 'Indicative simulation from your own inputs. Contractual percentages sit in the developer SPA.'
   },
   ar: {
     title: 'جدول تفاعلي',
@@ -239,7 +232,7 @@ export const CALC_COPY = {
     dubai: 'دبي دائرة الأراضي 4٪',
     allInMa: 'تذكرة المغرب شاملة الرسوم',
     allInAe: 'تذكرة دبي شاملة رسوم الدائرة',
-    note: 'محاكاة استرشادية. النسب التعاقدية واردة في عقد المطوّر.'
+    note: 'محاكاة استرشادية من مدخلاتك. النسب التعاقدية واردة في عقد المطوّر.'
   }
 } as const;
 
@@ -287,16 +280,3 @@ export const LEAD_COPY = {
     privacy: 'تُستخدم بياناتكم فقط لطلب كتيّب المشروع على الخارطة.'
   }
 } as const;
-
-export function planLabel(locale: DevLocale, plan: PaymentPlanId): string {
-  if (plan === '1pct_monthly') return HUB_COPY[locale].planMonthly;
-  return plan;
-}
-
-export function priceBandLabel(locale: DevLocale, band: PriceBand): string {
-  const t = HUB_COPY[locale];
-  if (band === 'under_5m') return t.under5;
-  if (band === '5_10m') return t.mid;
-  if (band === 'over_10m') return t.over10;
-  return t.allPrices;
-}

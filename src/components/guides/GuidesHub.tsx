@@ -20,12 +20,10 @@ export function GuidesHub({ locale }: { locale: GuideLocale }) {
       <header className="border-b border-[#E7E3DC]">
         <div className="mx-auto grid max-w-[1180px] gap-8 px-4 py-12 md:grid-cols-[1.15fr_0.85fr] md:px-8 md:py-16">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.eyebrow}</p>
-            <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold tracking-tight md:text-6xl">
+            <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-tight md:text-6xl">
               {copy.titleBefore}{' '}
               <em className="font-editorial text-[#111111]">{copy.titleAccent}</em> {copy.titleAfter}
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#5C5852]">{copy.intro}</p>
           </div>
           <div className="relative min-h-[220px] overflow-hidden border border-[#E7E3DC] bg-[#E7E3DC] md:min-h-[280px]">
             <Image
@@ -76,8 +74,6 @@ export function GuidesHub({ locale }: { locale: GuideLocale }) {
             ))}
           </div>
         </section>
-
-        <p className="mt-10 max-w-3xl text-sm leading-relaxed text-[#6B6B6B]">{copy.disclaimer}</p>
       </div>
     </div>
   );

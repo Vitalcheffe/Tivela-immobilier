@@ -13,10 +13,13 @@ export default async function AdminConversationsPage() {
       <div>
         <h1 className="text-3xl font-bold">Conversations</h1>
         <p className="text-sm text-muted mt-1">
-          {conversations.length} conversations concierge.
-          {sample ? ' Données d’exemple.' : ''}
+          {conversations.length} conversations concierge réelles.
+          {sample ? ' Service role absent : liste vide.' : ''}
         </p>
       </div>
+      {conversations.length === 0 ? (
+        <p className="tivela-os-empty text-sm">Aucune conversation réelle pour l’instant.</p>
+      ) : null}
       <div className="grid gap-5 lg:grid-cols-2">
         {conversations.map((c) => (
           <article key={c.id} className="card p-5">

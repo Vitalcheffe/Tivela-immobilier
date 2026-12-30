@@ -49,6 +49,11 @@ export default async function AdminProgramsPage() {
             ))}
           </tbody>
         </table>
+        {properties.length === 0 ? (
+          <p className="py-10 text-center text-sm text-muted">
+            Aucun bien réel publié — publiez depuis le command center pour alimenter la collection.
+          </p>
+        ) : null}
       </div>
     </div>
   );

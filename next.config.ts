@@ -17,7 +17,22 @@ const nextConfig: NextConfig = {
     ]
   },
   eslint: { ignoreDuringBuilds: false },
-  typescript: { ignoreBuildErrors: false }
+  typescript: { ignoreBuildErrors: false },
+  async redirects() {
+    const locales = ['fr', 'en', 'ar'] as const;
+    const tourism = [
+      { source: '/', destination: '/fr', permanent: true },
+      { source: '/dakhla', destination: '/fr/marche/dakhla', permanent: true },
+      { source: '/nature', destination: '/fr/guides', permanent: true },
+      { source: '/stories/:path*', destination: '/fr/guides', permanent: true }
+    ];
+    const localized = locales.flatMap((locale) => [
+      { source: `/${locale}/dakhla`, destination: `/${locale}/marche/dakhla`, permanent: true },
+      { source: `/${locale}/nature`, destination: `/${locale}/guides`, permanent: true },
+      { source: `/${locale}/stories/:path*`, destination: `/${locale}/guides`, permanent: true }
+    ]);
+    return [...tourism, ...localized];
+  }
 };
 
 export default withNextIntl(nextConfig);

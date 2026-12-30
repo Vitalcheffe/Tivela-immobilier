@@ -71,8 +71,7 @@ export function ZoneExploreLinks({
   return (
     <section className="border-t border-[#E5E1D8] bg-[#FAF9F6]" aria-labelledby="zone-explore-title">
       <div className="mx-auto max-w-[1180px] px-4 py-14 md:px-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{t.eyebrow}</p>
-        <h2 id="zone-explore-title" className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#111111]">
+        <h2 id="zone-explore-title" className="font-display text-3xl font-semibold tracking-tight text-[#111111]">
           {t.title} <em className="font-editorial">{t.accent}</em>
         </h2>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -83,7 +82,6 @@ export function ZoneExploreLinks({
                 className="flex h-full flex-col border border-[#E5E1D8] bg-white px-4 py-5 transition hover:border-[#111111]"
               >
                 <span className="text-sm font-semibold text-[#111111]">{item.label}</span>
-                <span className="mt-2 text-xs leading-5 text-[#6B6B6B]">{item.hint}</span>
               </Link>
             </li>
           ))}

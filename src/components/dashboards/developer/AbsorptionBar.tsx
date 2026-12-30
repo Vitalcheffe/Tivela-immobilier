@@ -1,8 +1,10 @@
 'use client';
 
+import { DonutChart, GradientBars, KpiCounter, SegmentedProgress } from '@/components/workspace-os/charts';
+import { osCopy } from '@/components/workspace-os/copy';
 import { developerCopy } from './copy';
 import { formatCompact, formatPct, type DashLocale } from './locale';
-import { convertAmount, programKpis, type DeveloperProgram, type DisplayCurrency, type OffPlanUnit } from './model';
+import { convertAmount, goldenVisaEntry, programKpis, type DeveloperProgram, type DisplayCurrency } from './model';
 import { DevCard, DevEyebrow } from './ui';
 
 export function AbsorptionBar({
@@ -10,88 +12,110 @@ export function AbsorptionBar({
   programs,
   programId,
   onProgram,
-  units,
   currency,
-  onCurrency,
-  source
+  onCurrency
 }: {
   locale: DashLocale;
   programs: DeveloperProgram[];
-  programId: string;
+  programId: string | null;
   onProgram: (id: string) => void;
-  units: OffPlanUnit[];
   currency: DisplayCurrency;
   onCurrency: (c: DisplayCurrency) => void;
-  source?: 'demo' | 'api';
 }) {
   const copy = developerCopy(locale);
-  const program = programs.find((p) => p.id === programId) ?? programs[0];
-  const kpis = programKpis(program.id, units);
-  const gdv = convertAmount(kpis.gdv, program.currency, currency);
-  const realized = convertAmount(kpis.realized, program.currency, currency);
+  const os = osCopy(locale);
+  const program = programs.find((p) => p.id === programId) ?? programs[0] ?? null;
 
-  const cards = [
-    { label: copy.unitsTotal, value: String(kpis.total), formula: `${copy.formulaAbsorption}` },
-    { label: copy.sold, value: String(kpis.sold), formula: copy.formulaAbsorption },
-    { label: copy.reserved, value: String(kpis.reserved), formula: copy.formulaReserved },
-    { label: copy.absorption, value: formatPct(kpis.absorption, locale), formula: copy.formulaAbsorption },
-    { label: copy.gdv, value: formatCompact(gdv, currency, locale), formula: copy.formulaGdv },
-    { label: copy.realized, value: formatCompact(realized, currency, locale), formula: copy.formulaGdv }
-  ];
+  if (!program) {
+    return (
+      <DevCard>
+        <DevEyebrow>{copy.launchEyebrow}</DevEyebrow>
+        <h2 className="tivela-os-title" style={{ fontSize: 28 }}>
+          {copy.absorptionEmptyTitle}
+        </h2>
+        <p className="tivela-os-lead">{copy.absorptionEmptyLead}</p>
+      </DevCard>
+    );
+  }
+
+  const kpis = programKpis(program);
+  const gdvNative = kpis.gdv;
+  const gdv =
+    gdvNative != null && program.currency ? convertAmount(gdvNative, program.currency, currency) : null;
+  const visa = goldenVisaEntry(program);
 
   return (
     <DevCard>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div>
           <DevEyebrow>{copy.launchEyebrow}</DevEyebrow>
-          <h2 className="mt-2 font-display text-2xl tracking-tight md:text-3xl">{copy.launchTitle}</h2>
-          {source ? <p className="mt-2 text-xs text-[#736E66]">{source === 'api' ? copy.sourceApi : copy.sourceDemo}</p> : null}
+          <h2 className="tivela-os-title" style={{ fontSize: 28 }}>
+            {copy.launchTitle}
+          </h2>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold text-[#736E66]">{copy.project}</span>
-            <select className="input min-w-[220px]" value={program.id} onChange={(e) => onProgram(e.target.value)}>
-              {programs.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name[locale]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold text-[#736E66]">{copy.display}</span>
-            <select className="input" value={currency} onChange={(e) => onCurrency(e.target.value as DisplayCurrency)}>
-              <option value="MAD">MAD</option>
-              <option value="AED">AED</option>
-              <option value="EUR">EUR</option>
-            </select>
-          </label>
-        </div>
-      </div>
-
-      <div className="mt-5">
-        <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className="tabular-nums text-[#736E66]">
-            {copy.sold} {kpis.sold} / {kpis.total} · {copy.available} {kpis.available}
-          </span>
-          <span className="font-semibold tabular-nums">{formatPct(kpis.absorption, locale)}</span>
-        </div>
-        <div className="h-2 overflow-hidden rounded-full bg-[#E7E3DC]">
-          <div className="h-full rounded-full bg-[#111111]" style={{ width: `${Math.min(100, kpis.absorption)}%` }} />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <select className="tivela-os-input" style={{ width: 'auto' }} value={program.id} onChange={(e) => onProgram(e.target.value)}>
+            {programs.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+          {(['MAD', 'AED', 'EUR'] as const).map((code) => (
+            <button
+              key={code}
+              type="button"
+              className={`tivela-os-btn ${currency === code ? 'tivela-os-btn-ink' : 'tivela-os-btn-ghost'}`}
+              onClick={() => onCurrency(code)}
+            >
+              {code}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {cards.map((card) => (
-          <article key={card.label} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#736E66]">{card.label}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{card.value}</p>
-            <p className="mt-2 text-[11px] leading-relaxed text-[#736E66]">
-              {copy.formula}: {card.formula}
-            </p>
-          </article>
-        ))}
+      <div className="tivela-os-grid" style={{ marginTop: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
+        <KpiCounter label={copy.unitsTotal} value={String(kpis.total)} hint={`${copy.formula}: units_total`} />
+        <KpiCounter label={copy.sold} value={String(kpis.sold)} hint="vendus = total − disponibles" />
+        <KpiCounter label={copy.available} value={String(kpis.available)} />
+        <KpiCounter
+          label={copy.absorption}
+          value={formatPct(kpis.absorption, locale)}
+          hint={copy.formulaAbsorption}
+        />
       </div>
+
+      <div className="tivela-os-grid" style={{ marginTop: 18, gridTemplateColumns: '1.1fr 0.9fr' }}>
+        <div>
+          <GradientBars
+            emptyLabel={os.emptyChart}
+            series={[
+              { label: copy.sold, value: kpis.sold, hot: true },
+              { label: copy.available, value: kpis.available }
+            ]}
+          />
+          <div style={{ marginTop: 12 }}>
+            <SegmentedProgress filled={Math.min(24, kpis.sold)} total={Math.min(24, Math.max(kpis.total, 1))} />
+          </div>
+        </div>
+        <DonutChart
+          emptyLabel={os.emptyChart}
+          center={formatPct(kpis.absorption, locale, 0)}
+          caption={copy.absorption}
+          slices={[
+            { label: copy.sold, value: kpis.sold, color: '#2f55ff' },
+            { label: copy.available, value: kpis.available, color: '#ff5fa8' }
+          ]}
+        />
+      </div>
+
+      <p className="tivela-os-lead">
+        {copy.gdv}: {gdv == null ? copy.priceMissing : formatCompact(gdv, currency, locale)} · {copy.formulaGdv}
+      </p>
+      <p className="tivela-os-lead">
+        {program.city ?? '—'} · {program.zone ?? '—'} · {program.delivery ?? '—'}
+        {visa == null ? '' : visa ? ` · ${copy.goldenYes}` : ` · ${copy.goldenNo}`}
+      </p>
     </DevCard>
   );
 }

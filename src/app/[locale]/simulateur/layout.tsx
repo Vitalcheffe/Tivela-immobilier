@@ -5,6 +5,7 @@ import { getMessages, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { CurrencyProvider } from '@/components/providers/CurrencyProvider';
 import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
+import { MarketProvider } from '@/components/providers/MarketProvider';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { MetaPixel } from '@/components/analytics/MetaPixel';
 import { TivelaAdvisor } from '@/components/advisor/TivelaAdvisor';
@@ -75,9 +76,11 @@ export default async function SimulateurLayout({
         <NextIntlClientProvider messages={messages}>
           <CurrencyProvider>
             <FavoritesProvider>
-              <SiteChrome>{children}</SiteChrome>
-              <TivelaAdvisor />
-              <MetaPixel />
+              <MarketProvider>
+                <SiteChrome>{children}</SiteChrome>
+                <TivelaAdvisor />
+                <MetaPixel />
+              </MarketProvider>
             </FavoritesProvider>
           </CurrencyProvider>
         </NextIntlClientProvider>

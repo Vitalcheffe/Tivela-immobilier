@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { QuickSellerFunnel } from '@/components/sell/QuickSellerFunnel';
+import { QuickSellerFunnel, type FunnelZone } from '@/components/sell/QuickSellerFunnel';
+import { asAgencyLocale } from '@/components/agencies/agency-locale';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { asAgencyLocale } from '@/data/agencies';
+import { getAgencies, getMarketZones } from '@/lib/data';
 import { routing, type Locale } from '@/i18n/routing';
 import { breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
@@ -10,17 +11,17 @@ const META = {
   fr: {
     title: 'Vendre en 30 secondes — Tivela Immobilier',
     description:
-      'Tunnel vendeur express au Maroc et aux Émirats Arabes Unis : type de bien, surface, fourchette marché et choix entre 3 propositions d’agences vérifiées ou une vente off-market confidentielle.'
+      'Tunnel vendeur express au Maroc et aux Émirats Arabes Unis : type de bien, surface, lecture de marché fondée sur les médianes de zones réelles, puis propositions d’agences vérifiées ou vente off-market confidentielle.'
   },
   en: {
     title: 'Sell in 30 seconds — Tivela Immobilier',
     description:
-      'Express seller funnel for Morocco and the United Arab Emirates: property type, area, market range, then three verified agency proposals or a confidential off-market sale.'
+      'Express seller funnel for Morocco and the United Arab Emirates: property type, area, a market reading grounded in real zone medians, then verified agency proposals or a confidential off-market sale.'
   },
   ar: {
     title: 'البيع في 30 ثانية — تيڤيلا العقارية',
     description:
-      'مسار بائع سريع في المغرب والإمارات العربية المتحدة: نوع العقار والمساحة ونطاق السوق ثم ثلاثة عروض من وكالات موثّقة أو بيع سري خارج السوق.'
+      'مسار بائع سريع في المغرب والإمارات العربية المتحدة: نوع العقار والمساحة وقراءة سوق مبنية على وسائط مناطق حقيقية، ثم عروض من وكالات موثّقة أو بيع سري خارج السوق.'
   }
 } as const;
 
@@ -44,6 +45,24 @@ export default async function VendreExpressPage({ params }: { params: Promise<{ 
   const locKey = asAgencyLocale(locale);
   setRequestLocale(locale);
 
+  // Zones de marché réelles (médianes agrégées en base) + agences réelles
+  // vérifiées. Aucune médiane codée en dur ; base agences vide aujourd'hui →
+  // le tunnel route le lead directement vers le desk Tivela.
+  const [marketZones, agencies] = await Promise.all([getMarketZones(), getAgencies()]);
+  const zones: FunnelZone[] = marketZones.map((z) => ({
+    slug: z.slug,
+    city: z.city,
+    country: z.country === 'AE' ? 'AE' : 'MA',
+    name: { fr: z.name_fr, en: z.name_en, ar: z.name_ar },
+    cityLabel: {
+      fr: z.city_label_fr ?? z.city,
+      en: z.city_label_en ?? z.city,
+      ar: z.city_label_ar ?? z.city
+    },
+    medianPricePerSqm: z.median_price_per_sqm,
+    currency: z.currency === 'AED' ? 'AED' : 'MAD'
+  }));
+
   return (
     <>
       <JsonLd
@@ -55,7 +74,7 @@ export default async function VendreExpressPage({ params }: { params: Promise<{ 
           }
         ])}
       />
-      <QuickSellerFunnel locale={locKey} />
+      <QuickSellerFunnel locale={locKey} zones={zones} agencies={agencies} />
     </>
   );
 }

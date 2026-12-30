@@ -1,7 +1,12 @@
 import { FALLBACK_RATES } from './constants';
 import { convert } from './currency';
 import type { CurrencyCode, RateTable } from './types';
-import { getMarketZone, type MarketZone, type ZoneConfidence } from '@/data/zones';
+import type { ZoneMedian, ZoneMedianConfidence } from '@/lib/data';
+import { toZoneMedian } from '@/lib/data';
+import { fileMarketZoneRows } from '@/lib/file-market-zones';
+
+type MarketZone = ZoneMedian;
+type ZoneConfidence = ZoneMedianConfidence;
 
 export type EstimatePropertyType = 'apartment' | 'villa' | 'penthouse' | 'terrain';
 export type EstimateCondition = 'to_refresh' | 'good' | 'renovated' | 'new';
@@ -24,6 +29,8 @@ export interface SmartEstimateInput {
   locale?: EstimateLocale;
   displayCurrency?: CurrencyCode;
   rates?: RateTable;
+  /** Médiane de zone injectée (table `market_zones`) — requise pour tout calcul. */
+  zoneMedian?: MarketZone;
 }
 
 export interface LocalizedFactor {
@@ -248,10 +255,19 @@ function buildFactors(
   return factors;
 }
 
+function resolveZoneMedian(input: SmartEstimateInput): ZoneMedian | undefined {
+  if (input.zoneMedian) return input.zoneMedian;
+  const rows = fileMarketZoneRows();
+  const row =
+    rows.find((zone) => zone.city === input.city && zone.slug === input.zone) ??
+    rows.find((zone) => zone.slug === input.zone);
+  return row ? toZoneMedian(row) : undefined;
+}
+
 export function computeSmartEstimate(input: SmartEstimateInput): SmartEstimateResult {
-  const zone = getMarketZone(input.city, input.zone);
+  const zone = resolveZoneMedian(input);
   if (!zone) {
-    throw new Error(`Unknown zone ${input.city}/${input.zone}`);
+    throw new Error(`Unknown zone ${input.city}/${input.zone} — no zone median provided`);
   }
   if (!Number.isFinite(input.surfaceSqm) || input.surfaceSqm < 15 || input.surfaceSqm > 8000) {
     throw new Error('surfaceSqm must be between 15 and 8000');

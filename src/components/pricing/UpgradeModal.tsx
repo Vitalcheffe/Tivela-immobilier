@@ -147,8 +147,7 @@ export function UpgradeModal({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="eyebrow">{planCopy.name}</p>
-            <h2 id={titleId} className="mt-2 text-2xl font-semibold tracking-tight">
+            <h2 id={titleId} className="text-2xl font-semibold tracking-tight">
               {result ? copy.successTitle : copy.modalTitle}
             </h2>
           </div>

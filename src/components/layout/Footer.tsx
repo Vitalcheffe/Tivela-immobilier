@@ -9,13 +9,13 @@ export function Footer() {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const copy = {
     fr: {
-      tagline: 'De la recherche immobilière à la croissance de portefeuille.',
+      tagline: 'Deux marchés, une lecture : Maroc et Émirats Arabes Unis.',
       products: 'Produits',
       customers: 'Clients',
       company: 'Entreprise',
-      collection: 'Collection privée',
+      collection: 'Collection',
       sell: 'Publier un bien',
-      workspace: 'Workspace agence',
+      workspace: 'Espace',
       studio: 'Studio IA',
       buyers: 'Acheteurs',
       sellers: 'Vendeurs',
@@ -23,26 +23,29 @@ export function Footer() {
       agencies: 'Agences',
       market: 'Guides marché',
       contact: 'Contact',
-      offMarket: 'Off-Market NDA',
-      memo: "Mémo d'Investissement",
-      guides: 'Guides & Dossiers',
+      offMarket: 'Off-market NDA',
+      memo: "Mémo d'investissement",
+      guides: 'Guides & dossiers',
+      brand: 'Identité',
       profiles: 'Espaces par profil',
+      morocco: 'Maroc',
+      uae: 'Émirats',
       profileLinks: [
-        { href: '/pour-agences', label: 'Pour Agences' },
-        { href: '/pour-agents', label: 'Pour Agents' },
-        { href: '/pour-proprietaires', label: 'Pour Propriétaires' },
-        { href: '/pour-promoteurs', label: 'Pour Promoteurs' },
-        { href: '/pour-acheteurs', label: 'Pour Acheteurs' }
+        { href: '/pour-agences', label: 'Pour agences' },
+        { href: '/pour-agents', label: 'Pour agents' },
+        { href: '/pour-proprietaires', label: 'Pour propriétaires' },
+        { href: '/pour-promoteurs', label: 'Pour promoteurs' },
+        { href: '/pour-acheteurs', label: 'Pour acheteurs' }
       ]
     },
     en: {
-      tagline: 'From property search to portfolio growth.',
+      tagline: 'Two markets, one reading: Morocco and the United Arab Emirates.',
       products: 'Products',
       customers: 'Customers',
       company: 'Company',
-      collection: 'Private collection',
+      collection: 'Collection',
       sell: 'List a property',
-      workspace: 'Agency workspace',
+      workspace: 'Workspace',
       studio: 'AI Studio',
       buyers: 'Buyers',
       sellers: 'Sellers',
@@ -50,10 +53,13 @@ export function Footer() {
       agencies: 'Agencies',
       market: 'Market guides',
       contact: 'Contact',
-      offMarket: 'Off-Market NDA',
-      memo: 'Investment Memo',
-      guides: 'Guides & Dossiers',
-      profiles: 'By Profile',
+      offMarket: 'Off-market NDA',
+      memo: 'Investment memo',
+      guides: 'Guides & dossiers',
+      brand: 'Identity',
+      profiles: 'By profile',
+      morocco: 'Morocco',
+      uae: 'UAE',
       profileLinks: [
         { href: '/pour-agences', label: 'For agencies' },
         { href: '/pour-agents', label: 'For agents' },
@@ -63,13 +69,13 @@ export function Footer() {
       ]
     },
     ar: {
-      tagline: 'من البحث العقاري إلى نمو المحفظة.',
+      tagline: 'سوقان وقراءة واحدة: المغرب والإمارات العربية المتحدة.',
       products: 'المنتجات',
       customers: 'العملاء',
       company: 'الشركة',
-      collection: 'المجموعة الخاصة',
+      collection: 'المجموعة',
       sell: 'نشر عقار',
-      workspace: 'مساحة الوكالة',
+      workspace: 'مساحة العمل',
       studio: 'استوديو الذكاء',
       buyers: 'المشترون',
       sellers: 'البائعون',
@@ -77,10 +83,13 @@ export function Footer() {
       agencies: 'الوكالات',
       market: 'أدلة السوق',
       contact: 'تواصل',
-      offMarket: 'خارج السوق · اتفاقية سرية',
+      offMarket: 'خارج السوق · سرية',
       memo: 'مذكرة الاستثمار',
       guides: 'الأدلة والملفات',
+      brand: 'الهوية',
       profiles: 'حسب ملفك',
+      morocco: 'المغرب',
+      uae: 'الإمارات',
       profileLinks: [
         { href: '/pour-agences', label: 'للوكالات' },
         { href: '/pour-agents', label: 'للوكلاء' },
@@ -93,20 +102,10 @@ export function Footer() {
 
   return (
     <footer className="mt-8 px-4 pb-8 md:px-8">
-      <div className="mx-auto max-w-[1180px] rounded-[32px] bg-white px-6 py-10 shadow-card md:px-10">
+      <div className="mx-auto max-w-[1240px] rounded-[32px] glass-strong px-6 py-10 md:px-10">
         <div className="grid gap-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-3 text-ink">
-              <TivelaLogo variant="lockup" size="sm" theme="light" />
-            </div>
-            <p className="mt-4 max-w-xs text-sm leading-6 text-muted">{copy.tagline}</p>
-            <div className="mt-5 flex gap-2">
-              {['X', 'IG', 'f'].map((label) => (
-                <span key={label} className="grid h-9 w-9 place-items-center rounded-full border border-line text-[11px] font-semibold text-ink/70">
-                  {label}
-                </span>
-              ))}
-            </div>
+            <TivelaLogo variant="lockup" size="sm" theme="light" />
             <p className="mt-5 max-w-sm text-xs leading-5 text-muted">{t('disclaimer')}</p>
           </div>
           <div>
@@ -116,19 +115,20 @@ export function Footer() {
               <li><Link href="/programmes" className="hover:text-ink">{nav('programmes')}</Link></li>
               <li><Link href="/carte" className="hover:text-ink">{nav('mapPrices')}</Link></li>
               <li><Link href="/simulateur" className="hover:text-ink">{nav('simulator')}</Link></li>
+              <li><Link href="/match" className="hover:text-ink">Tivela Match</Link></li>
               <li><Link href="/vendre-express" className="hover:text-ink">{nav('sellExpress')}</Link></li>
               <li><Link href="/tarifs" className="hover:text-ink">{nav('pricing')}</Link></li>
-              <li><Link href="/workspace" className="hover:text-ink">{copy.workspace}</Link></li>
               <li><Link href="/studio" className="hover:text-ink">{copy.studio}</Link></li>
             </ul>
           </div>
           <div>
             <p className="text-sm font-semibold">{copy.customers}</p>
             <ul className="mt-4 space-y-2 text-sm text-muted">
-              <li><Link href="/collection" className="hover:text-ink">{copy.buyers}</Link></li>
+              <li><Link href="/pour-acheteurs" className="hover:text-ink">{copy.buyers}</Link></li>
               <li><Link href="/sell" className="hover:text-ink">{copy.sellers}</Link></li>
-              <li><Link href="/workspace?role=agent" className="hover:text-ink">{copy.agents}</Link></li>
+              <li><Link href="/pour-agents" className="hover:text-ink">{copy.agents}</Link></li>
               <li><Link href="/agences" className="hover:text-ink">{nav('agencies')}</Link></li>
+              <li><Link href="/partenaires" className="hover:text-ink">{locale === 'en' ? 'Founding partners' : locale === 'ar' ? 'شركاء مؤسسون' : 'Partenaires fondateurs'}</Link></li>
             </ul>
           </div>
           <div>
@@ -138,7 +138,7 @@ export function Footer() {
               <li><Link href="/guides" className="hover:text-ink">{copy.guides}</Link></li>
               <li><Link href="/memo" className="hover:text-ink">{copy.memo}</Link></li>
               <li><Link href="/off-market" className="hover:text-ink">{copy.offMarket}</Link></li>
-              <li><Link href="/carte" className="hover:text-ink">{nav('mapPrices')}</Link></li>
+              <li><Link href="/brand" className="hover:text-ink">{copy.brand}</Link></li>
               <li><Link href="/contact" className="hover:text-ink">{copy.contact}</Link></li>
               {SITE.contactEmail ? (
                 <li><a href={`mailto:${SITE.contactEmail}`} className="hover:text-ink">{SITE.contactEmail}</a></li>
@@ -146,14 +146,14 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <nav className="mt-10 border-t border-[#E7E3DC] pt-8" aria-label={copy.profiles}>
-          <p className="text-sm font-semibold text-[#111111]">{copy.profiles}</p>
+        <nav className="mt-10 border-t border-line pt-8" aria-label={copy.profiles}>
+          <p className="text-sm font-semibold">{copy.profiles}</p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {copy.profileLinks.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="flex h-full items-center border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm text-[#5C5852] transition hover:border-[#111111] hover:text-[#111111]"
+                  className="flex h-full items-center rounded-[20px] bg-white/80 px-4 py-3 text-sm text-muted transition hover:text-ink"
                 >
                   {item.label}
                 </Link>

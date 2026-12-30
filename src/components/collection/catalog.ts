@@ -1,10 +1,7 @@
-import { agencies } from '@/data/agencies';
-import { moroccoZones } from '@/data/morocco-zones';
-import { uaeZones } from '@/data/uae-zones';
+import type { MarketZone, CurrencyCode, Property, RateTable } from '@/lib/types';
 import { FALLBACK_RATES } from '@/lib/constants';
 import { convert } from '@/lib/currency';
 import { listingIntentOf, pricePerSqm } from '@/lib/property';
-import type { CurrencyCode, Property, RateTable } from '@/lib/types';
 import type { CollectionLocale } from './copy';
 
 export type HubId = 'all' | 'ma' | 'ae';
@@ -116,40 +113,53 @@ const FEATURED_CITIES: { slug: string; country: MarketCode; label: Record<Collec
   { slug: 'sharjah', country: 'AE', label: { fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' } }
 ];
 
-export const ZONES: ZoneRef[] = [
-  ...moroccoZones.map((z) => ({
-    slug: z.slug,
-    city: z.city,
-    country: 'MA' as const,
-    name: z.name,
-    cityLabel: z.cityLabel,
-    medianPricePerSqm: z.medianPricePerSqm,
-    currency: z.currency,
-    grossYieldPct: z.grossYieldPct,
-    lat: z.lat,
-    lng: z.lng
-  })),
-  ...uaeZones.map((z) => ({
-    slug: z.slug,
-    city: z.city,
-    country: 'AE' as const,
-    name: z.name,
-    cityLabel: z.cityLabel,
-    medianPricePerSqm: z.medianPricePerSqm,
-    currency: z.currency,
-    grossYieldPct: z.grossYieldPct,
-    lat: z.lat,
-    lng: z.lng
-  }))
-];
+/**
+ * Zones de marché — référentiel en base (`market_zones`, agrégats anonymisés
+ * sourcés BAM–ANCFCC / DLD). Aucune médiane n'est codée en dur : la page
+ * collection passe `getMarketZones()` par props via `dbZonesToRefs`, et le
+ * registre ci-dessous n'expose que ces lignes réelles.
+ */
+const ZONE_REGISTRY: ZoneRef[] = [];
+const ZONE_BY_SLUG = new Map<string, ZoneRef>();
+const VERIFIED_REGISTRY = new Set<string>();
 
-const ZONE_BY_SLUG = new Map(ZONES.map((z) => [z.slug, z]));
+/** Mapper pur : lignes `market_zones` Supabase → refs éditoriales du catalogue. */
+export function dbZonesToRefs(rows: MarketZone[]): ZoneRef[] {
+  return rows.map((zone) => ({
+    slug: zone.slug,
+    city: zone.city,
+    country: (zone.country === 'AE' ? 'AE' : 'MA') as MarketCode,
+    name: { fr: zone.name_fr, en: zone.name_en, ar: zone.name_ar },
+    cityLabel: {
+      fr: zone.city_label_fr ?? zone.city,
+      en: zone.city_label_en ?? zone.city,
+      ar: zone.city_label_ar ?? zone.city
+    },
+    medianPricePerSqm: zone.median_price_per_sqm,
+    currency: (zone.currency === 'AED' ? 'AED' : 'MAD') as 'MAD' | 'AED',
+    grossYieldPct: zone.gross_yield_pct ?? 0,
+    lat: zone.lat,
+    lng: zone.lng
+  }));
+}
 
-const VERIFIED_SLUGS = new Set(
-  agencies
-    .filter((agency) => agency.badges.includes('verified'))
-    .flatMap((agency) => agency.portfolio.map((item) => item.collectionSlug).filter((slug): slug is string => Boolean(slug)))
-);
+/** Enregistre les zones réelles passées par la page (idempotent). */
+export function registerCatalogZones(zones: ZoneRef[]): void {
+  ZONE_REGISTRY.length = 0;
+  ZONE_REGISTRY.push(...zones);
+  ZONE_BY_SLUG.clear();
+  for (const zone of zones) ZONE_BY_SLUG.set(zone.slug, zone);
+}
+
+/** Slugs de collection mandatés par des agences réelles vérifiées (via la page). */
+export function registerVerifiedSlugs(slugs: string[]): void {
+  VERIFIED_REGISTRY.clear();
+  for (const slug of slugs) VERIFIED_REGISTRY.add(slug);
+}
+
+export function getZones(): ZoneRef[] {
+  return ZONE_REGISTRY;
+}
 
 export function countryOfCity(city: string): MarketCode {
   return MA_CITIES.has(city) ? 'MA' : 'AE';
@@ -192,7 +202,7 @@ export function listingTypeOf(property: Property): TypeChip {
 }
 
 export function isVerifiedListing(slug: string): boolean {
-  return VERIFIED_SLUGS.has(slug);
+  return VERIFIED_REGISTRY.has(slug);
 }
 
 export function cityLabelOf(city: string, locale: CollectionLocale): string {
@@ -200,7 +210,7 @@ export function cityLabelOf(city: string, locale: CollectionLocale): string {
 }
 
 function zoneCityLabel(city: string, locale: CollectionLocale): string | undefined {
-  return ZONES.find((z) => z.city === city)?.cityLabel[locale];
+  return getZones().find((z) => z.city === city)?.cityLabel[locale];
 }
 
 export function hoodLabelOf(property: Property, locale: CollectionLocale): string {
@@ -382,7 +392,8 @@ export function buildSuggestions(
   query: string,
   locale: CollectionLocale,
   properties: Property[],
-  hub: HubId
+  hub: HubId,
+  zones: ZoneRef[] = getZones()
 ): SearchHit[] {
   const needle = normalize(query);
   const hits: SearchHit[] = [];
@@ -403,7 +414,7 @@ export function buildSuggestions(
     }
   }
 
-  for (const zone of ZONES) {
+  for (const zone of zones) {
     if (hub === 'ma' && zone.country !== 'MA') continue;
     if (hub === 'ae' && zone.country !== 'AE') continue;
     const blob = normalize([zone.name.fr, zone.name.en, zone.name.ar, zone.slug, zone.city, zone.cityLabel.fr, zone.cityLabel.en].join(' '));
@@ -454,7 +465,11 @@ export function filtersFromSearchParams(params: URLSearchParams): Partial<Collec
   const hood = params.get('hood');
   if (hood) next.hood = hood;
   const hub = params.get('hub');
-  if (hub === 'ma' || hub === 'ae' || hub === 'all') next.hub = hub;
+  if (hub === 'ma' || hub === 'MA') next.hub = 'ma';
+  else if (hub === 'ae' || hub === 'AE') next.hub = 'ae';
+  else if (hub === 'all') next.hub = 'all';
+  const budget = Number(params.get('budget') || params.get('max') || 0);
+  if (budget > 0) next.maxPrice = budget;
   const category = params.get('category');
   if (category === 'villa' || category === 'penthouse' || category === 'terrain') next.types = [category];
   if (category === 'apartment' || category === 'off_plan') next.types = ['apartment'];
@@ -518,7 +533,7 @@ export function summarizeFilters(filters: CollectionFilters, locale: CollectionL
             ? 'الإمارات'
             : 'Émirats'
         : '';
-  const hood = filters.hood ? ZONES.find((zone) => zone.slug === filters.hood)?.name[locale] ?? filters.hood : '';
+  const hood = filters.hood ? getZones().find((zone) => zone.slug === filters.hood)?.name[locale] ?? filters.hood : '';
   const bits = [
     intent,
     hub,

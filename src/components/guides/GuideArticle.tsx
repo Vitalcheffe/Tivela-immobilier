@@ -166,8 +166,6 @@ export function GuideArticle({ guide, locale }: { guide: Guide; locale: GuideLoc
             </ul>
           </section>
         ) : null}
-
-        <p className="mt-12 text-sm leading-relaxed text-[#6B6B6B]">{copy.disclaimer}</p>
       </div>
     </article>
   );
