@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { Link, useRouter } from '@/i18n/navigation';
-import { TivelaLogo } from '@/components/brand/TivelaLogo';
 import { MixedHeading } from '@/components/ui/MixedHeading';
 import { buyerCopy } from './copy';
 import { workspaceHomeForRole } from './model';
@@ -36,32 +35,15 @@ export function WorkspaceGateway({ locale }: { locale: string }) {
 
   if (!ready || redirecting) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#FAF9F6] text-sm text-[#736E66]">
+      <div className="grid min-h-[50vh] place-items-center bg-[#FAF9F6] text-sm text-[#736E66]">
         {copy.redirecting}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#111111]">
-      <header className="border-b border-[#E7E3DC] bg-white">
-        <div className="mx-auto flex max-w-[1180px] items-center justify-between px-4 py-4 md:px-8">
-          <Link href="/" className="flex items-center gap-2" aria-label={copy.brand}>
-            <TivelaLogo variant="mark" size="sm" theme="light" />
-            <span className="text-sm font-semibold tracking-[0.18em]">{copy.brand}</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Link href="/login" className="rounded-full border border-[#E7E3DC] px-3 py-1.5 text-xs font-medium">
-              {copy.login}
-            </Link>
-            <Link href="/signup" className="rounded-full bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white">
-              {copy.gatewayAccount}
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-[1180px] px-4 py-12 md:px-8 md:py-16">
+    <div className="bg-[#FAF9F6] text-[#111111]">
+      <main className="mx-auto max-w-[1180px] px-4 py-8 md:px-8 md:py-12">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{copy.gatewayEyebrow}</p>
         <MixedHeading
           as="h1"

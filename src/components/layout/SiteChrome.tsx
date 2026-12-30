@@ -7,9 +7,9 @@ import { ScrollProgressBar } from '@/components/motion/ScrollProgressBar';
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const workspace = pathname.startsWith('/workspace');
+  const workspaceApp = pathname.startsWith('/workspace/');
   const home = pathname === '/';
-  if (workspace) return <>{children}</>;
+  if (workspaceApp) return <>{children}</>;
   return (
     <>
       <ScrollProgressBar tone="obsidian" />

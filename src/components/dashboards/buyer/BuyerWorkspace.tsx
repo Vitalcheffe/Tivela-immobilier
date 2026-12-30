@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
-import { TivelaLogo } from '@/components/brand/TivelaLogo';
 import { MixedHeading } from '@/components/ui/MixedHeading';
+import { WorkspaceAppChrome } from '@/components/layout/WorkspaceAppChrome';
 import { buyerCopy } from './copy';
 import {
   DEFAULT_CRITERIA,
@@ -133,29 +133,8 @@ export function BuyerWorkspace({
     setAlertMsg(copy.alertSaved);
   }
 
-  return (
+  const body = (
     <div className={`bg-[#FAF9F6] text-[#111111] ${preview ? '' : 'min-h-screen'}`}>
-      {!preview ? (
-        <header className="border-b border-[#E7E3DC] bg-white">
-          <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-3 px-4 py-4 md:px-8">
-            <Link href="/" className="flex items-center gap-2" aria-label={copy.brand}>
-              <TivelaLogo variant="mark" size="sm" theme="light" />
-              <span className="text-sm font-semibold tracking-[0.18em]">{copy.brand}</span>
-            </Link>
-            <span className="hidden text-[#E7E3DC] md:inline">/</span>
-            <span className="text-sm text-[#736E66]">{copy.corridorEyebrow}</span>
-            <div className="ms-auto flex flex-wrap items-center gap-2">
-              <Link href="/pour-acheteurs" className="rounded-full border border-[#E7E3DC] px-3 py-1.5 text-xs font-medium hover:border-[#111111]">
-                {copy.backSite}
-              </Link>
-              <Link href="/signup?role=buyer" className="rounded-full bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white">
-                {copy.signup}
-              </Link>
-            </div>
-          </div>
-        </header>
-      ) : null}
-
       <div className={`mx-auto max-w-[1280px] px-4 ${preview ? 'py-4' : 'py-8 md:px-8 md:py-10'}`}>
         {!preview ? (
           <div className="mb-8 max-w-3xl">
@@ -305,6 +284,9 @@ export function BuyerWorkspace({
       </div>
     </div>
   );
+
+  if (preview) return body;
+  return <WorkspaceAppChrome roleLabel={copy.corridorEyebrow}>{body}</WorkspaceAppChrome>;
 }
 
 /** Catalogue vide : état guidé éditorial, brief réel via /api/leads + lien marché. */

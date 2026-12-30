@@ -293,7 +293,7 @@ const FR: BuyerCopy = {
       body: 'Estimer, choisir un canal de vente, suivre les offres.',
       href: '/pour-proprietaires',
       signupRole: 'seller',
-      photo: '/media/editorial/house-porch.jpg'
+      photo: '/media/editorial/villa-pool-modern.jpg'
     },
     {
       id: 'developer',
@@ -477,7 +477,7 @@ const EN: BuyerCopy = {
       body: 'Estimate, choose a sale channel, follow offers.',
       href: '/pour-proprietaires',
       signupRole: 'seller',
-      photo: '/media/editorial/house-porch.jpg'
+      photo: '/media/editorial/villa-pool-modern.jpg'
     },
     {
       id: 'developer',
@@ -659,7 +659,7 @@ const AR: BuyerCopy = {
       body: 'تقدير واختيار قناة البيع ومتابعة العروض.',
       href: '/pour-proprietaires',
       signupRole: 'seller',
-      photo: '/media/editorial/house-porch.jpg'
+      photo: '/media/editorial/villa-pool-modern.jpg'
     },
     {
       id: 'developer',

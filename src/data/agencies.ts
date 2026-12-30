@@ -148,7 +148,7 @@ export const agencies: AgencyProfile[] = [
         area: { fr: 'Californie', en: 'Californie', ar: 'كاليفورنيا' },
         category: { fr: 'Villa', en: 'Villa', ar: 'فيلا' },
         surface: '620 m²',
-        image: '/media/editorial/villa-classic.jpg'
+        image: '/media/editorial/villa-terrace-white.jpg'
       },
       {
         title: { fr: 'Résidence Anfa Céleste', en: 'Anfa Céleste Residence', ar: 'إقامة أنفا سيليست' },
@@ -322,7 +322,7 @@ export const agencies: AgencyProfile[] = [
         image: '/media/editorial/interior-open-plan.jpg'
       }
     ],
-    coverImage: '/media/editorial/villa-suburban.jpg',
+    coverImage: '/media/editorial/villa-lumen.jpg',
     showcase: true
   },
   {
@@ -363,10 +363,10 @@ export const agencies: AgencyProfile[] = [
         area: { fr: 'Souissi', en: 'Souissi', ar: 'السويسي' },
         category: { fr: 'Villa', en: 'Villa', ar: 'فيلا' },
         surface: '490 m²',
-        image: '/media/editorial/house-porch.jpg'
+        image: '/media/editorial/villa-pool-modern.jpg'
       }
     ],
-    coverImage: '/media/editorial/house-brick.jpg',
+    coverImage: '/media/editorial/morocco-palmeraie.jpg',
     showcase: true
   },
   {
