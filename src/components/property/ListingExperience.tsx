@@ -66,7 +66,7 @@ export function ListingExperience({
             <span className="border border-[#E7E3DC] bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{copy.demo}</span>
           ) : null}
         </div>
-        <h1 className="mb-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">
+        <h1 className="mb-4 font-display text-4xl font-semibold leading-tight md:text-5xl">
           {lead} <em className="font-editorial">{last}</em>
         </h1>
         <div id="photos" className="grid gap-2 md:grid-cols-4 md:grid-rows-2 md:h-[520px]">
