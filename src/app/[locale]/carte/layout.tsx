@@ -8,6 +8,7 @@ import { CurrencyProvider } from '@/components/providers/CurrencyProvider';
 import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { MetaPixel } from '@/components/analytics/MetaPixel';
+import { TivelaAdvisor } from '@/components/advisor/TivelaAdvisor';
 import { COPY } from '@/components/map/copy';
 import type { CarteLocale } from '@/components/map/zones';
 import '@/styles/globals.css';
@@ -65,6 +66,7 @@ export default async function CarteLayout({
           <CurrencyProvider>
             <FavoritesProvider>
               <SiteChrome>{children}</SiteChrome>
+              <TivelaAdvisor />
               <MetaPixel />
             </FavoritesProvider>
           </CurrencyProvider>

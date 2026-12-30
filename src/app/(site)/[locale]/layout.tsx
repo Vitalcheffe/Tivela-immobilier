@@ -9,6 +9,7 @@ import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { buildMetadata } from '@/lib/seo';
 import { MetaPixel } from '@/components/analytics/MetaPixel';
+import { TivelaAdvisor } from '@/components/advisor/TivelaAdvisor';
 import '@/styles/globals.css';
 
 const jakarta = localFont({
@@ -88,6 +89,7 @@ export default async function SiteLayout({
           <CurrencyProvider>
             <FavoritesProvider>
               <SiteChrome>{children}</SiteChrome>
+              <TivelaAdvisor />
               <MetaPixel />
             </FavoritesProvider>
           </CurrencyProvider>
