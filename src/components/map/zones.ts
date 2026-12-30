@@ -1,4 +1,6 @@
 import { FALLBACK_RATES } from '@/lib/constants';
+import { moroccoZones } from '@/data/morocco-zones';
+import { uaeZones, type UaeEmirate } from '@/data/uae-zones';
 import type { RateTable } from '@/lib/types';
 
 export type CarteLocale = 'fr' | 'en' | 'ar';
@@ -8,6 +10,9 @@ export type LiquidityTier = 'A' | 'B' | 'C';
 export type PriceUnit = 'MAD' | 'AED' | 'EUR';
 export type MarketFilter = 'all' | 'MA' | 'AE';
 export type SortKey = 'price' | 'yield' | 'yoy';
+export type HubId = 'MA' | 'AE' | 'compare';
+export type MoroccoCity = 'casablanca' | 'rabat' | 'marrakech' | 'tanger' | 'agadir';
+export type { UaeEmirate };
 
 export interface Localized {
   fr: string;
@@ -19,8 +24,10 @@ export interface MapZone {
   id: string;
   market: MarketId;
   city: string;
+  emirate?: UaeEmirate;
   name: Localized;
   cityName: Localized;
+  emirateName?: Localized;
   /** Median transaction price, Moroccan dirhams per square metre. */
   medianMadSqm: number;
   p25MadSqm: number;
@@ -31,6 +38,7 @@ export interface MapZone {
   liquidity: LiquidityTier;
   assets: AssetKind[];
   blurb: Localized;
+  feeRate: number;
   /** Position on the architectural plate, 0–100. */
   x: number;
   y: number;
@@ -38,7 +46,11 @@ export interface MapZone {
 
 export const SQFT_PER_SQM = 10.7639;
 export const FEE_MA = 0.066;
-export const FEE_AE = 0.045;
+export const FEE_AE = 0.04;
+export const FEE_DUBAI = 0.04;
+export const FEE_ABU_DHABI = 0.02;
+export const FEE_RAK = 0.02;
+export const FEE_SHARJAH = 0.02;
 export const BUDGET_MIN = 1_500_000;
 export const BUDGET_MAX = 30_000_000;
 export const BUDGET_STEP = 100_000;
@@ -46,501 +58,162 @@ export const DEFAULT_BUDGET = 5_000_000;
 export const DEFAULT_ZONE_A = 'bouskoura';
 export const DEFAULT_ZONE_B = 'dubai-hills';
 
-export const ZONES: MapZone[] = [
-  {
-    id: 'bouskoura',
-    market: 'MA',
-    city: 'casablanca',
-    name: { fr: 'Bouskoura', en: 'Bouskoura', ar: 'بوسكورة' },
-    cityName: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
-    medianMadSqm: 15800,
-    p25MadSqm: 13200,
-    p75MadSqm: 18600,
-    yoy: 3.4,
-    grossYield: 4.9,
-    netYield: 3.6,
-    liquidity: 'A',
-    assets: ['villa', 'terrain'],
-    blurb: {
-      fr: 'Golf 18 trous, villas et maisons jumelées. Clientèle MRE en résidence principale.',
-      en: '18-hole golf, villas and townhouses. MRE buyers settling a primary residence.',
-      ar: 'ملعب غولف بـ18 حفرة، فلل ومنازل متلاصقة. طلب مغاربة العالم على السكن الرئيسي.'
-    },
-    x: 40.2,
-    y: 46.8
-  },
-  {
-    id: 'anfa',
-    market: 'MA',
-    city: 'casablanca',
-    name: { fr: 'Anfa', en: 'Anfa', ar: 'أنفا' },
-    cityName: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
-    medianMadSqm: 24500,
-    p25MadSqm: 21000,
-    p75MadSqm: 29200,
-    yoy: 2.8,
-    grossYield: 4.3,
-    netYield: 3.1,
-    liquidity: 'A',
-    assets: ['villa', 'appartement'],
-    blurb: {
-      fr: 'Golf urbain, CFC et résidences basses tournées vers l’Atlantique.',
-      en: 'Urban golf, Casablanca Finance City and low residences facing the Atlantic.',
-      ar: 'غولف حضري، المركز المالي ومشاريع منخفضة تتجه نحو الأطلسي.'
-    },
-    x: 32.4,
-    y: 40.6
-  },
-  {
-    id: 'californie',
-    market: 'MA',
-    city: 'casablanca',
-    name: { fr: 'Californie', en: 'Californie', ar: 'كاليفورنيا' },
-    cityName: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
-    medianMadSqm: 21000,
-    p25MadSqm: 17800,
-    p75MadSqm: 24800,
-    yoy: 2.1,
-    grossYield: 4.5,
-    netYield: 3.3,
-    liquidity: 'B',
-    assets: ['villa'],
-    blurb: {
-      fr: 'Villas à jardins, ambassades, calme rare à dix minutes du centre.',
-      en: 'Garden villas, embassies, rare calm ten minutes from downtown.',
-      ar: 'فلل بحدائق وسفارات وهدوء نادر على بعد عشر دقائق من الوسط.'
-    },
-    x: 36.8,
-    y: 43.4
-  },
-  {
-    id: 'racine',
-    market: 'MA',
-    city: 'casablanca',
-    name: { fr: 'Racine', en: 'Racine', ar: 'راسين' },
-    cityName: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
-    medianMadSqm: 22800,
-    p25MadSqm: 19500,
-    p75MadSqm: 26500,
-    yoy: 3.0,
-    grossYield: 4.6,
-    netYield: 3.4,
-    liquidity: 'A',
-    assets: ['appartement'],
-    blurb: {
-      fr: 'Immeubles de standing, écoles et commerces. Marché locatif profond.',
-      en: 'Prime apartment buildings, schools and retail. Deep rental market.',
-      ar: 'عمارات راقية ومدارس ومتاجر. سوق إيجار عميق.'
-    },
-    x: 34.6,
-    y: 37.2
-  },
-  {
-    id: 'gauthier',
-    market: 'MA',
-    city: 'casablanca',
-    name: { fr: 'Gauthier', en: 'Gauthier', ar: 'غوتييه' },
-    cityName: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
-    medianMadSqm: 20500,
-    p25MadSqm: 17200,
-    p75MadSqm: 24100,
-    yoy: 2.6,
-    grossYield: 4.7,
-    netYield: 3.5,
-    liquidity: 'A',
-    assets: ['appartement'],
-    blurb: {
-      fr: 'Centre historique des affaires, appartements familiaux et pieds-à-terre.',
-      en: 'Historic business core, family apartments and pied-à-terre stock.',
-      ar: 'قلب الأعمال التاريخي، شقق عائلية ومساكن إقامة قصيرة.'
-    },
-    x: 38.8,
-    y: 38.6
-  },
-  {
-    id: 'dar-bouazza',
-    market: 'MA',
-    city: 'casablanca',
-    name: { fr: 'Dar Bouazza', en: 'Dar Bouazza', ar: 'دار بوعزة' },
-    cityName: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
-    medianMadSqm: 17200,
-    p25MadSqm: 14100,
-    p75MadSqm: 20800,
-    yoy: 4.1,
-    grossYield: 5.1,
-    netYield: 3.7,
-    liquidity: 'B',
-    assets: ['villa', 'terrain'],
-    blurb: {
-      fr: 'Front de mer sud, villas vue océan et demande locative saisonnière.',
-      en: 'Southern seafront, ocean-view villas and seasonal rental demand.',
-      ar: 'الواجهة البحرية الجنوبية، فلل بإطلالة على المحيط وطلب إيجار موسمي.'
-    },
-    x: 28.6,
-    y: 45.8
-  },
-  {
-    id: 'ain-diab',
-    market: 'MA',
-    city: 'casablanca',
-    name: { fr: 'Ain Diab', en: 'Ain Diab', ar: 'عين الذياب' },
-    cityName: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
-    medianMadSqm: 23600,
-    p25MadSqm: 19800,
-    p75MadSqm: 27800,
-    yoy: 3.2,
-    grossYield: 4.4,
-    netYield: 3.2,
-    liquidity: 'A',
-    assets: ['appartement', 'villa'],
-    blurb: {
-      fr: 'Corniche, tours résidentielles et villas en retrait de l’océan.',
-      en: 'Corniche, residential towers and villas set back from the ocean.',
-      ar: 'الكورنيش وأبراج سكنية وفلل متراجعة عن المحيط.'
-    },
-    x: 29.8,
-    y: 37.8
-  },
-  {
-    id: 'souissi',
-    market: 'MA',
-    city: 'rabat',
-    name: { fr: 'Souissi', en: 'Souissi', ar: 'السويسي' },
-    cityName: { fr: 'Rabat', en: 'Rabat', ar: 'الرباط' },
-    medianMadSqm: 27900,
-    p25MadSqm: 23000,
-    p75MadSqm: 33500,
-    yoy: 2.4,
-    grossYield: 3.8,
-    netYield: 2.7,
-    liquidity: 'B',
-    assets: ['villa', 'terrain'],
-    blurb: {
-      fr: 'Ambassades, grandes parcelles, villas patrimoniales de la capitale.',
-      en: 'Embassies, large plots, the capital’s heritage villas.',
-      ar: 'سفارات وقطع كبيرة وفلل تراثية في العاصمة.'
-    },
-    x: 50.4,
-    y: 27.2
-  },
-  {
-    id: 'hay-riad',
-    market: 'MA',
-    city: 'rabat',
-    name: { fr: 'Hay Riad', en: 'Hay Riad', ar: 'حي الرياض' },
-    cityName: { fr: 'Rabat', en: 'Rabat', ar: 'الرباط' },
-    medianMadSqm: 18200,
-    p25MadSqm: 15400,
-    p75MadSqm: 21400,
-    yoy: 3.6,
-    grossYield: 4.6,
-    netYield: 3.4,
-    liquidity: 'A',
-    assets: ['appartement', 'villa'],
-    blurb: {
-      fr: 'Quartier planifié, ministères, résidences neuves et villas contemporaines.',
-      en: 'Planned district, ministries, new residences and contemporary villas.',
-      ar: 'حي مخطط ووزارات ومشاريع جديدة وفلل معاصرة.'
-    },
-    x: 46.2,
-    y: 31.4
-  },
-  {
-    id: 'agdal',
-    market: 'MA',
-    city: 'rabat',
-    name: { fr: 'Agdal', en: 'Agdal', ar: 'أكدال' },
-    cityName: { fr: 'Rabat', en: 'Rabat', ar: 'الرباط' },
-    medianMadSqm: 16800,
-    p25MadSqm: 14200,
-    p75MadSqm: 19600,
-    yoy: 2.9,
-    grossYield: 5.0,
-    netYield: 3.7,
-    liquidity: 'A',
-    assets: ['appartement'],
-    blurb: {
-      fr: 'Appartements centraux, universités et commerces. Rotation locative élevée.',
-      en: 'Central apartments, universities and retail. High rental turnover.',
-      ar: 'شقق مركزية وجامعات ومتاجر. دوران إيجاري مرتفع.'
-    },
-    x: 43.8,
-    y: 27.8
-  },
-  {
-    id: 'palmeraie',
-    market: 'MA',
-    city: 'marrakech',
-    name: { fr: 'Palmeraie', en: 'Palmeraie', ar: 'النخيل' },
-    cityName: { fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' },
-    medianMadSqm: 27500,
-    p25MadSqm: 22000,
-    p75MadSqm: 34000,
-    yoy: 4.8,
-    grossYield: 5.4,
-    netYield: 3.8,
-    liquidity: 'B',
-    assets: ['villa', 'terrain'],
-    blurb: {
-      fr: 'Domaines, golfs et villas de loisir. Occupation saisonnière Europe et Golfe.',
-      en: 'Estates, golf and leisure villas. European and Gulf seasonal occupancy.',
-      ar: 'ضياعات وملاعب غولف وفلل استجمام. إشغال موسمي أوروبي وخليجي.'
-    },
-    x: 58.6,
-    y: 54.2
-  },
-  {
-    id: 'gueliz',
-    market: 'MA',
-    city: 'marrakech',
-    name: { fr: 'Guéliz', en: 'Gueliz', ar: 'كليز' },
-    cityName: { fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' },
-    medianMadSqm: 17800,
-    p25MadSqm: 14900,
-    p75MadSqm: 21000,
-    yoy: 3.3,
-    grossYield: 5.2,
-    netYield: 3.8,
-    liquidity: 'A',
-    assets: ['appartement'],
-    blurb: {
-      fr: 'Centre moderne, appartements et riads reconvertis. Liquidité locative.',
-      en: 'Modern centre, apartments and converted riads. Strong rental liquidity.',
-      ar: 'الوسط الحديث وشقق ورياض محوّلة. سيولة إيجارية قوية.'
-    },
-    x: 50.8,
-    y: 57.6
-  },
-  {
-    id: 'hivernage',
-    market: 'MA',
-    city: 'marrakech',
-    name: { fr: 'Hivernage', en: 'Hivernage', ar: 'إيفرناج' },
-    cityName: { fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' },
-    medianMadSqm: 24000,
-    p25MadSqm: 19800,
-    p75MadSqm: 28600,
-    yoy: 3.7,
-    grossYield: 5.0,
-    netYield: 3.6,
-    liquidity: 'A',
-    assets: ['appartement', 'villa'],
-    blurb: {
-      fr: 'Quartier des palaces, à pied de la médina, clientèle internationale.',
-      en: 'Palace district, walking distance to the medina, international clientele.',
-      ar: 'حي القصور، على مسافة مشي من المدينة القديمة، زبائن دوليون.'
-    },
-    x: 54.4,
-    y: 60.8
-  },
-  {
-    id: 'amelkis',
-    market: 'MA',
-    city: 'marrakech',
-    name: { fr: 'Amelkis', en: 'Amelkis', ar: 'أملكيس' },
-    cityName: { fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' },
-    medianMadSqm: 23200,
-    p25MadSqm: 19000,
-    p75MadSqm: 27800,
-    yoy: 4.2,
-    grossYield: 5.1,
-    netYield: 3.6,
-    liquidity: 'B',
-    assets: ['villa', 'terrain'],
-    blurb: {
-      fr: 'Golf et villas contemporaines au sud-est de la Palmeraie.',
-      en: 'Golf and contemporary villas south-east of the Palmeraie.',
-      ar: 'غولف وفلل معاصرة جنوب شرق النخيل.'
-    },
-    x: 61.2,
-    y: 58.4
-  },
-  {
-    id: 'malabata',
-    market: 'MA',
-    city: 'tanger',
-    name: { fr: 'Malabata', en: 'Malabata', ar: 'مالاباطا' },
-    cityName: { fr: 'Tanger', en: 'Tangier', ar: 'طنجة' },
-    medianMadSqm: 18500,
-    p25MadSqm: 15200,
-    p75MadSqm: 22100,
-    yoy: 5.1,
-    grossYield: 5.2,
-    netYield: 3.8,
-    liquidity: 'B',
-    assets: ['villa', 'appartement'],
-    blurb: {
-      fr: 'Baie de Tanger, vue détroit, villas panoramiques à 30 minutes de l’Espagne.',
-      en: 'Tangier bay, strait views, panoramic villas 30 minutes from Spain.',
-      ar: 'خليج طنجة وإطلالة على المضيق وفلل بانورامية على بعد 30 دقيقة من إسبانيا.'
-    },
-    x: 52.8,
-    y: 16.4
-  },
-  {
-    id: 'dubai-hills',
-    market: 'AE',
-    city: 'dubai',
-    name: { fr: 'Dubai Hills Estate', en: 'Dubai Hills Estate', ar: 'دبي هيلز استيت' },
-    cityName: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
-    medianMadSqm: 67660,
-    p25MadSqm: 54800,
-    p75MadSqm: 81200,
-    yoy: 8.4,
-    grossYield: 5.0,
-    netYield: 4.1,
-    liquidity: 'A',
-    assets: ['villa', 'appartement'],
-    blurb: {
-      fr: 'Master-plan familial, golf 18 trous, écoles. Plus forte croissance des quartiers établis.',
-      en: 'Family master-plan, 18-hole golf, schools. Strongest growth among established districts.',
-      ar: 'مخطط عائلي وغولف 18 حفرة ومدارس. أقوى نمو بين الأحياء الراسخة.'
-    },
-    x: 52.4,
-    y: 74.6
-  },
-  {
-    id: 'palm-jumeirah',
-    market: 'AE',
-    city: 'dubai',
-    name: { fr: 'Palm Jumeirah', en: 'Palm Jumeirah', ar: 'نخلة جميرا' },
-    cityName: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
-    medianMadSqm: 147820,
-    p25MadSqm: 112400,
-    p75MadSqm: 198600,
-    yoy: 6.2,
-    grossYield: 4.4,
-    netYield: 3.5,
-    liquidity: 'B',
-    assets: ['villa', 'appartement'],
-    blurb: {
-      fr: 'Fronds, plages privées, vue skyline. L’actif patrimonial le plus rare du Golfe.',
-      en: 'Fronds, private beaches, skyline views. The Gulf’s rarest wealth asset.',
-      ar: 'فروع وشواطئ خاصة وإطلالة على الأفق. أندر أصل ثروة في الخليج.'
-    },
-    x: 23.8,
-    y: 46.2
-  },
-  {
-    id: 'downtown-dubai',
-    market: 'AE',
-    city: 'dubai',
-    name: { fr: 'Downtown Dubai', en: 'Downtown Dubai', ar: 'وسط مدينة دبي' },
-    cityName: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
-    medianMadSqm: 83860,
-    p25MadSqm: 69200,
-    p75MadSqm: 102400,
-    yoy: 7.1,
-    grossYield: 5.3,
-    netYield: 4.3,
-    liquidity: 'A',
-    assets: ['appartement'],
-    blurb: {
-      fr: 'Pied du Burj Khalifa, fontaines, locataires internationaux, rendement stable.',
-      en: 'Foot of Burj Khalifa, fountains, international tenants, stable yield.',
-      ar: 'عند سفح برج خليفة والنوافير ومستأجرون دوليون وعائد مستقر.'
-    },
-    x: 64.8,
-    y: 54.8
-  },
-  {
-    id: 'dubai-marina',
-    market: 'AE',
-    city: 'dubai',
-    name: { fr: 'Dubai Marina', en: 'Dubai Marina', ar: 'مرسى دبي' },
-    cityName: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
-    medianMadSqm: 58280,
-    p25MadSqm: 47600,
-    p75MadSqm: 71400,
-    yoy: 5.8,
-    grossYield: 6.1,
-    netYield: 4.9,
-    liquidity: 'A',
-    assets: ['appartement'],
-    blurb: {
-      fr: 'Tours sur la marina, promenade, rendements locatifs leaders des quartiers établis.',
-      en: 'Towers over the marina, promenade, leading yields among established districts.',
-      ar: 'أبراج فوق المرسى وكورنيش وأعلى العوائد بين الأحياء الراسخة.'
-    },
-    x: 34.6,
-    y: 66.4
-  },
-  {
-    id: 'business-bay',
-    market: 'AE',
-    city: 'dubai',
-    name: { fr: 'Business Bay', en: 'Business Bay', ar: 'الخليج التجاري' },
-    cityName: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
-    medianMadSqm: 61120,
-    p25MadSqm: 49800,
-    p75MadSqm: 74600,
-    yoy: 6.6,
-    grossYield: 5.5,
-    netYield: 4.4,
-    liquidity: 'A',
-    assets: ['appartement'],
-    blurb: {
-      fr: 'Canal, penthouses et location corporate solvable toute l’année.',
-      en: 'Canal, penthouses and solvent corporate rentals year-round.',
-      ar: 'القناة وبنتهاوس وإيجارات شركات مقتدرة طوال السنة.'
-    },
-    x: 58.6,
-    y: 60.8
-  },
-  {
-    id: 'creek-harbour',
-    market: 'AE',
-    city: 'dubai',
-    name: { fr: 'Creek Harbour', en: 'Creek Harbour', ar: 'خور دبي هاربر' },
-    cityName: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
-    medianMadSqm: 53440,
-    p25MadSqm: 42800,
-    p75MadSqm: 66200,
-    yoy: 9.6,
-    grossYield: 5.8,
-    netYield: 4.6,
-    liquidity: 'B',
-    assets: ['appartement', 'villa'],
-    blurb: {
-      fr: 'Futur centre-ville, réserve des flamants, plus fort potentiel d’appréciation à 5 ans.',
-      en: 'Downtown in the making, flamingo reserve, strongest 5-year appreciation potential.',
-      ar: 'وسط المدينة قيد التشكل ومحمية الفلامنغو وأقوى إمكانات ارتفاع على 5 سنوات.'
-    },
-    x: 80.4,
-    y: 46.8
-  },
-  {
-    id: 'emirates-hills',
-    market: 'AE',
-    city: 'dubai',
-    name: { fr: 'Emirates Hills', en: 'Emirates Hills', ar: 'تلال الإمارات' },
-    cityName: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
-    medianMadSqm: 99480,
-    p25MadSqm: 81200,
-    p75MadSqm: 128400,
-    yoy: 5.4,
-    grossYield: 3.9,
-    netYield: 3.1,
-    liquidity: 'C',
-    assets: ['villa', 'terrain'],
-    blurb: {
-      fr: 'Villas signature autour du golf Montgomerie. Stock rare, tickets élevés.',
-      en: 'Signature villas around Montgomerie golf. Rare stock, high tickets.',
-      ar: 'فلل مميزة حول غولف مونتغومري. مخزون نادر وتذاكر مرتفعة.'
-    },
-    x: 43.2,
-    y: 70.8
-  }
+const AED_TO_MAD = FALLBACK_RATES.MAD / FALLBACK_RATES.AED;
+
+function aedToMad(amount: number): number {
+  return Math.round(amount * AED_TO_MAD);
+}
+
+function assetsOf(assetClass: string): AssetKind[] {
+  if (assetClass === 'villa') return ['villa'];
+  if (assetClass === 'apartment') return ['appartement'];
+  if (assetClass === 'land') return ['terrain'];
+  return ['villa', 'appartement'];
+}
+
+function liquidityOf(sampleCount: number, assetClass: string): LiquidityTier {
+  if (assetClass === 'villa' && sampleCount < 50) return 'C';
+  if (sampleCount >= 80) return 'A';
+  return 'B';
+}
+
+function netFromGross(market: MarketId, gross: number): number {
+  const drag = market === 'MA' ? 1.3 : 0.7;
+  return Math.round((gross - drag) * 10) / 10;
+}
+
+interface PlateMeta {
+  id: string;
+  x: number;
+  y: number;
+  source: string;
+}
+
+const MOROCCO_PLATE: PlateMeta[] = [
+  { id: 'bouskoura', source: 'bouskoura-golf', x: 40.2, y: 46.8 },
+  { id: 'anfa', source: 'anfa-prestige', x: 32.4, y: 40.6 },
+  { id: 'californie', source: 'californie', x: 36.8, y: 43.4 },
+  { id: 'racine', source: 'racine', x: 34.6, y: 37.2 },
+  { id: 'gauthier', source: 'gauthier', x: 38.8, y: 38.6 },
+  { id: 'dar-bouazza', source: 'dar-bouazza-ocean', x: 28.6, y: 45.8 },
+  { id: 'ain-diab', source: 'ain-diab', x: 29.8, y: 37.8 },
+  { id: 'souissi', source: 'souissi', x: 50.4, y: 27.2 },
+  { id: 'hay-riad', source: 'hay-riad', x: 46.2, y: 31.4 },
+  { id: 'agdal', source: 'agdal', x: 43.8, y: 27.8 },
+  { id: 'palmeraie', source: 'palmeraie', x: 58.6, y: 54.2 },
+  { id: 'gueliz', source: 'gueliz', x: 50.8, y: 57.6 },
+  { id: 'hivernage', source: 'hivernage', x: 54.4, y: 60.8 },
+  { id: 'amelkis', source: 'amelkis', x: 61.2, y: 58.4 },
+  { id: 'malabata', source: 'malabata', x: 52.8, y: 16.4 },
+  { id: 'agadir', source: 'founty', x: 30.4, y: 79.2 },
+  { id: 'marina-agadir', source: 'marina-agadir', x: 27.6, y: 76.4 }
 ];
 
+const UAE_PLATE: PlateMeta[] = [
+  { id: 'dubai-hills', source: 'dubai-hills', x: 53.6, y: 58.8 },
+  { id: 'palm-jumeirah', source: 'palm-jumeirah', x: 43.8, y: 47.4 },
+  { id: 'downtown-dubai', source: 'downtown-dubai', x: 58.8, y: 48.6 },
+  { id: 'dubai-marina', source: 'dubai-marina', x: 46.4, y: 53.6 },
+  { id: 'business-bay', source: 'business-bay', x: 56.4, y: 53.2 },
+  { id: 'creek-harbour', source: 'creek-harbour', x: 64.2, y: 46.2 },
+  { id: 'emirates-hills', source: 'emirates-hills', x: 49.2, y: 56.4 },
+  { id: 'jvc', source: 'jvc', x: 50.6, y: 61.4 },
+  { id: 'meydan', source: 'meydan', x: 61.6, y: 54.8 },
+  { id: 'saadiyat-island', source: 'saadiyat-island', x: 26.8, y: 55.6 },
+  { id: 'yas-island', source: 'yas-island', x: 17.6, y: 67.4 },
+  { id: 'al-reem-island', source: 'al-reem-island', x: 22.4, y: 61.2 },
+  { id: 'al-marjan-island', source: 'al-marjan-island', x: 74.8, y: 25.6 },
+  { id: 'aljada', source: 'aljada', x: 67.4, y: 43.8 },
+  { id: 'maryam-island', source: 'maryam-island', x: 60.8, y: 39.4 }
+];
+
+const moroccoBySlug = Object.fromEntries(moroccoZones.map((z) => [z.slug, z]));
+const uaeBySlug = Object.fromEntries(uaeZones.map((z) => [z.slug, z]));
+
+function moroccoZone(meta: PlateMeta): MapZone {
+  const src = moroccoBySlug[meta.source];
+  if (!src) throw new Error(`Missing Morocco zone ${meta.source}`);
+  return {
+    id: meta.id,
+    market: 'MA',
+    city: src.city,
+    name: src.name,
+    cityName: src.cityLabel,
+    medianMadSqm: src.medianPricePerSqm,
+    p25MadSqm: src.p25PricePerSqm,
+    p75MadSqm: src.p75PricePerSqm,
+    yoy: src.yoyDeltaPct,
+    grossYield: src.grossYieldPct,
+    netYield: netFromGross('MA', src.grossYieldPct),
+    liquidity: liquidityOf(src.sampleCount, src.assetClass),
+    assets: assetsOf(src.assetClass),
+    blurb: src.description,
+    feeRate: FEE_MA,
+    x: meta.x,
+    y: meta.y
+  };
+}
+
+function uaeZone(meta: PlateMeta): MapZone {
+  const src = uaeBySlug[meta.source];
+  if (!src) throw new Error(`Missing UAE zone ${meta.source}`);
+  return {
+    id: meta.id,
+    market: 'AE',
+    city: src.city,
+    emirate: src.emirate,
+    name: src.name,
+    cityName: src.cityLabel,
+    emirateName: src.emirateLabel,
+    medianMadSqm: aedToMad(src.medianPricePerSqm),
+    p25MadSqm: aedToMad(src.p25PricePerSqm),
+    p75MadSqm: aedToMad(src.p75PricePerSqm),
+    yoy: src.yoyDeltaPct,
+    grossYield: src.grossYieldPct,
+    netYield: netFromGross('AE', src.grossYieldPct),
+    liquidity: liquidityOf(src.sampleCount, src.assetClass),
+    assets: assetsOf(src.assetClass),
+    blurb: src.description,
+    feeRate: src.transferFeeRate,
+    x: meta.x,
+    y: meta.y
+  };
+}
+
+export const ZONES: MapZone[] = [...MOROCCO_PLATE.map(moroccoZone), ...UAE_PLATE.map(uaeZone)];
+
 export const ZONE_BY_ID: Record<string, MapZone> = Object.fromEntries(ZONES.map((z) => [z.id, z]));
+
+export const MOROCCO_CITIES: { id: MoroccoCity | 'all'; label: Localized }[] = [
+  { id: 'all', label: { fr: 'Tout le Maroc', en: 'All Morocco', ar: 'كل المغرب' } },
+  { id: 'casablanca', label: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' } },
+  { id: 'rabat', label: { fr: 'Rabat', en: 'Rabat', ar: 'الرباط' } },
+  { id: 'marrakech', label: { fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' } },
+  { id: 'tanger', label: { fr: 'Tanger', en: 'Tangier', ar: 'طنجة' } },
+  { id: 'agadir', label: { fr: 'Agadir', en: 'Agadir', ar: 'أكادير' } }
+];
+
+export const UAE_EMIRATE_FILTERS: { id: UaeEmirate | 'all'; label: Localized }[] = [
+  { id: 'all', label: { fr: 'Tous les Émirats', en: 'All emirates', ar: 'كل الإمارات' } },
+  { id: 'dubai', label: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' } },
+  { id: 'abu-dhabi', label: { fr: 'Abu Dhabi', en: 'Abu Dhabi', ar: 'أبوظبي' } },
+  { id: 'ras-al-khaimah', label: { fr: 'Ras Al Khaimah', en: 'Ras Al Khaimah', ar: 'رأس الخيمة' } },
+  { id: 'sharjah', label: { fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' } }
+];
+
+export const COMPARE_PRESETS: { a: string; b: string; label: Localized }[] = [
+  { a: 'bouskoura', b: 'dubai-hills', label: { fr: 'Bouskoura ↔ Dubai Hills', en: 'Bouskoura ↔ Dubai Hills', ar: 'بوسكورة ↔ دبي هيلز' } },
+  { a: 'bouskoura', b: 'saadiyat-island', label: { fr: 'Bouskoura ↔ Saadiyat', en: 'Bouskoura ↔ Saadiyat', ar: 'بوسكورة ↔ السعديات' } },
+  { a: 'anfa', b: 'palm-jumeirah', label: { fr: 'Anfa ↔ Palm Jumeirah', en: 'Anfa ↔ Palm Jumeirah', ar: 'أنفا ↔ نخلة جميرا' } },
+  { a: 'palmeraie', b: 'al-marjan-island', label: { fr: 'Palmeraie ↔ Al Marjan', en: 'Palmeraie ↔ Al Marjan', ar: 'النخيل ↔ المرجان' } }
+];
 
 export function tLocal(value: Localized, locale: CarteLocale): string {
   return value[locale];
 }
 
-export function feeRate(market: MarketId): number {
-  return market === 'MA' ? FEE_MA : FEE_AE;
+export function feeRate(zone: MapZone): number {
+  return zone.feeRate;
 }
 
 export function madPerUnit(unit: PriceUnit, rates: RateTable = FALLBACK_RATES): number {
@@ -594,6 +267,11 @@ export function parseZoneId(value: string | null | undefined, fallback: string):
   return fallback;
 }
 
+export function parseHub(value: string | null | undefined): HubId {
+  if (value === 'AE' || value === 'compare' || value === 'MA') return value;
+  return 'MA';
+}
+
 export interface AcquisitionQuote {
   zone: MapZone;
   budgetMad: number;
@@ -609,7 +287,7 @@ export interface AcquisitionQuote {
 }
 
 export function quoteAcquisition(zone: MapZone, budgetMad: number): AcquisitionQuote {
-  const rate = feeRate(zone.market);
+  const rate = feeRate(zone);
   const priceMad = budgetMad / (1 + rate);
   const feesMad = budgetMad - priceMad;
   const surfaceSqm = priceMad / zone.medianMadSqm;
@@ -635,11 +313,16 @@ export function quoteAcquisition(zone: MapZone, budgetMad: number): AcquisitionQ
 export function filterZones(
   zones: MapZone[],
   market: MarketFilter,
-  asset: AssetKind | 'all'
+  asset: AssetKind | 'all',
+  city: string = 'all'
 ): MapZone[] {
   return zones.filter((z) => {
     if (market !== 'all' && z.market !== market) return false;
     if (asset !== 'all' && !z.assets.includes(asset)) return false;
+    if (city !== 'all') {
+      if (z.market === 'AE') return z.emirate === city;
+      return z.city === city;
+    }
     return true;
   });
 }
@@ -656,13 +339,23 @@ export function sortZones(zones: MapZone[], sort: SortKey): MapZone[] {
 
 export function priceExtent(zones: MapZone[]): { min: number; max: number } {
   const values = zones.flatMap((z) => [z.p25MadSqm, z.medianMadSqm, z.p75MadSqm]);
+  if (!values.length) return { min: 0, max: 1 };
   return { min: Math.min(...values), max: Math.max(...values) };
 }
 
 export function heatColor(value: number, min: number, max: number): string {
   const t = max === min ? 0.5 : (value - min) / (max - min);
-  const r = Math.round(232 - t * 150);
-  const g = Math.round(214 - t * 150);
-  const b = Math.round(168 - t * 90);
+  const r = Math.round(199 - t * 181);
+  const g = Math.round(210 - t * 119);
+  const b = Math.round(254 - t * 232);
   return `rgb(${r} ${g} ${b})`;
+}
+
+export function zonePlace(zone: MapZone, locale: CarteLocale): string {
+  const city = tLocal(zone.cityName, locale);
+  if (zone.emirateName) {
+    const emirate = tLocal(zone.emirateName, locale);
+    return city === emirate ? city : `${city} · ${emirate}`;
+  }
+  return city;
 }
