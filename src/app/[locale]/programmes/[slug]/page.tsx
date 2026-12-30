@@ -6,10 +6,12 @@ import { DETAIL_COPY } from '@/components/developments/copy';
 import { asDevLocale } from '@/lib/dev-locale';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { getDeveloperProjectBySlug } from '@/lib/data';
+import { programmeDescription, programmeTitle, toOffPlanProgramme } from '@/lib/programmes';
 import { routing, type Locale } from '@/i18n/routing';
-import { absoluteUrl, breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
+import { breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
 export const dynamicParams = true;
+export const dynamic = 'force-dynamic';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -26,11 +28,13 @@ export async function generateMetadata({
   if (!project) {
     return { title: DETAIL_COPY[locKey].missing, robots: { index: false, follow: true } };
   }
+  const programme = toOffPlanProgramme(project);
   return buildMetadata({
-    title: `${project.title} — Tivela`,
-    description: [project.zone, project.city].filter(Boolean).join(', ').slice(0, 155),
+    title: `${programmeTitle(programme, locKey)} — Tivela`,
+    description: (programmeDescription(programme, locKey) || [programme.zone, programme.city].filter(Boolean).join(', ')).slice(0, 155),
     path: `/programmes/${slug}`,
-    locale: locKey as Locale
+    locale: locKey as Locale,
+    ogImage: programme.coverSrc
   });
 }
 
@@ -44,6 +48,7 @@ export default async function ProgrammeDetailPage({
   setRequestLocale(locale);
   const project = await getDeveloperProjectBySlug(slug);
   if (!project) notFound();
+  const programme = toOffPlanProgramme(project);
   const t = DETAIL_COPY[locKey];
 
   return (
@@ -52,10 +57,10 @@ export default async function ProgrammeDetailPage({
         data={breadcrumbJsonLd([
           { name: 'Tivela', url: localePath(locKey) },
           { name: t.crumbs, url: localePath(locKey, '/programmes') },
-          { name: project.title, url: absoluteUrl(localePath(locKey, `/programmes/${slug}`)) }
+          { name: programmeTitle(programme, locKey), url: localePath(locKey, `/programmes/${slug}`) }
         ])}
       />
-      <DevelopmentDetail locale={locKey} project={project} />
+      <DevelopmentDetail locale={locKey} programme={programme} />
     </>
   );
 }

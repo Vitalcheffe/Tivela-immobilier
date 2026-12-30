@@ -37,7 +37,7 @@ export function Header() {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-2 pt-3 md:px-6 md:pt-4">
       <div className="pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-1.5 md:gap-3">
-        <div className="flex shrink-0 items-center gap-0.5 rounded-full glass px-1.5 py-1.5 md:gap-1 md:px-2">
+        <div className="flex shrink-0 items-center gap-0.5 rounded-full glass !bg-white px-1.5 py-1.5 md:gap-1 md:px-2">
           {(['fr', 'en', 'ar'] as const).map((l) => (
             <button
               key={l}
@@ -50,7 +50,7 @@ export function Header() {
           ))}
         </div>
 
-        <nav className="glass mx-auto flex items-center gap-1 rounded-full px-2 py-1.5 md:gap-2 md:px-3" aria-label={t('menu')}>
+        <nav className="glass !bg-white mx-auto flex items-center gap-1 rounded-full px-2 py-1.5 md:gap-2 md:px-3" aria-label={t('menu')}>
           <button type="button" className="grid h-9 w-9 place-items-center rounded-full lg:hidden" onClick={() => setOpen((v) => !v)} aria-label={t('menu')}>
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -85,7 +85,7 @@ export function Header() {
           <select
             value={code}
             onChange={(e) => setCode(e.target.value as CurrencyCode)}
-            className="input !w-auto max-w-[4.6rem] !rounded-full !py-1.5 !ps-2 text-[11px] font-semibold glass !bg-white/60 md:max-w-none md:!ps-3 md:text-xs"
+            className="input !w-auto max-w-[4.6rem] !rounded-full !py-1.5 !ps-2 text-[11px] font-semibold glass !bg-white md:max-w-none md:!ps-3 md:text-xs"
             aria-label={t('currency')}
           >
             {CURRENCIES.map((c) => (

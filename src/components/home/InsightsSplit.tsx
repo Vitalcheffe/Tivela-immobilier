@@ -6,22 +6,23 @@ import { BarChart3, Sparkles, Users } from 'lucide-react';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { medianInCurrency } from '@/lib/market/compare-currency';
 import { formatNumber } from '@/lib/currency';
+import { Link } from '@/i18n/navigation';
 
 const STEPS = {
   fr: [
-    { n: '01', title: 'Analyse Marché Casa ↔ Dubaï', text: 'Prix au m², liquidité et rendements indicatifs, Maroc et Émirats.' },
-    { n: '02', title: 'Insights Prédictifs Smart Estimate', text: 'Une fourchette de valorisation, mise à jour selon le bien et le quartier.' },
-    { n: '03', title: 'Matching Vendeurs ↔ Agents', text: 'Le vendeur publie, les agents proposent, le dossier avance dans le workspace.' }
+    { n: '01', title: 'Médianes de zone Maroc ↔ Émirats', text: 'Prix au m² et rendements indicatifs, sourcés lorsque possible. Jamais présentés comme un stock d’annonces.' },
+    { n: '02', title: 'Smart Estimate', text: 'Une fourchette de valorisation à partir du bien et du quartier. Lecture indicative, non contractuelle.' },
+    { n: '03', title: 'Du guide marché à la visite', text: 'Comparer deux zones, puis ouvrir le catalogue ou un programme dès qu’une fiche réelle est publiée.' }
   ],
   en: [
-    { n: '01', title: 'Casa ↔ Dubai market analysis', text: 'Price per m², liquidity and indicative yields across Morocco and the UAE.' },
-    { n: '02', title: 'Predictive Smart Estimate insights', text: 'A valuation range, updated from the home and the neighborhood.' },
-    { n: '03', title: 'Seller ↔ agent matching', text: 'The seller lists, agents pitch, and the file moves through the workspace.' }
+    { n: '01', title: 'Morocco ↔ UAE zone medians', text: 'Price per m² and indicative yields, sourced where possible. Never presented as listing inventory.' },
+    { n: '02', title: 'Smart Estimate', text: 'A valuation range from the home and the neighbourhood. Indicative, not contractual.' },
+    { n: '03', title: 'From market guide to viewing', text: 'Compare two zones, then open the catalogue or a programme once a real listing is published.' }
   ],
   ar: [
-    { n: '01', title: 'تحليل سوق الدار البيضاء ↔ دبي', text: 'سعر المتر والسيولة والعوائد الإرشادية في المغرب والإمارات.' },
-    { n: '02', title: 'رؤى التقدير الذكي', text: 'نطاق تقييم يتحدث حسب العقار والحي.' },
-    { n: '03', title: 'مطابقة البائعين والوكلاء', text: 'البائع ينشر، الوكلاء يقترحون، والملف يتقدم في المساحة.' }
+    { n: '01', title: 'وسطاء المناطق المغرب ↔ الإمارات', text: 'سعر المتر والعوائد الإرشادية، موثّقة حيث أمكن. لا تُعرض كمخزون إعلانات.' },
+    { n: '02', title: 'التقدير الذكي', text: 'نطاق تقييم حسب العقار والحي. قراءة إرشادية وغير تعاقدية.' },
+    { n: '03', title: 'من دليل السوق إلى الزيارة', text: 'قارن منطقتين ثم افتح الكتالوج أو مشروعاً حال نشر بطاقة حقيقية.' }
   ]
 };
 
@@ -46,19 +47,19 @@ export function InsightsSplit({ zones = [] }: { zones?: { slug: string; name: st
       <div className="grid items-end gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <h2 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
           {locale === 'ar' ? (
-            <>ذكاء عقاري و<em className="font-editorial">رؤى</em></>
+            <>ذكاء السوق، <em className="font-editorial">بلا حجم مختلق.</em></>
           ) : locale === 'en' ? (
-            <>Property intelligence & <em className="font-editorial">insights</em></>
+            <>Market intelligence, <em className="font-editorial">without invented volume.</em></>
           ) : (
-            <>Intelligence immobilière & <em className="font-editorial">insights</em></>
+            <>Intelligence de marché, <em className="font-editorial">sans volume inventé.</em></>
           )}
         </h2>
         <p className="max-w-md text-sm leading-6 text-muted">
           {locale === 'ar'
-            ? 'منصة تجمع التحليل والتقدير والمطابقة.'
+            ? 'وسطاء المناطق والتقدير والمقارنة. الأرقام إرشادية، ولا تُعرض كمخزون إعلانات.'
             : locale === 'en'
-              ? 'One platform for analysis, estimates and matching.'
-              : 'Une plateforme qui relie analyse, estimation et matching.'}
+              ? 'Zone medians, estimates and comparison. Figures are indicative and never shown as listing inventory.'
+              : 'Médianes de zone, estimation et comparaison. Les chiffres sont indicatifs et ne sont jamais présentés comme un stock d’annonces.'}
         </p>
       </div>
 
@@ -109,7 +110,28 @@ export function InsightsSplit({ zones = [] }: { zones?: { slug: string; name: st
                 ))}
               </div>
             </div>
-          ) : null}
+          ) : (
+            <div className="w-full max-w-[420px] rounded-[28px] border border-[#E7E3DC] bg-white p-6">
+              <p className="text-sm font-semibold">
+                {locale === 'en' ? 'Zone medians will appear here' : locale === 'ar' ? 'ستظهر وسطاء المناطق هنا' : 'Les médianes de zone s’afficheront ici'}
+              </p>
+              <p className="mt-2 text-sm leading-6 text-[#5C5852]">
+                {locale === 'en'
+                  ? 'Market guides stay available even while the listing catalogue is empty.'
+                  : locale === 'ar'
+                    ? 'تبقى أدلة السوق متاحة حتى عندما يكون كتالوج الإعلانات فارغاً.'
+                    : 'Les guides marché restent disponibles même lorsque le catalogue d’annonces est vide.'}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link href="/marche" className="btn-primary">
+                  {locale === 'en' ? 'Open market guides' : locale === 'ar' ? 'افتح أدلة السوق' : 'Ouvrir les guides marché'}
+                </Link>
+                <Link href="/marche/comparer" className="btn-secondary">
+                  {locale === 'en' ? 'Compare zones' : locale === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

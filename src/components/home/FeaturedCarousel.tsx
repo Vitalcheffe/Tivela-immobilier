@@ -76,6 +76,13 @@ export function FeaturedCarousel({ properties }: { properties: Property[] }) {
           <h2 className="font-display text-3xl font-semibold tracking-tight">
             {locale === 'en' ? 'No published home yet' : locale === 'ar' ? 'لا عقار منشور بعد' : 'Aucun bien publié pour l’instant'}
           </h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted">
+            {locale === 'en'
+              ? 'The catalogue stays empty until a real mandate is published. Market guides and off-plan pages remain open.'
+              : locale === 'ar'
+                ? 'يبقى الكتالوج فارغاً حتى يُنشر تفويض حقيقي. أدلة السوق وصفحات المشاريع تبقى متاحة.'
+                : 'Le catalogue reste vide tant qu’un mandat réel n’est pas publié. Les guides marché et les programmes restent ouverts.'}
+          </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/sell" className="btn-primary">{locale === 'en' ? 'List a property' : locale === 'ar' ? 'انشر عقاراً' : 'Publier un bien'}</Link>
             <Link href="/collection" className="btn-secondary">{locale === 'en' ? 'Create an alert' : locale === 'ar' ? 'إنشاء تنبيه' : 'Créer une alerte'}</Link>
@@ -94,10 +101,10 @@ export function FeaturedCarousel({ properties }: { properties: Property[] }) {
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted">
           {locale === 'ar'
-            ? 'كل عقار يمثّل فرصة مدروسة لرأس المال وعائد ثابت.'
+            ? 'العقارات المنشورة فقط. الأسعار والعوائد إرشادية.'
             : locale === 'en'
-              ? 'Each property is a prime opportunity for strong capital gains and steady income.'
-              : 'Chaque bien représente une opportunité de plus-value et de revenu régulier.'}
+              ? 'Published homes only. Prices and yields remain indicative.'
+              : 'Uniquement les biens publiés. Prix et rendements indicatifs.'}
         </p>
       </div>
 

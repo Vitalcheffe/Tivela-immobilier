@@ -8,6 +8,9 @@
  * - Aucun fallback vers des fichiers de seed côté runtime : si la base est vide,
  *   les pages affichent leurs états vides guidés. Le seeding est un outil
  *   opérateur (scripts/seed.ts), jamais un comportement applicatif.
+ * - Exception unique : en développement local (`next dev`), un catalogue
+ *   d'exemple étiqueté peut s'afficher si la base est vide. Il est coupé dès
+ *   que NODE_ENV ou VERCEL_ENV vaut production/preview.
  */
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -22,6 +25,13 @@ import type {
   PublicAgency,
   TrojanDemo
 } from '../types';
+import { DEV_NEIGHBORHOODS, DEV_PROGRAMMES, DEV_PROPERTIES, isDevCatalogEnabled } from './dev-catalog';
+
+function withDevCatalog<T>(live: T[], sample: T[]): T[] {
+  if (live.length > 0) return live;
+  if (!isDevCatalogEnabled()) return live;
+  return sample;
+}
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -48,15 +58,15 @@ export function getSupabaseAdmin(): SupabaseClient | null {
 
 export async function getProperties(): Promise<Property[]> {
   const supabase = getSupabase();
-  if (!supabase) return [];
+  if (!supabase) return withDevCatalog([], DEV_PROPERTIES);
   const { data, error } = await supabase
     .from('properties')
     .select('*')
     .eq('is_demo', false)
     .order('featured', { ascending: false })
     .order('created_at', { ascending: false });
-  if (error || !data) return [];
-  return data as Property[];
+  if (error || !data) return withDevCatalog([], DEV_PROPERTIES);
+  return withDevCatalog(data as Property[], DEV_PROPERTIES);
 }
 
 export async function getFeaturedProperties(): Promise<Property[]> {
@@ -66,15 +76,19 @@ export async function getFeaturedProperties(): Promise<Property[]> {
 
 export async function getProperty(slug: string): Promise<Property | null> {
   const supabase = getSupabase();
-  if (!supabase) return null;
+  if (!supabase) {
+    return isDevCatalogEnabled() ? DEV_PROPERTIES.find((item) => item.slug === slug) ?? null : null;
+  }
   const { data, error } = await supabase
     .from('properties')
     .select('*')
     .eq('slug', slug)
     .eq('is_demo', false)
     .maybeSingle();
-  if (error || !data) return null;
-  return data as Property;
+  if (!error && data) return data as Property;
+  const live = await getProperties();
+  if (live.some((item) => !item.is_demo)) return null;
+  return isDevCatalogEnabled() ? DEV_PROPERTIES.find((item) => item.slug === slug) ?? null : null;
 }
 
 /**
@@ -100,9 +114,9 @@ export async function getDemoProperty(slug: string): Promise<Property | null> {
 
 export async function getNeighborhoods(): Promise<Neighborhood[]> {
   const supabase = getSupabase();
-  if (!supabase) return [];
+  if (!supabase) return withDevCatalog([], DEV_NEIGHBORHOODS);
   const { data, error } = await supabase.from('neighborhoods').select('*');
-  if (error || !data || data.length === 0) return [];
+  if (error || !data || data.length === 0) return withDevCatalog([], DEV_NEIGHBORHOODS);
   return data as Neighborhood[];
 }
 
@@ -204,28 +218,34 @@ export async function getAgencyBySlug(slug: string): Promise<PublicAgency | null
 
 export async function getDeveloperProjects(): Promise<DeveloperProject[]> {
   const supabase = getSupabase();
-  if (!supabase) return [];
+  if (!supabase) return withDevCatalog([], DEV_PROGRAMMES);
   const { data, error } = await supabase
     .from('developer_projects')
     .select('*')
     .eq('is_demo', false)
     .order('created_at', { ascending: false });
-  if (error || !data) return [];
-  return data as DeveloperProject[];
+  if (error || !data) return withDevCatalog([], DEV_PROGRAMMES);
+  return withDevCatalog(data as DeveloperProject[], DEV_PROGRAMMES);
 }
 
 export async function getDeveloperProjectBySlug(slug: string): Promise<DeveloperProject | null> {
   const supabase = getSupabase();
-  if (!supabase) return null;
+  if (!supabase) {
+    return isDevCatalogEnabled() ? DEV_PROGRAMMES.find((item) => item.slug === slug) ?? null : null;
+  }
   const { data, error } = await supabase
     .from('developer_projects')
     .select('*')
     .eq('slug', slug)
     .eq('is_demo', false)
     .maybeSingle();
-  if (error || !data) return null;
-  return data as DeveloperProject;
+  if (!error && data) return data as DeveloperProject;
+  const live = await getDeveloperProjects();
+  if (live.some((item) => !item.is_demo)) return null;
+  return isDevCatalogEnabled() ? DEV_PROGRAMMES.find((item) => item.slug === slug) ?? null : null;
 }
+
+export { isDevCatalogEnabled };
 
 /* ------------------------------------------------------------------ */
 /* Admin / opérateur — données réelles uniquement.                    */
