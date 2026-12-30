@@ -1,0 +1,148 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import Image from 'next/image';
+import { AbsorptionBar } from './AbsorptionBar';
+import { BrokerPool } from './BrokerPool';
+import { developerCopy } from './copy';
+import { DeveloperChrome } from './DeveloperChrome';
+import { InvestorLeads } from './InvestorLeads';
+import type { DashLocale } from './locale';
+import { useDeveloperPrograms } from './api';
+import {
+  DEFAULT_BROKERS,
+  DEVELOPER_UNITS,
+  type BrokerSeat,
+  type DisplayCurrency,
+  type OffPlanUnit,
+  type UnitStatus
+} from './model';
+import { UnitMatrix } from './UnitMatrix';
+
+type Station = 1 | 2 | 3 | 4;
+
+export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
+  const copy = developerCopy(locale);
+  const load = useDeveloperPrograms();
+  const [programId, setProgramId] = useState(load.programs[0]?.id ?? 'cedres-bouskoura-villas');
+  const [units, setUnits] = useState<OffPlanUnit[]>(DEVELOPER_UNITS);
+  const [currency, setCurrency] = useState<DisplayCurrency>('MAD');
+  const [seats, setSeats] = useState<BrokerSeat[]>(DEFAULT_BROKERS);
+  const [station, setStation] = useState<Station>(1);
+
+  const program = useMemo(
+    () => load.programs.find((p) => p.id === programId) ?? load.programs[0],
+    [load.programs, programId]
+  );
+
+  function setStatus(id: string, status: UnitStatus) {
+    setUnits((prev) => prev.map((u) => (u.id === id ? { ...u, status } : u)));
+  }
+
+  function primary() {
+    if (station === 1) {
+      setStation(2);
+      document.getElementById('dev-matrix')?.scrollIntoView({ behavior: 'smooth' });
+    } else if (station === 2) {
+      setStation(3);
+      document.getElementById('dev-brokers')?.scrollIntoView({ behavior: 'smooth' });
+    } else if (station === 3) {
+      setStation(4);
+      document.getElementById('dev-leads')?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      document.getElementById('dev-leads')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  const cta = station === 1 ? copy.ctaMatrix : station === 2 ? copy.ctaBrokers : station === 3 ? copy.ctaLeads : copy.ctaLeads;
+
+  if (!program) return null;
+
+  return (
+    <DeveloperChrome locale={locale}>
+      <main className="mx-auto max-w-[1180px] px-4 py-8 md:px-6 md:py-10">
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{copy.eyebrow}</p>
+            <h1 className="mt-3 font-display text-4xl tracking-tight md:text-5xl">
+              {copy.workspaceTitle} <em className="font-editorial">{copy.workspaceAccent}</em>
+            </h1>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#736E66] md:text-base">{copy.workspaceLead}</p>
+            <p className="mt-3 text-xs text-[#736E66]">{copy.demoNote}</p>
+          </div>
+          <div className="relative h-44 overflow-hidden rounded-[28px] border border-[#E7E3DC] md:h-52">
+            <Image src={program.image} alt={program.name[locale]} fill className="object-cover" sizes="(min-width: 1024px) 420px, 100vw" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#111111]/70 to-transparent p-4 text-white">
+              <p className="text-sm font-semibold">{program.name[locale]}</p>
+              <p className="text-xs text-white/80">
+                {program.zone[locale]} · {program.delivery}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#736E66]">{copy.primaryNow}</p>
+            <button type="button" onClick={primary} className="rounded-full bg-[#111111] px-5 py-3 text-sm font-semibold text-white">
+              {cta}
+            </button>
+          </div>
+          <ol className="mt-4 grid gap-2 md:grid-cols-4">
+            {[copy.s1, copy.s2, copy.s3, copy.s4].map((label, i) => {
+              const id = (i + 1) as Station;
+              return (
+                <li key={label}>
+                  <button
+                    type="button"
+                    onClick={() => setStation(id)}
+                    className={`w-full rounded-2xl border px-3 py-3 text-start text-sm font-semibold ${
+                      station === id ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#E7E3DC] bg-[#FAF9F6]'
+                    }`}
+                  >
+                    {id}. {label}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <div className="mt-6 grid gap-6">
+          <div id="dev-launch">
+            <AbsorptionBar
+              locale={locale}
+              programs={load.programs}
+              programId={program.id}
+              onProgram={(id) => {
+                setProgramId(id);
+                const next = load.programs.find((p) => p.id === id);
+                if (next) setCurrency(next.currency);
+              }}
+              units={units}
+              currency={currency}
+              onCurrency={setCurrency}
+              source={load.source}
+            />
+          </div>
+          <div id="dev-matrix">
+            <UnitMatrix locale={locale} program={program} units={units} currency={currency} onStatus={setStatus} />
+          </div>
+          <div id="dev-brokers">
+            <BrokerPool
+              locale={locale}
+              seats={seats}
+              onToggle={(slug) => setSeats((prev) => prev.map((s) => (s.slug === slug ? { ...s, enabled: !s.enabled } : s)))}
+              onCommission={(slug, pct) =>
+                setSeats((prev) => prev.map((s) => (s.slug === slug ? { ...s, commissionPct: Math.min(5, Math.max(3, pct)) } : s)))
+              }
+            />
+          </div>
+          <div id="dev-leads">
+            <InvestorLeads locale={locale} program={program} units={units} />
+          </div>
+        </div>
+      </main>
+    </DeveloperChrome>
+  );
+}
