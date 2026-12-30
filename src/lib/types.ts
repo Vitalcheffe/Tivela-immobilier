@@ -5,7 +5,7 @@ export type PropertyStatus = 'off_plan' | 'under_construction' | 'ready' | 'exce
 export type ListingIntent = 'sale' | 'rent' | 'off_plan';
 export type LeadProfile = 'resident' | 'mre' | 'gulf' | 'europe' | 'investor';
 export type LeadStatus = 'new' | 'qualified' | 'visit' | 'closed';
-export type LeadSource = 'web' | 'whatsapp' | 'preview' | 'rdv' | 'concierge' | 'brochure' | 'billing_upgrade';
+export type LeadSource = 'web' | 'whatsapp' | 'preview' | 'rdv' | 'concierge' | 'brochure' | 'billing_upgrade' | 'simulator';
 export type ChatChannel = 'web' | 'whatsapp';
 
 export interface Developer {
