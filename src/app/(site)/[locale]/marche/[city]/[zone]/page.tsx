@@ -12,14 +12,14 @@ import {
   zonePathOf
 } from '@/lib/data';
 import { buildMetadata, breadcrumbJsonLd, faqJsonLd, realEstateAgentJsonLd } from '@/lib/seo';
-import { Link } from '@/i18n/navigation';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
 import { getIpaiAnchor, getNationalIpai } from '@/data/ipai-anchors';
 import { formatNumber } from '@/lib/currency';
 import { MarketZoneExperience } from './MarketZoneExperience';
 import { ZoneExploreLinks } from './ZoneExploreLinks';
-import { buildZoneDatasetJsonLd, zoneFaqs, zoneNetYield } from './zone-jsonld';
+import { ZoneBudgetCalculator } from '@/components/market/ZoneBudgetCalculator';
+import { buildZoneDatasetJsonLd, zoneFaqs } from './zone-jsonld';
 
 export const dynamicParams = true;
 
@@ -76,10 +76,8 @@ export default async function MarketZonePage({
   const props = (await getProperties()).filter((p) => p.neighborhood_slug === z.slug);
   const ipai = z.country === 'MA' ? getIpaiAnchor(z.city) : null;
   const national = getNationalIpai();
-  const acquisition = z.country === 'MA' ? 6.6 : 4.5;
-  const holding = z.country === 'MA' ? 18 : 16;
-  const netYield = zoneNetYield(z);
-  const faqs = zoneFaqs(loc, z, netYield);
+  const acquisition = z.country === 'MA' ? 5.5 : z.city === 'dubai' ? 4 : z.city === 'abu-dhabi' ? 2 : 0;
+  const faqs = zoneFaqs(loc, z);
   const p25 = z.p25PricePerSqm;
   const p75 = z.p75PricePerSqm;
   const span = Math.max(1, p75 - p25);
@@ -98,7 +96,7 @@ export default async function MarketZonePage({
             { name: cityName, url: `/${locale}/marche` },
             { name, url: `/${locale}${zonePathOf(z)}` }
           ]),
-          buildZoneDatasetJsonLd(loc, z, netYield),
+          buildZoneDatasetJsonLd(loc, z),
           faqJsonLd(faqs)
         ]}
       />
@@ -114,12 +112,10 @@ export default async function MarketZonePage({
         showBand={Math.abs(p25 - z.medianPricePerSqm * 0.85) > 2 || Math.abs(p75 - z.medianPricePerSqm * 1.15) > 2}
         medianPos={medianPos}
         grossYield={z.grossYieldPct}
-        netYield={netYield}
         yoyDelta={z.yoyDeltaPct}
         sampleCount={z.sampleCount}
         confidence={z.confidence}
         acquisition={acquisition}
-        holding={holding}
         country={z.country}
         ipai={
           ipai
@@ -152,34 +148,15 @@ export default async function MarketZonePage({
         defaultSurface={z.assetClass === 'land' ? 700 : z.assetClass === 'villa' ? 380 : 120}
         heroImage={z.country === 'AE' ? '/media/editorial/dubai-marina.jpg' : '/media/editorial/villa-lumen.jpg'}
       />
-      <section className="mx-auto max-w-[1180px] px-4 pb-12 md:px-8">
-        <div className="rounded-[28px] border border-[#E7E3DC] bg-white p-6">
-          <p className="text-sm text-[#5C5852]">{loc === 'en' ? 'Indicative figures, not an official valuation.' : loc === 'ar' ? 'أرقام استرشادية وليست تقييماً رسمياً.' : 'Chiffres indicatifs, pas une valorisation officielle.'}</p>
-          <p className="mt-3 text-sm">
-            {loc === 'en' ? 'Source' : 'Source'} · {row.source ?? (loc === 'en' ? 'Source not stated on this row' : 'Source non précisée sur cette ligne')}
-          </p>
-          <p className="mt-2 text-sm">
-            {loc === 'en' ? 'Sample' : 'Échantillon'} · {z.sampleCount}
-          </p>
-          <form className="mt-4 flex flex-wrap items-end gap-3" action={`/${locale}${zonePathOf(z)}`}>
-            <label className="text-sm">
-              <span className="text-[#5C5852]">{loc === 'en' ? 'Budget' : 'Budget'} ({z.currency})</span>
-              <input name="budget" type="number" defaultValue={Math.round(z.medianPricePerSqm * 100)} className="mt-1 block rounded-full border border-[#E7E3DC] px-3 py-2" />
-            </label>
-            <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">{loc === 'en' ? 'See area' : 'Voir la surface'}</button>
-          </form>
-          {queryBudget > 0 && z.medianPricePerSqm > 0 ? (
-            <p className="mt-3 text-sm">
-              {loc === 'en' ? 'About' : 'Environ'} {Math.round(queryBudget / z.medianPricePerSqm)} m² {loc === 'en' ? 'at the indicative median, before fees.' : 'à la médiane indicative, avant frais.'}
-            </p>
-          ) : null}
-          <div className="mt-4 flex flex-wrap gap-3 text-sm">
-            <Link href={`/marche/comparer?a=${z.slug}`} className="underline">{loc === 'en' ? 'Compare' : 'Comparer'}</Link>
-            <Link href={`/simulateur?tab=cout&zone=${z.slug}`} className="underline">{loc === 'en' ? 'True cost' : 'Coût réel'}</Link>
-            <Link href="/match" className="underline">Match</Link>
-          </div>
-        </div>
-      </section>
+      <ZoneBudgetCalculator
+        locale={loc === 'en' || loc === 'ar' ? loc : 'fr'}
+        slug={z.slug}
+        medianPricePerSqm={z.medianPricePerSqm}
+        currency={z.currency}
+        sampleCount={z.sampleCount}
+        source={row.source}
+        initialBudget={queryBudget}
+      />
       <ZoneExploreLinks locale={loc} city={z.city} zone={z.slug} />
     </>
   );

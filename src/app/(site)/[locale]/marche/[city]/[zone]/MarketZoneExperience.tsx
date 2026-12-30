@@ -150,12 +150,10 @@ export function MarketZoneExperience({
   showBand,
   medianPos,
   grossYield,
-  netYield,
   yoyDelta,
   sampleCount,
   confidence,
   acquisition,
-  holding,
   country,
   ipai,
   nationalIndex,
@@ -179,12 +177,10 @@ export function MarketZoneExperience({
   showBand: boolean;
   medianPos: number;
   grossYield: number;
-  netYield: number;
   yoyDelta: number;
   sampleCount: number;
   confidence: string;
   acquisition: number;
-  holding: number;
   country: 'MA' | 'AE';
   ipai: IpaiView;
   nationalIndex: number | null;
@@ -198,7 +194,7 @@ export function MarketZoneExperience({
   heroImage: string;
 }) {
   const t = COPY[locale];
-  const numberLocale = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
+  const numberLocale = locale === 'ar' ? 'ar-u-nu-latn' : locale === 'en' ? 'en-GB' : 'fr-FR';
   const nameParts = name.split(' ');
   const accent = nameParts.slice(-1)[0];
   const before = nameParts.slice(0, -1).join(' ');
@@ -288,18 +284,14 @@ export function MarketZoneExperience({
                     {grossYield.toLocaleString(numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
                   </dd>
                 </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">{t.acquisition}</dt>
-                  <dd className="font-semibold tabular-nums">
-                    {acquisition.toLocaleString(numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">{t.holding}</dt>
-                  <dd className="font-semibold tabular-nums">
-                    {holding.toLocaleString(numberLocale)}%
-                  </dd>
-                </div>
+                {acquisition > 0 ? (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted">{t.acquisition}</dt>
+                    <dd className="font-semibold tabular-nums">
+                      {acquisition.toLocaleString(numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
+                    </dd>
+                  </div>
+                ) : null}
                 <p className="pt-2 text-sm text-muted">{locale === 'en' ? 'Net yield is calculated in the cost tool from editable charges.' : locale === 'ar' ? 'يُحسب العائد الصافي في أداة التكلفة من رسوم قابلة للتعديل.' : 'Le rendement net se calcule dans l’outil de coût, avec des charges modifiables.'}</p>
               </dl>
             </div>

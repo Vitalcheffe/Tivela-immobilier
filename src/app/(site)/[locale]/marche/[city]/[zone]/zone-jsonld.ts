@@ -19,16 +19,9 @@ export function zonePercentiles(zone: MarketZone): { p10: number; p90: number } 
   };
 }
 
-export function zoneNetYield(zone: MarketZone): number {
-  const acquisition = zone.country === 'MA' ? 6.6 : 4.5;
-  const holding = zone.country === 'MA' ? 18 : 16;
-  return Math.round(((zone.grossYieldPct * (1 - holding / 100)) / (1 + acquisition / 100)) * 10) / 10;
-}
-
 export function zoneFaqs(
   locale: Locale,
-  zone: MarketZone,
-  netYield: number
+  zone: MarketZone
 ): ZoneFaq[] {
   const name = zoneName(zone, locale);
   const cityName = zoneCityName(zone, locale);
@@ -37,7 +30,6 @@ export function zoneFaqs(
   const { p10, p90 } = zonePercentiles(zone);
   const p10Label = formatNumber(p10, locale);
   const p90Label = formatNumber(p90, locale);
-  const net = netYield.toFixed(1);
   const gross = zone.grossYieldPct.toFixed(1);
 
   if (locale === 'en') {
@@ -48,7 +40,7 @@ export function zoneFaqs(
       },
       {
         question: `What net rental yield can I expect in ${name}?`,
-        answer: `Indicative gross yield in ${name} is ${gross}%. After ${zone.country === 'MA' ? '6.6% Morocco acquisition costs' : '4.5% UAE DLD and trustee fees'} and holding costs, indicative net yield is ${net}%. Yields are not guaranteed.`
+        answer: `Indicative gross yield in ${name} is ${gross}%. Net yield depends on editable charges in the Tivela cost tool. Yields are not guaranteed.`
       },
       {
         question:
@@ -71,7 +63,7 @@ export function zoneFaqs(
       },
       {
         question: `ما العائد الإيجاري الصافي المتوقع في ${name}؟`,
-        answer: `العائد الإجمالي الإرشادي في ${name} هو ${gross}٪. بعد ${zone.country === 'MA' ? 'رسوم اقتناء المغرب 6.6٪' : 'رسوم دائرة الأراضي والأمين 4.5٪ في الإمارات'} وتكاليف الاحتفاظ، يبلغ العائد الصافي الإرشادي ${net}٪. العوائد غير مضمونة.`
+        answer: `العائد الإجمالي الإرشادي في ${name} هو ${gross}٪. يعتمد العائد الصافي على رسوم قابلة للتعديل في أداة التكلفة لدى Tivela. العوائد غير مضمونة.`
       },
       {
         question:
@@ -93,7 +85,7 @@ export function zoneFaqs(
     },
     {
       question: `Quel rendement locatif net viser à ${name} ?`,
-      answer: `Le rendement brut indicatif à ${name} est de ${gross} %. Après ${zone.country === 'MA' ? '6,6 % de frais d’acquisition au Maroc' : '4,5 % de frais DLD et trustee aux Émirats Arabes Unis'} et les coûts de détention, le rendement net indicatif est de ${net} %. Les rendements ne sont pas garantis.`
+      answer: `Le rendement brut indicatif à ${name} est de ${gross} %. Le rendement net dépend des charges modifiables dans l’outil de coût Tivela. Les rendements ne sont pas garantis.`
     },
     {
       question:
@@ -108,7 +100,7 @@ export function zoneFaqs(
   ];
 }
 
-export function buildZoneDatasetJsonLd(locale: Locale, zone: MarketZone, netYield: number) {
+export function buildZoneDatasetJsonLd(locale: Locale, zone: MarketZone) {
   const name = zoneName(zone, locale);
   const cityName = zoneCityName(zone, locale);
   const unit = zone.currency === 'MAD' ? 'MAD/m²' : 'AED/m²';
@@ -127,10 +119,10 @@ export function buildZoneDatasetJsonLd(locale: Locale, zone: MarketZone, netYiel
           : `Jeu de données prix et rendement ${name} — ${cityName}`,
     description:
       locale === 'en'
-        ? `Anonymised Tivela Q3 2026 aggregates for ${name}, ${cityName}: median ${formatNumber(zone.medianPricePerSqm, locale)} ${unit}, indicative P10–P90 ${formatNumber(p10, locale)}–${formatNumber(p90, locale)} ${unit}, gross yield ${zone.grossYieldPct.toFixed(1)}%, net yield ${netYield.toFixed(1)}%. Indicative, not contractual.`
+        ? `Anonymised Tivela Q3 2026 aggregates for ${name}, ${cityName}: median ${formatNumber(zone.medianPricePerSqm, locale)} ${unit}, indicative P10–P90 ${formatNumber(p10, locale)}–${formatNumber(p90, locale)} ${unit}, gross yield ${zone.grossYieldPct.toFixed(1)}%. Indicative, not contractual.`
         : locale === 'ar'
-          ? `تجميعات Tivela المجهولة للربع الثالث 2026 في ${name}، ${cityName}: الوسيط ${zone.medianPricePerSqm} ${unit}، نطاق إرشادي ${p10}–${p90} ${unit}، عائد إجمالي ${zone.grossYieldPct.toFixed(1)}٪، عائد صافٍ ${netYield.toFixed(1)}٪. إرشادي وغير تعاقدي.`
-          : `Agrégats Tivela anonymisés T3 2026 pour ${name}, ${cityName} : médiane ${formatNumber(zone.medianPricePerSqm, locale)} ${unit}, fourchette indicative P10–P90 ${formatNumber(p10, locale)}–${formatNumber(p90, locale)} ${unit}, rendement brut ${zone.grossYieldPct.toFixed(1)} %, rendement net ${netYield.toFixed(1)} %. Indicatif, non contractuel.`,
+          ? `تجميعات Tivela المجهولة للربع الثالث 2026 في ${name}، ${cityName}: الوسيط ${zone.medianPricePerSqm} ${unit}، نطاق إرشادي ${p10}–${p90} ${unit}، عائد إجمالي ${zone.grossYieldPct.toFixed(1)}٪. إرشادي وغير تعاقدي.`
+          : `Agrégats Tivela anonymisés T3 2026 pour ${name}, ${cityName} : médiane ${formatNumber(zone.medianPricePerSqm, locale)} ${unit}, fourchette indicative P10–P90 ${formatNumber(p10, locale)}–${formatNumber(p90, locale)} ${unit}, rendement brut ${zone.grossYieldPct.toFixed(1)} %. Indicatif, non contractuel.`,
     url,
     inLanguage: locale,
     temporalCoverage,
@@ -176,12 +168,6 @@ export function buildZoneDatasetJsonLd(locale: Locale, zone: MarketZone, netYiel
         '@type': 'PropertyValue',
         name: locale === 'en' ? 'Gross rental yield' : locale === 'ar' ? 'العائد الإيجاري الإجمالي' : 'Rendement locatif brut',
         value: zone.grossYieldPct,
-        unitText: '%'
-      },
-      {
-        '@type': 'PropertyValue',
-        name: locale === 'en' ? 'Net rental yield' : locale === 'ar' ? 'العائد الإيجاري الصافي' : 'Rendement locatif net',
-        value: netYield,
         unitText: '%'
       }
     ],
