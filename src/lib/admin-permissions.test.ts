@@ -15,6 +15,13 @@ test('super admin has every permission, custom role is limited', () => {
   assert.equal(staffHasPermission(null, 'analytics.view'), false);
 });
 
+test('a narrow staff role does not imply marketplace admin', () => {
+  const analyst = { isSuperAdmin: false, permissions: ['analytics.view'], status: 'active' };
+  assert.equal(staffHasPermission(analyst, 'analytics.view'), true);
+  assert.equal(staffHasPermission(analyst, 'leads.manage'), false);
+  assert.equal(staffHasPermission(analyst, 'users.manage'), false);
+});
+
 test('owner email is recognized case-insensitively', () => {
   assert.equal(isPendingSuperAdminEmail('Amine@Tivela.ma'), true);
   assert.equal(isPendingSuperAdminEmail('other@tivela.ma'), false);

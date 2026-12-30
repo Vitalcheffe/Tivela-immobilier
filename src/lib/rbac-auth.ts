@@ -86,18 +86,8 @@ async function liveActorFromRequest(req: Request): Promise<RbacActor | null> {
  * - Mode démo (Supabase non configuré) → en-têtes x-tivela-* ou identité démo
  */
 export async function resolveActor(req: Request): Promise<RbacActor | null> {
-  const { getAdminActor } = await import('./admin-actor');
-  const staff = await getAdminActor();
-  if (staff) {
-    return {
-      userId: staff.userId,
-      role: 'admin',
-      agencyId: header(req, 'x-tivela-agency-id'),
-      email: staff.email,
-      mode: 'live'
-    };
-  }
-
+  // Le staff admin n'accorde pas le rôle marketplace `admin`.
+  // Les API /api/admin/* vérifient admin_staff et les permissions.
   if (await adminCookieValid()) {
     return null;
   }

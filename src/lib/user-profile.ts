@@ -130,7 +130,7 @@ export async function ensureUserProfile(admin: SupabaseClient, user: User): Prom
     }
   }
 
-  if (isPendingSuperAdminEmail(email)) {
+  if (isPendingSuperAdminEmail(email) && role !== 'admin') {
     const { error: promoteError } = await admin.rpc('promote_super_admin', { p_email: email });
     if (!promoteError) {
       role = 'admin';

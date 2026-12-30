@@ -17,13 +17,24 @@ export interface AdminActor {
   status: string;
 }
 
-async function promoteIfNeeded(email: string, userId: string): Promise<void> {
+async function promoteIfNeeded(email: string, user: { id: string; app_metadata?: Record<string, unknown> }): Promise<void> {
   if (!isPendingSuperAdminEmail(email)) return;
   const admin = getSupabaseAdmin();
   if (!admin) return;
+
+  const { data: existing } = await admin
+    .from('admin_staff')
+    .select('id, status, role_id')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (existing?.status === 'active') {
+    const { data: role } = await admin.from('admin_roles').select('is_super_admin').eq('id', existing.role_id).maybeSingle();
+    if (role?.is_super_admin) return;
+  }
+
   await admin.rpc('promote_super_admin', { p_email: email });
-  await admin.auth.admin.updateUserById(userId, {
-    app_metadata: { tivela_role: 'admin', tivela_admin: true }
+  await admin.auth.admin.updateUserById(user.id, {
+    app_metadata: { ...(user.app_metadata ?? {}), tivela_role: 'admin', tivela_admin: true }
   });
 }
 
@@ -36,7 +47,7 @@ export async function getAdminActor(): Promise<AdminActor | null> {
   const user = data.user;
   if (!user?.email || !user.email_confirmed_at) return null;
 
-  await promoteIfNeeded(user.email, user.id);
+  await promoteIfNeeded(user.email, user);
 
   const { data: staff } = await admin
     .from('admin_staff')
