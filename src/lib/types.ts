@@ -148,3 +148,81 @@ export interface MarketSnapshot {
 }
 
 export type RateTable = Record<CurrencyCode, number>;
+
+/* ------------------------------------------------------------------ */
+/* Référentiels publics — façades typées sur les tables Supabase.     */
+/* ------------------------------------------------------------------ */
+
+/** Table `agencies` — annuaire public (lignes réelles, vérifiées). */
+export interface PublicAgency {
+  id: string;
+  name: string;
+  slug: string;
+  city: string;
+  country: string;
+  license_number: string | null;
+  plan_tier: string | null;
+  max_seats: number | null;
+  verified: boolean;
+  owner_id: string | null;
+  created_at: string | null;
+}
+
+/** Table `developer_projects` — hub /programmes (lignes réelles). */
+export interface DeveloperProject {
+  id: string;
+  developer_user_id: string | null;
+  title: string;
+  slug: string;
+  city: string;
+  zone: string | null;
+  country: string;
+  units_total: number | null;
+  units_available: number | null;
+  price_from_mad: number | null;
+  price_from_aed: number | null;
+  delivery_quarter: string | null;
+  status: string | null;
+  created_at: string | null;
+}
+
+/**
+ * Table `market_zones` — agrégats de marché anonymisés (médianes/m²,
+ * rendements, IPAI). Référentiel sourcé BAM–ANCFCC / DLD, administrable :
+ * ces valeurs sont des estimations de marché, jamais des annonces.
+ */
+export interface MarketZone {
+  id: string;
+  slug: string;
+  city: string;
+  city_label_fr: string | null;
+  city_label_en: string | null;
+  city_label_ar: string | null;
+  country: string;
+  emirate: string | null;
+  emirate_label_fr: string | null;
+  emirate_label_en: string | null;
+  emirate_label_ar: string | null;
+  name_fr: string;
+  name_en: string;
+  name_ar: string;
+  currency: string;
+  asset_class: string;
+  median_price_per_sqm: number;
+  p25_price_per_sqm: number | null;
+  p75_price_per_sqm: number | null;
+  gross_yield_pct: number | null;
+  yoy_delta_pct: number | null;
+  sample_count: number | null;
+  confidence: string;
+  transfer_fee_rate: number | null;
+  lat: number;
+  lng: number;
+  nearby_slugs: string[];
+  description_fr: string | null;
+  description_en: string | null;
+  description_ar: string | null;
+  is_active: boolean;
+  source: string | null;
+  updated_at: string | null;
+}

@@ -12,7 +12,17 @@
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { previewDemoProperties, previewDemos } from '@/data/preview-demos';
-import type { AiConversation, Lead, MarketSnapshot, Neighborhood, Property, TrojanDemo } from '../types';
+import type {
+  AiConversation,
+  DeveloperProject,
+  Lead,
+  MarketSnapshot,
+  MarketZone,
+  Neighborhood,
+  Property,
+  PublicAgency,
+  TrojanDemo
+} from '../types';
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
@@ -114,6 +124,109 @@ export async function getMarketSnapshots(): Promise<MarketSnapshot[]> {
   const { data, error } = await supabase.from('market_snapshots').select('*');
   if (error || !data) return [];
   return data as MarketSnapshot[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Zones de marché — référentiel en base (agrégats anonymisés).        */
+/* ------------------------------------------------------------------ */
+
+export async function getMarketZones(): Promise<MarketZone[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('market_zones')
+    .select('*')
+    .eq('is_active', true)
+    .order('country', { ascending: true })
+    .order('city', { ascending: true });
+  if (error || !data) return [];
+  return data as MarketZone[];
+}
+
+export async function getMarketZoneBySlug(slug: string): Promise<MarketZone | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('market_zones')
+    .select('*')
+    .eq('slug', slug)
+    .eq('is_active', true)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as MarketZone;
+}
+
+export async function getMarketZonesByCity(city: string): Promise<MarketZone[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('market_zones')
+    .select('*')
+    .eq('city', city)
+    .eq('is_active', true)
+    .order('median_price_per_sqm', { ascending: false });
+  if (error || !data) return [];
+  return data as MarketZone[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Agences — annuaire public : lignes réelles vérifiées uniquement.   */
+/* ------------------------------------------------------------------ */
+
+export async function getAgencies(): Promise<PublicAgency[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('agencies')
+    .select('*')
+    .eq('is_demo', false)
+    .eq('verified', true)
+    .order('name', { ascending: true });
+  if (error || !data) return [];
+  return data as PublicAgency[];
+}
+
+export async function getAgencyBySlug(slug: string): Promise<PublicAgency | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('agencies')
+    .select('*')
+    .eq('slug', slug)
+    .eq('is_demo', false)
+    .eq('verified', true)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as PublicAgency;
+}
+
+/* ------------------------------------------------------------------ */
+/* Programmes promoteurs — hub public : lignes réelles uniquement.    */
+/* ------------------------------------------------------------------ */
+
+export async function getDeveloperProjects(): Promise<DeveloperProject[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('developer_projects')
+    .select('*')
+    .eq('is_demo', false)
+    .order('created_at', { ascending: false });
+  if (error || !data) return [];
+  return data as DeveloperProject[];
+}
+
+export async function getDeveloperProjectBySlug(slug: string): Promise<DeveloperProject | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('developer_projects')
+    .select('*')
+    .eq('slug', slug)
+    .eq('is_demo', false)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as DeveloperProject;
 }
 
 /* ------------------------------------------------------------------ */
