@@ -27,6 +27,7 @@ const defaultTransport: MailTransport = async (message, apiKey, from) => {
       text: message.text
     })
   });
+  if (!res.ok) console.error('[mail] Resend status', res.status);
   return res.ok;
 };
 

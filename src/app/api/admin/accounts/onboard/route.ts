@@ -91,7 +91,7 @@ export async function POST(req: Request) {
     org: parsed.data.org_name
   });
 
-  void sendAgencyInviteEmail({
+  await sendAgencyInviteEmail({
     to: parsed.data.owner_email,
     orgName: parsed.data.org_name,
     kind: parsed.data.kind

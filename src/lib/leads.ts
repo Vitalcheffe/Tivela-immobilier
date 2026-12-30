@@ -48,7 +48,7 @@ export async function saveLead(input: SaveLeadInput): Promise<{ saved: boolean; 
       .select('id')
       .single();
     if (!error && data) {
-      void sendLeadAlert({
+      await sendLeadAlert({
         name: input.name,
         phone: input.phone,
         email: input.email,
@@ -66,7 +66,7 @@ export async function saveLead(input: SaveLeadInput): Promise<{ saved: boolean; 
     '[lead-unstored]',
     JSON.stringify({ ...input, lead_score: score, signals })
   );
-  void sendLeadAlert({
+  await sendLeadAlert({
     name: input.name,
     phone: input.phone,
     email: input.email,

@@ -41,7 +41,7 @@ export async function persistAdvisorLead(input: AdvisorLeadRecord): Promise<{ sa
   if (admin) {
     const first = await admin.from('leads').insert(row).select('id').single();
     if (!first.error && first.data) {
-      void sendLeadAlert({
+      await sendLeadAlert({
         name: input.name,
         phone: input.phone,
         email: input.email,
@@ -59,7 +59,7 @@ export async function persistAdvisorLead(input: AdvisorLeadRecord): Promise<{ sa
       .select('id')
       .single();
     if (!fallback.error && fallback.data) {
-      void sendLeadAlert({
+      await sendLeadAlert({
         name: input.name,
         phone: input.phone,
         email: input.email,
@@ -74,7 +74,7 @@ export async function persistAdvisorLead(input: AdvisorLeadRecord): Promise<{ sa
   }
 
   console.info('[advisor-lead-unstored]', JSON.stringify({ ...row, lead_score: score }));
-  void sendLeadAlert({
+  await sendLeadAlert({
     name: input.name,
     phone: input.phone,
     email: input.email,

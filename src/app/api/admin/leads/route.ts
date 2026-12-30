@@ -79,7 +79,7 @@ export async function PATCH(req: Request) {
       .eq('id', parsed.data.id)
       .maybeSingle();
     if (lead) {
-      void sendLeadAlert({
+      await sendLeadAlert({
         name: lead.name,
         phone: lead.phone,
         email: lead.email,
