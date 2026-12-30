@@ -119,55 +119,6 @@ html[dir='rtl'] select.input {
   @apply inline-flex items-center rounded-full bg-peach px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-orange-800;
 }
 
-.leaflet-container {
-  background: #e8eef5 !important;
-  font-family: var(--font-sans) !important;
-  height: 100%;
-  width: 100%;
-}
-.leaflet-control-zoom a {
-  background: #ffffff !important;
-  color: #121216 !important;
-  border-color: #e8e8ee !important;
-}
-.leaflet-control-attribution {
-  background: rgba(255, 255, 255, 0.88) !important;
-  color: #6b6b76 !important;
-  font-size: 10px !important;
-}
-.leaflet-popup-content-wrapper {
-  background: #ffffff !important;
-  color: #121216 !important;
-  border: 1px solid #e8e8ee;
-  border-radius: 16px !important;
-  box-shadow: 0 12px 40px -16px rgba(18, 18, 22, 0.22);
-}
-.leaflet-popup-tip {
-  background: #ffffff !important;
-}
-
-.tivela-pin {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 78px;
-  white-space: nowrap;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: #121216;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  box-shadow: 0 6px 16px rgba(18, 18, 22, 0.28);
-  border: 2px solid #ffffff;
-}
-.tivela-pin.is-active,
-.tivela-pin:hover {
-  background: #3b5bff;
-}
-
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

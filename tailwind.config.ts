@@ -5,21 +5,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: '#F5F5F7',
-        surface: '#F7F7FA',
-        stone: '#F5F5F7',
-        ink: '#121216',
-        muted: '#6B6B76',
-        line: '#E8E8EE',
+        /* Daylight Estateo tokens — alignés sur le référentiel ivoire/encre/pierre.
+           Toute page utilisant bg-canvas/text-ink/border-line est automatiquement
+           dans le bon système, sans réécriture. */
+        canvas: '#FAF9F6',
+        surface: '#FFFFFF',
+        stone: '#E5E1D8',
+        ink: '#111111',
+        muted: '#5C5852',
+        line: '#E5E1D8',
         cobalt: {
           DEFAULT: '#3B5BFF',
           deep: '#2A46E0',
           soft: '#E8EDFF'
         },
         brand: {
-          DEFAULT: '#121216',
+          DEFAULT: '#111111',
           deep: '#000000',
-          soft: '#F5F5F7'
+          soft: '#FAF9F6'
         },
         yield: {
           DEFAULT: '#1F7A4D',
