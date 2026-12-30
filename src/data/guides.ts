@@ -152,9 +152,9 @@ export const GUIDES: Guide[] = [
             'في المغرب، عبارة «رسوم التوثيق» تخلط ضرائب تُحوَّل للدولة ورسوم الإشهار العقاري لدى الوكالة الوطنية للمحافظة العقارية وأتعاب الموثق والمصاريف. قراءة النسبة الإجمالية وحدها تمنع التفاوض على ما يمكن التفاوض عليه ورصد ما لا يمكن.'
           ),
           L(
-            'Le simulateur Tivela retient, pour un logement classique, une lecture 2026 indicative : 4 % de droits d’enregistrement, 1,5 % + 200 MAD de conservation foncière, honoraires dégressifs + TVA 10 % sur ces honoraires, certificat de propriété et forfait de timbres. Les barèmes peuvent évoluer ; le décompte du notaire fait foi.',
-            'The Tivela simulator uses an indicative 2026 reading for a standard dwelling: 4% registration duty, 1.5% + MAD 200 land registry, sliding notary fees + 10% VAT on those fees, a property certificate and a stamp allowance. Schedules can change; the notary’s statement prevails.',
-            'يعتمد محاكي تيڤيلا، لمسكن كلاسيكي، قراءة إرشادية لسنة 2026: 4٪ رسوم تسجيل، 1,5٪ + 200 درهم محافظة عقارية، أتعاب تنازلية + ضريبة 10٪ على هذه الأتعاب، شهادة ملكية ومخصص طوابع. قد تتغير الجداول؛ كشف الموثق هو المرجع.'
+            'Le simulateur Tivela retient, pour un logement classique, une lecture 2026 indicative : 4 % de droits d’enregistrement, 1,5 % + 100 MAD de conservation foncière (minimum 500 MAD), honoraires dégressifs + TVA 10 % sur ces honoraires, certificat de propriété et forfait de timbres. Les barèmes peuvent évoluer ; le décompte du notaire fait foi.',
+            'The Tivela simulator uses an indicative 2026 reading for a standard dwelling: 4% registration duty, 1.5% + MAD 100 land registry (minimum MAD 500), sliding notary fees + 10% VAT on those fees, a property certificate and a stamp allowance. Schedules can change; the notary’s statement prevails.',
+            'يعتمد محاكي تيڤيلا، لمسكن كلاسيكي، قراءة إرشادية لسنة 2026: 4٪ رسوم تسجيل، 1,5٪ + 100 درهم محافظة عقارية (حد أدنى 500 درهم)، أتعاب تنازلية + ضريبة 10٪ على هذه الأتعاب، شهادة ملكية ومخصص طوابع. قد تتغير الجداول؛ كشف الموثق هو المرجع.'
           )
         ]
       },
@@ -191,8 +191,8 @@ export const GUIDES: Guide[] = [
             ],
             [
               L('Conservation foncière', 'Land registry', 'المحافظة العقارية'),
-              L('1,5 % + 200 MAD', '1.5% + MAD 200', '1,5٪ + 200 درهم'),
-              L('15 200 MAD', 'MAD 15,200', '15 200 درهم')
+              L('1,5 % + 100 MAD, minimum 500 MAD', '1.5% + MAD 100, minimum MAD 500', '1,5٪ + 100 درهم، حد أدنى 500 درهم'),
+              L('15 100 MAD', 'MAD 15,100', '15 100 درهم')
             ],
             [
               L('Honoraires notaire HT', 'Notary fees excl. VAT', 'أتعاب الموثق دون ضريبة'),

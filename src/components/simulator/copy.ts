@@ -12,6 +12,7 @@ export interface SimulatorCopy {
   tabNotaire: string;
   tabCredit: string;
   tabUae: string;
+  tabCout: string;
   currency: string;
   price: string;
   result: string;
@@ -88,6 +89,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     tabNotaire: 'Frais de notaire Maroc',
     tabCredit: 'Crédit Maroc & MRE',
     tabUae: 'Émirats & Golden Visa',
+    tabCout: 'Coût réel',
     currency: 'Devise',
     price: 'Prix du bien',
     result: 'Synthèse',
@@ -97,7 +99,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     registration: 'Droits d’enregistrement',
     registrationHint: '4 % du prix — logement, CGI.',
     conservation: 'Conservation foncière',
-    conservationHint: '1,5 % + 200 MAD de droit fixe.',
+    conservationHint: '1,5 % + 100 MAD de droit fixe, minimum 500 MAD.',
     honoraires: 'Honoraires notaire HT',
     honorairesHint: 'Barème dégressif par tranches, minimum 1 500 MAD.',
     tva: 'TVA 10 % sur honoraires',
@@ -121,7 +123,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     minIncomeHint: 'Mensualité ÷ 33 % — règle d’endettement indicative des banques marocaines.',
     mreHint: 'Les MRE se voient souvent demander 30 % d’apport. Ajustez le curseur selon votre banque.',
     emirate: 'Émirat',
-    dubai: 'Dubaï — DLD 4 % + AED 4 200 trustee',
+    dubai: 'Dubaï — DLD 4 % + trustee',
     abudhabi: 'Abu Dhabi — ADM 2 %',
     rak: 'Ras Al Khaimah — 4 %',
     transferFee: 'Droits d’enregistrement',
@@ -139,7 +141,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     faq: [
       {
         q: 'Comment calculer les frais de notaire au Maroc en 2026 ?',
-        a: 'Pour un logement, comptez 4 % de droits d’enregistrement, 1,5 % + 200 MAD de conservation foncière, les honoraires notariaux dégressifs + TVA 10 %, plus timbres et débours. L’enveloppe se situe souvent entre 6 % et 7 % du prix, autour de 6,6 % vers 1 million de dirhams.'
+        a: 'Pour un logement, comptez 4 % de droits d’enregistrement, 1,5 % + 100 MAD de conservation foncière (minimum 500 MAD), les honoraires notariaux dégressifs + TVA 10 %, plus timbres et débours. L’enveloppe se situe souvent entre 6 % et 7 % du prix, autour de 6,6 % vers 1 million de dirhams.'
       },
       {
         q: 'Un MRE peut-il obtenir un crédit immobilier au Maroc ?',
@@ -147,7 +149,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
       },
       {
         q: 'Quels sont les frais DLD à Dubaï et le seuil Golden Visa ?',
-        a: 'À Dubaï, le DLD prélève 4 % plus environ 4 200 AED de trustee. Un investissement immobilier d’au moins 2 000 000 AED peut ouvrir le Golden Visa de 10 ans, sous conditions d’enregistrement à votre nom.'
+        a: 'À Dubaï, le DLD prélève 4 % plus le titre de propriété à 250 AED. Le trustee facture 4 000 AED + TVA dès 500 000 AED, ou 2 000 AED + TVA en dessous, soit 4 200 ou 2 100 AED. Un investissement immobilier d’au moins 2 000 000 AED peut ouvrir le Golden Visa de 10 ans, sous conditions d’enregistrement à votre nom.'
       },
       {
         q: 'Abu Dhabi et Ras Al Khaimah coûtent-ils moins cher à l’achat ?',
@@ -180,6 +182,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     tabNotaire: 'Morocco notary fees',
     tabCredit: 'Morocco & MRE mortgage',
     tabUae: 'UAE & Golden Visa',
+    tabCout: 'True cost',
     currency: 'Currency',
     price: 'Property price',
     result: 'Summary',
@@ -189,7 +192,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     registration: 'Registration duties',
     registrationHint: '4% of price — residential, CGI.',
     conservation: 'Land registry',
-    conservationHint: '1.5% + MAD 200 fixed duty.',
+    conservationHint: '1.5% + MAD 100 fixed duty, minimum MAD 500.',
     honoraires: 'Notary fees excl. VAT',
     honorairesHint: 'Degressive scale by bracket, MAD 1,500 minimum.',
     tva: '10% VAT on notary fees',
@@ -213,7 +216,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     minIncomeHint: 'Monthly payment ÷ 33% — indicative Moroccan bank debt ratio.',
     mreHint: 'MRE buyers are often asked for a 30% down payment. Adjust the slider to your bank.',
     emirate: 'Emirate',
-    dubai: 'Dubai — DLD 4% + AED 4,200 trustee',
+    dubai: 'Dubai — DLD 4% + trustee',
     abudhabi: 'Abu Dhabi — ADM 2%',
     rak: 'Ras Al Khaimah — 4%',
     transferFee: 'Registration fee',
@@ -231,7 +234,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     faq: [
       {
         q: 'How are Morocco notary fees calculated in 2026?',
-        a: 'For a residence, budget 4% registration duties, 1.5% + MAD 200 land registry, degressive notary fees + 10% VAT, plus stamps and disbursements. The envelope often lands between 6% and 7% of the price, near 6.6% around MAD 1 million.'
+        a: 'For a residence, budget 4% registration duties, 1.5% + MAD 100 land registry (minimum MAD 500), degressive notary fees + 10% VAT, plus stamps and disbursements. The envelope often lands between 6% and 7% of the price, near 6.6% around MAD 1 million.'
       },
       {
         q: 'Can an MRE get a mortgage in Morocco?',
@@ -239,7 +242,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
       },
       {
         q: 'What are Dubai DLD fees and the Golden Visa threshold?',
-        a: 'Dubai DLD charges 4% plus about AED 4,200 trustee. A property investment of at least AED 2,000,000 can support the 10-year Golden Visa, subject to registration in your name.'
+        a: 'Dubai DLD charges 4% plus an AED 250 title deed. The trustee charges AED 4,000 + VAT from AED 500,000, or AED 2,000 + VAT below that, so AED 4,200 or AED 2,100. A property investment of at least AED 2,000,000 can support the 10-year Golden Visa, subject to registration in your name.'
       },
       {
         q: 'Are Abu Dhabi and Ras Al Khaimah cheaper to buy in?',
@@ -272,6 +275,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     tabNotaire: 'رسوم الموثق في المغرب',
     tabCredit: 'قرض المغرب وMRE',
     tabUae: 'الإمارات والإقامة الذهبية',
+    tabCout: 'التكلفة الكاملة',
     currency: 'العملة',
     price: 'ثمن العقار',
     result: 'الملخص',
@@ -281,7 +285,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     registration: 'رسوم التسجيل',
     registrationHint: '4٪ من الثمن — سكن، المدونة العامة للضرائب.',
     conservation: 'المحافظة العقارية',
-    conservationHint: '1.5٪ + 200 درهم رسم ثابت.',
+    conservationHint: '1.5٪ + 100 درهم رسم ثابت، بحد أدنى 500 درهم.',
     honoraires: 'أتعاب الموثق دون ضريبة',
     honorairesHint: 'سلم تنازلي حسب الشرائح، بحد أدنى 1 500 درهم.',
     tva: 'ضريبة 10٪ على الأتعاب',
@@ -305,7 +309,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     minIncomeHint: 'القسط ÷ 33٪ — نسبة مديونية استرشادية لدى البنوك المغربية.',
     mreHint: 'غالباً ما يُطلب من المغاربة المقيمين بالخارج مساهمة 30٪. عدّلوا المؤشر حسب البنك.',
     emirate: 'الإمارة',
-    dubai: 'دبي — دائرة الأراضي 4٪ + 4 200 درهم أمين',
+    dubai: 'دبي — دائرة الأراضي 4٪ + أمين التسجيل',
     abudhabi: 'أبوظبي — 2٪',
     rak: 'رأس الخيمة — 4٪',
     transferFee: 'رسوم التسجيل',
@@ -323,7 +327,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     faq: [
       {
         q: 'كيف تُحسب رسوم الموثق في المغرب سنة 2026؟',
-        a: 'للسكن، احسبوا 4٪ رسوم تسجيل، و1.5٪ + 200 درهم للمحافظة العقارية، وأتعاب الموثق التنازلية + ضريبة 10٪، ثم الطوابع والمصاريف. غالباً ما تتراوح الكلفة بين 6٪ و7٪ من الثمن، وحوالي 6.6٪ قرب مليون درهم.'
+        a: 'للسكن، احسبوا 4٪ رسوم تسجيل، و1.5٪ + 100 درهم للمحافظة العقارية (حد أدنى 500 درهم)، وأتعاب الموثق التنازلية + ضريبة 10٪، ثم الطوابع والمصاريف. غالباً ما تتراوح الكلفة بين 6٪ و7٪ من الثمن، وحوالي 6.6٪ قرب مليون درهم.'
       },
       {
         q: 'هل يمكن لمغربي مقيم بالخارج الحصول على قرض عقاري في المغرب؟',
@@ -331,7 +335,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
       },
       {
         q: 'ما رسوم دائرة الأراضي في دبي وعتبة الإقامة الذهبية؟',
-        a: 'تفرض دائرة الأراضي في دبي 4٪ إضافة إلى نحو 4 200 درهم لأمين التسجيل. استثمار عقاري لا يقل عن 2 000 000 درهم إماراتي قد يدعم الإقامة الذهبية لعشر سنوات، بشرط التسجيل باسمكم.'
+        a: 'تفرض دائرة الأراضي في دبي 4٪ إضافة إلى سند الملكية بـ 250 درهماً. يتقاضى أمين التسجيل 4 000 درهم + الضريبة ابتداءً من 500 000 درهم، أو 2 000 درهم + الضريبة دون ذلك، أي 4 200 أو 2 100 درهم. استثمار عقاري لا يقل عن 2 000 000 درهم إماراتي قد يدعم الإقامة الذهبية لعشر سنوات، بشرط التسجيل باسمكم.'
       },
       {
         q: 'هل الاقتناء في أبوظبي ورأس الخيمة أقل كلفة؟',
@@ -354,7 +358,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
 export function tabLabel(copy: SimulatorCopy, tab: SimulatorTab): string {
   if (tab === 'credit') return copy.tabCredit;
   if (tab === 'uae') return copy.tabUae;
-  if (tab === 'cout') return 'Coût réel';
+  if (tab === 'cout') return copy.tabCout;
   return copy.tabNotaire;
 }
 
