@@ -28,6 +28,8 @@ import {
 } from './catalog';
 import { COLLECTION_COPY, type CollectionLocale } from './copy';
 import { parseSearchQuery } from '@/lib/search/parse-query';
+import { medianInCurrency } from '@/lib/market/compare-currency';
+import { formatNumber } from '@/lib/currency';
 
 const CollectionHubMaps = dynamic(() => import('./CollectionMap').then((mod) => mod.CollectionHubMaps), {
   ssr: false,
@@ -136,6 +138,28 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-[#5C5852] md:text-base">{copy.subtitle}</p>
 
+        {!catalogueEmpty && filters.q && zones.length > 0 ? (
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {zones
+              .filter((zone) => {
+                const parsed = parseSearchQuery(filters.q, zones.map((item) => ({ slug: item.slug, city: item.city, country: item.country, names: [item.name.fr, item.name.en, item.name.ar, item.slug] })));
+                if (parsed.zoneSlug && zone.slug !== parsed.zoneSlug) return false;
+                if (parsed.city && zone.city !== parsed.city) return false;
+                if (parsed.minYield && zone.grossYieldPct < parsed.minYield) return false;
+                if (!parsed.zoneSlug && !parsed.city && !zone.name[locale].toLowerCase().includes(filters.q.toLowerCase()) && !zone.slug.includes(filters.q.toLowerCase())) return false;
+                return true;
+              })
+              .slice(0, 6)
+              .map((zone) => (
+                <Link key={`q-${zone.city}-${zone.slug}`} href={`/marche/${zone.city}/${zone.slug}`} className="rounded-[20px] border border-[#E7E3DC] bg-white p-4">
+                  <p className="text-xs text-[#5C5852]">{zone.cityLabel[locale]}</p>
+                  <p className="mt-1 font-semibold">{zone.name[locale]}</p>
+                  <p className="mt-2 text-sm tabular-nums">{formatNumber(Math.round(medianInCurrency({ medianPricePerSqm: zone.medianPricePerSqm, currency: zone.currency }, displayCurrency, rates)), locale)} {displayCurrency}/m²</p>
+                </Link>
+              ))}
+          </div>
+        ) : null}
+
         {catalogueEmpty ? (
           <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-6">
             <p className="text-sm text-[#5C5852]">{copy.empty}</p>
@@ -155,7 +179,11 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
                     if (parsed.zoneSlug && zone.slug !== parsed.zoneSlug) return false;
                     if (parsed.city && zone.city !== parsed.city) return false;
                     if (parsed.minYield && zone.grossYieldPct < parsed.minYield) return false;
-                    if (parsed.budget && zone.medianPricePerSqm * 80 > parsed.budget) return false;
+                    if (parsed.budget) {
+                      const budgetCurrency = parsed.currency ?? displayCurrency;
+                      const median = medianInCurrency({ medianPricePerSqm: zone.medianPricePerSqm, currency: zone.currency }, budgetCurrency, rates);
+                      if (median * 80 > parsed.budget) return false;
+                    }
                     return true;
                   })
                   .slice(0, 6)
@@ -163,7 +191,8 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
                   <Link key={`${zone.city}-${zone.slug}`} href={`/marche/${zone.city}/${zone.slug}`} className="rounded-[20px] border border-[#E7E3DC] p-4">
                     <p className="text-xs text-[#5C5852]">{zone.cityLabel[locale]}</p>
                     <p className="mt-1 font-semibold">{zone.name[locale]}</p>
-                    <p className="mt-2 text-sm tabular-nums">{Math.round(zone.medianPricePerSqm).toLocaleString()} {zone.currency}/m²</p>
+                    <p className="mt-2 text-sm tabular-nums">{formatNumber(Math.round(medianInCurrency({ medianPricePerSqm: zone.medianPricePerSqm, currency: zone.currency }, displayCurrency, rates)), locale)} {displayCurrency}/m²</p>
+                    <p className="text-xs text-[#5C5852]">{formatNumber(Math.round(zone.medianPricePerSqm), locale)} {zone.currency}/m²</p>
                   </Link>
                 ))}
               </div>

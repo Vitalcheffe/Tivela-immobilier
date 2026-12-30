@@ -6,6 +6,9 @@ import { Search } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { Neighborhood } from '@/lib/types';
 import { parseSearchQuery, searchToParams } from '@/lib/search/parse-query';
+import { useCurrency } from '@/components/providers/CurrencyProvider';
+import { medianInCurrency } from '@/lib/market/compare-currency';
+import { formatNumber } from '@/lib/currency';
 
 export type HeroZone = {
   slug: string;
@@ -85,41 +88,54 @@ export function Hero({
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const router = useRouter();
   const t = COPY[locale];
+  const { code, rates } = useCurrency();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
 
+  const zoneRefs = useMemo(
+    () => zones.map((zone) => ({ slug: zone.slug, city: zone.city, country: zone.currency === 'AED' ? 'AE' as const : 'MA' as const, names: [zone.name, zone.slug] })),
+    [zones]
+  );
+  const parsed = useMemo(() => parseSearchQuery(query, zoneRefs), [query, zoneRefs]);
+
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const zoneHits = zones.map((zone) => ({
+      slug: zone.slug,
+      label: zone.name,
+      city: zone.city,
+      hood: zone.slug,
+      kind: 'zone' as const
+    }));
     const cities = Array.from(new Map(neighborhoods.map((n) => [n.city, n])).values()).map((n) => ({
       slug: n.city,
       label: locale === 'ar' ? n.city_label_ar : locale === 'en' ? n.city_label_en : n.city_label_fr,
       city: n.city,
-      hood: ''
+      hood: '',
+      kind: 'city' as const
     }));
     const hoods = neighborhoods.map((n) => ({
       slug: n.slug,
       label: locale === 'ar' ? n.name_ar : locale === 'en' ? n.name_en : n.name_fr,
       city: n.city,
-      hood: n.slug
+      hood: n.slug,
+      kind: 'hood' as const
     }));
-    const all = [...cities, ...hoods];
+    const all = [...zoneHits, ...cities, ...hoods];
     if (!q) return all.slice(0, 7);
-    return all.filter((s) => s.label.toLowerCase().includes(q) || s.slug.includes(q)).slice(0, 7);
-  }, [query, neighborhoods, locale]);
+    const direct = all.filter((s) => s.label.toLowerCase().includes(q) || s.slug.includes(q) || s.city.includes(q));
+    if (direct.length > 0) return direct.slice(0, 7);
+    return all.filter((s) => (parsed.zoneSlug && s.slug === parsed.zoneSlug) || (parsed.city && s.city === parsed.city)).slice(0, 7);
+  }, [query, neighborhoods, locale, zones, parsed.city, parsed.zoneSlug]);
 
   function go(city?: string, hood?: string) {
-    const params = new URLSearchParams();
-    if (city) params.set('city', city);
-    if (hood) params.set('hood', hood);
     if (query && !city) {
-      const parsed = parseSearchQuery(
-        query,
-        zones.map((zone) => ({ slug: zone.slug, city: zone.city, country: zone.currency === 'AED' ? 'AE' : 'MA', names: [zone.name, zone.slug] }))
-      );
       router.push(`/collection?${searchToParams(parsed).toString()}`);
       return;
     }
-    if (query && !city) params.set('q', query);
+    const params = new URLSearchParams();
+    if (city) params.set('city', city);
+    if (hood) params.set('hood', hood);
     router.push(`/collection?${params.toString()}`);
   }
 
@@ -150,8 +166,16 @@ export function Hero({
                 : 'Zones de marché au Maroc et aux Émirats Arabes Unis.'}
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/collection" className="btn-primary !px-6">{t.explore}</Link>
-          <Link href="/sell" className="rounded-full bg-white/90 px-5 py-3 text-sm font-semibold text-ink shadow-search backdrop-blur">{t.sell}</Link>
+          {listingCount > 0 ? (
+            <Link href="/collection" className="btn-primary !px-6">{t.explore}</Link>
+          ) : (
+            <Link href="/marche" className="btn-primary !px-6">{locale === 'en' ? 'See market zones' : locale === 'ar' ? 'عرض مناطق السوق' : 'Voir les zones'}</Link>
+          )}
+          {listingCount > 0 ? (
+            <Link href="/sell" className="rounded-full bg-white/90 px-5 py-3 text-sm font-semibold text-ink shadow-search backdrop-blur">{t.sell}</Link>
+          ) : (
+            <Link href="/match" className="rounded-full bg-white/90 px-5 py-3 text-sm font-semibold text-ink shadow-search backdrop-blur">Match</Link>
+          )}
         </div>
 
         <form
@@ -182,16 +206,31 @@ export function Hero({
                     onClick={() => {
                       setQuery(s.label);
                       setOpen(false);
+                      if (s.kind === 'zone') {
+                        router.push(`/marche/${s.city}/${s.slug}`);
+                        return;
+                      }
                       go(s.city, s.hood || undefined);
                     }}
                   >
-                    {s.label}
+                    <span className="font-semibold">{s.label}</span>
+                    <span className="text-muted"> · {s.kind === 'zone' ? (locale === 'en' ? 'Zone' : locale === 'ar' ? 'منطقة' : 'Zone') : s.city}</span>
                   </button>
                 </li>
               ))}
             </ul>
           ) : null}
         </form>
+        {query.trim() ? (
+          <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs">
+            {parsed.city ? <span className="rounded-full bg-white/85 px-3 py-1 font-semibold text-ink">{parsed.city}</span> : null}
+            {parsed.zoneSlug ? <span className="rounded-full bg-white/85 px-3 py-1 font-semibold text-ink">{parsed.zoneSlug}</span> : null}
+            {parsed.type ? <span className="rounded-full bg-white/85 px-3 py-1 font-semibold text-ink">{parsed.type}</span> : null}
+            {parsed.bedrooms ? <span className="rounded-full bg-white/85 px-3 py-1 font-semibold text-ink">{parsed.bedrooms} {locale === 'en' ? 'beds' : locale === 'ar' ? 'غرف' : 'ch.'}</span> : null}
+            {parsed.budget ? <span className="rounded-full bg-white/85 px-3 py-1 font-semibold text-ink">{formatNumber(parsed.budget, locale)} {parsed.currency ?? code}</span> : null}
+            {parsed.minYield ? <span className="rounded-full bg-white/85 px-3 py-1 font-semibold text-ink">{formatNumber(parsed.minYield, locale, 1)} %</span> : null}
+          </div>
+        ) : null}
         <div className="mt-5 flex flex-wrap justify-center gap-2 text-sm">
           <Link href="/match" className="rounded-full bg-white/85 px-3 py-1.5 font-semibold text-ink">Match</Link>
           <Link href="/simulateur?tab=cout" className="rounded-full bg-white/85 px-3 py-1.5 font-semibold text-ink">{locale === 'en' ? 'True cost' : locale === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
@@ -206,15 +245,19 @@ export function Hero({
             <p className="mt-2 text-sm font-semibold">{zones.length} {locale === 'en' ? 'zones' : locale === 'ar' ? 'منطقة' : 'zones'}</p>
             <p className="mt-1 text-[11px] text-muted">{locale === 'en' ? 'Median price / m², indicative' : locale === 'ar' ? 'وسيط السعر / م²، استرشادي' : 'Médiane / m², indicative'}</p>
             <div className="mt-3 flex h-12 items-end gap-1">
-              {[...zones].sort((a, b) => b.medianPricePerSqm - a.medianPricePerSqm).slice(0, 8).map((zone) => {
-                const max = Math.max(...zones.map((item) => item.medianPricePerSqm), 1);
+              {[...zones]
+                .map((zone) => ({ zone, price: medianInCurrency({ medianPricePerSqm: zone.medianPricePerSqm, currency: zone.currency === 'AED' ? 'AED' : 'MAD' }, code, rates) }))
+                .sort((a, b) => b.price - a.price)
+                .slice(0, 8)
+                .map(({ zone, price }) => {
+                const max = Math.max(...zones.map((item) => medianInCurrency({ medianPricePerSqm: item.medianPricePerSqm, currency: item.currency === 'AED' ? 'AED' : 'MAD' }, code, rates)), 1);
                 return (
                   <Link
                     key={zone.slug}
                     href={`/marche/${zone.city}/${zone.slug}`}
-                    title={`${zone.name} · ${Math.round(zone.medianPricePerSqm).toLocaleString()} ${zone.currency}/m²`}
+                    title={`${zone.name} · ${formatNumber(Math.round(price), locale)} ${code}/m² · ${formatNumber(Math.round(zone.medianPricePerSqm), locale)} ${zone.currency}/m²`}
                     className="flex-1 rounded-t bg-[#1d6fd8]"
-                    style={{ height: `${Math.max(12, (zone.medianPricePerSqm / max) * 100)}%` }}
+                    style={{ height: `${Math.max(12, (price / max) * 100)}%` }}
                   />
                 );
               })}
@@ -228,7 +271,7 @@ export function Hero({
                   <li key={zone.slug}>
                     <Link href={`/marche/${zone.city}/${zone.slug}`} className="flex items-center justify-between text-xs">
                       <span className="truncate font-semibold">{zone.name}</span>
-                      <span>{zone.grossYieldPct.toFixed(1)}%</span>
+                      <span>{formatNumber(zone.grossYieldPct, locale, 1)} %</span>
                     </Link>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/70">
                       <div className="h-full rounded-full bg-[#0f9d6e]" style={{ width: `${Math.min(100, zone.grossYieldPct * 10)}%` }} />
