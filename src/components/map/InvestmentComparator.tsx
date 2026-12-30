@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { EDITORIAL_EASE } from '@/components/motion/ease';
-import { COPY, feeCopy } from './copy';
+import { COPY } from './copy';
 import {
   BUDGET_MAX,
   BUDGET_MIN,
@@ -87,8 +87,7 @@ export function InvestmentComparator({
   return (
     <section id="comparateur" className="scroll-mt-32 px-4 py-8 md:px-6 md:py-12">
       <div className="mx-auto max-w-[1180px]">
-        <p className="eyebrow">{copy.comparatorEyebrow}</p>
-        <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+        <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
           {locale === 'ar' ? (
             <>
               العائد الصافي، <em className="font-editorial text-cobalt">الرسوم والضريبة</em>
@@ -103,10 +102,7 @@ export function InvestmentComparator({
             </>
           )}
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted">{copy.comparatorLead}</p>
-
         <div className="mt-6 flex flex-wrap gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted self-center">{copy.presets}</span>
           {COMPARE_PRESETS.map((preset) => (
             <button
               key={`${preset.a}-${preset.b}`}
@@ -130,12 +126,10 @@ export function InvestmentComparator({
         <div className="mt-6 rounded-[28px] bg-white p-5 shadow-card">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{copy.budget}</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums" dir="ltr">
+                <p className="text-2xl font-semibold tabular-nums" dir="ltr">
                 {formatMoney(budgetMad, unit, locale, rates)}
               </p>
             </div>
-            <p className="max-w-sm text-xs text-muted">{copy.budgetHint}</p>
           </div>
           <input
             type="range"
@@ -177,20 +171,9 @@ export function InvestmentComparator({
           ) : null}
         </div>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <div className="rounded-[28px] bg-white p-5 shadow-card">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{copy.taxTitle}</p>
-            <p className="mt-3 text-sm leading-relaxed text-ink/80">{copy.taxMa}</p>
-            <p className="mt-3 text-sm leading-relaxed text-ink/80">{copy.taxAe}</p>
-            <p className="mt-4 text-xs text-muted">{copy.feesMa}</p>
-            <p className="mt-1 text-xs text-muted">{copy.feesDubai}</p>
-            <p className="mt-1 text-xs text-muted">{copy.feesAbuDhabi}</p>
-            <p className="mt-1 text-xs text-muted">{copy.feesRak}</p>
-            <p className="mt-1 text-xs text-muted">{copy.feesSharjah}</p>
-          </div>
+        <div className="mt-8">
           <div className="rounded-[28px] bg-ink p-5 text-white shadow-lift">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-cobalt-soft">{copy.share}</p>
-            <p className="mt-3 text-sm text-white/70">
+            <p className="text-sm text-white/70">
               {tLocal(a.name, locale)} · {tLocal(b.name, locale)} · {formatMoney(budgetMad, unit, locale, rates)}
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -298,7 +281,6 @@ function QuoteCard({
         <Metric label={copy.grossIncome} value={formatMoney(quote.grossAnnualMad, unit, locale, rates)} />
         <Metric label={copy.netYield} value={`${formatInt(zone.netYield, locale, 1)}%`} accent />
       </dl>
-      <p className="mt-4 text-xs leading-relaxed text-muted">{feeCopy(copy, zone)}</p>
 
       <p className="mt-6 text-[11px] uppercase tracking-[0.14em] text-muted">{copy.projection}</p>
       <div className="mt-2 h-1.5 rounded-full bg-canvas">

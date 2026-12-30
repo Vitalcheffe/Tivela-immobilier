@@ -74,8 +74,7 @@ export function AtlasFallback({
   }, [market, zones, locale, unit, rates, selectedId, onSelect]);
 
   return (
-    <div className="flex h-full min-h-[420px] flex-col bg-[#eef1f5]">
-      <p className="px-4 py-2 text-xs text-[#5c6370]">{copy.fallbackBody}</p>
+    <div className="flex h-full min-h-[420px] flex-col bg-[#eef1f5]" aria-label={copy.fallbackTitle}>
       <div ref={ref} className="min-h-0 flex-1" />
     </div>
   );

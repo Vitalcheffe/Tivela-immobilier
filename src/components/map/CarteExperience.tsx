@@ -138,6 +138,7 @@ export function CarteExperience({
   const [flyTo, setFlyTo] = useState<{ lng: number; lat: number; zoom: number } | null>(null);
   const [webgl, setWebgl] = useState(true);
   const [layersOpen, setLayersOpen] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState(false);
   const [saved, setSaved] = useState<SavedSearch[]>([]);
   const [lightMood, setLightMood] = useState<LightMood>('day');
   const [showColumns, setShowColumns] = useState(true);
@@ -275,7 +276,7 @@ export function CarteExperience({
   }, [syncUrl]);
 
   const flyZone = useCallback((zone: MapZone) => {
-    setFlyTo({ lng: zone.lng, lat: zone.lat, zoom: 15.1 });
+    setFlyTo({ lng: zone.lng, lat: zone.lat, zoom: 16.2 });
     setCameraNonce((n) => n + 1);
   }, []);
 
@@ -441,17 +442,15 @@ export function CarteExperience({
 
   return (
     <div className="tivela-atlas bg-[#eef1f5] text-[#111114]" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-    <div className="relative h-[calc(100dvh-6.25rem)] overflow-hidden">
+    <div className="relative h-[calc(100dvh-5.25rem)] overflow-hidden">
       <h1 className="sr-only">{atlas.morocco} · {atlas.uae}</h1>
       <div className="absolute inset-0">
         {hub === 'compare' ? (
           <div className="grid h-full grid-cols-1 md:grid-cols-2">
             <div className="relative min-h-[46vh] border-b border-white/40 md:border-b-0 md:border-e">
-              <p className="pointer-events-none absolute start-3 top-16 z-10 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold">{atlas.morocco}</p>
               {renderMap('MA', moroccoZones, listings)}
             </div>
             <div className="relative min-h-[46vh]">
-              <p className="pointer-events-none absolute start-3 top-16 z-10 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold">{atlas.uae}</p>
               {renderMap('AE', uaeZones, listings)}
             </div>
           </div>
@@ -487,7 +486,7 @@ export function CarteExperience({
           </button>
         </div>
 
-        <aside className="tivela-atlas-glass pointer-events-auto absolute start-3 top-[4.25rem] hidden max-h-[calc(100%-12.5rem)] w-[248px] overflow-auto rounded-[24px] p-3 tivela-atlas-scroll md:block">
+        <aside className="tivela-atlas-glass pointer-events-auto absolute start-3 top-[4.25rem] hidden max-h-[calc(100%-15.5rem)] w-[248px] overflow-auto rounded-[24px] p-3 tivela-atlas-scroll md:block">
           <FilterRail
             atlas={atlas}
             intent={intent}
@@ -521,7 +520,7 @@ export function CarteExperience({
           />
         </aside>
 
-        <div className="pointer-events-auto absolute end-3 top-3 flex w-[min(100%-1.5rem,320px)] flex-col items-end gap-2">
+        <div className="pointer-events-auto absolute end-3 top-3 flex w-[min(100%-1.5rem,320px)] flex-col items-end gap-2 max-md:top-[3.6rem] max-md:w-[calc(100%-1.5rem)]">
           <div className="tivela-atlas-glass w-full rounded-full p-1">
             <input
               value={query}
@@ -586,13 +585,12 @@ export function CarteExperience({
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5c6370]">{zonePlace(selectedZone, locale)}</p>
             <p className="mt-1 font-semibold">{tLocal(selectedZone.name, locale)}</p>
             <p className="mt-2 text-lg font-semibold tabular-nums text-[#2f55ff]" dir="ltr">{formatUnitPrice(selectedZone.medianMadSqm, unit, locale, rates)}</p>
-            <p className="text-xs text-[#5c6370]">{atlas.estimate} · {atlas.p25p75}</p>
             <p className="mt-1 text-xs tabular-nums" dir="ltr">
               {formatUnitPrice(selectedZone.p25MadSqm, unit, locale, rates)} — {formatUnitPrice(selectedZone.p75MadSqm, unit, locale, rates)}
             </p>
-            <p className="mt-2 text-xs text-[#3ccb7f]">{atlas.yield}: {formatInt(selectedZone.netYield, locale, 1)}% · {atlas.modeled}</p>
-            <p className="mt-2 text-xs text-[#5c6370]">
-              {atlas.budgetLens}: {formatInt(budgetMad / (1 + selectedZone.feeRate) / selectedZone.medianMadSqm, locale, 0)} m²
+            <p className="mt-2 text-xs text-[#3ccb7f]">{formatInt(selectedZone.netYield, locale, 1)}%</p>
+            <p className="mt-2 text-xs tabular-nums text-[#5c6370]" dir="ltr">
+              {formatInt(budgetMad / (1 + selectedZone.feeRate) / selectedZone.medianMadSqm, locale, 0)} m²
             </p>
             {lifestyle.length ? (
               <ul className="mt-2 space-y-1 text-[11px] text-[#5c6370]">
@@ -624,15 +622,12 @@ export function CarteExperience({
 
         {emptyEmirate ? (
           <div className="tivela-atlas-glass pointer-events-auto absolute start-1/2 top-24 w-[min(92%,360px)] -translate-x-1/2 rounded-[22px] p-4 text-sm">
-            <p className="font-semibold">{atlas.emptyEmirate}</p>
-            <p className="mt-1 text-[#5c6370]">{atlas.emptyEmirateBody}</p>
-            <Link href="/contact" className="mt-3 inline-flex font-semibold text-[#2f55ff]">{atlas.coverageRequest}</Link>
+            <Link href="/contact" className="inline-flex min-h-10 items-center font-semibold text-[#2f55ff]">{atlas.coverageRequest}</Link>
           </div>
         ) : null}
 
-        <div className="pointer-events-auto absolute start-3 top-[4.25rem] hidden w-[248px] md:block" style={{ marginTop: 'min(52vh, 420px)' }}>
+        <div className="pointer-events-auto absolute start-3 hidden w-[248px] md:block" style={{ bottom: '11.75rem' }}>
           <div className="tivela-atlas-glass rounded-[20px] p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5c6370]">{atlas.budgetLens}</p>
             <input
               type="range"
               min={1500000}
@@ -668,11 +663,7 @@ export function CarteExperience({
 
         {tourIndex != null && activeTour ? (
           <div className="tivela-atlas-glass pointer-events-auto absolute start-1/2 top-16 w-[min(92%,420px)] -translate-x-1/2 rounded-[22px] p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5c6370]">
-              {atlas.tour} · {atlas.tourStop} {tourIndex + 1}/{tourStops.length}
-            </p>
-            <p className="mt-1 font-semibold">{tLocal(activeTour.title, locale)}</p>
-            <p className="text-xs text-[#5c6370]">{tLocal(activeTour.note, locale)}</p>
+            <p className="font-semibold">{tLocal(activeTour.title, locale)}</p>
             <div className="mt-2 flex gap-2">
               <button type="button" className="min-h-10 rounded-full bg-white px-3 text-xs font-semibold" onClick={() => setTourIndex(Math.max(0, tourIndex - 1))}>{atlas.tourPrev}</button>
               <button type="button" className="min-h-10 rounded-full bg-[#111114] px-3 text-xs font-semibold text-white" onClick={() => setTourIndex(tourIndex + 1 >= tourStops.length ? null : tourIndex + 1)}>
@@ -683,9 +674,8 @@ export function CarteExperience({
         ) : null}
 
         {battleOpen && battleA && battleB ? (
-          <div className="tivela-atlas-glass pointer-events-auto absolute end-3 bottom-40 hidden w-[280px] rounded-[22px] p-3 md:block">
-            <p className="text-xs font-semibold">{atlas.battle}</p>
-            <p className="mt-1 text-sm">{tLocal(battleA.name, locale)} · {tLocal(battleB.name, locale)}</p>
+          <div className="tivela-atlas-glass pointer-events-auto absolute end-3 bottom-40 w-[min(92%,280px)] rounded-[22px] p-3">
+            <p className="text-sm font-semibold">{tLocal(battleA.name, locale)} · {tLocal(battleB.name, locale)}</p>
             <BattleRadar a={battleA} b={battleB} />
             <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
               <select className="rounded-xl bg-white px-2 py-2" value={zoneA} onChange={(event) => setZoneA(event.target.value)}>
@@ -698,7 +688,58 @@ export function CarteExperience({
           </div>
         ) : null}
 
-        <div className="pointer-events-auto absolute inset-x-3 bottom-3">
+        <div className="pointer-events-auto absolute inset-x-3 bottom-[9.5rem] md:hidden">
+          <button
+            type="button"
+            className="tivela-atlas-glass min-h-11 rounded-full px-4 text-xs font-semibold"
+            onClick={() => setMobilePanel((open) => !open)}
+          >
+            {atlas.filters}
+          </button>
+          {mobilePanel ? (
+            <div className="tivela-atlas-glass mt-2 max-h-[42vh] overflow-auto rounded-[24px] p-3 tivela-atlas-scroll">
+              <FilterRail
+                atlas={atlas}
+                intent={intent}
+                setIntent={setIntent}
+                asset={asset}
+                setAsset={setAsset}
+                beds={beds}
+                setBeds={setBeds}
+                areaMin={areaMin}
+                setAreaMin={setAreaMin}
+                areaMax={areaMax}
+                setAreaMax={setAreaMax}
+                floors={floors}
+                setFloors={setFloors}
+                histogram={histogram}
+                listingModeAvailable={listingModeAvailable}
+                mode={mode}
+                setMode={setMode}
+                sort={sort}
+                setSort={setSort}
+                onReset={() => setAsset('all')}
+                onSave={saveSearch}
+              />
+              <input
+                type="range"
+                min={1500000}
+                max={30000000}
+                step={100000}
+                value={budgetMad}
+                onChange={(event) => setBudgetMad(clampBudget(Number(event.target.value)))}
+                className="mt-3 w-full accent-[#2f55ff]"
+                aria-label={atlas.budgetLens}
+              />
+              <div className="mt-2 flex flex-wrap gap-1">
+                <ToolChip active={tourIndex != null} onClick={() => setTourIndex(tourIndex == null ? 0 : null)} label={atlas.tour} />
+                <ToolChip active={battleOpen} onClick={() => setBattleOpen((v) => !v)} label={atlas.battle} />
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="pointer-events-auto absolute inset-x-3 bottom-4">
           <div
             ref={carouselRef}
             className="tivela-atlas-scroll flex gap-3 overflow-x-auto pb-1"
@@ -721,14 +762,14 @@ export function CarteExperience({
                     onHover={setHoveredId}
                   />
                 ))
-              : marketZones.map((zone) => (
+              : marketZones.map((zone, index) => (
                   <ZoneCard
                     key={zone.id}
                     zone={zone}
+                    photo={zoneThumb(zone.id, zone.market, index)}
                     locale={locale}
                     unit={unit}
                     rates={rates}
-                    atlas={atlas}
                     active={selectedZone?.id === zone.id || hoveredId === zone.id}
                     onSelect={() => onSelectZone(zone.id)}
                     onHover={setHoveredId}
@@ -796,19 +837,19 @@ function ToolChip({ active, onClick, label }: { active: boolean; onClick: () => 
 
 function ZoneCard({
   zone,
+  photo,
   locale,
   unit,
   rates,
-  atlas,
   active,
   onSelect,
   onHover
 }: {
   zone: MapZone;
+  photo: string;
   locale: CarteLocale;
   unit: PriceUnit;
   rates: ReturnType<typeof useCurrency>['rates'];
-  atlas: (typeof ATLAS_COPY)[CarteLocale];
   active: boolean;
   onSelect: () => void;
   onHover: (id: string | null) => void;
@@ -822,14 +863,12 @@ function ZoneCard({
       onMouseLeave={() => onHover(null)}
       className={`tivela-atlas-photo-card shrink-0 text-start ${active ? 'ring-2 ring-[#2f55ff]' : ''}`}
     >
-      <Image src={zoneThumb(zone.id)} alt="" width={228} height={118} className="h-[118px] w-full object-cover" />
+      <Image src={photo} alt="" width={228} height={64} className="h-16 w-full object-cover" />
       <div className="p-3">
         <p className="font-semibold">{tLocal(zone.name, locale)}</p>
-        <p className="text-xs text-[#5c6370]">{zonePlace(zone, locale)}</p>
         <p className="mt-2 text-sm font-semibold tabular-nums text-[#2f55ff]" dir="ltr">
           {formatUnitPrice(zone.medianMadSqm, unit, locale, rates)}
         </p>
-        <p className="text-[11px] text-[#5c6370]">{atlas.estimate}</p>
       </div>
     </button>
   );
@@ -928,12 +967,9 @@ function FilterRail({
           <ToolChip active={mode === 'zones'} onClick={() => setMode('zones')} label={atlas.zonesMode} />
           <ToolChip active={mode === 'listings'} onClick={() => setMode('listings')} label={atlas.listingsMode} />
         </div>
-      ) : (
-        <p className="text-xs leading-5 text-[#5c6370]">{atlas.zoneFirstLead}</p>
-      )}
+      ) : null}
       <div>
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5c6370]">{atlas.types}</p>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={atlas.types}>
           {(['appartement', 'villa', 'terrain'] as AssetKind[]).map((id) => (
             <button
               key={id}
@@ -953,16 +989,14 @@ function FilterRail({
         ))}
       </div>
       <div>
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5c6370]">{atlas.histogram}</p>
-        <div className="tivela-atlas-hist">
+        <div className="tivela-atlas-hist" aria-label={atlas.histogram}>
           {histogram.map((value, index) => (
             <span key={index} className={value > 0.45 ? 'is-on' : ''} style={{ height: `${Math.max(8, value * 100)}%` }} />
           ))}
         </div>
       </div>
       <div>
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5c6370]">{atlas.rooms}</p>
-        <div className="flex gap-1">
+        <div className="flex gap-1" role="group" aria-label={atlas.rooms}>
           {[0, 1, 2, 3, 4, 5].map((value) => (
             <button
               key={value}
@@ -976,19 +1010,10 @@ function FilterRail({
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs">
-          {atlas.area} {atlas.from}
-          <input type="number" value={areaMin || ''} onChange={(event) => setAreaMin(Number(event.target.value) || 0)} className="mt-1 h-11 w-full rounded-xl bg-white/80 px-2" />
-        </label>
-        <label className="text-xs">
-          {atlas.to}
-          <input type="number" value={areaMax || ''} onChange={(event) => setAreaMax(Number(event.target.value) || 0)} className="mt-1 h-11 w-full rounded-xl bg-white/80 px-2" />
-        </label>
+        <input type="number" value={areaMin || ''} onChange={(event) => setAreaMin(Number(event.target.value) || 0)} className="h-11 w-full rounded-xl bg-white/80 px-2" aria-label={`${atlas.area} ${atlas.from}`} placeholder={atlas.from} />
+        <input type="number" value={areaMax || ''} onChange={(event) => setAreaMax(Number(event.target.value) || 0)} className="h-11 w-full rounded-xl bg-white/80 px-2" aria-label={`${atlas.area} ${atlas.to}`} placeholder={atlas.to} />
       </div>
-      <label className="block text-xs">
-        {atlas.floors}
-        <input type="number" value={floors || ''} onChange={(event) => setFloors(Number(event.target.value) || 0)} className="mt-1 h-11 w-full rounded-xl bg-white/80 px-2" />
-      </label>
+      <input type="number" value={floors || ''} onChange={(event) => setFloors(Number(event.target.value) || 0)} className="h-11 w-full rounded-xl bg-white/80 px-2" aria-label={atlas.floors} placeholder={atlas.floors} />
       <div className="flex gap-2">
         <button type="button" onClick={onReset} className="min-h-11 flex-1 rounded-full bg-white text-xs font-semibold">
           {atlas.reset}

@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Map as MapLibreMap, Marker, NavigationControl } from 'maplibre-gl';
+import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+
+setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useLocale } from 'next-intl';
 import { useCurrency } from '@/components/providers/CurrencyProvider';

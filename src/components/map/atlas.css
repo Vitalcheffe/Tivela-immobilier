@@ -108,8 +108,12 @@
 .tivela-atlas-photo-card img {
   display: block;
   width: 100%;
-  height: 118px;
+  height: 64px;
   object-fit: cover;
+}
+
+.tivela-atlas-photo-card .p-3 {
+  padding: 8px 10px 10px;
 }
 
 .tivela-atlas-icon-tile {

@@ -1,0 +1,601 @@
+{
+  "generatedAt": "2026-12-30T06:56:09.372Z",
+  "base": "http://localhost:3000",
+  "results": [
+    {
+      "viewport": "desktop",
+      "state": "fr-ma",
+      "loaded": {
+        "shell": {
+          "width": 1440,
+          "height": 1897,
+          "x": 0,
+          "y": 112
+        },
+        "map": {
+          "width": 1440,
+          "height": 800,
+          "x": 0,
+          "y": 112
+        },
+        "rail": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        },
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 12,
+          "y": 700
+        },
+        "panel": {
+          "width": 260,
+          "height": 368,
+          "x": 1168,
+          "y": 264
+        },
+        "search": {
+          "width": 107,
+          "height": 44,
+          "x": 25,
+          "y": 541
+        },
+        "carousel": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        }
+      }
+    },
+    {
+      "viewport": "desktop",
+      "state": "fr-ae",
+      "loaded": {
+        "shell": {
+          "width": 1440,
+          "height": 1897,
+          "x": 0,
+          "y": 112
+        },
+        "map": {
+          "width": 1440,
+          "height": 800,
+          "x": 0,
+          "y": 112
+        },
+        "rail": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        },
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 12,
+          "y": 700
+        },
+        "panel": {
+          "width": 260,
+          "height": 368,
+          "x": 1168,
+          "y": 264
+        },
+        "search": {
+          "width": 107,
+          "height": 44,
+          "x": 25,
+          "y": 541
+        },
+        "carousel": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        }
+      }
+    },
+    {
+      "viewport": "desktop",
+      "state": "fr-compare",
+      "loaded": {
+        "shell": {
+          "width": 1440,
+          "height": 1897,
+          "x": 0,
+          "y": 112
+        },
+        "map": {
+          "width": 719,
+          "height": 800,
+          "x": 0,
+          "y": 112
+        },
+        "rail": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        },
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 12,
+          "y": 700
+        },
+        "panel": null,
+        "search": {
+          "width": 107,
+          "height": 44,
+          "x": 25,
+          "y": 541
+        },
+        "carousel": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        }
+      }
+    },
+    {
+      "viewport": "desktop",
+      "state": "ar-ma",
+      "loaded": {
+        "shell": {
+          "width": 1440,
+          "height": 1900,
+          "x": 0,
+          "y": 112
+        },
+        "map": {
+          "width": 1440,
+          "height": 800,
+          "x": 0,
+          "y": 112
+        },
+        "rail": {
+          "width": 248,
+          "height": 480,
+          "x": 1180,
+          "y": 180
+        },
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 1200,
+          "y": 700
+        },
+        "panel": {
+          "width": 260,
+          "height": 368,
+          "x": 12,
+          "y": 264
+        },
+        "search": {
+          "width": 107,
+          "height": 44,
+          "x": 1308,
+          "y": 491
+        },
+        "carousel": {
+          "width": 248,
+          "height": 480,
+          "x": 1180,
+          "y": 180
+        }
+      }
+    },
+    {
+      "viewport": "desktop",
+      "state": "en-empty-emirate",
+      "loaded": {
+        "shell": {
+          "width": 1440,
+          "height": 1897,
+          "x": 0,
+          "y": 112
+        },
+        "map": {
+          "width": 1440,
+          "height": 800,
+          "x": 0,
+          "y": 112
+        },
+        "rail": {
+          "width": 248,
+          "height": 480,
+          "x": 12,
+          "y": 180
+        },
+        "card": null,
+        "panel": {
+          "width": 260,
+          "height": 368,
+          "x": 1168,
+          "y": 264
+        },
+        "search": {
+          "width": 107,
+          "height": 44,
+          "x": 25,
+          "y": 491
+        },
+        "carousel": {
+          "width": 248,
+          "height": 480,
+          "x": 12,
+          "y": 180
+        }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "state": "fr-ma",
+      "loaded": {
+        "shell": {
+          "width": 768,
+          "height": 2462,
+          "x": 0,
+          "y": 112
+        },
+        "map": {
+          "width": 768,
+          "height": 924,
+          "x": 0,
+          "y": 112
+        },
+        "rail": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        },
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 12,
+          "y": 824
+        },
+        "panel": {
+          "width": 260,
+          "height": 368,
+          "x": 496,
+          "y": 264
+        },
+        "search": {
+          "width": 107,
+          "height": 44,
+          "x": 25,
+          "y": 541
+        },
+        "carousel": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "state": "fr-ae",
+      "loaded": {
+        "shell": {
+          "width": 768,
+          "height": 2462,
+          "x": 0,
+          "y": 112
+        },
+        "map": {
+          "width": 768,
+          "height": 924,
+          "x": 0,
+          "y": 112
+        },
+        "rail": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        },
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 12,
+          "y": 824
+        },
+        "panel": {
+          "width": 260,
+          "height": 368,
+          "x": 496,
+          "y": 264
+        },
+        "search": {
+          "width": 107,
+          "height": 44,
+          "x": 25,
+          "y": 541
+        },
+        "carousel": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "state": "fr-compare",
+      "loaded": {
+        "shell": {
+          "width": 768,
+          "height": 2462,
+          "x": 0,
+          "y": 112
+        },
+        "map": {
+          "width": 383,
+          "height": 924,
+          "x": 0,
+          "y": 112
+        },
+        "rail": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        },
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 12,
+          "y": 824
+        },
+        "panel": null,
+        "search": {
+          "width": 107,
+          "height": 44,
+          "x": 25,
+          "y": 541
+        },
+        "carousel": {
+          "width": 248,
+          "height": 530,
+          "x": 12,
+          "y": 180
+        }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "state": "ar-ma",
+      "loaded": {
+        "shell": {
+          "width": 768,
+          "height": 2465,
+          "x": 0,
+          "y": 112
+        },
+        "map": {
+          "width": 768,
+          "height": 924,
+          "x": 0,
+          "y": 112
+        },
+        "rail": {
+          "width": 248,
+          "height": 480,
+          "x": 508,
+          "y": 180
+        },
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 528,
+          "y": 824
+        },
+        "panel": {
+          "width": 260,
+          "height": 368,
+          "x": 12,
+          "y": 264
+        },
+        "search": {
+          "width": 107,
+          "height": 44,
+          "x": 636,
+          "y": 491
+        },
+        "carousel": {
+          "width": 248,
+          "height": 480,
+          "x": 508,
+          "y": 180
+        }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "state": "en-empty-emirate",
+      "loaded": {
+        "shell": {
+          "width": 768,
+          "height": 2462,
+          "x": 0,
+          "y": 112
+        },
+        "map": null,
+        "rail": {
+          "width": 248,
+          "height": 480,
+          "x": 12,
+          "y": 180
+        },
+        "card": {
+          "width": 228,
+          "height": 182,
+          "x": 12,
+          "y": 842
+        },
+        "panel": {
+          "width": 260,
+          "height": 368,
+          "x": 496,
+          "y": 264
+        },
+        "search": {
+          "width": 107,
+          "height": 44,
+          "x": 25,
+          "y": 491
+        },
+        "carousel": {
+          "width": 248,
+          "height": 480,
+          "x": 12,
+          "y": 180
+        }
+      }
+    },
+    {
+      "viewport": "mobile",
+      "state": "fr-ma",
+      "loaded": {
+        "shell": {
+          "width": 390,
+          "height": 2512,
+          "x": 0,
+          "y": 96
+        },
+        "map": {
+          "width": 390,
+          "height": 744,
+          "x": 0,
+          "y": 96
+        },
+        "rail": null,
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 12,
+          "y": 628
+        },
+        "panel": null,
+        "search": null,
+        "carousel": null
+      }
+    },
+    {
+      "viewport": "mobile",
+      "state": "fr-ae",
+      "loaded": {
+        "shell": {
+          "width": 390,
+          "height": 2512,
+          "x": 0,
+          "y": 96
+        },
+        "map": {
+          "width": 390,
+          "height": 744,
+          "x": 0,
+          "y": 96
+        },
+        "rail": null,
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 12,
+          "y": 628
+        },
+        "panel": null,
+        "search": null,
+        "carousel": null
+      }
+    },
+    {
+      "viewport": "mobile",
+      "state": "fr-compare",
+      "loaded": {
+        "shell": {
+          "width": 390,
+          "height": 2512,
+          "x": 0,
+          "y": 96
+        },
+        "map": {
+          "width": 390,
+          "height": 387,
+          "x": 0,
+          "y": 96
+        },
+        "rail": null,
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 12,
+          "y": 628
+        },
+        "panel": null,
+        "search": null,
+        "carousel": null
+      }
+    },
+    {
+      "viewport": "mobile",
+      "state": "ar-ma",
+      "loaded": {
+        "shell": {
+          "width": 390,
+          "height": 2524,
+          "x": 0,
+          "y": 96
+        },
+        "map": {
+          "width": 390,
+          "height": 744,
+          "x": 0,
+          "y": 96
+        },
+        "rail": null,
+        "card": {
+          "width": 228,
+          "height": 196,
+          "x": 150,
+          "y": 628
+        },
+        "panel": null,
+        "search": null,
+        "carousel": null
+      }
+    },
+    {
+      "viewport": "mobile",
+      "state": "en-empty-emirate",
+      "loaded": {
+        "shell": {
+          "width": 390,
+          "height": 2476,
+          "x": 0,
+          "y": 96
+        },
+        "map": {
+          "width": 390,
+          "height": 744,
+          "x": 0,
+          "y": 96
+        },
+        "rail": null,
+        "card": null,
+        "panel": null,
+        "search": null,
+        "carousel": null
+      }
+    }
+  ]
+}

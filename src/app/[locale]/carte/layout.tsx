@@ -84,7 +84,9 @@ export default async function CarteLayout({
         <NextIntlClientProvider messages={messages}>
           <CurrencyProvider>
             <FavoritesProvider>
-              <SiteChrome>{children}</SiteChrome>
+              <SiteChrome>
+                <div className="tivela-carte-shell -mt-6 md:-mt-8">{children}</div>
+              </SiteChrome>
               <TivelaAdvisor />
               <MetaPixel />
             </FavoritesProvider>

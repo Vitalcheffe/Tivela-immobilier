@@ -5,9 +5,12 @@ import {
   Map as MapLibreMap,
   Marker,
   NavigationControl,
+  setWorkerUrl,
   type GeoJSONSource,
   type MapLayerMouseEvent
 } from 'maplibre-gl';
+
+setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './atlas.css';
 import {
@@ -50,6 +53,28 @@ export interface AtlasMapHandleCamera {
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function quietBasemap(map: MapLibreMap) {
+  const hide = [
+    'highway-shield-non-us',
+    'highway-shield-us-interstate',
+    'road_shield_us',
+    'highway-name-path',
+    'highway-name-minor',
+    'highway-name-major',
+    'label_other'
+  ];
+  for (const id of hide) {
+    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
+  }
+  if (map.getLayer('park')) {
+    map.setPaintProperty('park', 'fill-color', '#c5e4cb');
+    map.setPaintProperty('park', 'fill-opacity', 0.95);
+  }
+  if (map.getLayer('landcover_wood')) {
+    map.setPaintProperty('landcover_wood', 'fill-color', '#bdd9c2');
+  }
 }
 
 function firstLabelLayer(map: MapLibreMap): string | undefined {
@@ -126,7 +151,7 @@ function columnCollection(zones: MapZone[], metric: HeatMetric) {
           height,
           color: metric === 'yield' ? '#3ccb7f' : metric === 'yoy' ? '#a78bfa' : '#2f55ff'
         },
-        geometry: { type: 'Polygon' as const, coordinates: [ring(zone.lng, zone.lat, 0.0018)] }
+        geometry: { type: 'Polygon' as const, coordinates: [ring(zone.lng, zone.lat, 0.0042)] }
       };
     })
   };
@@ -166,21 +191,42 @@ function zoneFeatureCollection(zones: MapZone[], metric: HeatMetric) {
   };
 }
 
-const ZONE_THUMBS = [
-  '/media/editorial/villa-pool-white.jpg',
-  '/media/editorial/interior-living-white.jpg',
-  '/media/editorial/dubai-marina.jpg',
+const MA_THUMBS = [
   '/media/editorial/morocco-riad.jpg',
+  '/media/editorial/morocco-palmeraie.jpg',
+  '/media/editorial/riad-pool.jpg',
+  '/media/editorial/villa-pool-white.jpg',
+  '/media/editorial/villa-terrace-white.jpg',
   '/media/editorial/villa-horizon.jpg',
-  '/media/editorial/dubai-palm.jpg',
+  '/media/editorial/interior-living-white.jpg',
   '/media/editorial/penthouse-suite.jpg',
-  '/media/editorial/villa-terrace-white.jpg'
+  '/media/editorial/villa-lumen.jpg',
+  '/media/editorial/hero-villa.jpg',
+  '/media/editorial/aerial-community.jpg',
+  '/media/editorial/villa-classic.jpg',
+  '/media/editorial/interior-lounge.jpg',
+  '/media/editorial/house-porch.jpg',
+  '/media/editorial/villa-forest.jpg',
+  '/media/editorial/interior-sunlit.jpg'
 ];
 
-export function zoneThumb(id: string): string {
+const AE_THUMBS = [
+  '/media/editorial/dubai-marina.jpg',
+  '/media/editorial/dubai-palm.jpg',
+  '/media/editorial/dubai-skyline.jpg',
+  '/media/editorial/dubai-burj.jpg',
+  '/media/editorial/dubai-aerial.jpg',
+  '/media/editorial/dubai-burj-arab.jpg',
+  '/media/editorial/penthouse-suite.jpg',
+  '/media/editorial/interior-living-white.jpg'
+];
+
+export function zoneThumb(id: string, market: 'MA' | 'AE' = 'MA', slot = -1): string {
+  const pool = market === 'AE' ? AE_THUMBS : MA_THUMBS;
+  if (slot >= 0) return pool[slot % pool.length];
   let hash = 0;
-  for (let i = 0; i < id.length; i += 1) hash = (hash + id.charCodeAt(i) * (i + 1)) % ZONE_THUMBS.length;
-  return ZONE_THUMBS[hash];
+  for (let i = 0; i < id.length; i += 1) hash = (hash * 33 + id.charCodeAt(i)) >>> 0;
+  return pool[hash % pool.length];
 }
 
 function pinElement(opts: {
@@ -279,14 +325,15 @@ export function AtlasMap({
   const markersRef = useRef<Marker[]>([]);
   const drawRef = useRef<[number, number][]>([]);
   const [ready, setReady] = useState(0);
-  const [zoom, setZoom] = useState(14.6);
+  const [zoom, setZoom] = useState(16.1);
+  const styleReady = useRef(false);
   const callbacks = useRef({ onSelectZone, onSelectListing, onHover, onPlaceRequest, onViewportIds, onPolygon, onMapClick });
   callbacks.current = { onSelectZone, onSelectListing, onHover, onPlaceRequest, onViewportIds, onPolygon, onMapClick };
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const start = market === 'MA' ? { center: [-7.654, 33.588] as [number, number], zoom: 14.8 } : { center: [55.274, 25.197] as [number, number], zoom: 14.6 };
+    const start = market === 'MA' ? { center: [-7.641, 33.583] as [number, number], zoom: 16.15 } : { center: [55.274, 25.197] as [number, number], zoom: 16.05 };
     const map = new MapLibreMap({
       container: el,
       style: STYLE_PLAN,
@@ -305,6 +352,10 @@ export function AtlasMap({
     mapRef.current = map;
     map.on('load', () => {
       ensureBuildings(map, view3d && !satellite);
+      quietBasemap(map);
+      map.on('idle', () => {
+        if (!satellite) quietBasemap(map);
+      });
       applyMood(map, 'day');
       setReady((n) => n + 1);
     });
@@ -324,10 +375,15 @@ export function AtlasMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    if (!styleReady.current) {
+      styleReady.current = true;
+      return;
+    }
     const nextStyle = satellite ? SATELLITE_STYLE : STYLE_PLAN;
     map.setStyle(nextStyle);
     map.once('styledata', () => {
       if (!satellite) ensureBuildings(map, view3d);
+      if (!satellite) quietBasemap(map);
       applyMood(map, lightMood);
       setReady((n) => n + 1);
     });
@@ -378,7 +434,7 @@ export function AtlasMap({
       const cityZones = zones.filter((zone) => zone.city === place || zone.emirate === place);
       const focus = cityZones[0];
       if (focus) {
-        fly(focus.lng, focus.lat, 14.7);
+        fly(focus.lng, focus.lat, 16.05);
         return;
       }
       const emirate = emirateById(place);
@@ -446,18 +502,25 @@ export function AtlasMap({
       map.addSource('tivela-columns', { type: 'geojson', data: columns });
       map.addLayer({
         id: 'tivela-columns',
-        type: 'fill-extrusion',
+        type: 'fill',
         source: 'tivela-columns',
         paint: {
-          'fill-extrusion-color': ['get', 'color'],
-          'fill-extrusion-height': ['get', 'height'],
-          'fill-extrusion-base': 0,
-          'fill-extrusion-opacity': 0.72
+          'fill-color': ['get', 'color'],
+          'fill-opacity': 0.22
         }
+      });
+      map.addLayer({
+        id: 'tivela-columns-line',
+        type: 'line',
+        source: 'tivela-columns',
+        paint: { 'line-color': ['get', 'color'], 'line-width': 1.5, 'line-opacity': 0.55 }
       });
     }
     if (map.getLayer('tivela-columns')) {
       map.setLayoutProperty('tivela-columns', 'visibility', showColumns ? 'visible' : 'none');
+    }
+    if (map.getLayer('tivela-columns-line')) {
+      map.setLayoutProperty('tivela-columns-line', 'visibility', showColumns ? 'visible' : 'none');
     }
 
     const poly = polygon && polygon.length >= 3 ? polygon : null;
@@ -544,7 +607,7 @@ export function AtlasMap({
           const active = focus === zone.id;
           const dim = Boolean(budgetFitIds && !budgetFitIds.includes(zone.id));
           const label = `${formatInt(Math.round(convertMad(zone.medianMadSqm, unit, rates)), locale)}`;
-          const el = pinElement({ label, zone: true, active, thumb: zoneThumb(zone.id) });
+          const el = pinElement({ label, zone: true, active, thumb: zoneThumb(zone.id, zone.market) });
           if (dim) el.style.opacity = '0.28';
           el.title = tLocal(zone.name, locale);
           el.addEventListener('click', (event) => {

@@ -232,7 +232,7 @@ export const ATLAS_COPY: Record<CarteLocale, AtlasCopy> = {
     mission: 'Lecture corridor',
     budgetLens: 'Ce que le budget achète',
     battle: 'Duel de zones',
-    shortlist: 'Shortlist',
+    shortlist: 'Sélection',
     shareMap: 'Partager la carte',
     copiedMap: 'Lien copié',
     lifestyle: 'Cadre de vie',
