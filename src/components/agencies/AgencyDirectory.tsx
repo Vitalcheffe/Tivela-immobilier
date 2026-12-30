@@ -75,6 +75,7 @@ export function AgencyDirectory({ locale, agencies }: { locale: AgencyLocale; ag
 
   return (
     <div>
+      {agencies.length === 0 ? null : (
       <FadeRise>
         <div className="rounded-[32px] border border-line bg-white/80 p-5 shadow-card backdrop-blur-md md:p-7">
           <label className="relative block">
@@ -102,10 +103,13 @@ export function AgencyDirectory({ locale, agencies }: { locale: AgencyLocale; ag
           </div>
         </div>
       </FadeRise>
+      )}
 
+      {agencies.length === 0 ? null : (
       <p className="mt-8 text-sm text-muted">
         <AnimatedCounter value={results.length} locale={numberLocale} className="font-semibold text-ink" /> {t.results}
       </p>
+      )}
 
       {results.length === 0 ? (
         <div className="mt-6 rounded-[28px] border border-line bg-white px-6 py-16 text-center shadow-card">

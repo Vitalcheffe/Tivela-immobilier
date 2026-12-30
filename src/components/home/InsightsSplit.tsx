@@ -24,10 +24,14 @@ const STEPS = {
 
 const ICONS = [BarChart3, Sparkles, Users];
 
-export function InsightsSplit() {
+export function InsightsSplit({ zones = [] }: { zones?: { slug: string; name: string; currency: string; medianPricePerSqm: number; grossYieldPct: number }[] }) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const [active, setActive] = useState(1);
+  const [left, setLeft] = useState(zones[0]?.slug ?? '');
+  const [right, setRight] = useState(zones[1]?.slug ?? zones[0]?.slug ?? '');
   const steps = STEPS[locale];
+  const zoneA = zones.find((zone) => zone.slug === left) ?? zones[0];
+  const zoneB = zones.find((zone) => zone.slug === right) ?? zones[1] ?? zones[0];
 
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-8 md:py-24">
@@ -79,11 +83,28 @@ export function InsightsSplit() {
           })}
         </div>
 
-        <div className="relative flex min-h-[320px] items-center justify-center bg-[linear-gradient(160deg,#dbeafe_0%,#f3e8ff_48%,#fce7f3_100%)] p-6 md:p-10">
-          <div className="w-full max-w-[380px] rounded-[28px] bg-white p-6 shadow-lift">
-            <p className="text-sm text-muted">{steps[active]?.title}</p>
-            <p className="mt-3 text-sm leading-6 text-ink">{steps[active]?.text}</p>
-          </div>
+        <div className="relative flex min-h-[320px] items-center justify-center bg-[#FAF9F6] p-6 md:p-10">
+          {zoneA && zoneB ? (
+            <div className="w-full max-w-[420px] rounded-[28px] border border-[#E7E3DC] bg-white p-6 shadow-lift">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <select value={zoneA.slug} onChange={(event) => setLeft(event.target.value)} className="input !rounded-full text-sm">
+                  {zones.map((zone) => <option key={zone.slug} value={zone.slug}>{zone.name}</option>)}
+                </select>
+                <select value={zoneB.slug} onChange={(event) => setRight(event.target.value)} className="input !rounded-full text-sm">
+                  {zones.map((zone) => <option key={`b-${zone.slug}`} value={zone.slug}>{zone.name}</option>)}
+                </select>
+              </div>
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                {[zoneA, zoneB].map((zone) => (
+                  <div key={zone.slug} className="rounded-[20px] bg-[#FAF9F6] p-4">
+                    <p className="text-sm font-semibold">{zone.name}</p>
+                    <p className="mt-2 text-lg font-semibold tabular-nums">{Math.round(zone.medianPricePerSqm).toLocaleString()} {zone.currency}/m²</p>
+                    {zone.grossYieldPct > 0 ? <p className="mt-1 text-sm text-[#5C5852]">{zone.grossYieldPct.toFixed(1)}%</p> : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

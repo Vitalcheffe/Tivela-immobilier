@@ -6,6 +6,15 @@ import { Search } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { Neighborhood } from '@/lib/types';
 
+export type HeroZone = {
+  slug: string;
+  city: string;
+  name: string;
+  currency: string;
+  medianPricePerSqm: number;
+  grossYieldPct: number;
+};
+
 const COPY = {
   fr: {
     before: "Découvrez l'immobilier à fort",
@@ -63,7 +72,7 @@ const COPY = {
   }
 };
 
-export function Hero({ neighborhoods }: { neighborhoods: Neighborhood[] }) {
+export function Hero({ neighborhoods, zones = [] }: { neighborhoods: Neighborhood[]; zones?: HeroZone[] }) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const router = useRouter();
   const t = COPY[locale];
@@ -160,11 +169,38 @@ export function Hero({ neighborhoods }: { neighborhoods: Neighborhood[] }) {
         </form>
       </div>
 
-      <aside className="glass absolute start-4 top-[42%] hidden w-[248px] rounded-[28px] p-4 text-start lg:block xl:start-10">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t.desk}</p>
-        <p className="mt-2 text-sm font-semibold">{t.deskMeta}</p>
-        <p className="mt-2 text-xs leading-5 text-muted">{t.indicative}</p>
-      </aside>
+      {zones.length > 0 ? (
+        <>
+          <aside className="glass absolute start-4 top-[38%] hidden w-[248px] rounded-[28px] p-4 text-start lg:block xl:start-10">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t.desk}</p>
+            <p className="mt-2 text-sm font-semibold">{zones.length} {locale === 'en' ? 'zones' : locale === 'ar' ? 'منطقة' : 'zones'}</p>
+            <div className="mt-3 flex h-12 items-end gap-1">
+              {zones.slice(0, 8).map((zone) => {
+                const max = Math.max(...zones.map((item) => item.medianPricePerSqm), 1);
+                return <span key={zone.slug} className="flex-1 rounded-t bg-[#1d6fd8]" style={{ height: `${Math.max(12, (zone.medianPricePerSqm / max) * 100)}%` }} />;
+              })}
+            </div>
+          </aside>
+          {zones.some((zone) => zone.grossYieldPct > 0) ? (
+            <aside className="glass absolute end-4 top-[46%] hidden w-[220px] rounded-[28px] p-4 text-start lg:block xl:end-10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t.yield}</p>
+              <ul className="mt-3 space-y-2">
+                {[...zones].filter((zone) => zone.grossYieldPct > 0).sort((a, b) => b.grossYieldPct - a.grossYieldPct).slice(0, 3).map((zone) => (
+                  <li key={zone.slug}>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="truncate font-semibold">{zone.name}</span>
+                      <span>{zone.grossYieldPct.toFixed(1)}%</span>
+                    </div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/70">
+                      <div className="h-full rounded-full bg-[#0f9d6e]" style={{ width: `${Math.min(100, zone.grossYieldPct * 10)}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          ) : null}
+        </>
+      ) : null}
     </section>
   );
 }

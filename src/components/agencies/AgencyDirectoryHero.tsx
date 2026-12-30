@@ -76,10 +76,12 @@ export function AgencyDirectoryHero({
             <p className="mt-5 max-w-2xl text-[15px] leading-7 text-muted">{t.subtitle}</p>
 
             <div className="mt-8 flex flex-wrap gap-3">
+              {profileCount > 0 ? (
               <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold">
                 <AnimatedCounter value={profileCount} locale={numberLocale} />
                 <span className="font-medium text-muted">{t.profiles}</span>
               </span>
+              ) : null}
               <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold">
                 {t.morocco}
                 <span className="text-muted">·</span>
@@ -88,8 +90,8 @@ export function AgencyDirectoryHero({
             </div>
 
             <div className="mt-8">
-              <MagneticLink href="/vendre-express" className="bg-ink text-white shadow-[0_10px_30px_-12px_rgba(18,18,22,0.55)] hover:bg-black">
-                {t.sell}
+              <MagneticLink href={profileCount > 0 ? '/vendre-express' : '/pour-agences'} className="bg-ink text-white shadow-[0_10px_30px_-12px_rgba(18,18,22,0.55)] hover:bg-black">
+                {profileCount > 0 ? t.sell : locale === 'en' ? 'Join the network' : locale === 'ar' ? 'انضم إلى الشبكة' : 'Rejoindre le réseau'}
               </MagneticLink>
             </div>
           </div>

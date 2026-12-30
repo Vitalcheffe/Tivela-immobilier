@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { usePathname, useRouter } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import type { Property } from '@/lib/types';
 import { AlertDrawer } from './AlertDrawer';
@@ -61,6 +61,8 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
   const [hoverSlug, setHoverSlug] = useState<string | null>(null);
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const catalogueEmpty = properties.length === 0;
   const [saved, setSaved] = useState<SavedSearch[]>([]);
   const [toast, setToast] = useState('');
 
@@ -133,6 +135,30 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-[#5C5852] md:text-base">{copy.subtitle}</p>
 
+        {catalogueEmpty ? (
+          <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-6">
+            <p className="text-sm text-[#5C5852]">{copy.empty}</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/sell" className="rounded-full bg-[#111111] px-4 py-2.5 text-sm font-semibold text-white">
+                {locale === 'en' ? 'List a property' : locale === 'ar' ? 'انشر عقاراً' : 'Publier un bien'}
+              </Link>
+              <button type="button" onClick={() => setDrawerOpen(true)} className="rounded-full border border-[#E7E3DC] px-4 py-2.5 text-sm font-semibold">
+                {copy.emptyCta}
+              </button>
+            </div>
+            {zones.length > 0 ? (
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {zones.slice(0, 6).map((zone) => (
+                  <Link key={`${zone.city}-${zone.slug}`} href={`/marche/${zone.city}/${zone.slug}`} className="rounded-[20px] border border-[#E7E3DC] p-4">
+                    <p className="text-xs text-[#5C5852]">{zone.cityLabel[locale]}</p>
+                    <p className="mt-1 font-semibold">{zone.name[locale]}</p>
+                    <p className="mt-2 text-sm tabular-nums">{Math.round(zone.medianPricePerSqm).toLocaleString()} {zone.currency}/m²</p>
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : (
         <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-4 md:p-6">
           <CollectionSearch
             locale={locale}
@@ -148,7 +174,10 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
             onQuery={(q) => patch({ q, city: '', hood: '' })}
             onPick={pick}
           />
-          <div className="mt-5 border-t border-[#E7E3DC] pt-5">
+          <button type="button" className="mt-4 text-sm font-semibold md:hidden" onClick={() => setFiltersOpen((open) => !open)}>
+            {filtersOpen ? (locale === 'en' ? 'Hide filters' : locale === 'ar' ? 'إخفاء عوامل التصفية' : 'Masquer les filtres') : (locale === 'en' ? 'Filters' : locale === 'ar' ? 'تصفية' : 'Filtres')}
+          </button>
+          <div className={`mt-5 border-t border-[#E7E3DC] pt-5 ${filtersOpen ? 'block' : 'hidden md:block'}`}>
             <CollectionFilters
               copy={copy}
               filters={filters}
@@ -159,7 +188,9 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
             />
           </div>
         </div>
+        )}
 
+        {catalogueEmpty ? null : (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-[#5C5852]">
             {visible.length} {visible.length === 1 ? copy.resultOne : copy.results}
@@ -203,10 +234,11 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
             </button>
           </div>
         </div>
+        )}
 
         {toast ? <p className="mt-3 text-sm text-[#5C5852]">{toast}</p> : null}
 
-        {visible.length === 0 ? (
+        {visible.length === 0 && !catalogueEmpty ? (
           <div className="mt-8 rounded-[24px] border border-[#E7E3DC] bg-white p-8">
             <p className="text-sm text-[#5C5852]">{copy.empty}</p>
             <button
