@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './atlas.css';
-import { marketBounds, type MarketId } from './atlas-geo';
+import { marketBounds, marketMaxBounds, type Locale, type MarketId } from './atlas-geo';
 import type { ZoneMedian } from '@/lib/data';
 import { zoneNameOf } from '@/lib/data';
 
@@ -16,12 +16,14 @@ export function AtlasFallback({
   zones,
   locale,
   selectedId,
+  labels,
   onSelect
 }: {
   market: MarketId;
   zones: ZoneMedian[];
-  locale: 'fr' | 'en' | 'ar';
+  locale: Locale;
   selectedId: string;
+  labels: Record<string, string>;
   onSelect: (slug: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -29,30 +31,58 @@ export function AtlasFallback({
   useEffect(() => {
     if (!ref.current) return;
     const bounds = marketBounds(market);
-    const map = L.map(ref.current, { zoomControl: true, attributionControl: true });
-    L.tileLayer(ESRI_LIGHT_BASE, { attribution: 'Tiles © Esri' }).addTo(map);
-    L.tileLayer(ESRI_LIGHT_REF, { attribution: '' }).addTo(map);
+    const max = marketMaxBounds(market);
+    const map = L.map(ref.current, {
+      zoomControl: true,
+      attributionControl: true,
+      maxBounds: [
+        [max[0][1], max[0][0]],
+        [max[1][1], max[1][0]]
+      ],
+      maxBoundsViscosity: 1,
+      minZoom: market === 'MA' ? 5 : 6
+    });
+    L.tileLayer(ESRI_LIGHT_BASE, { attribution: 'Tiles © Esri', maxZoom: 18, maxNativeZoom: 16 }).addTo(map);
+    L.tileLayer(ESRI_LIGHT_REF, { attribution: '', maxZoom: 18, maxNativeZoom: 16 }).addTo(map);
     map.fitBounds([
       [bounds[0][1], bounds[0][0]],
       [bounds[1][1], bounds[1][0]]
     ]);
+
+    const maskUrl = market === 'AE' ? '/geo/uae-mask.json' : '/geo/morocco-mask.json';
+    fetch(maskUrl)
+      .then((response) => response.json())
+      .then((geo) => {
+        L.geoJSON(geo, { style: { color: 'transparent', fillColor: '#e7edf1', fillOpacity: 0.9, weight: 0 } }).addTo(map);
+      })
+      .catch(() => undefined);
+
+    if (market === 'MA') {
+      fetch('/geo/morocco-internal-cover.json')
+        .then((response) => response.json())
+        .then((geo) => {
+          L.geoJSON(geo, { style: { color: '#e6ebe7', weight: 6, opacity: 0.95 } }).addTo(map);
+        })
+        .catch(() => undefined);
+    }
+
     const markers = zones.map((zone) => {
-      const marker = L.circleMarker([zone.lat, zone.lng], {
-        radius: zone.slug === selectedId ? 10 : 7,
-        color: '#111111',
-        weight: 1,
-        fillColor: zone.slug === selectedId ? '#1d6fd8' : '#ffffff',
-        fillOpacity: 0.95
-      }).addTo(map);
-      marker.bindTooltip(zoneNameOf(zone, locale));
+      const icon = L.divIcon({
+        className: '',
+        html: `<button type="button" class="tivela-atlas-pill${zone.slug === selectedId ? ' is-active' : ''}">${labels[zone.slug] ?? ''}</button>`,
+        iconSize: [72, 28],
+        iconAnchor: [36, 14]
+      });
+      const marker = L.marker([zone.lat, zone.lng], { icon, title: zoneNameOf(zone, locale) }).addTo(map);
       marker.on('click', () => onSelect(zone.slug));
       return marker;
     });
+
     return () => {
       markers.forEach((marker) => marker.remove());
       map.remove();
     };
-  }, [market, zones, locale, selectedId, onSelect]);
+  }, [market, zones, locale, selectedId, labels, onSelect]);
 
-  return <div ref={ref} className="tivela-atlas-fallback h-full min-h-[420px] w-full" />;
+  return <div ref={ref} className="tivela-atlas-fallback h-full w-full" />;
 }

@@ -1,10 +1,17 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Map as MapLibreMap, NavigationControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl, type FilterSpecification, type GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './atlas.css';
-import { marketBounds, marketMaxBounds, type MarketId } from './atlas-geo';
+import {
+  marketBounds,
+  marketMaxBounds,
+  placeCamera,
+  prefersReducedMotion,
+  type Locale,
+  type MarketId
+} from './atlas-geo';
 import type { ZoneMedian } from '@/lib/data';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
@@ -23,35 +30,205 @@ const SATELLITE_STYLE = {
   layers: [{ id: 'esri', type: 'raster' as const, source: 'esri' }]
 };
 
-export type HeatMetric = 'price' | 'yield';
+const HIDDEN_SAHARA = [
+  'western sahara',
+  'w. sahara',
+  'sahara occidental',
+  'sahara occidental.',
+  'الصحراء الغربية',
+  'الصحراء الغربيه'
+];
 
-function ring(lng: number, lat: number, size = 0.09): [number, number][] {
-  return [
-    [lng - size, lat - size],
-    [lng + size, lat - size],
-    [lng + size, lat + size],
-    [lng - size, lat + size],
-    [lng - size, lat - size]
-  ];
+export type HeatMetric = 'price' | 'yield' | 'area';
+
+export interface AtlasMarkerValue {
+  slug: string;
+  label: string;
+  value: number;
+  dim?: boolean;
 }
 
-function colorFor(value: number, min: number, max: number, metric: HeatMetric): string {
-  const t = max === min ? 0.5 : (value - min) / (max - min);
-  if (metric === 'yield') {
-    const g = Math.round(90 + t * 90);
-    return `rgb(15, ${g + 70}, 90)`;
+function firstLabelLayer(map: MapLibreMap): string | undefined {
+  const layers = map.getStyle()?.layers ?? [];
+  return layers.find((layer) => layer.type === 'symbol' && layer.layout && 'text-field' in (layer.layout ?? {}))?.id;
+}
+
+const saharaFiltered = new WeakSet<MapLibreMap>();
+
+function hideSaharaLabels(map: MapLibreMap) {
+  if (saharaFiltered.has(map)) return;
+  const layers = map.getStyle()?.layers ?? [];
+  for (const layer of layers) {
+    if (layer.type !== 'symbol') continue;
+    const current = map.getFilter(layer.id);
+    const hide = [
+      '!',
+      [
+        'in',
+        [
+          'downcase',
+          ['coalesce', ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name'], '']
+        ],
+        ['literal', HIDDEN_SAHARA]
+      ]
+    ] as FilterSpecification;
+    try {
+      map.setFilter(layer.id, current ? (['all', current, hide] as FilterSpecification) : hide);
+    } catch {
+      /* Some symbol layers reject extra filters. */
+    }
   }
-  const b = Math.round(90 + t * 120);
-  return `rgb(29, ${Math.round(80 + t * 40)}, ${b + 80})`;
+  saharaFiltered.add(map);
 }
 
-function collection(
-  zones: ZoneMedian[],
-  metric: HeatMetric,
-  values: Record<string, number>,
-  selectedId: string,
-  dimIds: Set<string>
-) {
+function quietBasemap(map: MapLibreMap, market: MarketId) {
+  if (map.getLayer('boundary_disputed')) {
+    map.setLayoutProperty('boundary_disputed', 'visibility', 'none');
+  }
+  if (market === 'MA' && map.getLayer('boundary_2')) {
+    map.setLayoutProperty('boundary_2', 'visibility', 'none');
+  }
+  hideSaharaLabels(map);
+  const mute = ['spain', 'algeria', 'mauritania', 'iran', 'oman', 'saudi arabia', 'qatar', 'portugal'];
+  void mute;
+  void market;
+  if (map.getLayer('park')) {
+    map.setPaintProperty('park', 'fill-color', '#cfe6d2');
+    map.setPaintProperty('park', 'fill-opacity', 0.92);
+  }
+}
+
+function ensureBuildings(map: MapLibreMap, visible: boolean) {
+  if (!map.getSource('openmaptiles')) return;
+  if (!map.getLayer('tivela-buildings-3d')) {
+    map.addLayer(
+      {
+        id: 'tivela-buildings-3d',
+        type: 'fill-extrusion',
+        source: 'openmaptiles',
+        'source-layer': 'building',
+        minzoom: 13,
+        filter: ['!=', ['get', 'hide_3d'], true],
+        paint: {
+          'fill-extrusion-color': [
+            'interpolate',
+            ['linear'],
+            ['coalesce', ['get', 'render_height'], 10],
+            0,
+            '#f4f6fb',
+            28,
+            '#e7eef8',
+            90,
+            '#d5e0f2',
+            200,
+            '#c3d2ea'
+          ],
+          'fill-extrusion-height': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            13,
+            0,
+            15.1,
+            ['coalesce', ['get', 'render_height'], 9]
+          ],
+          'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+          'fill-extrusion-opacity': 0.9,
+          'fill-extrusion-vertical-gradient': true
+        }
+      },
+      firstLabelLayer(map)
+    );
+  }
+  map.setLayoutProperty('tivela-buildings-3d', 'visibility', visible ? 'visible' : 'none');
+}
+
+function applyDaylight(map: MapLibreMap) {
+  try {
+    map.setSky({
+      'sky-color': '#9ec7ea',
+      'horizon-color': '#eef4f8',
+      'fog-color': '#e8eef3',
+      'sky-horizon-blend': 0.6,
+      'horizon-fog-blend': 0.5,
+      'fog-ground-blend': 0.2
+    });
+    map.setLight({ anchor: 'viewport', color: '#ffffff', intensity: 0.42, position: [1.15, 210, 32] });
+  } catch {
+    /* Style may not support sky yet. */
+  }
+}
+
+async function addTerritoryMask(map: MapLibreMap, market: MarketId) {
+  const maskUrl = market === 'AE' ? '/geo/uae-mask.json' : '/geo/morocco-mask.json';
+  const mask = await fetch(maskUrl).then((r) => r.json());
+  if (!map.getSource('tivela-mask')) {
+    map.addSource('tivela-mask', { type: 'geojson', data: mask });
+    map.addLayer(
+      {
+        id: 'tivela-mask',
+        type: 'fill',
+        source: 'tivela-mask',
+        paint: { 'fill-color': '#e7edf1', 'fill-opacity': 0.9 }
+      },
+      firstLabelLayer(map)
+    );
+  } else {
+    (map.getSource('tivela-mask') as GeoJSONSource).setData(mask);
+  }
+  const landUrl = market === 'AE' ? '/geo/uae.json' : '/geo/morocco.json';
+  const land = await fetch(landUrl).then((r) => r.json());
+  if (!map.getSource('tivela-land')) {
+    map.addSource('tivela-land', { type: 'geojson', data: land });
+    map.addLayer(
+      {
+        id: 'tivela-land-line',
+        type: 'line',
+        source: 'tivela-land',
+        paint: { 'line-color': '#7f93a6', 'line-width': 1.6, 'line-opacity': 0.85 }
+      },
+      firstLabelLayer(map)
+    );
+  } else {
+    (map.getSource('tivela-land') as GeoJSONSource).setData(land);
+  }
+  if (market === 'MA') {
+    const cover = await fetch('/geo/morocco-internal-cover.json').then((r) => r.json());
+    if (!map.getSource('tivela-cover')) {
+      map.addSource('tivela-cover', { type: 'geojson', data: cover });
+      map.addLayer({
+        id: 'tivela-cover',
+        type: 'line',
+        source: 'tivela-cover',
+        paint: { 'line-color': '#e7ece8', 'line-width': 5, 'line-opacity': 0.95 }
+      });
+    }
+  } else if (map.getLayer('tivela-cover')) {
+    map.setLayoutProperty('tivela-cover', 'visibility', 'none');
+  }
+}
+
+function ring(lng: number, lat: number, radiusDeg: number): [number, number][] {
+  const points: [number, number][] = [];
+  for (let i = 0; i <= 24; i += 1) {
+    const angle = (i / 24) * Math.PI * 2;
+    points.push([lng + Math.cos(angle) * radiusDeg, lat + Math.sin(angle) * radiusDeg * 0.82]);
+  }
+  return points;
+}
+
+function colorFor(t: number, metric: HeatMetric): string {
+  if (metric === 'yield') {
+    const g = Math.round(120 + t * 70);
+    return `rgb(15, ${g}, 90)`;
+  }
+  if (metric === 'area') {
+    return `rgb(${Math.round(29 + t * 20)}, ${Math.round(111 + t * 40)}, ${Math.round(216 - t * 20)})`;
+  }
+  return `rgb(${Math.round(40 + t * 20)}, ${Math.round(80 + t * 20)}, ${Math.round(220 - t * 30)})`;
+}
+
+function zoneCollection(zones: ZoneMedian[], values: Record<string, number>, metric: HeatMetric, selectedId: string) {
   const nums = zones.map((zone) => values[zone.slug] ?? 0);
   const min = Math.min(...nums, 0);
   const max = Math.max(...nums, 1);
@@ -59,82 +236,129 @@ function collection(
     type: 'FeatureCollection' as const,
     features: zones.map((zone) => {
       const value = values[zone.slug] ?? 0;
-      const height = 400 + ((value - min) / Math.max(1, max - min)) * 9000;
+      const t = max === min ? 0.5 : (value - min) / (max - min);
+      const radius = 0.00062 + t * 0.00048;
       return {
         type: 'Feature' as const,
         properties: {
           slug: zone.slug,
-          height,
-          color: colorFor(value, min, max, metric),
-          selected: zone.slug === selectedId ? 1 : 0,
-          dim: dimIds.has(zone.slug) ? 1 : 0
+          color: colorFor(t, metric),
+          height: 14 + t * 46,
+          selected: zone.slug === selectedId ? 1 : 0
         },
-        geometry: { type: 'Polygon' as const, coordinates: [ring(zone.lng, zone.lat)] }
+        geometry: { type: 'Polygon' as const, coordinates: [ring(zone.lng, zone.lat, radius)] }
       };
     })
   };
 }
 
+function haloCollection(zones: ZoneMedian[], values: Record<string, number>, metric: HeatMetric) {
+  const nums = zones.map((zone) => values[zone.slug] ?? 0);
+  const min = Math.min(...nums, 0);
+  const max = Math.max(...nums, 1);
+  return {
+    type: 'FeatureCollection' as const,
+    features: zones.map((zone) => {
+      const value = values[zone.slug] ?? 0;
+      const t = max === min ? 0.5 : (value - min) / (max - min);
+      return {
+        type: 'Feature' as const,
+        properties: { slug: zone.slug, color: colorFor(t, metric), radius: 8 + t * 10 },
+        geometry: { type: 'Point' as const, coordinates: [zone.lng, zone.lat] }
+      };
+    })
+  };
+}
+
+function pillElement(label: string, metric: HeatMetric, active: boolean, dim: boolean, cluster: boolean): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `tivela-atlas-pill${metric === 'yield' ? ' is-yield' : ''}${metric === 'area' ? ' is-area' : ''}${active ? ' is-active' : ''}${dim ? ' is-dim' : ''}${cluster ? ' is-cluster' : ''}`;
+  button.textContent = label;
+  return button;
+}
+
+function collide(map: MapLibreMap, markers: { marker: Marker; priority: number }[]) {
+  const placed: { x: number; y: number; w: number; h: number }[] = [];
+  const ranked = [...markers].sort((a, b) => b.priority - a.priority);
+  for (const item of ranked) {
+    const el = item.marker.getElement();
+    el.style.visibility = 'visible';
+    el.style.pointerEvents = 'auto';
+  }
+  for (const item of ranked) {
+    const el = item.marker.getElement();
+    const rect = el.getBoundingClientRect();
+    const w = rect.width || el.offsetWidth || 68;
+    const h = rect.height || el.offsetHeight || 28;
+    const point = map.project(item.marker.getLngLat());
+    const box = { x: point.x - w / 2, y: point.y - h / 2, w, h };
+    const hit = placed.some(
+      (other) => box.x < other.x + other.w + 8 && box.x + box.w + 8 > other.x && box.y < other.y + other.h + 8 && box.y + box.h + 8 > other.y
+    );
+    if (hit) {
+      el.style.visibility = 'hidden';
+      el.style.pointerEvents = 'none';
+    } else {
+      placed.push(box);
+    }
+  }
+}
+
 export function AtlasMap({
   market,
+  place,
   zones,
   metric,
   values,
+  labels,
   selectedId,
   dimIds,
   satellite,
   pitch3d,
+  locale,
+  cameraNonce,
+  flyTo,
   onSelect,
+  onPlaceRequest,
   onFail
 }: {
   market: MarketId;
+  place: string;
   zones: ZoneMedian[];
   metric: HeatMetric;
   values: Record<string, number>;
+  labels: Record<string, string>;
   selectedId: string;
   dimIds: string[];
   satellite: boolean;
   pitch3d: boolean;
+  locale: Locale;
+  cameraNonce: number;
+  flyTo: { lng: number; lat: number; zoom: number } | null;
   onSelect: (slug: string) => void;
+  onPlaceRequest?: (place: string) => void;
   onFail: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const markersRef = useRef<{ marker: Marker; priority: number }[]>([]);
+  const readyRef = useRef(false);
   const selectRef = useRef(onSelect);
+  const placeRef = useRef(onPlaceRequest);
   selectRef.current = onSelect;
+  placeRef.current = onPlaceRequest;
+  const stateRef = useRef({ zones, metric, values, labels, selectedId, dimIds, satellite, pitch3d, place, flyTo });
+  stateRef.current = { zones, metric, values, labels, selectedId, dimIds, satellite, pitch3d, place, flyTo };
 
-  useEffect(() => {
-    if (!ref.current) return;
-    let map: MapLibreMap;
-    try {
-      map = new MapLibreMap({
-        container: ref.current,
-        style: satellite ? SATELLITE_STYLE : STYLE_PLAN,
-        bounds: marketBounds(market),
-        maxBounds: marketMaxBounds(market),
-        pitch: pitch3d ? 52 : 0,
-        maxPitch: 60,
-        attributionControl: { compact: true }
-      });
-    } catch {
-      onFail();
-      return;
-    }
-    mapRef.current = map;
-    map.addControl(new NavigationControl({ showCompass: true }), 'top-right');
-    map.on('error', (event) => {
-      const message = String(event.error?.message ?? '').toLowerCase();
-      if (message.includes('webgl')) onFail();
-    });
-
-    const paint = () => {
-      const data = collection(zones, metric, values, selectedId, new Set(dimIds));
-      const source = map.getSource('tivela-zones') as GeoJSONSource | undefined;
-      if (source) {
-        source.setData(data);
-        return;
-      }
-      map.addSource('tivela-zones', { type: 'geojson', data });
+  const paintZones = (map: MapLibreMap) => {
+    const { zones: nextZones, metric: nextMetric, values: nextValues, selectedId: nextSelected } = stateRef.current;
+    const polys = zoneCollection(nextZones, nextValues, nextMetric, nextSelected);
+    const halos = haloCollection(nextZones, nextValues, nextMetric);
+    const polySource = map.getSource('tivela-zones') as GeoJSONSource | undefined;
+    if (polySource) polySource.setData(polys);
+    else {
+      map.addSource('tivela-zones', { type: 'geojson', data: polys });
       map.addLayer({
         id: 'tivela-zones-3d',
         type: 'fill-extrusion',
@@ -142,7 +366,7 @@ export function AtlasMap({
         paint: {
           'fill-extrusion-color': ['get', 'color'],
           'fill-extrusion-height': ['get', 'height'],
-          'fill-extrusion-opacity': ['case', ['==', ['get', 'dim'], 1], 0.28, 0.88],
+          'fill-extrusion-opacity': 0.72,
           'fill-extrusion-vertical-gradient': true
         }
       });
@@ -150,34 +374,209 @@ export function AtlasMap({
         const slug = event.features?.[0]?.properties?.slug;
         if (typeof slug === 'string') selectRef.current(slug);
       });
+    }
+    const haloSource = map.getSource('tivela-halos') as GeoJSONSource | undefined;
+    if (haloSource) haloSource.setData(halos);
+    else {
+      map.addSource('tivela-halos', { type: 'geojson', data: halos });
+      map.addLayer({
+        id: 'tivela-halos',
+        type: 'circle',
+        source: 'tivela-halos',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 7, 12, 14, 16, 22],
+          'circle-color': ['get', 'color'],
+          'circle-opacity': 0.22,
+          'circle-blur': 0.35
+        }
+      });
+    }
+  };
+
+  const paintMarkers = (map: MapLibreMap) => {
+    markersRef.current.forEach((item) => item.marker.remove());
+    markersRef.current = [];
+    const { zones: nextZones, metric: nextMetric, labels: nextLabels, selectedId: nextSelected, values: nextValues, dimIds: nextDim } = stateRef.current;
+    const dimSet = new Set(nextDim);
+    const zoom = map.getZoom();
+    const clustered = zoom < 11.15;
+    if (clustered) {
+      const groups = new Map<string, ZoneMedian[]>();
+      nextZones.forEach((zone) => {
+        const key = zone.country === 'AE' ? zone.emirate ?? zone.city : zone.city;
+        groups.set(key, [...(groups.get(key) ?? []), zone]);
+      });
+      groups.forEach((group, key) => {
+        const lat = group.reduce((sum, zone) => sum + zone.lat, 0) / group.length;
+        const lng = group.reduce((sum, zone) => sum + zone.lng, 0) / group.length;
+        const el = pillElement(String(group.length), nextMetric, group.some((zone) => zone.slug === nextSelected), false, true);
+        el.title = key;
+        el.addEventListener('click', (event) => {
+          event.stopPropagation();
+          placeRef.current?.(key);
+          selectRef.current(group[0].slug);
+        });
+        const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map);
+        markersRef.current.push({ marker, priority: group.some((zone) => zone.slug === nextSelected) ? 100 : group.length });
+      });
+    } else {
+      nextZones.forEach((zone) => {
+        const active = zone.slug === nextSelected;
+        const dim = dimSet.has(zone.slug);
+        const el = pillElement(nextLabels[zone.slug] ?? '', nextMetric, active, dim, false);
+        el.title = zone.name[locale];
+        el.addEventListener('click', (event) => {
+          event.stopPropagation();
+          selectRef.current(zone.slug);
+        });
+        const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([zone.lng, zone.lat]).addTo(map);
+        markersRef.current.push({
+          marker,
+          priority: active ? 1000 : nextValues[zone.slug] ?? 0
+        });
+      });
+    }
+    window.requestAnimationFrame(() => collide(map, markersRef.current));
+  };
+
+  const flyCamera = (map: MapLibreMap) => {
+    const { flyTo: target, place: nextPlace, pitch3d: next3d } = stateRef.current;
+    const duration = prefersReducedMotion() ? 0 : 1600;
+    if (!target && nextPlace === 'all') {
+      const preset = placeCamera('all', market);
+      map.fitBounds(marketBounds(market), {
+        padding: 48,
+        duration,
+        pitch: next3d ? preset.pitch : 0,
+        bearing: next3d ? preset.bearing : 0,
+        maxZoom: market === 'MA' ? 5.55 : 7.15
+      });
+      return;
+    }
+    const camera = target
+      ? { center: [target.lng, target.lat] as [number, number], zoom: target.zoom, pitch: next3d ? 58 : 0, bearing: next3d ? -22 : 0 }
+      : (() => {
+          const preset = placeCamera(nextPlace, market);
+          return {
+            center: preset.center,
+            zoom: preset.zoom,
+            pitch: next3d ? preset.pitch : 0,
+            bearing: next3d ? preset.bearing : 0
+          };
+        })();
+    const current = map.getCenter();
+    const far = Math.hypot(current.lng - camera.center[0], current.lat - camera.center[1]) > 0.22;
+    if (!prefersReducedMotion() && far) {
+      map.easeTo({ zoom: Math.max(7.4, map.getZoom() - 2.2), pitch: next3d ? 30 : 0, duration: 480, essential: true });
+      window.setTimeout(() => {
+        map.flyTo({ ...camera, duration, curve: 1.42, essential: true });
+      }, 420);
+      return;
+    }
+    map.flyTo({ ...camera, duration, curve: 1.35, essential: true });
+  };
+
+  useEffect(() => {
+    if (!ref.current) return;
+    let map: MapLibreMap;
+    const start = placeCamera(place, market);
+    try {
+      map = new MapLibreMap({
+        container: ref.current,
+        style: satellite ? SATELLITE_STYLE : STYLE_PLAN,
+        center: start.center,
+        zoom: start.zoom,
+        pitch: pitch3d ? start.pitch : 0,
+        bearing: pitch3d ? start.bearing : 0,
+        maxBounds: marketMaxBounds(market),
+        minZoom: market === 'MA' ? 5.05 : 6.2,
+        maxZoom: 18.4,
+        maxPitch: 68,
+        attributionControl: { compact: true },
+        cooperativeGestures: false
+      });
+    } catch {
+      onFail();
+      return;
+    }
+    mapRef.current = map;
+    readyRef.current = false;
+    map.addControl(new NavigationControl({ visualizePitch: true, showCompass: true }), 'bottom-right');
+    map.on('error', (event) => {
+      const message = String(event.error?.message ?? '').toLowerCase();
+      if (message.includes('webgl')) onFail();
+    });
+
+    const boot = async () => {
+      if (!satellite) {
+        quietBasemap(map, market);
+        ensureBuildings(map, pitch3d);
+        applyDaylight(map);
+      }
+      await addTerritoryMask(map, market);
+      paintZones(map);
+      paintMarkers(map);
+      map.resize();
+      readyRef.current = true;
+      flyCamera(map);
     };
 
     map.on('load', () => {
-      paint();
-      map.resize();
-      map.fitBounds(marketBounds(market), { padding: 28, pitch: pitch3d ? 52 : 0, duration: 0 });
+      void boot();
+    });
+    map.on('move', () => {
+      if (readyRef.current) collide(map, markersRef.current);
+    });
+    map.on('moveend', () => {
+      if (readyRef.current) collide(map, markersRef.current);
+    });
+    map.on('zoomend', () => {
+      if (readyRef.current) paintMarkers(map);
+    });
+    map.on('idle', () => {
+      if (!satellite) quietBasemap(map, market);
+      if (readyRef.current) collide(map, markersRef.current);
     });
 
+    const observer = new ResizeObserver(() => map.resize());
+    observer.observe(ref.current);
+
     return () => {
+      observer.disconnect();
+      markersRef.current.forEach((item) => item.marker.remove());
+      markersRef.current = [];
       map.remove();
       mapRef.current = null;
+      readyRef.current = false;
     };
+    // Recreate only when the hub or basemap family changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [market, satellite]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
-    const source = map.getSource('tivela-zones') as GeoJSONSource | undefined;
-    if (source) source.setData(collection(zones, metric, values, selectedId, new Set(dimIds)));
-    map.easeTo({ pitch: pitch3d ? 52 : 0, duration: 500 });
-  }, [zones, metric, values, selectedId, dimIds, pitch3d]);
+    if (!map || !readyRef.current) return;
+    paintZones(map);
+    paintMarkers(map);
+  }, [zones, metric, values, labels, selectedId, dimIds]);
 
   useEffect(() => {
     const map = mapRef.current;
-    const zone = zones.find((item) => item.slug === selectedId);
-    if (!map || !zone) return;
-    map.easeTo({ center: [zone.lng, zone.lat], zoom: Math.max(map.getZoom(), 9.2), pitch: pitch3d ? 52 : 0, duration: 700 });
-  }, [selectedId]);
+    if (!map || !readyRef.current) return;
+    map.easeTo({ pitch: pitch3d ? 56 : 0, bearing: pitch3d ? -20 : 0, duration: prefersReducedMotion() ? 0 : 650 });
+    if (!satellite) ensureBuildings(map, pitch3d);
+  }, [pitch3d, satellite]);
 
-  return <div ref={ref} className="tivela-atlas h-full min-h-[420px] w-full" />;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    flyCamera(map);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place, cameraNonce, flyTo, market]);
+
+  return (
+    <div className="tivela-atlas relative h-full w-full">
+      <div ref={ref} className="h-full w-full" role="application" aria-label={market === 'MA' ? 'Morocco map' : 'United Arab Emirates map'} />
+    </div>
+  );
 }

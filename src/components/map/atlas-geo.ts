@@ -1,4 +1,5 @@
 export type MarketId = 'MA' | 'AE';
+export type HubId = MarketId | 'compare';
 export type UaeEmirateId =
   | 'dubai'
   | 'abu-dhabi'
@@ -9,6 +10,18 @@ export type UaeEmirateId =
   | 'fujairah';
 
 export type LngLatBounds = [[number, number], [number, number]];
+export type Locale = 'fr' | 'en' | 'ar';
+
+export interface PlaceCamera {
+  id: string;
+  market: MarketId;
+  kind: 'city' | 'emirate' | 'country';
+  label: Record<Locale, string>;
+  center: [number, number];
+  zoom: number;
+  pitch: number;
+  bearing: number;
+}
 
 /** Full Moroccan territory, including the southern provinces down to Lagouira. */
 export const MOROCCO_BOUNDS: LngLatBounds = [
@@ -17,8 +30,8 @@ export const MOROCCO_BOUNDS: LngLatBounds = [
 ];
 
 export const MOROCCO_MAX_BOUNDS: LngLatBounds = [
-  [-18.1, 20.2],
-  [-0.4, 36.4]
+  [-17.7, 20.45],
+  [-0.55, 36.12]
 ];
 
 export const UAE_BOUNDS: LngLatBounds = [
@@ -27,19 +40,55 @@ export const UAE_BOUNDS: LngLatBounds = [
 ];
 
 export const UAE_MAX_BOUNDS: LngLatBounds = [
-  [51.2, 22.3],
-  [56.8, 26.45]
+  [51.15, 22.35],
+  [56.75, 26.35]
 ];
 
-export const UAE_EMIRATES: { id: UaeEmirateId; fr: string; en: string; ar: string; center: [number, number]; bounds: LngLatBounds }[] = [
-  { id: 'abu-dhabi', fr: 'Abu Dhabi', en: 'Abu Dhabi', ar: 'أبوظبي', center: [54.37, 24.45], bounds: [[51.5, 22.6], [55.7, 24.95]] },
-  { id: 'dubai', fr: 'Dubaï', en: 'Dubai', ar: 'دبي', center: [55.27, 25.2], bounds: [[54.89, 24.79], [55.58, 25.36]] },
-  { id: 'sharjah', fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة', center: [55.4, 25.35], bounds: [[55.2, 24.95], [56.05, 25.55]] },
-  { id: 'ajman', fr: 'Ajman', en: 'Ajman', ar: 'عجمان', center: [55.44, 25.41], bounds: [[55.4, 25.38], [55.62, 25.48]] },
-  { id: 'umm-al-quwain', fr: 'Umm Al Quwain', en: 'Umm Al Quwain', ar: 'أم القيوين', center: [55.55, 25.56], bounds: [[55.5, 25.48], [55.78, 25.68]] },
-  { id: 'ras-al-khaimah', fr: 'Ras Al Khaimah', en: 'Ras Al Khaimah', ar: 'رأس الخيمة', center: [55.94, 25.79], bounds: [[55.75, 25.55], [56.15, 26.1]] },
-  { id: 'fujairah', fr: 'Fujairah', en: 'Fujairah', ar: 'الفجيرة', center: [56.34, 25.13], bounds: [[56.15, 24.95], [56.4, 25.62]] }
+export const COUNTRY_CAMERA: Record<MarketId, PlaceCamera> = {
+  MA: {
+    id: 'all',
+    market: 'MA',
+    kind: 'country',
+    label: { fr: 'Tout le Maroc', en: 'Whole Morocco', ar: 'كل المغرب' },
+    center: [-7.6, 28.6],
+    zoom: 5.35,
+    pitch: 28,
+    bearing: -8
+  },
+  AE: {
+    id: 'all',
+    market: 'AE',
+    kind: 'country',
+    label: { fr: 'Tous les Émirats', en: 'All emirates', ar: 'كل الإمارات' },
+    center: [54.3, 24.35],
+    zoom: 6.85,
+    pitch: 32,
+    bearing: -12
+  }
+};
+
+export const CITY_CAMERAS: PlaceCamera[] = [
+  { id: 'casablanca', market: 'MA', kind: 'city', label: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' }, center: [-7.632, 33.578], zoom: 15.45, pitch: 58, bearing: -22 },
+  { id: 'mohammedia', market: 'MA', kind: 'city', label: { fr: 'Mohammedia', en: 'Mohammedia', ar: 'المحمدية' }, center: [-7.383, 33.695], zoom: 14.6, pitch: 54, bearing: -16 },
+  { id: 'rabat', market: 'MA', kind: 'city', label: { fr: 'Rabat', en: 'Rabat', ar: 'الرباط' }, center: [-6.849, 33.99], zoom: 14.8, pitch: 56, bearing: -18 },
+  { id: 'kenitra', market: 'MA', kind: 'city', label: { fr: 'Kénitra', en: 'Kenitra', ar: 'القنيطرة' }, center: [-6.58, 34.261], zoom: 14.2, pitch: 52, bearing: -12 },
+  { id: 'marrakech', market: 'MA', kind: 'city', label: { fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' }, center: [-8.008, 31.628], zoom: 14.9, pitch: 56, bearing: -20 },
+  { id: 'tanger', market: 'MA', kind: 'city', label: { fr: 'Tanger', en: 'Tangier', ar: 'طنجة' }, center: [-5.81, 35.772], zoom: 14.7, pitch: 54, bearing: -14 },
+  { id: 'agadir', market: 'MA', kind: 'city', label: { fr: 'Agadir', en: 'Agadir', ar: 'أكادير' }, center: [-9.598, 30.412], zoom: 14.6, pitch: 54, bearing: -18 },
+  { id: 'el-jadida', market: 'MA', kind: 'city', label: { fr: 'El Jadida', en: 'El Jadida', ar: 'الجديدة' }, center: [-8.506, 33.254], zoom: 14.2, pitch: 50, bearing: -10 },
+  { id: 'fes', market: 'MA', kind: 'city', label: { fr: 'Fès', en: 'Fes', ar: 'فاس' }, center: [-5.0, 34.033], zoom: 14.2, pitch: 52, bearing: -12 },
+  { id: 'meknes', market: 'MA', kind: 'city', label: { fr: 'Meknès', en: 'Meknes', ar: 'مكناس' }, center: [-5.547, 33.895], zoom: 14.2, pitch: 52, bearing: -12 },
+  { id: 'oujda', market: 'MA', kind: 'city', label: { fr: 'Oujda', en: 'Oujda', ar: 'وجدة' }, center: [-1.908, 34.681], zoom: 14.1, pitch: 50, bearing: -10 },
+  { id: 'dubai', market: 'AE', kind: 'emirate', label: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' }, center: [55.274, 25.197], zoom: 15.55, pitch: 60, bearing: -28 },
+  { id: 'abu-dhabi', market: 'AE', kind: 'emirate', label: { fr: 'Abu Dhabi', en: 'Abu Dhabi', ar: 'أبوظبي' }, center: [54.377, 24.454], zoom: 14.4, pitch: 56, bearing: -18 },
+  { id: 'sharjah', market: 'AE', kind: 'emirate', label: { fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' }, center: [55.4, 25.346], zoom: 13.8, pitch: 52, bearing: -14 },
+  { id: 'ajman', market: 'AE', kind: 'emirate', label: { fr: 'Ajman', en: 'Ajman', ar: 'عجمان' }, center: [55.479, 25.411], zoom: 13.6, pitch: 50, bearing: -12 },
+  { id: 'umm-al-quwain', market: 'AE', kind: 'emirate', label: { fr: 'Umm Al Quwain', en: 'Umm Al Quwain', ar: 'أم القيوين' }, center: [55.656, 25.565], zoom: 13.2, pitch: 48, bearing: -10 },
+  { id: 'ras-al-khaimah', market: 'AE', kind: 'emirate', label: { fr: 'Ras Al Khaimah', en: 'Ras Al Khaimah', ar: 'رأس الخيمة' }, center: [55.943, 25.79], zoom: 13.2, pitch: 50, bearing: -12 },
+  { id: 'fujairah', market: 'AE', kind: 'emirate', label: { fr: 'Fujaïrah', en: 'Fujairah', ar: 'الفجيرة' }, center: [56.341, 25.129], zoom: 13.2, pitch: 50, bearing: -12 }
 ];
+
+export const UAE_EMIRATES = CITY_CAMERAS.filter((place) => place.market === 'AE');
 
 export function marketBounds(market: MarketId): LngLatBounds {
   return market === 'AE' ? UAE_BOUNDS : MOROCCO_BOUNDS;
@@ -49,12 +98,32 @@ export function marketMaxBounds(market: MarketId): LngLatBounds {
   return market === 'AE' ? UAE_MAX_BOUNDS : MOROCCO_MAX_BOUNDS;
 }
 
+export function placeCamera(id: string | null | undefined, market: MarketId): PlaceCamera {
+  if (!id || id === 'all') return COUNTRY_CAMERA[market];
+  return CITY_CAMERAS.find((place) => place.id === id && place.market === market) ?? COUNTRY_CAMERA[market];
+}
+
+export function defaultPlace(market: MarketId): string {
+  return market === 'AE' ? 'dubai' : 'casablanca';
+}
+
+export function parseHub(value: string | undefined): HubId {
+  const raw = (value ?? '').toLowerCase();
+  if (raw === 'ae' || raw === 'uae') return 'AE';
+  if (raw === 'compare' || raw === 'both') return 'compare';
+  return 'MA';
+}
+
 export function hasWebGL(): boolean {
   if (typeof document === 'undefined') return false;
   try {
     const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
   } catch {
     return false;
   }
+}
+
+export function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

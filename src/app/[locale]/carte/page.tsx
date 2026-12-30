@@ -29,7 +29,15 @@ export default async function CartePage({
   searchParams
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ hub?: string; zone?: string; a?: string; budget?: string; currency?: string }>;
+  searchParams: Promise<{
+    hub?: string;
+    zone?: string;
+    region?: string;
+    a?: string;
+    b?: string;
+    budget?: string;
+    currency?: string;
+  }>;
 }) {
   const { locale } = await params;
   const query = await searchParams;
@@ -65,6 +73,9 @@ export default async function CartePage({
         zones={zones}
         initialHub={query.hub}
         initialZone={query.zone ?? query.a}
+        initialRegion={query.region}
+        initialA={query.a}
+        initialB={query.b}
         initialBudget={query.budget}
         initialCurrency={query.currency}
       />

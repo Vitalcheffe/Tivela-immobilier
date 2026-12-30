@@ -1,25 +1,51 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { convert, formatNumber, formatPercent } from '@/lib/currency';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
 import type { ZoneMedian } from '@/lib/data';
 import { zoneNameOf, zonePathOf } from '@/lib/data';
-import { EMIRATES, type EmirateId } from '@/lib/fees/acquisition';
-import { LocaleNumberField } from '@/components/ui/LocaleNumberField';
+import { parseSearchQuery } from '@/lib/search/parse-query';
 import { AtlasFallback, AtlasMap } from './AtlasMapLoader';
-import { hasWebGL, type MarketId } from './atlas-geo';
+import { ATLAS_COPY } from './atlas-copy';
+import {
+  CITY_CAMERAS,
+  defaultPlace,
+  hasWebGL,
+  parseHub,
+  UAE_EMIRATES,
+  type HubId,
+  type Locale,
+  type MarketId
+} from './atlas-geo';
+import type { HeatMetric } from './AtlasMap';
+import './atlas.css';
 
-type Locale = 'fr' | 'en' | 'ar';
-type Layer = 'price' | 'yield';
+type SortKey = 'price' | 'yield' | 'area';
+
+function median(values: number[]): number {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function defaultBudget(code: string): number {
+  if (code === 'AED') return 1_200_000;
+  if (code === 'EUR' || code === 'USD') return 280_000;
+  return 3_000_000;
+}
 
 export function CarteExperience({
   locale,
   zones,
   initialHub,
   initialZone,
+  initialRegion,
+  initialA,
+  initialB,
   initialBudget,
   initialCurrency
 }: {
@@ -27,199 +53,523 @@ export function CarteExperience({
   zones: ZoneMedian[];
   initialHub?: string;
   initialZone?: string;
+  initialRegion?: string;
+  initialA?: string;
+  initialB?: string;
   initialBudget?: string;
   initialCurrency?: string;
 }) {
+  const copy = ATLAS_COPY[locale];
   const { code, rates } = useCurrency();
-  const startZone = zones.find((zone) => zone.slug === initialZone);
-  const [market, setMarket] = useState<MarketId>(initialHub === 'AE' || initialHub === 'ae' || startZone?.country === 'AE' ? 'AE' : 'MA');
+  const startZone = zones.find((zone) => zone.slug === (initialZone || initialA));
+  const [hub, setHub] = useState<HubId>(() => {
+    if (initialHub) return parseHub(initialHub);
+    if (startZone?.country === 'AE') return 'AE';
+    return 'MA';
+  });
+  const market: MarketId = hub === 'AE' ? 'AE' : 'MA';
+  const [place, setPlace] = useState(() => initialRegion || (startZone ? (startZone.country === 'AE' ? startZone.emirate ?? startZone.city : startZone.city) : defaultPlace(hub === 'AE' ? 'AE' : 'MA')));
   const [selectedId, setSelectedId] = useState(startZone?.slug ?? '');
-  const [emirate, setEmirate] = useState<EmirateId | 'all'>('all');
-  const [layer, setLayer] = useState<Layer>('price');
+  const [zoneA, setZoneA] = useState(initialA || startZone?.slug || '');
+  const [zoneB, setZoneB] = useState(initialB || '');
+  const [layer, setLayer] = useState<HeatMetric>('price');
+  const [sort, setSort] = useState<SortKey>('price');
   const [satellite, setSatellite] = useState(false);
   const [pitch3d, setPitch3d] = useState(true);
+  const [query, setQuery] = useState('');
   const [budget, setBudget] = useState(() => {
     const raw = Number(initialBudget || 0);
     if (raw > 0 && initialCurrency && initialCurrency !== code) {
       return Math.round(convert(raw, initialCurrency as 'MAD' | 'AED' | 'EUR' | 'USD', code, rates));
     }
-    return raw > 0 ? raw : code === 'AED' ? 1_200_000 : 3_000_000;
+    return raw > 0 ? raw : defaultBudget(code);
   });
-  const [query, setQuery] = useState('');
   const [webgl, setWebgl] = useState(true);
-  const [sheetOpen, setSheetOpen] = useState(true);
+  const [cameraNonce, setCameraNonce] = useState(0);
+  const [flyTo, setFlyTo] = useState<{ lng: number; lat: number; zoom: number } | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y: number; open: boolean } | null>(null);
 
   useEffect(() => {
     setWebgl(hasWebGL());
   }, []);
 
+  const parsed = useMemo(() => {
+    return parseSearchQuery(
+      query,
+      zones.map((zone) => ({
+        slug: zone.slug,
+        city: zone.city,
+        country: zone.country,
+        names: [zone.name.fr, zone.name.en, zone.name.ar, zone.cityLabel.fr, zone.cityLabel.en, zone.cityLabel.ar, zone.slug]
+      }))
+    );
+  }, [query, zones]);
+
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return zones.filter((zone) => {
-      if (zone.country !== market) return false;
-      if (market === 'AE' && emirate !== 'all' && (zone.emirate ?? zone.city) !== emirate) return false;
+    const scoped = zones.filter((zone) => {
+      if (hub !== 'compare' && zone.country !== market) return false;
+      if (place !== 'all' && hub !== 'compare') {
+        if (market === 'AE') {
+          if ((zone.emirate ?? zone.city) !== place) return false;
+        } else if (zone.city !== place) return false;
+      }
+      if (parsed.hub && zone.country !== parsed.hub) return false;
+      if (parsed.city && zone.city !== parsed.city && zone.emirate !== parsed.city) return false;
+      if (parsed.zoneSlug && zone.slug !== parsed.zoneSlug && needle.length > 2) {
+        /* keep siblings visible unless the query is a precise zone hit plus extra filters */
+      }
+      if (parsed.minYield && zone.grossYieldPct < parsed.minYield) return false;
+      if (parsed.type === 'villa' && zone.assetClass !== 'villa' && zone.assetClass !== 'mixed') return false;
+      if (parsed.type === 'apartment' && zone.assetClass !== 'apartment' && zone.assetClass !== 'mixed') return false;
+      if (parsed.type === 'terrain' && zone.assetClass !== 'land') return false;
       if (!needle) return true;
+      if (parsed.city || parsed.zoneSlug || parsed.budget || parsed.minYield) return true;
       return `${zoneNameOf(zone, locale)} ${zone.cityLabel[locale]} ${zone.slug}`.toLowerCase().includes(needle);
     });
-  }, [zones, market, emirate, query, locale]);
+    return [...scoped].sort((a, b) => {
+      if (sort === 'yield') return b.grossYieldPct - a.grossYieldPct;
+      if (sort === 'area') return areaForBudget(budget, code, b, rates) - areaForBudget(budget, code, a, rates);
+      return medianInCurrency(b, code, rates) - medianInCurrency(a, code, rates);
+    });
+  }, [zones, hub, market, place, parsed, query, locale, sort, budget, code, rates]);
 
   const selected = zones.find((zone) => zone.slug === selectedId) ?? visible[0] ?? null;
 
   const values = useMemo(() => {
     const next: Record<string, number> = {};
     for (const zone of visible) {
-      next[zone.slug] = layer === 'yield' ? zone.grossYieldPct : medianInCurrency(zone, code, rates);
+      next[zone.slug] =
+        layer === 'yield' ? zone.grossYieldPct : layer === 'area' ? areaForBudget(budget, code, zone, rates) : medianInCurrency(zone, code, rates);
     }
     return next;
-  }, [visible, layer, code, rates]);
+  }, [visible, layer, budget, code, rates]);
+
+  const labels = useMemo(() => {
+    const next: Record<string, string> = {};
+    for (const zone of visible) {
+      if (layer === 'yield') next[zone.slug] = zone.grossYieldPct > 0 ? formatPercent(zone.grossYieldPct, locale) : '—';
+      else if (layer === 'area') next[zone.slug] = `${formatNumber(Math.round(areaForBudget(budget, code, zone, rates)), locale)} m²`;
+      else next[zone.slug] = formatNumber(Math.round(medianInCurrency(zone, code, rates)), locale);
+    }
+    return next;
+  }, [visible, layer, budget, code, rates, locale]);
 
   const dimIds = useMemo(() => {
     if (budget <= 0) return [];
-    return visible
-      .filter((zone) => areaForBudget(budget, code, zone, rates) < 45)
-      .map((zone) => zone.slug);
+    return visible.filter((zone) => areaForBudget(budget, code, zone, rates) < 45).map((zone) => zone.slug);
   }, [visible, budget, code, rates]);
+
+  const moroccoZones = visible.filter((zone) => zone.country === 'MA');
+  const uaeZones = visible.filter((zone) => zone.country === 'AE');
+  const emptyEmirate = hub === 'AE' && place !== 'all' && !zones.some((zone) => zone.country === 'AE' && (zone.emirate ?? zone.city) === place);
+
+  const cityMedian = useMemo(() => {
+    if (!selected) return 0;
+    return median(zones.filter((zone) => zone.city === selected.city).map((zone) => medianInCurrency(zone, code, rates)));
+  }, [selected, zones, code, rates]);
+
+  const flyZone = useCallback((zone: ZoneMedian) => {
+    setFlyTo({ lng: zone.lng, lat: zone.lat, zoom: 16.05 });
+    setCameraNonce((n) => n + 1);
+  }, []);
+
+  const chooseZone = useCallback(
+    (slug: string) => {
+      const zone = zones.find((item) => item.slug === slug);
+      if (!zone) return;
+      setSelectedId(slug);
+      setZoneA(slug);
+      if (hub !== 'compare') setHub(zone.country);
+      setPlace(zone.country === 'AE' ? zone.emirate ?? zone.city : zone.city);
+      flyZone(zone);
+      setSheetOpen(true);
+      window.requestAnimationFrame(() => {
+        document.getElementById(`atlas-card-${slug}`)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    },
+    [zones, hub, flyZone]
+  );
+
+  const switchHub = (next: HubId) => {
+    setHub(next);
+    setFlyTo(null);
+    setCameraNonce((n) => n + 1);
+    if (next === 'compare') {
+      setPlace('all');
+      return;
+    }
+    const nextPlace = defaultPlace(next);
+    setPlace(nextPlace);
+    const first = zones.find((zone) => zone.country === next && (next === 'AE' ? (zone.emirate ?? zone.city) === nextPlace : zone.city === nextPlace));
+    setSelectedId(first?.slug ?? '');
+  };
+
+  const switchPlace = (next: string) => {
+    setPlace(next);
+    setFlyTo(null);
+    setCameraNonce((n) => n + 1);
+    if (next === 'all') return;
+    const first = zones.find((zone) => (market === 'AE' ? (zone.emirate ?? zone.city) === next : zone.city === next));
+    if (first) setSelectedId(first.slug);
+  };
+
+  useEffect(() => {
+    if (!parsed.budget) return;
+    const from = parsed.currency ?? code;
+    setBudget(Math.round(convert(parsed.budget, from, code, rates)));
+  }, [parsed.budget, parsed.currency, code, rates]);
+
+  useEffect(() => {
+    if (parsed.zoneSlug) chooseZone(parsed.zoneSlug);
+    else if (parsed.city) {
+      if (parsed.hub) setHub(parsed.hub);
+      setPlace(parsed.city);
+      setFlyTo(null);
+      setCameraNonce((n) => n + 1);
+    }
+    // Only react to a completed parse of the current query.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parsed.zoneSlug, parsed.city, parsed.hub]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    params.set('hub', market);
+    params.set('hub', hub);
+    if (place && place !== 'all') params.set('region', place);
+    else params.delete('region');
     if (selected?.slug) params.set('zone', selected.slug);
+    if (zoneA) params.set('a', zoneA);
+    if (zoneB) params.set('b', zoneB);
     params.set('budget', String(budget));
     params.set('currency', code);
     params.set('layer', layer);
     window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
-  }, [market, selected?.slug, budget, code, layer]);
+  }, [hub, place, selected?.slug, zoneA, zoneB, budget, code, layer]);
 
-  function chooseMarket(next: MarketId) {
-    setMarket(next);
-    setEmirate('all');
-    const first = zones.find((zone) => zone.country === next);
-    setSelectedId(first?.slug ?? '');
+  const places = hub === 'AE' ? UAE_EMIRATES : CITY_CAMERAS.filter((item) => item.market === 'MA' && zones.some((zone) => zone.city === item.id));
+
+  function renderMap(target: MarketId, targetZones: ZoneMedian[]) {
+    const targetValues: Record<string, number> = {};
+    const targetLabels: Record<string, string> = {};
+    for (const zone of targetZones) {
+      targetValues[zone.slug] = values[zone.slug] ?? 0;
+      targetLabels[zone.slug] = labels[zone.slug] ?? '';
+    }
+    if (!webgl) {
+      return (
+        <AtlasFallback
+          market={target}
+          zones={targetZones}
+          locale={locale}
+          selectedId={selected?.slug ?? ''}
+          labels={targetLabels}
+          onSelect={chooseZone}
+        />
+      );
+    }
+    return (
+      <AtlasMap
+        market={target}
+        place={hub === 'compare' ? defaultPlace(target) : place}
+        zones={targetZones}
+        metric={layer}
+        values={targetValues}
+        labels={targetLabels}
+        selectedId={selected?.slug ?? ''}
+        dimIds={dimIds}
+        satellite={satellite}
+        pitch3d={pitch3d}
+        locale={locale}
+        cameraNonce={cameraNonce}
+        flyTo={flyTo}
+        onSelect={chooseZone}
+        onPlaceRequest={switchPlace}
+        onFail={() => setWebgl(false)}
+      />
+    );
   }
 
-  function chooseZone(slug: string) {
-    const zone = zones.find((item) => item.slug === slug);
-    if (!zone) return;
-    setSelectedId(slug);
-    setMarket(zone.country);
-    if (zone.emirate) setEmirate(zone.emirate);
-    setSheetOpen(true);
-  }
-
-  const emirateHasData = emirate === 'all' || zones.some((zone) => zone.country === 'AE' && (zone.emirate ?? zone.city) === emirate);
   const selectedPrice = selected ? medianInCurrency(selected, code, rates) : 0;
   const selectedArea = selected ? areaForBudget(budget, code, selected, rates) : 0;
+  const vsCity = selected && cityMedian ? ((selectedPrice - cityMedian) / cityMedian) * 100 : 0;
+  const metricValues = Object.values(values).filter((value) => value > 0);
+  const legendMin = metricValues.length ? Math.min(...metricValues) : 0;
+  const legendMax = metricValues.length ? Math.max(...metricValues) : 1;
+  const budgetMin = code === 'AED' ? 400_000 : code === 'EUR' || code === 'USD' ? 80_000 : 800_000;
+  const budgetMax = code === 'AED' ? 8_000_000 : code === 'EUR' || code === 'USD' ? 2_000_000 : 20_000_000;
 
   return (
-    <div className="bg-[#FAF9F6] text-[#111111]">
-      <header className="mx-auto max-w-[1280px] px-4 pb-4 pt-6 md:px-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{locale === 'en' ? 'Map' : locale === 'ar' ? 'الخريطة' : 'Carte'}</p>
-        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight md:text-5xl">
-          {locale === 'en' ? <>Morocco and the <em className="font-editorial text-cobalt">Emirates</em></> : locale === 'ar' ? <>المغرب <em className="font-editorial text-cobalt">والإمارات</em></> : <>Le Maroc et les <em className="font-editorial text-cobalt">Émirats</em></>}
-        </h1>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" onClick={() => chooseMarket('MA')} className={`rounded-full px-4 py-2 text-sm font-semibold ${market === 'MA' ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC] bg-white'}`}>{locale === 'en' ? 'Morocco' : locale === 'ar' ? 'المغرب' : 'Maroc'}</button>
-          <button type="button" onClick={() => chooseMarket('AE')} className={`rounded-full px-4 py-2 text-sm font-semibold ${market === 'AE' ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC] bg-white'}`}>{locale === 'en' ? 'United Arab Emirates' : locale === 'ar' ? 'الإمارات' : 'Émirats'}</button>
-          <button type="button" onClick={() => setLayer('price')} className={`rounded-full px-4 py-2 text-sm font-semibold ${layer === 'price' ? 'bg-[#1d6fd8] text-white' : 'border border-[#E7E3DC] bg-white'}`}>{locale === 'en' ? 'Price' : locale === 'ar' ? 'السعر' : 'Prix'}</button>
-          <button type="button" onClick={() => setLayer('yield')} className={`rounded-full px-4 py-2 text-sm font-semibold ${layer === 'yield' ? 'bg-[#0f9d6e] text-white' : 'border border-[#E7E3DC] bg-white'}`}>{locale === 'en' ? 'Yield' : locale === 'ar' ? 'العائد' : 'Rendement'}</button>
-          <button type="button" onClick={() => setPitch3d((value) => !value)} className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-sm font-semibold">{pitch3d ? '3D' : '2D'}</button>
-          <button type="button" onClick={() => setSatellite((value) => !value)} className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-sm font-semibold">{satellite ? (locale === 'en' ? 'Plan' : locale === 'ar' ? 'مخطط' : 'Plan') : 'Satellite'}</button>
-        </div>
-        {market === 'AE' ? (
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setEmirate('all')} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${emirate === 'all' ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC] bg-white'}`}>{locale === 'en' ? 'All emirates' : locale === 'ar' ? 'كل الإمارات' : 'Tous les émirats'}</button>
-            {EMIRATES.map((item) => (
+    <div className="tivela-atlas relative h-[100dvh] overflow-hidden bg-[#d9e3ea] text-[#111111]" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+      <h1 className="sr-only">
+        {locale === 'en' ? 'Morocco and the Emirates' : locale === 'ar' ? 'المغرب والإمارات' : 'Le Maroc et les Émirats'}
+      </h1>
+
+      <div className="absolute inset-0">
+        {hub === 'compare' ? (
+          <div className="grid h-full grid-cols-1 md:grid-cols-2">
+            <div className="relative min-h-[46vh] border-b border-white/50 md:border-b-0 md:border-e">{renderMap('MA', moroccoZones)}</div>
+            <div className="relative min-h-[46vh]">{renderMap('AE', uaeZones)}</div>
+          </div>
+        ) : (
+          renderMap(market, visible)
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute inset-0 z-20">
+        <div className="pointer-events-auto absolute start-3 top-[4.6rem] flex max-w-[calc(100%-1.5rem)] flex-col gap-2 md:top-[5.4rem] max-md:end-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="tivela-atlas-glass flex rounded-full p-1">
+              {(['MA', 'AE', 'compare'] as HubId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => switchHub(id)}
+                  className={`min-h-10 rounded-full px-3 text-xs font-semibold ${hub === id ? 'bg-[#111111] text-white' : 'text-[#111111]'}`}
+                >
+                  {id === 'MA' ? copy.morocco : id === 'AE' ? copy.uae : copy.compare}
+                </button>
+              ))}
+            </div>
+            {hub !== 'compare' ? (
               <button
-                key={item.id}
                 type="button"
-                onClick={() => {
-                  setEmirate(item.id);
-                  const first = zones.find((zone) => zone.country === 'AE' && (zone.emirate ?? zone.city) === item.id);
-                  if (first) setSelectedId(first.slug);
-                }}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${emirate === item.id ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC] bg-white'}`}
+                onClick={() => switchPlace('all')}
+                className={`tivela-atlas-glass min-h-10 rounded-full px-3 text-xs font-semibold ${place === 'all' ? 'bg-[#111111] text-white' : ''}`}
               >
-                {item[locale]}
+                {copy.wholeCountry}
+              </button>
+            ) : null}
+          </div>
+          {hub !== 'compare' ? (
+            <div className="tivela-atlas-glass tivela-atlas-scroll hidden max-w-[min(100vw-22rem,720px)] gap-1 overflow-x-auto rounded-full p-1 md:flex">
+              {places.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => switchPlace(item.id)}
+                  className={`min-h-9 shrink-0 rounded-full px-3 text-[11px] font-semibold ${place === item.id ? 'bg-[#111111] text-white' : 'text-[#111111]'}`}
+                >
+                  {item.label[locale]}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="pointer-events-auto absolute end-3 top-[4.6rem] z-30 flex w-[min(100%-1.5rem,280px)] flex-col items-stretch gap-2 md:top-[5.4rem] max-md:top-[8.6rem] max-md:w-[calc(100%-1.5rem)]">
+          <div className="tivela-atlas-glass rounded-full px-1">
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={copy.search}
+              className="h-11 w-full rounded-full bg-transparent px-4 text-sm outline-none"
+              aria-label={copy.search}
+            />
+          </div>
+          {hub !== 'compare' ? (
+            <div className="tivela-atlas-glass tivela-atlas-scroll flex gap-1 overflow-x-auto rounded-full p-1 md:hidden">
+              {places.map((item) => (
+                <button
+                  key={`m-${item.id}`}
+                  type="button"
+                  onClick={() => switchPlace(item.id)}
+                  className={`min-h-9 shrink-0 rounded-full px-3 text-[11px] font-semibold ${place === item.id ? 'bg-[#111111] text-white' : 'text-[#111111]'}`}
+                >
+                  {item.label[locale]}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {(['price', 'yield', 'area'] as HeatMetric[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setLayer(id)}
+                className={`min-h-10 rounded-full px-3 text-[11px] font-semibold ${layer === id ? (id === 'yield' ? 'bg-[#0f9d6e] text-white' : id === 'area' ? 'bg-[#1d6fd8] text-white' : 'bg-[#111111] text-white') : 'tivela-atlas-glass'}`}
+              >
+                {id === 'price' ? copy.price : id === 'yield' ? copy.yield : copy.area}
               </button>
             ))}
+            <button type="button" onClick={() => setPitch3d((value) => !value)} className="tivela-atlas-glass min-h-10 rounded-full px-3 text-[11px] font-semibold">
+              {pitch3d ? copy.view3d : copy.view2d}
+            </button>
+            <button type="button" onClick={() => setSatellite((value) => !value)} className="tivela-atlas-glass min-h-10 rounded-full px-3 text-[11px] font-semibold">
+              {satellite ? copy.plan : copy.satellite}
+            </button>
+            <button type="button" onClick={() => setFiltersOpen((value) => !value)} className="tivela-atlas-glass min-h-10 rounded-full px-3 text-[11px] font-semibold md:hidden">
+              {copy.filters}
+            </button>
           </div>
-        ) : null}
-      </header>
-
-      <div className="mx-auto grid max-w-[1280px] gap-4 px-4 pb-24 md:px-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="relative h-[58vh] min-h-[420px] overflow-hidden rounded-[28px] border border-[#E7E3DC] bg-white lg:h-[72vh]">
-          {webgl ? (
-            <AtlasMap
-              market={market}
-              zones={visible}
-              metric={layer}
-              values={values}
-              selectedId={selected?.slug ?? ''}
-              dimIds={dimIds}
-              satellite={satellite}
-              pitch3d={pitch3d}
-              onSelect={chooseZone}
-              onFail={() => setWebgl(false)}
-            />
-          ) : (
-            <AtlasFallback market={market} zones={visible} locale={locale} selectedId={selected?.slug ?? ''} onSelect={chooseZone} />
-          )}
+          <div className={`tivela-atlas-glass rounded-[22px] p-3 ${filtersOpen ? 'block' : 'hidden md:block'}`}>
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">
+              {copy.budget} ({code})
+              <input
+                type="range"
+                min={budgetMin}
+                max={budgetMax}
+                step={code === 'MAD' ? 50_000 : 25_000}
+                value={Math.min(budgetMax, Math.max(budgetMin, budget))}
+                onChange={(event) => setBudget(Number(event.target.value))}
+                className="mt-2 w-full accent-[#3B5BFF]"
+              />
+            </label>
+            <p className="mt-1 text-sm font-semibold tabular-nums" dir="ltr">
+              {formatNumber(budget, locale)} {code}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1">
+              {(['price', 'yield', 'area'] as SortKey[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSort(id)}
+                  className={`min-h-9 rounded-full px-3 text-[11px] font-semibold ${sort === id ? 'bg-[#111111] text-white' : 'bg-white/80'}`}
+                >
+                  {id === 'price' ? copy.sortPrice : id === 'yield' ? copy.sortYield : copy.sortArea}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <aside className={`${sheetOpen ? 'block' : 'hidden'} rounded-[28px] border border-[#E7E3DC] bg-white p-5 shadow-card lg:block max-lg:fixed max-lg:inset-x-3 max-lg:bottom-3 max-lg:z-30 max-lg:max-h-[46vh] max-lg:overflow-auto`}>
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{locale === 'en' ? 'Zone' : locale === 'ar' ? 'المنطقة' : 'Zone'}</p>
-            <button type="button" className="text-xs font-semibold lg:hidden" onClick={() => setSheetOpen(false)}>{locale === 'en' ? 'Close' : locale === 'ar' ? 'إغلاق' : 'Fermer'}</button>
+        <div className="tivela-atlas-glass pointer-events-auto absolute end-16 hidden w-[200px] rounded-[20px] p-3 md:block" style={{ bottom: '9.6rem' }}>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{copy.legend}</p>
+          <div className="mt-2 h-2 rounded-full" style={{ background: layer === 'yield' ? 'linear-gradient(90deg,#9ad7b8,#0f9d6e)' : layer === 'area' ? 'linear-gradient(90deg,#9ec4f0,#1d6fd8)' : 'linear-gradient(90deg,#9bb0f5,#3B5BFF)' }} />
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-[#5C5852]" dir="ltr">
+            <span>{layer === 'yield' ? formatPercent(legendMin, locale) : formatNumber(Math.round(legendMin), locale)}</span>
+            <span>{layer === 'yield' ? formatPercent(legendMax, locale) : formatNumber(Math.round(legendMax), locale)}</span>
           </div>
-          <label className="mt-3 block text-sm">
-            <span className="text-[#5C5852]">{locale === 'en' ? 'Search' : locale === 'ar' ? 'بحث' : 'Recherche'}</span>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} className="mt-1 w-full rounded-full border border-[#E7E3DC] px-3 py-2" />
-          </label>
-          <label className="mt-3 block text-sm">
-            <span className="text-[#5C5852]">{locale === 'en' ? 'Budget' : locale === 'ar' ? 'الميزانية' : 'Budget'} ({code})</span>
-            <LocaleNumberField value={budget} locale={locale} onChange={setBudget} className="mt-1 w-full rounded-full border border-[#E7E3DC] px-3 py-2" />
-          </label>
+          <p className="mt-2 text-[11px] leading-4 text-[#5C5852]">{copy.indicative}</p>
+        </div>
 
-          {market === 'AE' && !emirateHasData ? (
-            <div className="mt-4 rounded-[20px] bg-[#FAF9F6] p-4 text-sm">
-              <p>{locale === 'en' ? 'No published zone for this emirate yet.' : locale === 'ar' ? 'لا منطقة منشورة لهذه الإمارة بعد.' : 'Aucune zone publiée pour cet émirat pour l’instant.'}</p>
-              <Link href="/contact" className="mt-3 inline-flex rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">{locale === 'en' ? 'Request coverage' : locale === 'ar' ? 'طلب التغطية' : 'Demander la couverture'}</Link>
+        {emptyEmirate ? (
+          <div className="tivela-atlas-glass pointer-events-auto absolute start-1/2 top-36 w-[min(92%,360px)] -translate-x-1/2 rounded-[22px] p-4 text-sm">
+            <p>{copy.coverageBody}</p>
+            <Link href="/contact" className="mt-3 inline-flex min-h-10 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">
+              {copy.coverage}
+            </Link>
+          </div>
+        ) : null}
+
+        {selected && hub !== 'compare' ? (
+          <aside
+            className={`tivela-atlas-glass tivela-atlas-sheet pointer-events-auto absolute inset-x-3 z-30 rounded-[24px] p-4 md:inset-auto md:start-3 md:bottom-[9.6rem] md:block md:w-[280px] ${sheetOpen ? 'bottom-[8.6rem] max-h-[46vh] overflow-auto' : 'hidden'}`}
+          >
+            <div
+              className="mb-2 flex items-center justify-between md:hidden"
+              onPointerDown={(event) => {
+                drag.current = { y: event.clientY, open: sheetOpen };
+              }}
+              onPointerUp={(event) => {
+                if (!drag.current) return;
+                const delta = event.clientY - drag.current.y;
+                if (delta > 40) setSheetOpen(false);
+                if (delta < -40) setSheetOpen(true);
+                drag.current = null;
+              }}
+            >
+              <span className="mx-auto h-1.5 w-12 rounded-full bg-[#111111]/20" />
             </div>
-          ) : null}
-
-          {selected ? (
-            <div className="mt-4">
-              <p className="text-xs text-[#5C5852]">{selected.cityLabel[locale]}</p>
-              <h2 className="mt-1 font-display text-2xl font-semibold">{zoneNameOf(selected, locale)}</h2>
-              <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
-                <div className="rounded-[16px] bg-[#FAF9F6] p-3"><dt className="text-xs text-[#5C5852]">{code}/m²</dt><dd className="mt-1 font-semibold tabular-nums">{formatNumber(Math.round(selectedPrice), locale)}</dd></div>
-                <div className="rounded-[16px] bg-[#FAF9F6] p-3"><dt className="text-xs text-[#5C5852]">{locale === 'en' ? 'Yield' : locale === 'ar' ? 'العائد' : 'Rendement'}</dt><dd className="mt-1 font-semibold tabular-nums">{selected.grossYieldPct > 0 ? formatPercent(selected.grossYieldPct, locale) : '—'}</dd></div>
-                <div className="rounded-[16px] bg-[#FAF9F6] p-3"><dt className="text-xs text-[#5C5852]">{locale === 'en' ? 'Year-on-year' : locale === 'ar' ? 'سنوي' : 'Annuel'}</dt><dd className="mt-1 font-semibold tabular-nums">{formatPercent(selected.yoyDeltaPct, locale)}</dd></div>
-                <div className="rounded-[16px] bg-[#FAF9F6] p-3"><dt className="text-xs text-[#5C5852]">m²</dt><dd className="mt-1 font-semibold tabular-nums">{formatNumber(Math.round(selectedArea), locale)}</dd></div>
-              </dl>
-              {selected.currency !== code ? <p className="mt-2 text-xs text-[#5C5852]">{formatNumber(Math.round(selected.medianPricePerSqm), locale)} {selected.currency}/m²</p> : null}
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link href={zonePathOf(selected)} className="rounded-full bg-[#111111] px-3 py-2 text-sm font-semibold text-white">{locale === 'en' ? 'Report' : locale === 'ar' ? 'التقرير' : 'Rapport'}</Link>
-                <Link href={`/marche/comparer?a=${selected.slug}`} className="rounded-full border border-[#E7E3DC] px-3 py-2 text-sm font-semibold">{locale === 'en' ? 'Compare' : locale === 'ar' ? 'قارن' : 'Comparer'}</Link>
-                <Link href={`/simulateur?tab=cout&zone=${selected.slug}`} className="rounded-full border border-[#E7E3DC] px-3 py-2 text-sm font-semibold">{locale === 'en' ? 'True cost' : locale === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{selected.cityLabel[locale]}</p>
+            <h2 className="mt-1 font-display text-2xl font-semibold">
+              {zoneNameOf(selected, locale)}
+            </h2>
+            <p className="mt-1 text-[11px] text-[#5C5852]">{copy.indicative}</p>
+            <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
+              <div className="rounded-[16px] bg-white/70 p-3">
+                <dt className="text-[11px] text-[#5C5852]">{code}{copy.perSqm}</dt>
+                <dd className="mt-1 font-semibold tabular-nums text-[#1d6fd8]">{formatNumber(Math.round(selectedPrice), locale)}</dd>
               </div>
+              <div className="rounded-[16px] bg-white/70 p-3">
+                <dt className="text-[11px] text-[#5C5852]">{copy.yield}</dt>
+                <dd className="mt-1 font-semibold tabular-nums text-[#0f9d6e]">{selected.grossYieldPct > 0 ? formatPercent(selected.grossYieldPct, locale) : '—'}</dd>
+              </div>
+              <div className="rounded-[16px] bg-white/70 p-3">
+                <dt className="text-[11px] text-[#5C5852]">{copy.cityMedian}</dt>
+                <dd className="mt-1 font-semibold tabular-nums">{formatNumber(Math.round(cityMedian), locale)}</dd>
+              </div>
+              <div className="rounded-[16px] bg-white/70 p-3">
+                <dt className="text-[11px] text-[#5C5852]">{copy.vsCity}</dt>
+                <dd className="mt-1 font-semibold tabular-nums">{formatPercent(vsCity, locale)}</dd>
+              </div>
+              <div className="rounded-[16px] bg-white/70 p-3">
+                <dt className="text-[11px] text-[#5C5852]">{copy.area}</dt>
+                <dd className="mt-1 font-semibold tabular-nums">{formatNumber(Math.round(selectedArea), locale)} {copy.m2}</dd>
+              </div>
+              <div className="rounded-[16px] bg-white/70 p-3">
+                <dt className="text-[11px] text-[#5C5852]">{copy.yoy}</dt>
+                <dd className="mt-1 font-semibold tabular-nums">{formatPercent(selected.yoyDeltaPct, locale)}</dd>
+              </div>
+            </dl>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link href={zonePathOf(selected)} className="rounded-full bg-[#111111] px-3 py-2 text-xs font-semibold text-white">{copy.report}</Link>
+              <Link href={`/marche/comparer?a=${selected.slug}${zoneB ? `&b=${zoneB}` : ''}`} className="rounded-full bg-white px-3 py-2 text-xs font-semibold">{copy.compareCta}</Link>
+              <Link href={`/simulateur?tab=cout&zone=${selected.slug}`} className="rounded-full bg-white px-3 py-2 text-xs font-semibold">{copy.trueCost}</Link>
             </div>
-          ) : null}
+          </aside>
+        ) : null}
 
-          <ul className="mt-4 max-h-48 space-y-1 overflow-auto">
+        {hub === 'compare' ? (
+          <div className="tivela-atlas-glass pointer-events-auto absolute start-1/2 top-36 hidden w-[min(92%,420px)] -translate-x-1/2 rounded-[22px] p-3 md:block">
+            <div className="grid grid-cols-2 gap-2">
+              <select className="rounded-full bg-white px-3 py-2 text-xs" value={zoneA} onChange={(event) => { setZoneA(event.target.value); chooseZone(event.target.value); }}>
+                {zones.map((zone) => (
+                  <option key={zone.slug} value={zone.slug}>{zoneNameOf(zone, locale)}</option>
+                ))}
+              </select>
+              <select className="rounded-full bg-white px-3 py-2 text-xs" value={zoneB} onChange={(event) => setZoneB(event.target.value)}>
+                <option value="">{copy.compareCta}</option>
+                {zones.map((zone) => (
+                  <option key={`b-${zone.slug}`} value={zone.slug}>{zoneNameOf(zone, locale)}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="pointer-events-auto absolute inset-x-3 bottom-[8.4rem] md:bottom-4 md:end-24 md:start-[19.5rem]">
+          <div
+            ref={carouselRef}
+            className="tivela-atlas-scroll flex gap-3 overflow-x-auto pb-1"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight') carouselRef.current?.scrollBy({ left: 220, behavior: 'smooth' });
+              if (event.key === 'ArrowLeft') carouselRef.current?.scrollBy({ left: -220, behavior: 'smooth' });
+            }}
+          >
             {visible.map((zone) => (
-              <li key={zone.slug}>
-                <button type="button" onClick={() => chooseZone(zone.slug)} className={`w-full rounded-2xl px-3 py-2 text-start text-sm ${selected?.slug === zone.slug ? 'bg-[#FAF9F6] font-semibold' : ''}`}>
-                  {zoneNameOf(zone, locale)}
-                </button>
-              </li>
+              <button
+                key={zone.slug}
+                id={`atlas-card-${zone.slug}`}
+                type="button"
+                onClick={() => chooseZone(zone.slug)}
+                className={`tivela-atlas-card shrink-0 ${selected?.slug === zone.slug ? 'is-active' : ''}`}
+              >
+                <p className="text-[11px] text-[#5C5852]">{zone.cityLabel[locale]}</p>
+                <p className="mt-1 font-semibold leading-5">{zoneNameOf(zone, locale)}</p>
+                <p className="mt-2 text-sm font-semibold tabular-nums text-[#1d6fd8]" dir="ltr">
+                  {formatNumber(Math.round(medianInCurrency(zone, code, rates)), locale)} {code}{copy.perSqm}
+                </p>
+                <p className="mt-1 text-[11px] tabular-nums text-[#0f9d6e]">
+                  {zone.grossYieldPct > 0 ? formatPercent(zone.grossYieldPct, locale) : '—'}
+                </p>
+              </button>
             ))}
-          </ul>
-        </aside>
+            {!visible.length && !emptyEmirate ? <p className="rounded-full bg-white/80 px-4 py-3 text-sm text-[#5C5852]">{copy.empty}</p> : null}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="tivela-atlas-glass pointer-events-auto absolute bottom-[5.4rem] start-3 z-40 min-h-11 rounded-full px-4 text-xs font-semibold md:hidden"
+          onClick={() => setSheetOpen((open) => !open)}
+        >
+          {copy.sheet}
+        </button>
       </div>
-      <button type="button" className="fixed bottom-4 start-4 z-20 rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white lg:hidden" onClick={() => setSheetOpen(true)}>
-        {locale === 'en' ? 'Zone panel' : locale === 'ar' ? 'لوحة المنطقة' : 'Panneau zone'}
-      </button>
     </div>
   );
 }
