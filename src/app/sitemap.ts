@@ -3,6 +3,7 @@ import { routing } from '@/i18n/routing';
 import { getProperties } from '@/lib/data';
 import { developments } from '@/data/developments';
 import { MARKET_ZONES, zonePath } from '@/data/zones';
+import { GUIDE_SLUGS, guidePath } from '@/data/guides';
 import { absoluteUrl, languageAlternates, localePath } from '@/lib/seo';
 
 const INDEXABLE_STATIC_PAGES = [
@@ -29,9 +30,17 @@ const PERSONA_PROSPECTION_PAGES = [
   '/pour-acheteurs'
 ] as const;
 
+/** Hubs d’intelligence institutionnelle : mémo, data room NDA, guides. */
+const INTELLIGENCE_HUBS = ['/memo', '/off-market', '/guides'] as const;
+
 /** Chemins marché indexables : 56 zones Maroc + Dubaï. */
 export function marketSitemapPaths(): string[] {
   return MARKET_ZONES.map((zone) => zonePath(zone));
+}
+
+/** Six dossiers éditoriaux `/guides/[slug]`. */
+export function guideSitemapPaths(): string[] {
+  return GUIDE_SLUGS.map((slug) => guidePath(slug));
 }
 
 function sitemapEntry(
@@ -60,6 +69,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const page of PERSONA_PROSPECTION_PAGES) {
     entries.push(...sitemapEntry(page, now, 0.9, 'weekly'));
+  }
+
+  for (const page of INTELLIGENCE_HUBS) {
+    entries.push(...sitemapEntry(page, now, 0.9, 'weekly'));
+  }
+
+  for (const path of guideSitemapPaths()) {
+    entries.push(...sitemapEntry(path, now, 0.85, 'monthly'));
   }
 
   for (const property of properties) {

@@ -16,6 +16,23 @@ export const GUIDES_HUB_COPY = {
     open: 'Lire le dossier',
     disclaimer:
       'Les prix, rendements et barèmes cités sont indicatifs. Ils ne remplacent ni le notaire, ni l’ANCFCC, ni le DLD, ni un conseil fiscal.',
+    next: 'Poursuivre avec Tivela',
+    conversions: [
+      {
+        href: '/memo',
+        kicker: 'Mémo d’investissement',
+        title: 'Poser le verdict avant le comité',
+        body: 'Le mémo institutionnel calcule valorisation, coût tout compris et rendement indicatif, Maroc ↔ Émirats Arabes Unis.',
+        cta: 'Ouvrir le mémo'
+      },
+      {
+        href: '/off-market',
+        kicker: 'Off-Market NDA',
+        title: 'Lire le hors-marché sous NDA',
+        body: 'La data room Tivela ouvre les dossiers signatures après accord de confidentialité, sans exposer l’adresse.',
+        cta: 'Entrer dans la data room'
+      }
+    ],
     categories: {
       morocco: 'Maroc',
       uae: 'Émirats Arabes Unis',
@@ -38,6 +55,23 @@ export const GUIDES_HUB_COPY = {
     open: 'Read the guide',
     disclaimer:
       'Quoted prices, yields and schedules are indicative. They replace neither the notary, ANCFCC, DLD, nor tax advice.',
+    next: 'Continue with Tivela',
+    conversions: [
+      {
+        href: '/memo',
+        kicker: 'Investment memo',
+        title: 'Set the verdict before committee',
+        body: 'The institutional memo computes valuation, all-in cost and indicative yield across Morocco ↔ United Arab Emirates.',
+        cta: 'Open the memo'
+      },
+      {
+        href: '/off-market',
+        kicker: 'Off-Market NDA',
+        title: 'Read off-market stock under NDA',
+        body: 'The Tivela data room opens signature files after a confidentiality agreement, without exposing the address.',
+        cta: 'Enter the data room'
+      }
+    ],
     categories: {
       morocco: 'Morocco',
       uae: 'United Arab Emirates',
@@ -60,6 +94,23 @@ export const GUIDES_HUB_COPY = {
     open: 'اقرأ الملف',
     disclaimer:
       'الأسعار والعوائد والجداول المذكورة إرشادية. وهي لا تعوّض الموثق ولا المحافظة العقارية ولا دائرة الأراضي ولا الاستشارة الجبائية.',
+    next: 'تابع مع تيڤيلا',
+    conversions: [
+      {
+        href: '/memo',
+        kicker: 'مذكرة الاستثمار',
+        title: 'ضع الحكم قبل اللجنة',
+        body: 'تحسب المذكرة المؤسسية التقييم والكلفة الإجمالية والعائد الإرشادي بين المغرب والإمارات العربية المتحدة.',
+        cta: 'افتح المذكرة'
+      },
+      {
+        href: '/off-market',
+        kicker: 'خارج السوق · اتفاقية سرية',
+        title: 'اقرأ خارج السوق بموجب اتفاقية سرية',
+        body: 'تفتح غرفة بيانات تيڤيلا الملفات الموقّعة بعد اتفاق السرية، دون كشف العنوان.',
+        cta: 'ادخل غرفة البيانات'
+      }
+    ],
     categories: {
       morocco: 'المغرب',
       uae: 'الإمارات العربية المتحدة',

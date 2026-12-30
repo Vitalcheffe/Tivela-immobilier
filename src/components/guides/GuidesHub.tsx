@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
+import { Link } from '@/i18n/navigation';
 import { GUIDE_CATEGORIES, GUIDES, type GuideCategory, type GuideLocale } from '@/data/guides';
 import { GuideCard } from './GuideCard';
 import { guidesHubCopy } from './copy';
@@ -57,6 +58,24 @@ export function GuidesHub({ locale }: { locale: GuideLocale }) {
             <GuideCard key={guide.slug} guide={guide} locale={locale} featured={category === 'all' && index === 0} />
           ))}
         </div>
+
+        <section className="mt-12 border-t border-[#E7E3DC] pt-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.next}</p>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {copy.conversions.map((card) => (
+              <Link
+                key={card.href}
+                href={card.href}
+                className="border border-[#E7E3DC] bg-white p-5 transition-colors hover:border-[#111111] md:p-6"
+              >
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#5C5852]">{card.kicker}</p>
+                <h2 className="mt-2 font-display text-xl font-semibold tracking-tight md:text-2xl">{card.title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-[#5C5852]">{card.body}</p>
+                <span className="mt-4 inline-block text-sm font-semibold underline-offset-4 hover:underline">{card.cta}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <p className="mt-10 max-w-3xl text-sm leading-relaxed text-[#6B6B6B]">{copy.disclaimer}</p>
       </div>
