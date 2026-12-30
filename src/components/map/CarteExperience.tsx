@@ -311,6 +311,8 @@ export function CarteExperience({
     setHub(next);
     const restored = next === 'MA' || next === 'AE' ? cameras.current[next]?.place : undefined;
     setPlace(restored ?? (next === 'AE' ? 'dubai' : 'casablanca'));
+    setSelectedZoneId('');
+    setSelectedListing(null);
     setFlyTo(null);
     setCameraNonce((n) => n + 1);
     setPolygon(null);
@@ -427,6 +429,7 @@ export function CarteExperience({
     }
     return (
       <AtlasMap
+        key={target}
         {...mapProps}
         market={target}
         place={hub === 'compare' ? (target === 'AE' ? 'dubai' : 'casablanca') : place}

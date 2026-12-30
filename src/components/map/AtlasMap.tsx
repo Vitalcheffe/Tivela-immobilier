@@ -333,6 +333,8 @@ export function AtlasMap({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+    setReady(0);
+    styleReady.current = false;
     const start = market === 'MA' ? { center: [-7.641, 33.583] as [number, number], zoom: 16.15 } : { center: [55.274, 25.197] as [number, number], zoom: 16.05 };
     const map = new MapLibreMap({
       container: el,
@@ -379,6 +381,7 @@ export function AtlasMap({
       styleReady.current = true;
       return;
     }
+    if (!map.isStyleLoaded()) return;
     const nextStyle = satellite ? SATELLITE_STYLE : STYLE_PLAN;
     map.setStyle(nextStyle);
     map.once('styledata', () => {
@@ -455,7 +458,7 @@ export function AtlasMap({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !ready) return;
+    if (!map || !ready || !map.isStyleLoaded()) return;
     map.easeTo({
       pitch: view3d ? 52 : 0,
       bearing: view3d ? -18 : 0,
@@ -466,13 +469,13 @@ export function AtlasMap({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !ready) return;
+    if (!map || !ready || !map.isStyleLoaded()) return;
     applyMood(map, lightMood);
   }, [lightMood, ready, satellite]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !ready) return;
+    if (!map || !ready || !map.isStyleLoaded()) return;
 
     const heatData = zoneFeatureCollection(zones, heat === 'off' ? 'price' : heat);
     const heatSource = map.getSource('tivela-heat') as GeoJSONSource | undefined;
