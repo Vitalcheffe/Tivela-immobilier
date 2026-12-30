@@ -1,12 +1,28 @@
-import { Link } from '@/i18n/navigation';
+import type { Metadata } from 'next';
+import { setRequestLocale } from 'next-intl/server';
+import { LoginForm } from '@/components/auth/LoginForm';
+import { buildMetadata } from '@/lib/seo';
+import type { Locale } from '@/i18n/routing';
 
-export default function LoginPage() {
-  return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <span className="pill-lilac">Workspace</span>
-      <h1 className="mt-4 font-display text-4xl font-semibold">Connexion <em className="font-editorial text-cobalt">démo</em></h1>
-      <p className="mt-3 text-sm leading-6 text-muted">L’espace de démonstration s’ouvre sans mot de passe. L’administration reste protégée.</p>
-      <Link href="/workspace" className="btn-primary mt-6">Entrer dans l’espace démo</Link>
-    </div>
-  );
+const META = {
+  fr: { title: 'Connexion — Tivela Immobilier', description: 'Accédez à votre espace privé Tivela.' },
+  en: { title: 'Sign in — Tivela Immobilier', description: 'Enter your private Tivela workspace.' },
+  ar: { title: 'تسجيل الدخول — Tivela Immobilier', description: 'ادخل إلى مساحتك الخاصة في Tivela.' }
+} as const;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const safe = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
+  return buildMetadata({
+    title: META[safe].title,
+    description: META[safe].description,
+    path: '/login',
+    locale: safe
+  });
+}
+
+export default async function LoginPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  return <LoginForm />;
 }
