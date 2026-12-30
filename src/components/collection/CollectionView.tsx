@@ -15,6 +15,7 @@ import {
   DEFAULT_FILTERS,
   STORAGE_KEY,
   filterProperties,
+  bindCatalogZones,
   filtersFromSearchParams,
   filtersToSearchParams,
   sortProperties,
@@ -47,7 +48,8 @@ function readSaved(): SavedSearch[] {
   }
 }
 
-export function CollectionView({ properties }: { properties: Property[]; neighborhoods?: unknown }) {
+export function CollectionView({ properties, zones = [] }: { properties: Property[]; neighborhoods?: unknown; zones?: import('./catalog').ZoneRef[] }) {
+  bindCatalogZones(zones);
   const locale = useLocale() as CollectionLocale;
   const copy = COLLECTION_COPY[locale];
   const searchParams = useSearchParams();

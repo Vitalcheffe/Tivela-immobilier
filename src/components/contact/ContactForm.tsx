@@ -9,28 +9,34 @@ export function ContactForm() {
   const tHome = useTranslations('home');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
     setBusy(true);
+    setError('');
     try {
-      await fetch('/api/leads', {
+      const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: fd.get('name'),
           phone: fd.get('phone'),
-          email: fd.get('email'),
+          email: fd.get('email') || null,
           interest: fd.get('interest'),
           source: 'rdv'
         })
       });
+      if (!res.ok) {
+        setError(t('error'));
+        return;
+      }
       setSent(true);
       form.reset();
     } catch {
-      /* silent */
+      setError(t('error'));
     } finally {
       setBusy(false);
     }
@@ -54,6 +60,7 @@ export function ContactForm() {
       </div>
       <input name="email" type="email" placeholder={t('email')} className="input" autoComplete="email" />
       <textarea name="interest" rows={4} placeholder={tHome('rdv_placeholder')} className="input resize-none" />
+      {error ? <p className="text-sm text-red-700">{error}</p> : null}
       <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-50">
         {tHome('rdv_cta')} <Send size={14} />
       </button>

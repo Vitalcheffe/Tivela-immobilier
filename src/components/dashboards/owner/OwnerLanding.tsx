@@ -7,8 +7,6 @@ import { ownerCopy } from './copy';
 import type { DashLocale } from './locale';
 import {
   DEFAULT_ESTIMATE,
-  recommendedStrategy,
-  runOwnerEstimate,
   type OwnerEstimateInput,
   type OwnerPitch,
   type SaleStrategy
@@ -38,7 +36,7 @@ function examplePitches(copy: ReturnType<typeof ownerCopy>): OwnerPitch[] {
 export function OwnerLanding({ locale }: { locale: DashLocale }) {
   const copy = ownerCopy(locale);
   const [estimateInput, setEstimateInput] = useState<OwnerEstimateInput>(DEFAULT_ESTIMATE);
-  const [strategy, setStrategy] = useState<SaleStrategy>(() => recommendedStrategy(runOwnerEstimate(DEFAULT_ESTIMATE)));
+  const [strategy, setStrategy] = useState<SaleStrategy>('optimal');
 
   return (
     <div className="bg-[#FAF9F6] text-[#111111]">

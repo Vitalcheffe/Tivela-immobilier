@@ -1,11 +1,14 @@
-import { dubaiZones, type DubaiZoneAggregate } from '@/data/dubai-zones';
-import { moroccoZones, type MoroccoZoneAggregate } from '@/data/morocco-zones';
+import type { ZoneMedian } from '@/lib/data';
 import { computeSmartEstimate, type EstimatePropertyType, type SmartEstimateResult } from '@/lib/smart-estimate';
 import type { AdvisorLocale } from '@/components/advisor/types';
 
-export type AdvisorZone = MoroccoZoneAggregate | DubaiZoneAggregate;
+export type AdvisorZone = ZoneMedian;
 
-export const ADVISOR_ZONES: AdvisorZone[] = [...moroccoZones, ...dubaiZones];
+export let ADVISOR_ZONES: AdvisorZone[] = [];
+
+export function setAdvisorZones(zones: AdvisorZone[]) {
+  ADVISOR_ZONES = zones;
+}
 
 export const ACQUISITION_MA = 6.6;
 export const ACQUISITION_AE = 4.5;
@@ -211,7 +214,7 @@ export function estimateZone(
     propertyType,
     surfaceSqm,
     locale
-  });
+  }, zone);
 }
 
 export function citySnapshot(city: string) {

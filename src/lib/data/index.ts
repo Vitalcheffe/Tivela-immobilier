@@ -11,7 +11,6 @@
  */
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { previewDemoProperties, previewDemos } from '@/data/preview-demos';
 import type {
   AiConversation,
   DeveloperProject,
@@ -84,16 +83,15 @@ export async function getProperty(slug: string): Promise<Property | null> {
  */
 export async function getDemoProperty(slug: string): Promise<Property | null> {
   const supabase = getSupabase();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('properties')
-      .select('*')
-      .eq('slug', slug)
-      .eq('is_demo', true)
-      .maybeSingle();
-    if (!error && data) return data as Property;
-  }
-  return previewDemoProperties.find((p) => p.slug === slug) ?? null;
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('properties')
+    .select('*')
+    .eq('slug', slug)
+    .eq('is_demo', true)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as Property;
 }
 
 /* ------------------------------------------------------------------ */
@@ -261,20 +259,125 @@ export async function getAdminConversations(): Promise<{ conversations: AiConver
 
 export async function getPreviewDemo(slug: string): Promise<TrojanDemo | null> {
   const admin = getSupabaseAdmin();
-  if (admin) {
-    const { data, error } = await admin.from('trojan_demos').select('*').eq('slug', slug).maybeSingle();
-    if (!error && data) return data as TrojanDemo;
-  }
-  return previewDemos.find((d) => d.slug === slug) ?? null;
+  if (!admin) return null;
+  const { data, error } = await admin.from('trojan_demos').select('*').eq('slug', slug).maybeSingle();
+  if (error || !data) return null;
+  return data as TrojanDemo;
 }
 
 export async function getPreviewDemos(): Promise<TrojanDemo[]> {
   const admin = getSupabaseAdmin();
-  if (admin) {
-    const { data, error } = await admin.from('trojan_demos').select('*');
-    if (!error && data && data.length > 0) return data as TrojanDemo[];
-  }
-  return previewDemos;
+  if (!admin) return [];
+  const { data, error } = await admin.from('trojan_demos').select('*');
+  if (error || !data) return [];
+  return data as TrojanDemo[];
 }
 
-export { previewDemos as trojanDemos };
+
+export type ZoneMedianCountry = 'MA' | 'AE';
+export type ZoneMedianCurrency = 'MAD' | 'AED';
+export type ZoneMedianAssetClass = 'apartment' | 'villa' | 'mixed' | 'land';
+export type ZoneMedianConfidence = 'high' | 'medium' | 'low';
+export type ZoneMedianEmirate = 'dubai' | 'abu-dhabi' | 'ras-al-khaimah' | 'sharjah';
+
+export interface LocalizedZoneText {
+  fr: string;
+  en: string;
+  ar: string;
+}
+
+export interface ZoneMedian {
+  slug: string;
+  city: string;
+  cityLabel: LocalizedZoneText;
+  country: ZoneMedianCountry;
+  emirate: ZoneMedianEmirate | null;
+  emirateLabel: LocalizedZoneText | null;
+  name: LocalizedZoneText;
+  currency: ZoneMedianCurrency;
+  assetClass: ZoneMedianAssetClass;
+  medianPricePerSqm: number;
+  p25PricePerSqm: number;
+  p75PricePerSqm: number;
+  grossYieldPct: number;
+  sampleCount: number;
+  confidence: ZoneMedianConfidence;
+  yoyDeltaPct: number;
+  transferFeeRate: number | null;
+  lat: number;
+  lng: number;
+  nearbySlugs: string[];
+  description: LocalizedZoneText;
+  source: string | null;
+}
+
+const ZONE_ASSET_CLASSES: ZoneMedianAssetClass[] = ['apartment', 'villa', 'mixed', 'land'];
+const ZONE_CONFIDENCES: ZoneMedianConfidence[] = ['high', 'medium', 'low'];
+
+export function toZoneMedian(z: MarketZone): ZoneMedian {
+  const median = z.median_price_per_sqm;
+  const country: ZoneMedianCountry = z.country === 'AE' ? 'AE' : 'MA';
+  const currency: ZoneMedianCurrency = z.currency === 'AED' ? 'AED' : 'MAD';
+  const assetClass = ZONE_ASSET_CLASSES.includes(z.asset_class as ZoneMedianAssetClass)
+    ? (z.asset_class as ZoneMedianAssetClass)
+    : 'mixed';
+  const confidence = ZONE_CONFIDENCES.includes(z.confidence as ZoneMedianConfidence)
+    ? (z.confidence as ZoneMedianConfidence)
+    : 'medium';
+  const emirateLabel =
+    z.emirate_label_fr && z.emirate_label_en && z.emirate_label_ar
+      ? { fr: z.emirate_label_fr, en: z.emirate_label_en, ar: z.emirate_label_ar }
+      : null;
+  return {
+    slug: z.slug,
+    city: z.city,
+    cityLabel: {
+      fr: z.city_label_fr ?? z.city,
+      en: z.city_label_en ?? z.city,
+      ar: z.city_label_ar ?? z.city
+    },
+    country,
+    emirate: (z.emirate as ZoneMedianEmirate | null) ?? null,
+    emirateLabel,
+    name: { fr: z.name_fr, en: z.name_en, ar: z.name_ar },
+    currency,
+    assetClass,
+    medianPricePerSqm: median,
+    p25PricePerSqm: z.p25_price_per_sqm ?? median,
+    p75PricePerSqm: z.p75_price_per_sqm ?? median,
+    grossYieldPct: z.gross_yield_pct ?? 0,
+    sampleCount: z.sample_count ?? 0,
+    confidence,
+    yoyDeltaPct: z.yoy_delta_pct ?? 0,
+    transferFeeRate: z.transfer_fee_rate,
+    lat: z.lat,
+    lng: z.lng,
+    nearbySlugs: z.nearby_slugs ?? [],
+    description: {
+      fr: z.description_fr ?? '',
+      en: z.description_en ?? '',
+      ar: z.description_ar ?? ''
+    },
+    source: z.source
+  };
+}
+
+export function zoneNameOf(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar'): string {
+  return zone.name[locale];
+}
+
+export function zoneCityNameOf(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar'): string {
+  return zone.cityLabel[locale];
+}
+
+export function zonePathOf(zone: { city: string; slug: string }): string {
+  return `/marche/${zone.city}/${zone.slug}`;
+}
+
+export function nearbyZonesOf(zone: MarketZone, all: MarketZone[]): MarketZone[] {
+  const nearby = (zone.nearby_slugs ?? [])
+    .map((slug) => all.find((z) => z.slug === slug && z.city === zone.city) ?? all.find((z) => z.slug === slug))
+    .filter((z): z is MarketZone => Boolean(z));
+  if (nearby.length > 0) return nearby;
+  return all.filter((z) => z.city === zone.city && z.slug !== zone.slug).slice(0, 4);
+}

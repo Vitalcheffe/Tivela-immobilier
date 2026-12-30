@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/data';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
-import { loadAdminLeads, updateDemoLeadStatus } from '../command-center';
+import { loadAdminLeads } from '../command-center';
 
 export const runtime = 'nodejs';
 
@@ -36,9 +36,8 @@ export async function PATCH(req: Request) {
 
   const admin = getSupabaseAdmin();
   if (!admin) {
-    const updated = updateDemoLeadStatus(parsed.data.id, parsed.data.status);
-    if (!updated) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-    return NextResponse.json({ ok: true, persisted: false, message: 'demo_mode' });
+    // Aucun repli démo : sans base, le statut d'un lead réel ne peut pas être persisté.
+    return NextResponse.json({ error: 'store_unavailable' }, { status: 503 });
   }
 
   const { error } = await admin.from('leads').update({ status: parsed.data.status }).eq('id', parsed.data.id);

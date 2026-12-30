@@ -20,7 +20,7 @@ import { readVaultSession, unlockDossier, writeVaultSession, type VaultSession }
 
 const CURRENCIES: OffMarketCurrency[] = ['MAD', 'AED', 'EUR'];
 
-export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
+export function OffMarketExperience({ locale, catalog = OFF_MARKET_DOSSIERS }: { locale: OffMarketLocale; catalog?: OffMarketDossier[] }) {
   const copy = offMarketCopy(locale);
   const { rates } = useCurrency();
   const [hub, setHub] = useState<HubFilter>('all');
@@ -35,11 +35,11 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
   }, []);
 
   const dossiers = useMemo(() => {
-    return OFF_MARKET_DOSSIERS.filter((dossier) => {
+    return catalog.filter((dossier) => {
       if (hub !== 'all' && dossier.hub !== hub) return false;
       return matchesTicket(dossier, ticket, rates);
     });
-  }, [hub, ticket, rates]);
+  }, [catalog, hub, ticket, rates]);
 
   function isUnlocked(id: string) {
     return Boolean(session?.unlockedIds.includes(id));
@@ -79,8 +79,8 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
     setPending(dossier);
   }
 
-  async function submitNda(payload: NdaSubmitPayload) {
-    if (!pending) return;
+  async function submitNda(payload: NdaSubmitPayload): Promise<boolean> {
+    if (!pending) return false;
     const interest = [
       'Off-market NDA',
       pending.slug,
@@ -92,7 +92,7 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
       .slice(0, 600);
 
     try {
-      await fetch('/api/leads', {
+      const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -104,8 +104,9 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
           source: 'concierge'
         })
       });
+      if (!res.ok) return false;
     } catch {
-      /* unlock locally even if the desk is offline */
+      return false;
     }
 
     const next: VaultSession = {
@@ -121,6 +122,7 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
     setSession(next);
     setOpenDossier(pending);
     setPending(null);
+    return true;
   }
 
   const certs = [
@@ -138,7 +140,7 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
           {copy.titleAfter}
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#5C5852]">{copy.lead}</p>
-        <p className="mt-4 text-xs leading-relaxed text-[#6B6B6B]">{copy.demo}</p>
+        {copy.demo ? <p className="mt-4 text-xs leading-relaxed text-[#6B6B6B]">{copy.demo}</p> : null}
 
         <div className="mt-8 grid gap-3 md:grid-cols-3">
           {certs.map((cert) => (
@@ -203,7 +205,17 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
         </p>
 
         {dossiers.length === 0 ? (
-          <p className="mt-8 rounded-[24px] border border-[#E7E3DC] bg-white px-5 py-8 text-sm text-[#5C5852]">{copy.empty}</p>
+          <div className="mt-8 rounded-[24px] border border-[#E7E3DC] bg-white px-5 py-8">
+            <p className="text-sm text-[#5C5852]">{copy.empty}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/sell" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
+                {locale === 'en' ? 'List a property' : locale === 'ar' ? 'انشر عقاراً' : 'Publier un bien'}
+              </Link>
+              <Link href="/contact" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">
+                {locale === 'en' ? 'Contact the desk' : locale === 'ar' ? 'مراسلة المكتب' : 'Contacter le desk'}
+              </Link>
+            </div>
+          </div>
         ) : (
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             {dossiers.map((dossier) => {

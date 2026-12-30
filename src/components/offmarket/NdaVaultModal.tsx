@@ -29,7 +29,7 @@ export function NdaVaultModal({
   dossierTitle: string;
   open: boolean;
   onClose: () => void;
-  onSubmit: (payload: NdaSubmitPayload) => Promise<void>;
+  onSubmit: (payload: NdaSubmitPayload) => Promise<boolean>;
 }) {
   const copy = offMarketCopy(locale);
   const titleId = useId();
@@ -86,7 +86,7 @@ export function NdaVaultModal({
     setBusy(true);
     setError('');
     try {
-      await onSubmit({
+      const saved = await onSubmit({
         buyerName: name,
         phone: phone.trim(),
         email: email.trim(),
@@ -94,6 +94,9 @@ export function NdaVaultModal({
         accessId,
         signedAt
       });
+      if (!saved) {
+        setError(locale === 'en' ? 'The request could not be sent.' : locale === 'ar' ? 'تعذّر إرسال الطلب.' : 'La demande n’a pas pu être envoyée.');
+      }
     } finally {
       setBusy(false);
     }

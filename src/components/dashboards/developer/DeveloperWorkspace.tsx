@@ -108,6 +108,7 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
           </ol>
         </div>
 
+        {program ? (
         <div className="mt-6 grid gap-6">
           <div id="dev-launch">
             <AbsorptionBar
@@ -142,6 +143,13 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
             <InvestorLeads locale={locale} program={program} units={units} />
           </div>
         </div>
+        ) : (
+          <div className="mt-6 rounded-[28px] border border-[#E7E3DC] bg-white px-6 py-12 text-center">
+            <p className="font-display text-2xl tracking-tight">
+              {locale === 'en' ? 'No programme in this workspace yet' : locale === 'ar' ? 'لا مشروع في هذا الفضاء بعد' : 'Aucun programme dans cet espace pour l’instant'}
+            </p>
+          </div>
+        )}
       </main>
     </DeveloperChrome>
   );

@@ -29,16 +29,11 @@ export function BrokerPool({
 
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         {seats.map((seat) => {
-          const profile = brokerProfile(seat.slug);
-          if (!profile) return null;
           return (
             <article key={seat.slug} className="rounded-[24px] border border-[#E7E3DC] bg-[#FAF9F6] p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold">{profile.name[locale]}</h3>
-                  <p className="mt-1 text-xs text-[#736E66]">
-                    {profile.city} · {profile.market === 'MA' ? 'Maroc' : 'UAE'}
-                  </p>
+                  <h3 className="text-sm font-semibold">{seat.slug}</h3>
                 </div>
                 <DevPill tone={seat.enabled ? 'emerald' : 'slate'}>{seat.enabled ? copy.enabled : copy.disabled}</DevPill>
               </div>

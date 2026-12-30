@@ -1,7 +1,10 @@
 import { FALLBACK_RATES } from './constants';
 import { convert } from './currency';
 import type { CurrencyCode, RateTable } from './types';
-import { getMarketZone, type MarketZone, type ZoneConfidence } from '@/data/zones';
+import type { ZoneMedian } from '@/lib/data';
+
+type MarketZone = ZoneMedian;
+type ZoneConfidence = ZoneMedian['confidence'];
 
 export type EstimatePropertyType = 'apartment' | 'villa' | 'penthouse' | 'terrain';
 export type EstimateCondition = 'to_refresh' | 'good' | 'renovated' | 'new';
@@ -248,9 +251,8 @@ function buildFactors(
   return factors;
 }
 
-export function computeSmartEstimate(input: SmartEstimateInput): SmartEstimateResult {
-  const zone = getMarketZone(input.city, input.zone);
-  if (!zone) {
+export function computeSmartEstimate(input: SmartEstimateInput, zone: ZoneMedian): SmartEstimateResult {
+  if (zone.city !== input.city || zone.slug !== input.zone) {
     throw new Error(`Unknown zone ${input.city}/${input.zone}`);
   }
   if (!Number.isFinite(input.surfaceSqm) || input.surfaceSqm < 15 || input.surfaceSqm > 8000) {

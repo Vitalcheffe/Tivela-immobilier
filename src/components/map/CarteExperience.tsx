@@ -12,6 +12,8 @@ import {
   DEFAULT_ZONE_A,
   DEFAULT_ZONE_B,
   ZONE_BY_ID,
+  hydrateMapZones,
+  type MapZone,
   clampBudget,
   parseHub,
   parseZoneId,
@@ -26,9 +28,11 @@ interface CarteExperienceProps {
   initialB?: string;
   initialBudget?: string;
   initialHub?: string;
+  zones?: MapZone[];
 }
 
-export function CarteExperience({ locale, initialA, initialB, initialBudget, initialHub }: CarteExperienceProps) {
+export function CarteExperience({ locale, zones = [], initialA, initialB, initialBudget, initialHub }: CarteExperienceProps) {
+  hydrateMapZones(zones);
   const copy = COPY[locale];
   const [unit, setUnit] = useState<PriceUnit>('MAD');
   const [hub, setHub] = useState<HubId>(() => parseHub(initialHub));

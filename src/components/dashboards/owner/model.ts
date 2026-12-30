@@ -1,10 +1,16 @@
-import { MARKET_CITIES, getMarketZone, getZonesByCity } from '@/data/zones';
+import type { ZoneMedian } from '@/lib/data';
 import {
   computeSmartEstimate,
   type EstimateCondition,
   type EstimatePropertyType,
   type SmartEstimateResult
 } from '@/lib/smart-estimate';
+
+let OWNER_ZONE_CATALOG: ZoneMedian[] = [];
+
+export function setOwnerZones(zones: ZoneMedian[]) {
+  OWNER_ZONE_CATALOG = zones;
+}
 
 export type SaleStrategy = 'fast' | 'optimal' | 'offmarket';
 export type OwnerStep = 1 | 2 | 3 | 4;
@@ -66,16 +72,20 @@ export const DEFAULT_ESTIMATE: OwnerEstimateInput = {
   terrace: true
 };
 
-export const OWNER_CITIES = MARKET_CITIES.filter((c) =>
-  ['casablanca', 'rabat', 'marrakech', 'tanger', 'dubai'].includes(c.slug)
-);
+export function ownerCities() {
+  const seen = new Map<string, ZoneMedian['cityLabel']>();
+  for (const zone of OWNER_ZONE_CATALOG) if (!seen.has(zone.city)) seen.set(zone.city, zone.cityLabel);
+  return Array.from(seen.entries()).map(([slug, label]) => ({ slug, label }));
+}
+
+export const OWNER_CITIES = ownerCities();
 
 export function zonesForOwnerCity(city: string) {
-  return getZonesByCity(city);
+  return OWNER_ZONE_CATALOG.filter((zone) => zone.city === city);
 }
 
 export function runOwnerEstimate(input: OwnerEstimateInput): SmartEstimateResult {
-  const zone = getMarketZone(input.city, input.zone) ?? getZonesByCity(input.city)[0];
+  const zone = OWNER_ZONE_CATALOG.find((item) => item.city === input.city && item.slug === input.zone) ?? zonesForOwnerCity(input.city)[0];
   if (!zone) {
     throw new Error(`Unknown owner zone ${input.city}/${input.zone}`);
   }
@@ -86,7 +96,7 @@ export function runOwnerEstimate(input: OwnerEstimateInput): SmartEstimateResult
     surfaceSqm: input.surfaceSqm,
     condition: input.condition,
     amenities: { pool: input.pool, garden: input.garden, terrace: input.terrace }
-  });
+  }, zone);
 }
 
 export function quoteStrategies(estimate: SmartEstimateResult): StrategyQuote[] {

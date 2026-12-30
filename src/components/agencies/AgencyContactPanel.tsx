@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Shield } from 'lucide-react';
-import type { AgencyLocale } from '@/data/agencies';
+import type { AgencyLocale } from '@/components/agencies/agency-locale';
 import { MagneticButton } from '@/components/motion';
 
 const COPY = {
@@ -86,7 +86,7 @@ export function AgencyContactPanel({
       .join(' · ')
       .slice(0, 600);
     try {
-      await fetch('/api/leads', {
+      const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -97,11 +97,15 @@ export function AgencyContactPanel({
           source: 'web'
         })
       });
+      if (!res.ok) {
+        setError(locale === 'en' ? 'The request could not be sent.' : locale === 'ar' ? 'تعذّر إرسال الطلب.' : 'La demande n’a pas pu être envoyée.');
+        return;
+      }
+      setDone(true);
     } catch {
-      /* confirmation locale même si le réseau échoue */
+      setError(locale === 'en' ? 'The request could not be sent.' : locale === 'ar' ? 'تعذّر إرسال الطلب.' : 'La demande n’a pas pu être envoyée.');
     } finally {
       setBusy(false);
-      setDone(true);
     }
   }
 

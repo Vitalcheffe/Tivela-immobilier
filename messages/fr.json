@@ -204,7 +204,8 @@
     "email": "Email",
     "phone": "Téléphone",
     "form_title": "Votre recherche",
-    "success": "Merci — nous revenons vers vous sous 24h."
+    "success": "Merci — nous revenons vers vous sous 24h.",
+    "error": "L’envoi a échoué. Réessayez."
   },
   "concierge": {
     "title": "Concierge Tivela",

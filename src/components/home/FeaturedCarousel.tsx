@@ -69,7 +69,21 @@ export function FeaturedCarousel({ properties }: { properties: Property[] }) {
     });
   }, [index, items]);
 
-  if (items.length === 0) return null;
+  if (items.length === 0) {
+    return (
+      <section className="mx-auto max-w-[1180px] px-4 py-12 md:px-8">
+        <div className="rounded-[28px] border border-[#E7E3DC] bg-white px-6 py-12 text-center shadow-card">
+          <h2 className="font-display text-3xl font-semibold tracking-tight">
+            {locale === 'en' ? 'No published home yet' : locale === 'ar' ? 'لا عقار منشور بعد' : 'Aucun bien publié pour l’instant'}
+          </h2>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/sell" className="btn-primary">{locale === 'en' ? 'List a property' : locale === 'ar' ? 'انشر عقاراً' : 'Publier un bien'}</Link>
+            <Link href="/collection" className="btn-secondary">{locale === 'en' ? 'Create an alert' : locale === 'ar' ? 'إنشاء تنبيه' : 'Créer une alerte'}</Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
   const center = items[index];
 
   return (

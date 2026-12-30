@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/data';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
-import { insertDemoProperty, loadAdminProperties, slugify } from '../command-center';
+import { loadAdminProperties, slugify } from '../command-center';
 
 export const runtime = 'nodejs';
 
@@ -94,20 +94,8 @@ export async function POST(req: Request) {
   const slug = `${slugify(input.title)}-${stamp}`;
   const admin = getSupabaseAdmin();
   if (!admin) {
-    insertDemoProperty({
-      id: `live-${stamp}`,
-      slug,
-      title_fr: input.title,
-      city: place.city,
-      neighborhood_slug: place.neighborhoodSlug,
-      base_price: input.price,
-      currency: input.currency,
-      surface_min: input.surface,
-      bedrooms_min: input.bedrooms,
-      is_demo: false,
-      featured: true
-    });
-    return NextResponse.json({ ok: true, persisted: false, message: 'demo_mode', id: `live-${stamp}`, slug });
+    // Aucun repli démo : sans base, un bien réel ne peut pas être publié.
+    return NextResponse.json({ error: 'store_unavailable' }, { status: 503 });
   }
 
   const neighborhoodSlug = await resolveNeighborhoodSlug(admin, input.neighborhood, place.neighborhoodSlug);

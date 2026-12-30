@@ -32,13 +32,15 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           <p className="mt-3 text-muted">{t('subtitle')}</p>
         </div>
       </header>
-      <section className="max-w-site mx-auto px-4 md:px-6 py-12 grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-        <div className="space-y-4 text-sm">
+      <section className="px-4 py-12 md:px-8">
+        <div className="mx-auto grid max-w-[1180px] gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="rounded-[28px] border border-[#E7E3DC] bg-white p-6 text-sm shadow-card">
           {SITE.contactEmail ? <p><strong>{t('email')}</strong> — {SITE.contactEmail}</p> : null}
-          {SITE.contactPhone ? <p><strong>{t('phone')}</strong> — {SITE.contactPhone}</p> : null}
-          <p>{locale === 'en' ? 'Casablanca — Casa Anfa' : locale === 'ar' ? 'الدار البيضاء — أنفا' : 'Casablanca — Casa Anfa'}<br />{locale === 'ar' ? 'دبي — وسط المدينة' : 'Dubai — Downtown'}</p>
+          {SITE.contactPhone ? <p className="mt-3"><strong>{t('phone')}</strong> — {SITE.contactPhone}</p> : null}
+          <p className="mt-3 leading-6 text-[#5C5852]">{locale === 'en' ? 'Casablanca — Casa Anfa' : locale === 'ar' ? 'الدار البيضاء — أنفا' : 'Casablanca — Casa Anfa'}<br />{locale === 'ar' ? 'دبي — وسط المدينة' : 'Dubai — Downtown'}</p>
         </div>
         <ContactForm />
+        </div>
       </section>
     </>
   );
