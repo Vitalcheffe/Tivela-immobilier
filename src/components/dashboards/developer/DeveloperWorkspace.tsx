@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { AbsorptionBar } from './AbsorptionBar';
@@ -20,6 +20,7 @@ import {
 } from './model';
 import { UnitMatrix } from './UnitMatrix';
 import { SupplyDesk } from '@/components/supply/SupplyDesk';
+import { CatalogDesk } from '@/components/supply/CatalogDesk';
 import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
 import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
 import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
@@ -94,6 +95,9 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
             {copy.workspaceTitle} <em className="font-editorial">{copy.workspaceAccent}</em>
           </h1>
           <div className="mt-8">
+            <Suspense fallback={null}>
+              <CatalogDesk locale={locale} />
+            </Suspense>
             <SupplyDesk locale={locale} mode="programme" />
           </div>
           <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white px-6 py-10">
@@ -148,6 +152,9 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
         </div>
 
         <div className="mt-8">
+          <Suspense fallback={null}>
+            <CatalogDesk locale={locale} />
+          </Suspense>
           <SupplyDesk locale={locale} mode="programme" />
           <KpiBoard locale={locale} />
           <LeadKanban locale={locale} />

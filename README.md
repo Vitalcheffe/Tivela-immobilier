@@ -47,7 +47,7 @@ Voir `.env.example`.
 
 ## Supabase
 
-Les migrations `0001` à `0012` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. `0013_ops_realtime_billing.sql` et `0014_purge_demo_rows.sql` suivent.
+Les migrations `0001` à `0015` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
 
 1. `0001_schema.sql` — catalogue, leads, conversations
 2. `0002_rls_admin.sql` — RLS catalogue
@@ -64,6 +64,7 @@ Les migrations `0001` à `0012` sont appliquées en production, ainsi que `20261
 13. `0012_lead_routing_alerts.sql` — routage, SLA, recherches sauvegardées
 14. `0013_ops_realtime_billing.sql` — pipeline, notifications, analytics, plans, Realtime
 15. `0014_purge_demo_rows.sql` — suppression des lignes `is_demo`
+16. `0015_catalog_supply_engine.sql` — jobs catalogue, import, flux CRM, veille marché agrégée
 
 Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 

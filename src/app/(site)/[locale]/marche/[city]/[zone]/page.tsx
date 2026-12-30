@@ -18,6 +18,8 @@ import { getIpaiAnchor, getNationalIpai } from '@/data/ipai-anchors';
 import { formatNumber } from '@/lib/currency';
 import { MarketZoneExperience } from './MarketZoneExperience';
 import { ZoneExploreLinks } from './ZoneExploreLinks';
+import { getPublicMarketIntel } from '@/lib/market-intel/public';
+import { PublicIntelStats } from '@/components/market/PublicIntelStats';
 import { ZoneBudgetCalculator } from '@/components/market/ZoneBudgetCalculator';
 import { buildZoneDatasetJsonLd, zoneFaqs } from './zone-jsonld';
 
@@ -86,6 +88,7 @@ export default async function MarketZonePage({
   const medianPos = Math.min(100, Math.max(0, ((z.medianPricePerSqm - p25) / span) * 100));
   const defaultType = z.assetClass === 'land' ? 'terrain' : z.assetClass === 'villa' ? 'villa' : 'apartment';
   const marketTitle = loc === 'ar' ? 'السوق' : loc === 'en' ? 'Market' : 'Marché';
+  const intel = await getPublicMarketIntel(z.city);
 
   return (
     <>
@@ -159,6 +162,7 @@ export default async function MarketZonePage({
         source={row.source}
         initialBudget={queryBudget}
       />
+      <PublicIntelStats locale={loc} rows={intel} />
       <ZoneExploreLinks locale={loc} city={z.city} zone={z.slug} />
     </>
   );

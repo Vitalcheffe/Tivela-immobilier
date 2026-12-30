@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { SupplyDesk } from '@/components/supply/SupplyDesk';
+import { CatalogDesk } from '@/components/supply/CatalogDesk';
 import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
 import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
 import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
@@ -216,6 +217,9 @@ export function AgencyWorkspace({
       <div className={preview ? 'p-3 md:p-4' : 'mx-auto max-w-[92rem] px-4 py-6 md:px-6 md:py-8'}>
         {!preview ? (
           <>
+            <Suspense fallback={null}>
+              <CatalogDesk locale={locale} />
+            </Suspense>
             <SupplyDesk locale={locale} mode="listing" />
             <KpiBoard locale={locale} />
             <BillingPanel locale={locale} />
