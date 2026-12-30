@@ -59,6 +59,7 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
   const [savingLead, setSavingLead] = useState<string | null>(null);
   const [savingAgency, setSavingAgency] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [seatHint, setSeatHint] = useState<string | null>(null);
 
   const kpis = useMemo(() => computeKpis(snapshot), [snapshot]);
   const filteredLeads = useMemo(
@@ -103,6 +104,12 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
     }, 12000);
     return () => window.clearInterval(timer);
   }, [refresh]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   async function updateLeadStatus(id: string, status: string) {
     setSavingLead(id);
@@ -222,6 +229,19 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
         <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{notice}</p>
       ) : null}
 
+      <div className="flex gap-2 overflow-x-auto pb-1 sm:hidden">
+        {[
+          { href: '/admin/leads', label: 'Leads' },
+          { href: '/admin/programs', label: 'Programmes' },
+          { href: '/admin/conversations', label: 'Conversations' },
+          { href: '/admin/previews', label: 'Previews' }
+        ].map((link) => (
+          <a key={link.href} href={link.href} className="shrink-0 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold">
+            {link.label}
+          </a>
+        ))}
+      </div>
+
       <div className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map((item) => (
           <button
@@ -251,8 +271,8 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
       {tab === 'publish' ? (
         <PublishPropertyForm
           sample={snapshot.sample}
-          onPublished={() => {
-            setNotice('Property saved to the live catalogue.');
+          onPublished={(persisted) => {
+            setNotice(persisted ? 'Property saved to the live catalogue.' : 'Property saved in demo mode. Connect Supabase to persist live.');
             void refresh();
           }}
         />
@@ -262,6 +282,8 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
         <AgencyVerification
           agencies={snapshot.agencies}
           savingAgency={savingAgency}
+          seatHint={seatHint}
+          onSeatHint={setSeatHint}
           onPatch={patchAgency}
         />
       ) : null}
@@ -426,7 +448,13 @@ function LeadsPipeline({
   );
 }
 
-function PublishPropertyForm({ sample, onPublished }: { sample: boolean; onPublished: () => void }) {
+function PublishPropertyForm({
+  sample,
+  onPublished
+}: {
+  sample: boolean;
+  onPublished: (persisted: boolean) => void;
+}) {
   const [cityId, setCityId] = useState<PublishCityId>('bouskoura');
   const city = PUBLISH_CITIES.find((item) => item.id === cityId) ?? PUBLISH_CITIES[0];
   const [title, setTitle] = useState('');
@@ -505,7 +533,7 @@ function PublishPropertyForm({ sample, onPublished }: { sample: boolean; onPubli
       setPrice('');
       setSurface('');
       setGallery('');
-      onPublished();
+      onPublished(Boolean(json.persisted));
     } catch {
       setError('Publication failed. Check the fields and the admin session.');
     } finally {
@@ -589,10 +617,14 @@ function PublishPropertyForm({ sample, onPublished }: { sample: boolean; onPubli
 function AgencyVerification({
   agencies,
   savingAgency,
+  seatHint,
+  onSeatHint,
   onPatch
 }: {
   agencies: CommandAgency[];
   savingAgency: string | null;
+  seatHint: string | null;
+  onSeatHint: (value: string | null) => void;
   onPatch: (id: string, patch: { verified?: boolean; max_seats?: number }) => void;
 }) {
   return (
@@ -601,6 +633,7 @@ function AgencyVerification({
         <h2 className="text-xl font-semibold">Agency Verification</h2>
         <p className="text-sm text-muted mt-1 tabular-nums">{agencies.length} agencies — verify / unverify and seat limits.</p>
       </div>
+      {seatHint ? <p className="text-sm text-amber-800">{seatHint}</p> : null}
       <div className="grid gap-3">
         {agencies.map((agency) => (
           <article
@@ -636,8 +669,10 @@ function AgencyVerification({
                     const next = Number(event.target.value);
                     if (!Number.isInteger(next) || next < 1 || next > 100) {
                       event.target.value = String(agency.max_seats);
+                      onSeatHint('Seat limit must be a whole number from 1 to 100.');
                       return;
                     }
+                    onSeatHint(null);
                     if (next !== agency.max_seats) onPatch(agency.id, { max_seats: next });
                   }}
                 />
