@@ -1,5 +1,6 @@
--- Tivela 0013 — moteur d'offre : jobs PDF, import, flux, veille marché.
--- À appliquer après 0012. Service role pour les écritures ; RLS activée partout.
+-- Tivela 0015 — moteur d'offre : jobs PDF, import, flux, veille marché.
+-- À appliquer après 0014. Service role pour les écritures ; RLS activée partout.
+-- Déjà appliquée en production sous le nom 0013_catalog_supply_engine ; le SQL est idempotent.
 
 -- Colonnes catalogue utiles à l'extraction et aux flux.
 alter table public.developer_projects add column if not exists agency_id uuid references public.agencies(id) on delete set null;
