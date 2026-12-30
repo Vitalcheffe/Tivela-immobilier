@@ -238,7 +238,7 @@ export function CarteExperience({
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     params.set('hub', hub);
-    if (place && place !== 'all') params.set('region', place);
+    if (place) params.set('region', place);
     else params.delete('region');
     if (selected?.slug) params.set('zone', selected.slug);
     if (zoneA) params.set('a', zoneA);
