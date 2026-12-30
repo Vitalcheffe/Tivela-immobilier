@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 
@@ -39,11 +40,13 @@ export function DreamHouse() {
           )}
         </h2>
         <div className="relative z-10 mx-auto -mt-2 max-w-4xl md:-mt-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/media/editorial/dream-villa-cutout.png"
+          <Image
+            src="/media/editorial/dream-villa-cutout.webp"
             alt=""
+            width={1600}
+            height={961}
             className="mx-auto h-auto w-full object-contain drop-shadow-[0_28px_50px_rgba(18,40,70,0.18)] [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+            sizes="(min-width: 1024px) 896px, 100vw"
           />
         </div>
         <div className="relative z-30 mt-[-48px] grid gap-4 md:mt-[-64px] md:grid-cols-3">

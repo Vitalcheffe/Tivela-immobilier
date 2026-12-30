@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from '@/lib/data';
 import { requireAdminActor } from '@/lib/admin-auth';
 import { writeAdminAudit } from '@/lib/admin-audit';
 import { ADMIN_PERMISSIONS, isAdminPermission } from '@/lib/admin-permissions';
+import { sendAgencyInviteEmail } from '@/lib/mail';
 
 export const runtime = 'nodejs';
 
@@ -110,6 +111,7 @@ export async function POST(req: Request) {
   if (staffError) return NextResponse.json({ error: 'staff_save_failed' }, { status: 500 });
 
   await writeAdminAudit(actor, 'staff.invite', 'staff', email, { super_admin: Boolean(parsed.data.super_admin) });
+  void sendAgencyInviteEmail({ to: email, orgName: 'Tivela', kind: 'staff' });
   return NextResponse.json({ ok: true });
 }
 

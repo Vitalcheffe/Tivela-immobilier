@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
-import { setRequestLocale } from 'next-intl/server';
+import dynamic from 'next/dynamic';
 import { Suspense } from 'react';
-import { LoginForm } from '@/components/auth/LoginForm';
+import { setRequestLocale } from 'next-intl/server';
 import { buildMetadata } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
+
+const LoginForm = dynamic(() => import('@/components/auth/LoginForm').then((mod) => mod.LoginForm));
 
 const META = {
   fr: { title: 'Connexion — Tivela Immobilier', description: 'Accédez à votre espace privé Tivela.' },

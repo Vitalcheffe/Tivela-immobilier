@@ -107,7 +107,7 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
   fr: {
     metaTitle: 'Deux marchés d’exception · Maroc & Émirats Arabes Unis — Tivela',
     metaDescription:
-      'Explorateur régional Maroc ↔ Émirats Arabes Unis : prix médian au m², rendement net et frais d’acquisition à Casablanca, Rabat, Marrakech, Tanger, Agadir, Dubaï, Abu Dhabi, Ras Al Khaimah et Charjah.',
+      'Explorateur régional Maroc ↔ Dubaï : prix médian au m², rendement net et frais d’acquisition sur les zones publiées de Casablanca, Rabat, Marrakech, Tanger, Agadir et Dubaï.',
     eyebrow: 'Deux Marchés d’Exception · Maroc & Émirats Arabes Unis',
     titleBefore: 'Deux hubs,',
     titleAccent: 'un corridor',
@@ -122,7 +122,7 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
     hubMorocco: 'Maroc',
     hubUae: 'Émirats Arabes Unis',
     hubCompare: 'Comparateur Maroc ↔ EAU',
-    corridor: 'Corridor Casablanca ↔ Abu Dhabi · Dubaï · Ras Al Khaimah',
+    corridor: 'Corridor Casablanca ↔ Dubaï',
     market: 'Marché',
     asset: 'Bien',
     sort: 'Trier',
@@ -204,8 +204,8 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
     lowerFees: 'Frais plus bas',
     methodTitle: 'Méthode',
     methodBody:
-      'Médianes Tivela, structurées autour des référentiels publics BAM–ANCFCC IPAI (Maroc), DLD / Dubai Pulse, ADREC (Abu Dhabi) et indices d’annonce pour Ras Al Khaimah et Charjah. Le budget est une enveloppe tout compris : prix d’acquisition = budget / (1 + taux de frais de la juridiction). Surface = prix / médiane au m². Projection : tendance YoY capitalisée sur cinq ans + cinq années de loyer net, hors vacance exceptionnelle et hors plus-value fiscale.',
-    sources: 'Sources indicatives · IPAI · DLD · ADREC · Bayut asking · barèmes d’usage marché',
+      'Médianes Tivela, structurées autour des référentiels publics BAM–ANCFCC IPAI (Maroc) et DLD / Dubai Pulse. Le budget est une enveloppe tout compris : prix d’acquisition = budget / (1 + taux de frais de la juridiction). Surface = prix / médiane au m². Projection : tendance YoY capitalisée sur cinq ans + cinq années de loyer net, hors vacance exceptionnelle et hors plus-value fiscale.',
+    sources: 'Sources indicatives · IPAI · DLD · barèmes d’usage marché',
     presets: 'Paires signatures',
     cityFilter: 'Ville',
     emirateFilter: 'Émirat',
@@ -215,7 +215,7 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
   en: {
     metaTitle: 'Two exceptional markets · Morocco & United Arab Emirates — Tivela',
     metaDescription:
-      'Regional explorer Morocco ↔ United Arab Emirates: median price per m², net yield and acquisition fees in Casablanca, Rabat, Marrakesh, Tangier, Agadir, Dubai, Abu Dhabi, Ras Al Khaimah and Sharjah.',
+      'Regional explorer Morocco ↔ Dubai: median price per m², net yield and acquisition fees for published zones in Casablanca, Rabat, Marrakesh, Tangier, Agadir and Dubai.',
     eyebrow: 'Two Exceptional Markets · Morocco & United Arab Emirates',
     titleBefore: 'Two hubs,',
     titleAccent: 'one corridor',
@@ -230,7 +230,7 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
     hubMorocco: 'Morocco',
     hubUae: 'United Arab Emirates',
     hubCompare: 'Morocco ↔ UAE comparator',
-    corridor: 'Corridor Casablanca ↔ Abu Dhabi · Dubai · Ras Al Khaimah',
+    corridor: 'Corridor Casablanca ↔ Dubai',
     market: 'Market',
     asset: 'Asset',
     sort: 'Sort',
@@ -312,8 +312,8 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
     lowerFees: 'Lower fees',
     methodTitle: 'Method',
     methodBody:
-      'Tivela medians, structured around public BAM–ANCFCC IPAI (Morocco), DLD / Dubai Pulse, ADREC (Abu Dhabi) and asking-price indices for Ras Al Khaimah and Sharjah. Budget is an all-in envelope: purchase price = budget / (1 + jurisdiction fee rate). Surface = price / median per m². The projection compounds the YoY trend over five years and adds five years of net rent, excluding exceptional vacancy and capital-gains tax.',
-    sources: 'Indicative sources · IPAI · DLD · ADREC · Bayut asking · market-standard fee schedules',
+      'Tivela medians, structured around public BAM–ANCFCC IPAI (Morocco) and DLD / Dubai Pulse. Budget is an all-in envelope: purchase price = budget / (1 + jurisdiction fee rate). Surface = price / median per m². The projection compounds the YoY trend over five years and adds five years of net rent, excluding exceptional vacancy and capital-gains tax.',
+    sources: 'Indicative sources · IPAI · DLD · market-standard fee schedules',
     presets: 'Signature pairs',
     cityFilter: 'City',
     emirateFilter: 'Emirate',
@@ -323,7 +323,7 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
   ar: {
     metaTitle: 'سوقان استثنائيان · المغرب والإمارات العربية المتحدة — تيڤيلا',
     metaDescription:
-      'مستكشف إقليمي المغرب ↔ الإمارات: متوسط سعر المتر والعائد الصافي ورسوم الاقتناء في الدار البيضاء والرباط ومراكش وطنجة وأكادير ودبي وأبوظبي ورأس الخيمة والشارقة.',
+      'مستكشف إقليمي المغرب ↔ دبي: متوسط سعر المتر والعائد الصافي ورسوم الاقتناء للمناطق المنشورة في الدار البيضاء والرباط ومراكش وطنجة وأكادير ودبي.',
     eyebrow: 'سوقان استثنائيان · المغرب والإمارات العربية المتحدة',
     titleBefore: 'قطبان،',
     titleAccent: 'ممر واحد',
@@ -338,7 +338,7 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
     hubMorocco: 'المغرب',
     hubUae: 'الإمارات العربية المتحدة',
     hubCompare: 'مقارن المغرب ↔ الإمارات',
-    corridor: 'ممر الدار البيضاء ↔ أبوظبي · دبي · رأس الخيمة',
+    corridor: 'ممر الدار البيضاء ↔ دبي',
     market: 'السوق',
     asset: 'العقار',
     sort: 'ترتيب',
@@ -420,8 +420,8 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
     lowerFees: 'رسوم أقل',
     methodTitle: 'المنهج',
     methodBody:
-      'متوسطات تيڤيلا، مبنية على مراجع BAM–ANCFCC IPAI (المغرب) وDLD / Dubai Pulse وADREC (أبوظبي) ومؤشرات أسعار العرض لرأس الخيمة والشارقة. الميزانية ظرف شامل: سعر الاقتناء = الميزانية / (1 + نسبة رسوم الولاية). المساحة = السعر / الوسيط للمتر. التوقع يراكم الاتجاه السنوي على خمس سنوات ويضيف خمس سنوات من الإيجار الصافي، دون شغور استثنائي ودون ضريبة فائض القيمة.',
-    sources: 'مصادر إرشادية · IPAI · DLD · ADREC · أسعار Bayut · جداول الرسوم السوقية',
+      'متوسطات تيڤيلا، مبنية على مراجع BAM–ANCFCC IPAI (المغرب) وDLD / Dubai Pulse. الميزانية ظرف شامل: سعر الاقتناء = الميزانية / (1 + نسبة رسوم الولاية). المساحة = السعر / الوسيط للمتر. التوقع يراكم الاتجاه السنوي على خمس سنوات ويضيف خمس سنوات من الإيجار الصافي، دون شغور استثنائي ودون ضريبة فائض القيمة.',
+    sources: 'مصادر إرشادية · IPAI · DLD · جداول الرسوم السوقية',
     presets: 'أزواج مميزة',
     cityFilter: 'المدينة',
     emirateFilter: 'الإمارة',

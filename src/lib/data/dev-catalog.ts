@@ -15,16 +15,16 @@ export function isDevCatalogEnabled(): boolean {
 const GALLERY = {
   anfa: [
     { kind: 'photo' as const, src: '/media/editorial/villa-lumen.jpg', alt_fr: 'Façade claire — photo éditoriale', alt_en: 'Light facade — editorial photo', alt_ar: 'واجهة فاتحة — صورة تحريرية' },
-    { kind: 'photo' as const, src: '/media/editorial/interior-luxe.jpg', alt_fr: 'Séjour lumineux', alt_en: 'Bright living room', alt_ar: 'صالة مضيئة' },
+    { kind: 'photo' as const, src: '/media/editorial/interior-luxe.webp', alt_fr: 'Séjour lumineux', alt_en: 'Bright living room', alt_ar: 'صالة مضيئة' },
     { kind: 'photo' as const, src: '/media/editorial/interior-kitchen-luxe.jpg', alt_fr: 'Cuisine ouverte', alt_en: 'Open kitchen', alt_ar: 'مطبخ مفتوح' }
   ],
   golf: [
-    { kind: 'photo' as const, src: '/media/editorial/villa-horizon.jpg', alt_fr: 'Villa et horizon', alt_en: 'Villa and horizon', alt_ar: 'فيلا وأفق' },
+    { kind: 'photo' as const, src: '/media/editorial/villa-horizon.webp', alt_fr: 'Villa et horizon', alt_en: 'Villa and horizon', alt_ar: 'فيلا وأفق' },
     { kind: 'photo' as const, src: '/media/editorial/villa-pool-white.jpg', alt_fr: 'Piscine', alt_en: 'Pool', alt_ar: 'مسبح' },
     { kind: 'photo' as const, src: '/media/editorial/interior-living-white.jpg', alt_fr: 'Séjour blanc', alt_en: 'White living room', alt_ar: 'صالة بيضاء' }
   ],
   creek: [
-    { kind: 'photo' as const, src: '/media/editorial/dubai-aerial.jpg', alt_fr: 'Vue aérienne — photo éditoriale', alt_en: 'Aerial view — editorial photo', alt_ar: 'منظر جوي — صورة تحريرية' },
+    { kind: 'photo' as const, src: '/media/editorial/dubai-aerial.webp', alt_fr: 'Vue aérienne — photo éditoriale', alt_en: 'Aerial view — editorial photo', alt_ar: 'منظر جوي — صورة تحريرية' },
     { kind: 'photo' as const, src: '/media/editorial/dubai-marina.jpg', alt_fr: 'Marina', alt_en: 'Marina', alt_ar: 'المارينا' },
     { kind: 'photo' as const, src: '/media/editorial/penthouse-suite.jpg', alt_fr: 'Suite', alt_en: 'Suite', alt_ar: 'جناح' }
   ],

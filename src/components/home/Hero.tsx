@@ -55,7 +55,7 @@ const COPY = {
 };
 
 const DEFAULT_VIDEO = process.env.NEXT_PUBLIC_HERO_VIDEO_URL || '/media/placeholder/hero-kenburns.mp4';
-const DEFAULT_POSTER = process.env.NEXT_PUBLIC_HERO_VIDEO_POSTER || '/media/editorial/dubai-aerial.jpg';
+const DEFAULT_POSTER = process.env.NEXT_PUBLIC_HERO_VIDEO_POSTER || '/media/editorial/dubai-aerial.webp';
 
 export function Hero({
   neighborhoods: _neighborhoods,

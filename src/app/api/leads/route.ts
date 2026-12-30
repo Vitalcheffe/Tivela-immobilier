@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { saveLead } from '@/lib/leads';
-import { clientIp, rateLimited } from '@/lib/rate-limit';
+import { clientIp, rateLimitedDurable } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   if (d.company?.trim()) {
     return NextResponse.json({ ok: true, saved: true });
   }
-  if (rateLimited(`leads:${clientIp(req)}`, 8, 10 * 60 * 1000)) {
+  if (await rateLimitedDurable(`leads:${clientIp(req)}`, 8, 10 * 60 * 1000)) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
   const hasContact = Boolean(d.phone || d.email);

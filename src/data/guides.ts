@@ -350,7 +350,7 @@ export const GUIDES: Guide[] = [
     readingMinutes: 12,
     published: '2026-03-18',
     updated: '2026-12-18',
-    image: '/media/editorial/morocco-riad.jpg',
+    image: '/media/editorial/morocco-riad.webp',
     imageAlt: L(
       'Riad marocain, architecture de cour intérieure avant vérification du titre',
       'Moroccan riad, courtyard architecture before title verification',
@@ -1036,7 +1036,7 @@ export const GUIDES: Guide[] = [
     readingMinutes: 12,
     published: '2026-05-06',
     updated: '2026-12-18',
-    image: '/media/editorial/dubai-palm.jpg',
+    image: '/media/editorial/dubai-palm.webp',
     imageAlt: L(
       'Palm Jumeirah, lecture patrimoniale du seuil Golden Visa aux Émirats',
       'Palm Jumeirah, a wealth reading of the UAE Golden Visa threshold',

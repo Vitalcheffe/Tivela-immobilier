@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from '@/lib/data';
 import { requireAdminActor } from '@/lib/admin-auth';
 import { writeAdminAudit } from '@/lib/admin-audit';
 import { slugify } from '@/app/api/admin/command-center';
+import { sendAgencyInviteEmail } from '@/lib/mail';
 
 export const runtime = 'nodejs';
 
@@ -88,6 +89,12 @@ export async function POST(req: Request) {
   await writeAdminAudit(actor, 'users.onboard', parsed.data.kind, userId, {
     email: parsed.data.owner_email,
     org: parsed.data.org_name
+  });
+
+  void sendAgencyInviteEmail({
+    to: parsed.data.owner_email,
+    orgName: parsed.data.org_name,
+    kind: parsed.data.kind
   });
 
   return NextResponse.json({ ok: true, user_id: userId, agency_id: agencyId });

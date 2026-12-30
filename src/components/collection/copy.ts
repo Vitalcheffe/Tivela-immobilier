@@ -9,7 +9,7 @@ export const COLLECTION_COPY = {
     subtitleLive: 'Recherche Maroc et Émirats Arabes Unis. Filtres, carte, aperçu et comparaison.',
     metaTitle: 'Collection Maroc et Émirats — Tivela Immobilier',
     metaDescription:
-      'Recherche unifiée Casablanca, Marrakech, Rabat, Tanger, Agadir, Dubaï, Abu Dhabi, Ras Al Khaimah et Charjah. Écart au marché, Golden Visa et agences vérifiées.',
+      'Recherche unifiée Casablanca, Marrakech, Rabat, Tanger, Agadir et Dubaï. Écart au marché, Golden Visa et agences vérifiées.',
     intentBuy: 'Acheter',
     intentOffplan: 'Programmes Neufs',
     intentYield: 'Investissement Rendement',
@@ -104,7 +104,7 @@ export const COLLECTION_COPY = {
     subtitleLive: 'Search Morocco and the United Arab Emirates. Filters, map, quick view and compare.',
     metaTitle: 'Morocco and UAE collection — Tivela Immobilier',
     metaDescription:
-      'Unified search across Casablanca, Marrakech, Rabat, Tangier, Agadir, Dubai, Abu Dhabi, Ras Al Khaimah and Sharjah. Gap to market, Golden Visa and verified agencies.',
+      'Unified search across Casablanca, Marrakech, Rabat, Tangier, Agadir and Dubai. Gap to market, Golden Visa and verified agencies.',
     intentBuy: 'Buy',
     intentOffplan: 'Off-plan programmes',
     intentYield: 'Yield investment',
@@ -199,7 +199,7 @@ export const COLLECTION_COPY = {
     subtitleLive: 'بحث في المغرب والإمارات. مرشحات وخريطة وعرض سريع ومقارنة.',
     metaTitle: 'مجموعة المغرب والإمارات — تيڤيلا العقارية',
     metaDescription:
-      'بحث موحّد في الدار البيضاء ومراكش والرباط وطنجة وأكادير ودبي وأبوظبي ورأس الخيمة والشارقة. الفارق عن السوق والإقامة الذهبية والوكالات الموثّقة.',
+      'بحث موحّد في الدار البيضاء ومراكش والرباط وطنجة وأكادير ودبي. الفارق عن السوق والإقامة الذهبية والوكالات الموثّقة.',
     intentBuy: 'شراء',
     intentOffplan: 'مشاريع جديدة',
     intentYield: 'استثمار بعائد',

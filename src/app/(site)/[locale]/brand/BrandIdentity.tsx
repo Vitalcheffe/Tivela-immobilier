@@ -124,7 +124,7 @@ export function BrandIdentity({ locale }: { locale: Locale }) {
       { src: '/media/editorial/villa-white-deck.jpg', alt: t.villa },
       { src: '/media/editorial/villa-glass-dusk.jpg', alt: t.glass },
       { src: '/media/editorial/dubai-skyline.jpg', alt: t.dubai },
-      { src: '/media/editorial/morocco-riad.jpg', alt: t.riad },
+      { src: '/media/editorial/morocco-riad.webp', alt: t.riad },
       { src: '/media/editorial/interior-living-white.jpg', alt: t.interior },
       { src: '/media/editorial/morocco-palmeraie.jpg', alt: t.palm }
     ],
@@ -217,7 +217,7 @@ export function BrandIdentity({ locale }: { locale: Locale }) {
               <FadeRise delay={0.1} className="space-y-4">
                 <p className="text-sm font-semibold uppercase tracking-[0.32em]">TIVELA IMMOBILIER</p>
                 <p className="font-editorial text-3xl">{t.typeItalic}</p>
-                <p className="text-xs uppercase tracking-[0.22em] text-[#E5E1D8]">Casablanca · Dubai · Abu Dhabi</p>
+                <p className="text-xs uppercase tracking-[0.22em] text-[#E5E1D8]">Casablanca · Dubai</p>
               </FadeRise>
             </div>
           </section>

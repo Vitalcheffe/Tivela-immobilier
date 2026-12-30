@@ -6,7 +6,7 @@
 
 - Nom public : Tivela Immobilier
 - Nom court : Tivela
-- URL : https://immo.tivela.ma
+- URL : https://tivela.ma
 - Activité : marketplace immobilière search-first et studio de commercialisation augmenté à l’IA
 - Corridor : Maroc ↔ Dubaï
 - Langues : FR (défaut), EN, AR (RTL)
@@ -31,7 +31,7 @@ Le produit public et l’espace de démonstration couvrent sept rôles :
 6. Investisseur — compare tickets d’entrée, rendements indicatifs et marchés Maroc / Dubaï, y compris profils MRE, Golfe et Europe.
 7. Opérateur admin — console authentifiée pour leads, conversations, programmes et previews.
 
-Les pages `/login`, `/signup` et `/workspace` ouvrent une démonstration. Aucun compte réel n’est créé par le seul parcours public. `/admin` reste verrouillé.
+Les pages `/login` et `/signup` ouvrent un compte Supabase réel. Après confirmation d’e-mail, chaque rôle arrive sur son espace `/workspace`. `/admin` exige un compte staff.
 
 ## Marchés couverts
 
@@ -88,9 +88,9 @@ Préfixe de langue obligatoire : `/fr`, `/en`, `/ar`.
 - `/{locale}/contact` — contact et demande de rendez-vous
 
 Fichiers machine :
-- https://immo.tivela.ma/llms.txt
-- https://immo.tivela.ma/sitemap.xml
-- https://immo.tivela.ma/robots.txt
+- https://tivela.ma/llms.txt
+- https://tivela.ma/sitemap.xml
+- https://tivela.ma/robots.txt
 
 ## Ce qu’il ne faut pas affirmer
 

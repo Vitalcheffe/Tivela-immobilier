@@ -1,11 +1,15 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import { setRequestLocale } from 'next-intl/server';
-import { WorkspaceGateway } from '@/components/dashboards/buyer/WorkspaceGateway';
 import { buyerCopy } from '@/components/dashboards/buyer/copy';
 import { asBuyerLocale } from '@/components/dashboards/buyer/model';
 import { buildMetadata } from '@/lib/seo';
 import { routing, type Locale } from '@/i18n/routing';
+
+const WorkspaceGateway = dynamic(() =>
+  import('@/components/dashboards/buyer/WorkspaceGateway').then((mod) => mod.WorkspaceGateway)
+);
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

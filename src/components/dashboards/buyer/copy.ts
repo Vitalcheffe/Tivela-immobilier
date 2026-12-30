@@ -135,7 +135,7 @@ const FR: BuyerCopy = {
     'Corridor d’acquisition Maroc ↔ Émirats : shortlist, rendement net, financement, Golden Visa et visites privées.',
   metaProspectTitle: 'Acheter et investir au Maroc et aux Émirats — Tivela',
   metaProspectDescription:
-    'Pour acheteurs et investisseurs : comparer Casablanca, Marrakech, Rabat, Tanger, Agadir, Dubaï, Abu Dhabi, Ras Al Khaimah et Charjah, rendement net, frais et Golden Visa.',
+    'Pour acheteurs et investisseurs : comparer Casablanca, Marrakech, Rabat, Tanger, Agadir et Dubaï, rendement net, frais et Golden Visa.',
   metaGatewayTitle: 'Quel est votre profil ? — Tivela',
   metaGatewayDescription: 'Choisissez votre espace Tivela : agence, agent indépendant, propriétaire, promoteur ou acheteur.',
   brand: 'Tivela',
@@ -241,7 +241,7 @@ const FR: BuyerCopy = {
   prospectAccent: 'sur le rendement net,',
   prospectAfter: 'pas sur la brochure.',
   prospectLead:
-    'Un espace unique pour poser vos critères, shortlister des villas et appartements de Casablanca à Charjah, voir le cash réellement nécessaire, puis demander une visite privée.',
+    'Un espace unique pour poser vos critères, shortlister des villas et appartements de Casablanca à Dubaï, voir le cash réellement nécessaire, puis demander une visite privée.',
   prospectCta: 'Entrer dans l’espace acheteur',
   prospectSecondary: 'Créer mon compte',
   pathTitle: 'Nous construisons',
@@ -285,7 +285,7 @@ const FR: BuyerCopy = {
       body: 'Portefeuille, visites, commissions et matching acheteurs.',
       href: '/pour-agents',
       signupRole: 'agent',
-      photo: '/media/editorial/villa-horizon.jpg'
+      photo: '/media/editorial/villa-horizon.webp'
     },
     {
       id: 'owner',
@@ -322,7 +322,7 @@ const EN: BuyerCopy = {
     'Morocco ↔ UAE acquisition corridor: shortlist, net yield, financing, Golden Visa and private viewings.',
   metaProspectTitle: 'Buy and invest in Morocco and the UAE — Tivela',
   metaProspectDescription:
-    'For buyers and investors: compare Casablanca, Marrakesh, Rabat, Tangier, Agadir, Dubai, Abu Dhabi, Ras Al Khaimah and Sharjah on net yield, fees and Golden Visa.',
+    'For buyers and investors: compare Casablanca, Marrakesh, Rabat, Tangier, Agadir and Dubai on net yield, fees and Golden Visa.',
   metaGatewayTitle: 'What is your profile? — Tivela',
   metaGatewayDescription: 'Choose your Tivela space: agency, independent agent, homeowner, developer or buyer.',
   demo: 'Guided demo',
@@ -426,7 +426,7 @@ const EN: BuyerCopy = {
   prospectAccent: 'on net yield,',
   prospectAfter: 'beyond the brochure.',
   prospectLead:
-    'One space to set criteria, shortlist villas and apartments from Casablanca to Sharjah, see the cash actually required, then request a private viewing.',
+    'One space to set criteria, shortlist villas and apartments from Casablanca to Dubai, see the cash actually required, then request a private viewing.',
   prospectCta: 'Enter the buyer workspace',
   prospectSecondary: 'Create my account',
   pathTitle: 'We build',
@@ -469,7 +469,7 @@ const EN: BuyerCopy = {
       body: 'Book, viewings, commissions and buyer matching.',
       href: '/pour-agents',
       signupRole: 'agent',
-      photo: '/media/editorial/villa-horizon.jpg'
+      photo: '/media/editorial/villa-horizon.webp'
     },
     {
       id: 'owner',
@@ -505,7 +505,7 @@ const AR: BuyerCopy = {
   metaWorkspaceDescription: 'ممر اقتناء المغرب ↔ الإمارات: قائمة مختصرة، مردود صافٍ، تمويل، إقامة ذهبية وزيارات خاصة.',
   metaProspectTitle: 'الشراء والاستثمار في المغرب والإمارات — تيڤيلا',
   metaProspectDescription:
-    'للمشترين والمستثمرين: مقارنة الدار البيضاء ومراكش والرباط وطنجة وأكادير ودبي وأبوظبي ورأس الخيمة والشارقة وفق المردود الصافي والرسوم والإقامة الذهبية.',
+    'للمشترين والمستثمرين: مقارنة الدار البيضاء ومراكش والرباط وطنجة وأكادير ودبي وفق المردود الصافي والرسوم والإقامة الذهبية.',
   metaGatewayTitle: 'ما هو ملفكم؟ — تيڤيلا',
   metaGatewayDescription: 'اختاروا مساحة تيڤيلا: وكالة، وكيل مستقل، مالك، مطوّر أو مشترٍ.',
   demo: 'عرض موجّه',
@@ -608,7 +608,7 @@ const AR: BuyerCopy = {
   prospectAccent: 'على المردود الصافي،',
   prospectAfter: 'لا على الكتيّب.',
   prospectLead:
-    'مساحة واحدة لوضع المعايير واختيار فلل وشقق من الدار البيضاء إلى الشارقة، ورؤية النقد المطلوب فعلياً، ثم طلب زيارة خاصة.',
+    'مساحة واحدة لوضع المعايير واختيار فلل وشقق من الدار البيضاء إلى دبي، ورؤية النقد المطلوب فعلياً، ثم طلب زيارة خاصة.',
   prospectCta: 'دخول مساحة المشتري',
   prospectSecondary: 'إنشاء حسابي',
   pathTitle: 'نبني',
@@ -651,7 +651,7 @@ const AR: BuyerCopy = {
       body: 'محفظة وزيارات وعمولات ومطابقة مشترين.',
       href: '/pour-agents',
       signupRole: 'agent',
-      photo: '/media/editorial/villa-horizon.jpg'
+      photo: '/media/editorial/villa-horizon.webp'
     },
     {
       id: 'owner',

@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import { setRequestLocale } from 'next-intl/server';
-import { SignupFlow } from '@/components/auth/SignupFlow';
 import { buildMetadata } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
+
+const SignupFlow = dynamic(() => import('@/components/auth/SignupFlow').then((mod) => mod.SignupFlow));
 
 const META = {
   fr: { title: 'Créer un accès — Tivela Immobilier', description: 'Ouvrez votre espace privé Tivela selon votre rôle.' },

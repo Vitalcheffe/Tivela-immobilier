@@ -1,8 +1,12 @@
 # TIVELA IMMOBILIER
 
-Marketplace immobilière search-first et studio de commercialisation IA — Maroc (Casablanca, Bouskoura, Casa Anfa, Dar Bouazza, Marrakech, Tanger) ↔ Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Creek Harbour).
+Marketplace immobilière search-first et studio de commercialisation IA — Maroc (Casablanca, Bouskoura, Casa Anfa, Dar Bouazza, Marrakech, Rabat, Tanger, Agadir) et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan).
 
-Next.js 15 · TypeScript · Tailwind · Leaflet · Supabase · next-intl (FR/EN/AR + RTL) · MAD/AED/EUR/USD
+Les guides marché publiés couvrent 56 zones au Maroc et à Dubaï. Abu Dhabi, Ras Al Khaimah et Charjah ne sont pas encore des marchés catalogue.
+
+Next.js 15 · React 19 · TypeScript · Tailwind · Leaflet · MapLibre · Supabase · next-intl (FR/EN/AR + RTL) · MAD/AED/EUR/USD
+
+URL canonique : `https://tivela.ma`
 
 ## Démarrage
 
@@ -11,15 +15,16 @@ npm install
 npm run dev
 ```
 
-Le site public fonctionne sans clé : catalogue de démonstration clairement étiqueté.
-
-`/admin` reste **verrouillé** tant que `ADMIN_PASSWORD` et `ADMIN_SESSION_SECRET` ne sont pas définis.
+Le site public fonctionne sans clé : les états vides restent explicites tant que le catalogue réel est vide.
 
 ```bash
 npm run typecheck
 npm run lint
+npm test
 npm run build
 ```
+
+La CI GitHub exécute ces quatre commandes sur Node 20.
 
 ## Variables d'environnement
 
@@ -27,46 +32,75 @@ Voir `.env.example`.
 
 | Variable | Rôle |
 |---|---|
-| `ADMIN_PASSWORD` | Mot de passe console `/admin` |
-| `ADMIN_SESSION_SECRET` | Signature HMAC du cookie de session admin |
-| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Lecture catalogue |
-| `SUPABASE_SERVICE_ROLE_KEY` | Leads, conversations, previews (serveur uniquement) |
+| `NEXT_PUBLIC_SITE_URL` | Origine canonique, `https://tivela.ma` en production |
+| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Auth cookie et lecture catalogue |
+| `SUPABASE_SERVICE_ROLE_KEY` | Profils, leads, staff, invitations (serveur uniquement) |
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `XAI_API_KEY` | Concierge LLM (sinon moteur local) |
 | `NEXT_PUBLIC_WHATSAPP_PHONE` | Bouton WhatsApp |
+| `WHATSAPP_APP_SECRET` | Signature HMAC obligatoire du webhook |
+| `RESEND_API_KEY` | E-mails transactionnels. Absent = no-op |
+| `RESEND_FROM` | Expéditeur Resend, défaut `Tivela Immobilier <noreply@tivela.ma>` |
+| `NOTIFY_EMAIL` | Boîte admin qui reçoit les alertes lead |
 | `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PAYMENT_LINK_*` | Paiement en ligne (sinon onboarding WhatsApp VIP) |
-| `RESEND_API_KEY` / `NOTIFY_EMAIL` | Alertes leads |
+
+`/admin` s’ouvre avec un compte Supabase présent dans `admin_staff`. Il n’y a plus de mot de passe console partagé.
 
 ## Supabase
 
-1. Exécuter `supabase/migrations/0001_schema.sql` puis `0002_rls_admin.sql`, `0003_multirole.sql`, `0004_rbac_agency_seats.sql`, `0005_billing_upgrade_source.sql`, `0006_widen_leads_status.sql`, `20261230_purge_demo_data.sql`, `0007_harden_auth_rls_leads.sql` et `0008_admin_staff_accounts.sql`.
-2. Renseigner les clés.
-3. `npm run seed`.
+Les migrations `0001` à `0009` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`.
 
-RLS : lecture publique du catalogue ; insertion publique contrainte des leads ; lecture/écriture des leads réservée aux admins authentifiés et au service role.
+1. `0001_schema.sql` — catalogue, leads, conversations
+2. `0002_rls_admin.sql` — RLS catalogue
+3. `0003_multirole.sql` — rôles
+4. `0004_rbac_agency_seats.sql` — profils, agences, sièges
+5. `0005_billing_upgrade_source.sql` — source d’upgrade
+6. `0006_widen_leads_status.sql` — statuts lead
+7. `20261230_purge_demo_data.sql` — purge des lignes de démo
+8. `0007_harden_auth_rls_leads.sql` — profil à l’inscription, leads isolés, lecture publique bornée
+9. `0008_admin_staff_accounts.sql` — staff, permissions, audit, paliers de compte
+10. `0009_lock_security_definer.sql` — fonctions security definer fermées au public
 
-## Auth Supabase
+`0010_rate_limit_hits.sql` n’est pas encore appliquée. Tant qu’elle manque, la limitation de débit retombe sur la mémoire du process Vercel.
 
-Parcours : `/login`, `/signup`, `/confirm-email`, `/forgot-password`, `/reset-password`, callback `/[locale]/auth/callback`.
+Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 
-Réglages dashboard (SMTP, Confirm email, Redirect URLs, templates) : voir `docs/supabase-auth.md`.
+## Auth et comptes
 
-Le rôle vient de `user_profiles`, jamais d’un choix admin à l’inscription publique.
+Parcours public : `/login`, `/signup`, `/confirm-email`, `/forgot-password`, `/reset-password`, callback `/[locale]/auth/callback`.
 
-La console `/admin` n’utilise plus de mot de passe partagé. Après 0008, `amine@tivela.ma` est super admin dès que ce compte Auth existe.
+Réglages dashboard déjà posés en production : Site URL `https://tivela.ma`, Confirm email ON, redirects `/{fr,en,ar}/auth/callback` et `/admin`. Détail : `docs/supabase-auth.md`.
 
-## Sécurité admin
+Le rôle vient de `user_profiles`. L’inscription publique accepte `buyer`, `seller`, `agent`, `agency_owner`, `developer`. Admin n’est pas un rôle d’inscription.
 
-- `/admin/*` et `/api/admin/*` exigent une session signée.
-- `PATCH /api/admin/leads` renvoie 401 sans session.
-- Les leads ne sont plus lus avec la clé anon.
+Après connexion, chaque rôle arrive sur son espace : `/workspace/acheteur`, `/workspace/proprietaire`, `/workspace/agent`, `/workspace/agence`, `/workspace/promoteur`. Un rôle ne peut pas ouvrir l’espace d’un autre.
 
-## Previews Studio
+### Self-serve
 
-- `/preview/atlas-horizon?token=TIVELA-AH-2026`
-- `/preview/meridian-gulf?token=TIVELA-MG-2026`
+Acheteur, vendeur, agent indépendant et petite agence s’inscrivent seuls. La confirmation d’e-mail active le compte. Les agences et promoteurs self-serve démarrent en palier `basic`. Le staff peut passer un compte en `premium`, le suspendre ou le réactiver.
 
-Le concierge de preview appelle `/api/chat` (LLM si clé, sinon moteur local) avec le token vérifié côté serveur.
+### Comptes managed
+
+Les grandes agences et les promoteurs sont ouverts par le staff depuis `/admin/accounts/onboard`. Le compte est `managed` et `premium`. Supabase envoie l’invitation ; Resend ajoute un e-mail d’accompagnement si `RESEND_API_KEY` est défini.
+
+### Staff
+
+`amine@tivela.ma` est super admin. Le super admin invite un collaborateur et lui donne soit les droits super admin, soit un rôle construit avec des permissions : `listings.manage`, `agencies.verify`, `leads.manage`, `users.manage`, `analytics.view`, `billing.manage`, `content.manage`, `staff.manage`, `audit.view`. Chaque écriture admin est journalisée dans `admin_audit_log`.
+
+## Sécurité
+
+- `/admin/*` et `/api/admin/*` exigent une session staff et la permission de la route.
+- Les leads d’une agence ou d’un agent sont filtrés par `assigned_agency_id` / `assigned_user_id`.
+- Le webhook WhatsApp refuse toute requête sans signature HMAC valide.
+- `/api/admin/login`, `/api/chat`, `/api/advisor`, `/api/leads` et `/api/auth/profile` sont limités en débit.
+
+## E-mails
+
+Sans `RESEND_API_KEY`, bienvenue, alerte lead et invitation sont ignorés. Avec la clé :
+
+- bienvenue après confirmation d’e-mail
+- nouveau lead vers `NOTIFY_EMAIL`, puis vers l’agence ou l’agent affecté
+- invitation agence, promoteur ou staff
 
 ## Données
 
-Les biens, prix et rendements de démo sont indicatifs. Aucun RC, ICE ou capital social n’est inventé.
+Les prix et rendements sont indicatifs. Aucun RC, ICE ou capital social n’est inventé.

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: copy.landingDescription,
     path: '/pour-promoteurs',
     locale: loc as Locale,
-    ogImage: '/media/editorial/dubai-palm.jpg'
+    ogImage: '/media/editorial/dubai-palm.webp'
   });
 }
 

@@ -3,6 +3,7 @@ import { slugify } from '@/app/api/admin/command-center';
 import { isTivelaRole, type TivelaRole } from './rbac';
 import { sanitizeSignupRole } from './signup-role';
 import { isPendingSuperAdminEmail } from './admin-permissions';
+import { sendWelcomeEmail } from './mail';
 
 export interface EnsuredProfile {
   userId: string;
@@ -148,6 +149,17 @@ export async function ensureUserProfile(admin: SupabaseClient, user: User): Prom
       app_metadata: { ...user.app_metadata, tivela_role: role }
     });
     if (metaError) console.error('[profile] app_metadata', metaError);
+  }
+
+  const welcomeSent = user.app_metadata?.tivela_welcome_sent === true;
+  if (user.email_confirmed_at && email && !welcomeSent && status === 'active') {
+    const welcome = await sendWelcomeEmail({ to: email, name: metaString(user, 'full_name') });
+    if (welcome.sent) {
+      const { error: welcomeError } = await admin.auth.admin.updateUserById(user.id, {
+        app_metadata: { ...user.app_metadata, tivela_role: role, tivela_welcome_sent: true }
+      });
+      if (welcomeError) console.error('[profile] welcome flag', welcomeError);
+    }
   }
 
   return { userId: user.id, role, agencyId, email, status };

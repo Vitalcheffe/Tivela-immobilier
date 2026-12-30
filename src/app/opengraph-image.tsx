@@ -159,7 +159,7 @@ export default async function OpenGraphImage() {
           <div style={{ display: 'flex' }}>
             Casablanca · Bouskoura · Marrakech · Rabat · Tanger · Agadir
           </div>
-          <div style={{ display: 'flex' }}>Dubaï · Abu Dhabi · Ras Al Khaimah · Charjah</div>
+          <div style={{ display: 'flex' }}>Dubaï · Palm Jumeirah · Marina · Dubai Hills</div>
         </div>
       </div>
     ),

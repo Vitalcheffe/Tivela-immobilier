@@ -54,7 +54,7 @@ export function DeveloperLanding({ locale }: { locale: DashLocale }) {
         </div>
         <div className="relative h-72 overflow-hidden rounded-[32px] border border-[#E7E3DC] md:h-[420px]">
           <Image
-            src="/media/editorial/dubai-palm.jpg"
+            src="/media/editorial/dubai-palm.webp"
             alt={program?.name[locale] ?? copy.landingTitle}
             fill
             className="object-cover"

@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from '@/lib/data';
 import { requireAdminActor } from '@/lib/admin-auth';
 import { writeAdminAudit } from '@/lib/admin-audit';
 import { loadAdminLeads } from '../command-center';
+import { sendLeadAlert } from '@/lib/notify';
 
 export const runtime = 'nodejs';
 
@@ -70,5 +71,27 @@ export async function PATCH(req: Request) {
   }
 
   await writeAdminAudit(actor, 'leads.update', 'lead', parsed.data.id, patch);
+
+  if (parsed.data.assigned_agency_id || parsed.data.assigned_user_id) {
+    const { data: lead } = await admin
+      .from('leads')
+      .select('name, phone, email, lead_score, source, interest, notes, assigned_agency_id, assigned_user_id')
+      .eq('id', parsed.data.id)
+      .maybeSingle();
+    if (lead) {
+      void sendLeadAlert({
+        name: lead.name,
+        phone: lead.phone,
+        email: lead.email,
+        score: Number(lead.lead_score ?? 0),
+        source: String(lead.source ?? 'admin'),
+        interest: lead.interest,
+        summary: lead.notes,
+        assignedAgencyId: lead.assigned_agency_id,
+        assignedUserId: lead.assigned_user_id
+      });
+    }
+  }
+
   return NextResponse.json({ ok: true, persisted: true });
 }

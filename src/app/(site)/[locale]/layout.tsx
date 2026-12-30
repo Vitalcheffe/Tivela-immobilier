@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return buildMetadata({
     title: `Tivela Immobilier — ${t('home')}`,
     description:
-      'Marketplace immobilière Maroc ↔ Émirats Arabes Unis : achat, off-plan, investissement et studio IA. Casablanca, Marrakech, Dubaï, Abu Dhabi, Ras Al Khaimah, Charjah.',
+      'Marketplace immobilière Maroc ↔ Dubaï : achat, off-plan, investissement et studio IA. Casablanca, Marrakech, Rabat, Tanger, Agadir et les quartiers publiés de Dubaï.',
     path: '',
     locale: locale as (typeof routing.locales)[number]
   });

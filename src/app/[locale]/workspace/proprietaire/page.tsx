@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import { setRequestLocale } from 'next-intl/server';
-import { OwnerWorkspace } from '@/components/dashboards/owner/OwnerWorkspace';
 import { ownerCopy } from '@/components/dashboards/owner/copy';
 import { asDashLocale } from '@/components/dashboards/owner/locale';
 import { routing, type Locale } from '@/i18n/routing';
 import { buildMetadata } from '@/lib/seo';
+
+const OwnerWorkspace = dynamic(() => import('@/components/dashboards/owner/OwnerWorkspace').then((mod) => mod.OwnerWorkspace));
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

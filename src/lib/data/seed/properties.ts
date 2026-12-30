@@ -35,8 +35,8 @@ export const properties: Property[] = [
     ],
     gallery: [
       { kind: 'photo', src: '/media/editorial/villa-lumen.jpg', alt_fr: 'Perspective architecturale — façade travertin', alt_en: 'Architectural perspective — travertine facade', alt_ar: 'منظور معماري — واجهة ترافرتين' },
-      { kind: 'photo', src: '/media/editorial/interior-luxe.jpg', alt_fr: 'Salon double hauteur, lumière sud', alt_en: 'Double-height living, southern light', alt_ar: 'صالة بارتفاع مزدوج، ضوء جنوبي' },
-      { kind: 'photo', src: '/media/editorial/villa-horizon.jpg', alt_fr: 'Jardins suspendus sur le golf', alt_en: 'Hanging gardens over the golf', alt_ar: 'حدائق معلقة فوق الغولف' },
+      { kind: 'photo', src: '/media/editorial/interior-luxe.webp', alt_fr: 'Salon double hauteur, lumière sud', alt_en: 'Double-height living, southern light', alt_ar: 'صالة بارتفاع مزدوج، ضوء جنوبي' },
+      { kind: 'photo', src: '/media/editorial/villa-horizon.webp', alt_fr: 'Jardins suspendus sur le golf', alt_en: 'Hanging gardens over the golf', alt_ar: 'حدائق معلقة فوق الغولف' },
       { kind: 'photo', src: '/media/editorial/interior-lounge.jpg', alt_fr: 'Piscine et solarium', alt_en: 'Pool and solarium', alt_ar: 'المسبح والسولاريوم' }
     ],
     tags_fr: ['Conciergerie', 'Vue golf', 'Traversant', 'Jardins suspendus'],
@@ -123,8 +123,8 @@ export const properties: Property[] = [
     ],
     gallery: [
       { kind: 'photo', src: '/media/editorial/villa-black-day.jpg', alt_fr: 'Barres basses sur la falaise', alt_en: 'Low bars on the cliff', alt_ar: 'كتل منخفضة على المنحدر' },
-      { kind: 'photo', src: '/media/editorial/morocco-riad.jpg', alt_fr: 'Terrasse vue océan', alt_en: 'Ocean-view terrace', alt_ar: 'شرفة بإطلالة على المحيط' },
-      { kind: 'photo', src: '/media/editorial/villa-pool-deck.jpg', alt_fr: 'Sentier côtier', alt_en: 'Coastal path', alt_ar: 'الممر الساحلي' },
+      { kind: 'photo', src: '/media/editorial/morocco-riad.webp', alt_fr: 'Terrasse vue océan', alt_en: 'Ocean-view terrace', alt_ar: 'شرفة بإطلالة على المحيط' },
+      { kind: 'photo', src: '/media/editorial/villa-pool-deck.webp', alt_fr: 'Sentier côtier', alt_en: 'Coastal path', alt_ar: 'الممر الساحلي' },
       { kind: 'photo', src: '/media/editorial/interior-bath.jpg', alt_fr: 'Crépuscule atlantique', alt_en: 'Atlantic dusk', alt_ar: 'غسق الأطلسي' }
     ],
     tags_fr: ['Vue mer', 'Terrasses profondes', 'Accès plage', 'Faible densité'],
@@ -166,7 +166,7 @@ export const properties: Property[] = [
       { label_fr: 'À la livraison', label_en: 'On handover', label_ar: 'عند التسليم', pct: 30 }
     ],
     gallery: [
-      { kind: 'photo', src: '/media/editorial/villa-horizon.jpg', alt_fr: 'Villa contempodaine et patio', alt_en: 'Contemporary villa and patio', alt_ar: 'فيلا عصرية وفناء' },
+      { kind: 'photo', src: '/media/editorial/villa-horizon.webp', alt_fr: 'Villa contempodaine et patio', alt_en: 'Contemporary villa and patio', alt_ar: 'فيلا عصرية وفناء' },
       { kind: 'photo', src: '/media/editorial/morocco-palmeraie.jpg', alt_fr: 'Bassin à réflexion au crépuscule', alt_en: 'Reflection pool at dusk', alt_ar: 'حوض انعكاس عند الغسق' },
       { kind: 'photo', src: '/media/editorial/villa-dusk.jpg', alt_fr: 'Palmiers centenaires', alt_en: 'Century-old palms', alt_ar: 'نخيل معمّر' },
       { kind: 'photo', src: '/media/editorial/interior-pool-view.jpg', alt_fr: 'Terasse et vue Atlas', alt_en: 'Terrace and Atlas view', alt_ar: 'شرفة وإطلالة على الأطلس' }
@@ -211,8 +211,8 @@ export const properties: Property[] = [
     ],
     gallery: [
       { kind: 'photo', src: '/media/editorial/villa-pool-white.jpg', alt_fr: 'Penthouse sur la baie', alt_en: 'Penthouse over the bay', alt_ar: 'بنتهاوس فوق الخليج' },
-      { kind: 'photo', src: '/media/editorial/villa-timber-garden.jpg', alt_fr: 'Terrasse en cascade', alt_en: 'Cascading terrace', alt_ar: 'شرفة متدرجة' },
-      { kind: 'photo', src: '/media/editorial/villa-pool-terrace.jpg', alt_fr: 'Vue détroit de Gibraltar', alt_en: 'Strait of Gibraltar view', alt_ar: 'إطلالة على المضيق' },
+      { kind: 'photo', src: '/media/editorial/villa-timber-garden.webp', alt_fr: 'Terrasse en cascade', alt_en: 'Cascading terrace', alt_ar: 'شرفة متدرجة' },
+      { kind: 'photo', src: '/media/editorial/villa-pool-terrace.webp', alt_fr: 'Vue détroit de Gibraltar', alt_en: 'Strait of Gibraltar view', alt_ar: 'إطلالة على المضيق' },
       { kind: 'photo', src: '/media/editorial/interior-open-plan.jpg', alt_fr: 'Intérieur travertin', alt_en: 'Travertine interior', alt_ar: 'داخل ترافرتين' }
     ],
     tags_fr: ['Vue 270°', 'Duplex', 'Dernier étage', 'Ligne d’Espagne'],
@@ -298,7 +298,7 @@ export const properties: Property[] = [
       { kind: 'photo', src: '/media/editorial/villa-pool-modern.jpg', alt_fr: 'Villa contemporaine et piscine', alt_en: 'Contemporary villa and pool', alt_ar: 'فيلا معاصرة ومسبح' },
       { kind: 'photo', src: '/media/editorial/interior-living-real.jpg', alt_fr: 'Séjour ouvert sur la terrasse', alt_en: 'Living room opening onto the terrace', alt_ar: 'صالة مفتوحة على الشرفة' },
       { kind: 'photo', src: '/media/editorial/villa-terrace-white.jpg', alt_fr: 'Terrasse et bassin', alt_en: 'Terrace and pool', alt_ar: 'شرفة ومسبح' },
-      { kind: 'photo', src: '/media/editorial/dubai-aerial.jpg', alt_fr: 'Vue aérienne de Palm Jumeirah', alt_en: 'Aerial view of Palm Jumeirah', alt_ar: 'منظر جوي لنخلة جميرا' }
+      { kind: 'photo', src: '/media/editorial/dubai-aerial.webp', alt_fr: 'Vue aérienne de Palm Jumeirah', alt_en: 'Aerial view of Palm Jumeirah', alt_ar: 'منظر جوي لنخلة جميرا' }
     ],
     tags_fr: ['Plage privée', 'Skyline view', 'Spa & cinéma', 'Signature'],
     tags_en: ['Private beach', 'Skyline view', 'Spa & cinema', 'Signature'],
@@ -427,7 +427,7 @@ export const properties: Property[] = [
       { label_fr: 'À la livraison', label_en: 'On handover', label_ar: 'عند التسليم', pct: 30 }
     ],
     gallery: [
-      { kind: 'photo', src: '/media/editorial/villa-horizon.jpg', alt_fr: 'Villa contemporaine et terrasse', alt_en: 'Contemporary villa and terrace', alt_ar: 'فيلا معاصرة وشرفة' },
+      { kind: 'photo', src: '/media/editorial/villa-horizon.webp', alt_fr: 'Villa contemporaine et terrasse', alt_en: 'Contemporary villa and terrace', alt_ar: 'فيلا معاصرة وشرفة' },
       { kind: 'photo', src: '/media/editorial/interior-living-real.jpg', alt_fr: 'Séjour ouvert', alt_en: 'Open living room', alt_ar: 'صالة مفتوحة' },
       { kind: 'photo', src: '/media/editorial/villa-pool-white.jpg', alt_fr: 'Façade et jardin', alt_en: 'Facade and garden', alt_ar: 'واجهة وحديقة' },
       { kind: 'photo', src: '/media/editorial/villa-terrace-white.jpg', alt_fr: 'Piscine familiale', alt_en: 'Family pool', alt_ar: 'مسبح عائلي' }
@@ -517,7 +517,7 @@ export const properties: Property[] = [
     gallery: [
       { kind: 'photo', src: '/media/editorial/dubai-skyline.jpg', alt_fr: 'Tours sur le Creek', alt_en: 'Towers over the Creek', alt_ar: 'أبراج فوق الخور' },
       { kind: 'photo', src: '/media/editorial/villa-glass-dusk.jpg', alt_fr: 'Réserve des flamants', alt_en: 'Flamingo reserve', alt_ar: 'محمية الفلامنغو' },
-      { kind: 'photo', src: '/media/editorial/dubai-aerial.jpg', alt_fr: 'Vue aérienne de Dubaï', alt_en: 'Aerial view of Dubai', alt_ar: 'منظر جوي لدبي' },
+      { kind: 'photo', src: '/media/editorial/dubai-aerial.webp', alt_fr: 'Vue aérienne de Dubaï', alt_en: 'Aerial view of Dubai', alt_ar: 'منظر جوي لدبي' },
       { kind: 'photo', src: '/media/editorial/interior-kitchen-oak.jpg', alt_fr: 'Boardwalk du canal', alt_en: 'Canal boardwalk', alt_ar: 'ممر القناة' }
     ],
     tags_fr: ['Plan 60/40', 'Plus-value', 'Nouveau centre', 'Nature'],
@@ -607,7 +607,7 @@ export const properties: Property[] = [
     gallery: [
       { kind: 'photo', src: '/media/editorial/interior-living-white.jpg', alt_fr: 'Séjour lumineux', alt_en: 'Bright living room', alt_ar: 'صالة مضيئة' },
       { kind: 'photo', src: '/media/editorial/villa-black-day.jpg', alt_fr: 'Salon contemporain', alt_en: 'Contemporary lounge', alt_ar: 'صالة معاصرة' },
-      { kind: 'photo', src: '/media/editorial/morocco-riad.jpg', alt_fr: 'Résidence Casa Anfa', alt_en: 'Casa Anfa residence', alt_ar: 'إقامة أنفا' }
+      { kind: 'photo', src: '/media/editorial/morocco-riad.webp', alt_fr: 'Résidence Casa Anfa', alt_en: 'Casa Anfa residence', alt_ar: 'إقامة أنفا' }
     ],
     tags_fr: ['Meublé', 'Bail annuel', 'Conciergerie'],
     tags_en: ['Furnished', 'Annual lease', 'Concierge'],

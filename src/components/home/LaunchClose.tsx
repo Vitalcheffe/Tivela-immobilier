@@ -9,7 +9,7 @@ const COPY = {
     eyebrow: 'Lancement',
     title: 'Une place pour les promoteurs',
     accent: 'et les acheteurs exigeants.',
-    lead: 'Tivela relie Casablanca, Marrakech, Rabat, Tanger, Agadir, Dubaï, Abu Dhabi, Ras Al Khaimah et Charjah. Les prix et rendements restent indicatifs.',
+    lead: 'Tivela relie Casablanca, Marrakech, Rabat, Tanger, Agadir et Dubaï. Les prix et rendements restent indicatifs.',
     programmes: 'Parcours promoteur',
     buyers: 'Parcours acheteur',
     compare: 'Comparer les zones'
@@ -18,7 +18,7 @@ const COPY = {
     eyebrow: 'Launch',
     title: 'A place for developers',
     accent: 'and exacting buyers.',
-    lead: 'Tivela connects Casablanca, Marrakech, Rabat, Tangier, Agadir, Dubai, Abu Dhabi, Ras Al Khaimah and Sharjah. Prices and yields remain indicative.',
+    lead: 'Tivela connects Casablanca, Marrakech, Rabat, Tangier, Agadir and Dubai. Prices and yields remain indicative.',
     programmes: 'Developer path',
     buyers: 'Buyer path',
     compare: 'Compare zones'
@@ -27,7 +27,7 @@ const COPY = {
     eyebrow: 'الإطلاق',
     title: 'مكان للمطوّرين',
     accent: 'وللمشترين المتطلبين.',
-    lead: 'تربط تيڤيلا الدار البيضاء ومراكش والرباط وطنجة وأكادير ودبي وأبوظبي ورأس الخيمة والشارقة. تبقى الأسعار والعوائد إرشادية.',
+    lead: 'تربط تيڤيلا الدار البيضاء ومراكش والرباط وطنجة وأكادير ودبي. تبقى الأسعار والعوائد إرشادية.',
     programmes: 'مسار المطوّر',
     buyers: 'مسار المشتري',
     compare: 'مقارنة المناطق'

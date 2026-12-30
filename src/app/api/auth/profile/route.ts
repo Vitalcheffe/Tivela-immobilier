@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/data';
 import { ensureUserProfile } from '@/lib/user-profile';
-import { clientIp, rateLimited } from '@/lib/rate-limit';
+import { clientIp, rateLimitedDurable } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -24,7 +24,7 @@ async function profileFromRequest(req: Request) {
 }
 
 export async function GET(req: Request) {
-  if (rateLimited(`auth-profile:${clientIp(req)}`, 30, 10 * 60 * 1000)) {
+  if (await rateLimitedDurable(`auth-profile:${clientIp(req)}`, 30, 10 * 60 * 1000)) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
   const result = await profileFromRequest(req);

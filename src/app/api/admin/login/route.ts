@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { getAdminActor } from '@/lib/admin-actor';
 import { writeAdminAudit } from '@/lib/admin-audit';
-import { clientIp, rateLimited } from '@/lib/rate-limit';
+import { clientIp, rateLimitedDurable } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -13,7 +13,7 @@ const BodySchema = z.object({
 });
 
 export async function POST(req: Request) {
-  if (rateLimited(`admin-login:${clientIp(req)}`, 5, 15 * 60 * 1000)) {
+  if (await rateLimitedDurable(`admin-login:${clientIp(req)}`, 5, 15 * 60 * 1000)) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
 

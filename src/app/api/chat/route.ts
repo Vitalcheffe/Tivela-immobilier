@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { runConcierge } from '@/lib/chat-engine';
 import { saveLead } from '@/lib/leads';
 import { getDemoProperty, getPreviewDemo, getProperty } from '@/lib/data';
-import { clientIp, rateLimited } from '@/lib/rate-limit';
+import { clientIp, rateLimitedDurable } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -18,7 +18,7 @@ const BodySchema = z.object({
 });
 
 export async function POST(req: Request) {
-  if (rateLimited(`chat:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
+  if (await rateLimitedDurable(`chat:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
 

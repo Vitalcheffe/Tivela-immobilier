@@ -183,7 +183,7 @@ export function mapApiProject(raw: Record<string, unknown>): DeveloperProgram | 
     country,
     currency: country === 'AE' ? 'AED' : 'MAD',
     delivery: typeof raw.delivery_quarter === 'string' ? raw.delivery_quarter : '—',
-    image: '/media/editorial/villa-horizon.jpg',
+    image: '/media/editorial/villa-horizon.webp',
     phases: country === 'AE' ? ['Tower 1', 'Tower 2'] : ['Phase A', 'Phase B']
   };
 }
