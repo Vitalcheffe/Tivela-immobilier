@@ -10,8 +10,9 @@ import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { TivelaLogo } from '@/components/brand/TivelaLogo';
 import { Menu, X } from 'lucide-react';
 
-const NAV_LEFT = PRODUCT_NAV.slice(0, 3);
-const NAV_RIGHT = PRODUCT_NAV.slice(3);
+const NAV_SPLIT = Math.ceil(PRODUCT_NAV.length / 2);
+const NAV_LEFT = PRODUCT_NAV.slice(0, NAV_SPLIT);
+const NAV_RIGHT = PRODUCT_NAV.slice(NAV_SPLIT);
 
 export function Header() {
   const pathname = usePathname();
@@ -58,7 +59,7 @@ export function Header() {
               <Link
                 key={item.key}
                 href={item.href}
-                className={`rounded-full px-2.5 py-1.5 text-[13px] font-medium xl:px-3 ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
+                className={`rounded-full px-2 py-1.5 text-[12px] font-medium xl:px-2.5 xl:text-[13px] ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
               >
                 {t(item.key)}
               </Link>
@@ -72,7 +73,7 @@ export function Header() {
               <Link
                 key={item.key}
                 href={item.href}
-                className={`rounded-full px-2.5 py-1.5 text-[13px] font-medium xl:px-3 ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
+                className={`rounded-full px-2 py-1.5 text-[12px] font-medium xl:px-2.5 xl:text-[13px] ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
               >
                 {t(item.key)}
               </Link>

@@ -80,7 +80,9 @@ export function Footer() {
             <p className="text-sm font-semibold">{copy.products}</p>
             <ul className="mt-4 space-y-2 text-sm text-muted">
               <li><Link href="/collection" className="hover:text-ink">{nav('explore')}</Link></li>
+              <li><Link href="/programmes" className="hover:text-ink">{nav('programmes')}</Link></li>
               <li><Link href="/carte" className="hover:text-ink">{nav('mapPrices')}</Link></li>
+              <li><Link href="/simulateur" className="hover:text-ink">{nav('simulator')}</Link></li>
               <li><Link href="/vendre-express" className="hover:text-ink">{nav('sellExpress')}</Link></li>
               <li><Link href="/tarifs" className="hover:text-ink">{nav('pricing')}</Link></li>
               <li><Link href="/workspace" className="hover:text-ink">{copy.workspace}</Link></li>

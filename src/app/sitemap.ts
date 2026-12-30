@@ -1,13 +1,16 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
 import { getProperties } from '@/lib/data';
+import { developments } from '@/data/developments';
 import { MARKET_ZONES, zonePath } from '@/data/zones';
 import { absoluteUrl, languageAlternates, localePath } from '@/lib/seo';
 
 const INDEXABLE_STATIC_PAGES = [
   '',
   '/collection',
+  '/programmes',
   '/carte',
+  '/simulateur',
   '/agences',
   '/vendre-express',
   '/tarifs',
@@ -48,6 +51,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const property of properties) {
     entries.push(...sitemapEntry(`/collection/${property.slug}`, now, 0.7, 'weekly'));
+  }
+
+  for (const development of developments) {
+    entries.push(...sitemapEntry(`/programmes/${development.slug}`, now, 0.7, 'weekly'));
   }
 
   for (const path of marketSitemapPaths()) {
