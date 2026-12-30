@@ -2,19 +2,35 @@ import type { Metadata, Viewport } from 'next';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://immo.tivela.ma'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://tivela.ma'),
   title: {
-    default: 'Tivela Immobilier — Casablanca ↔ Dubaï',
+    default: 'Tivela Immobilier — Maroc ↔ Émirats Arabes Unis',
     template: '%s'
   },
-  description: "Marketplace immobilière et studio de commercialisation IA. Maroc et Dubaï.",
+  description:
+    'Marketplace immobilière et studio de commercialisation IA. Maroc et Émirats Arabes Unis : Casablanca, Marrakech, Rabat, Tanger, Agadir, Dubaï, Abu Dhabi, Ras Al Khaimah, Charjah.',
   applicationName: 'Tivela Immobilier',
   robots: { index: true, follow: true },
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/icon', type: 'image/png', sizes: '32x32' }
+    ],
+    apple: [{ url: '/apple-icon', sizes: '180x180', type: 'image/png' }]
+  },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined
   },
   openGraph: {
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Tivela Immobilier — Casablanca ↔ Dubaï' }]
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: 'Tivela Immobilier — Maroc ↔ Émirats Arabes Unis · Immobilier d’Exception & Intelligence Marché'
+      }
+    ]
   },
   twitter: {
     card: 'summary_large_image',
@@ -23,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#F5F5F7',
+  themeColor: '#FAF9F6',
   width: 'device-width',
   initialScale: 1
 };

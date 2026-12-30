@@ -1,12 +1,20 @@
 import type { MetadataRoute } from 'next';
-import { SITE } from '@/lib/constants';
+import { siteOrigin } from '@/lib/seo';
 import { routing } from '@/i18n/routing';
 
-const PRIVATE_PATHS = ['/api/', '/admin', '/preview', '/workspace', '/login', '/signup'];
+const PRIVATE_PATHS = [
+  '/admin',
+  '/api/admin',
+  '/api/',
+  '/preview',
+  '/workspace',
+  '/login',
+  '/signup'
+];
 
 function localizedDisallow(): string[] {
   const localized = routing.locales.flatMap((locale) =>
-    ['/workspace', '/login', '/signup'].map((path) => `/${locale}${path}`)
+    ['/workspace', '/login', '/signup', '/admin'].map((path) => `/${locale}${path}`)
   );
   return [...PRIVATE_PATHS, ...localized];
 }
@@ -22,7 +30,7 @@ const CRAWLERS = [
 ] as const;
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = SITE.url.replace(/\/$/, '');
+  const origin = siteOrigin();
   const disallow = localizedDisallow();
 
   return {
@@ -38,7 +46,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow
       }))
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl
+    sitemap: `${origin}/sitemap.xml`,
+    host: origin
   };
 }

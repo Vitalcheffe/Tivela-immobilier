@@ -1,7 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- TIVELA — monogramme architectural « Quiet Luxury » -->
-  <rect width="64" height="64" rx="6" fill="#0A0A0B"/>
-  <rect x="14" y="15" width="36" height="2.5" fill="#B89B5E"/>
-  <rect x="30.75" y="15" width="2.5" height="30" fill="#B89B5E"/>
-  <rect x="26" y="49" width="12" height="2.5" fill="#B89B5E" opacity="0.55"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tivela">
+  <!-- Estateo daylight monogram: ink roofs on ivory, stone hairline. -->
+  <rect width="64" height="64" rx="10" fill="#FAF9F6"/>
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="9" fill="none" stroke="#E5E1D8" stroke-width="1.5"/>
+  <g fill="none" stroke="#111111" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M10 37.2 H54" stroke-width="1.7"/>
+    <path d="M10 34.6 V39.8" stroke-width="1.7"/>
+    <path d="M54 34.6 V39.8" stroke-width="1.7"/>
+    <path d="M13.2 37.2 L26.4 16.4 L35.6 25" stroke-width="1.7"/>
+    <path d="M35.6 25 L44.8 13.4 L58 37.2" stroke-width="1.7"/>
+    <path d="M20 37.2 L26.4 23.4 L31.9 27.5" stroke-width="1.05" opacity="0.45"/>
+    <path d="M39.3 27.5 L44.8 20.5 L51.2 37.2" stroke-width="1.05" opacity="0.45"/>
+    <path d="M35.6 25 V51.6" stroke-width="1.7"/>
+    <path d="M27.2 51.6 H44" stroke-width="1.7"/>
+    <path d="M35.6 21.9 L37.5 25 L35.6 28.1 L33.7 25 Z" stroke-width="1.5"/>
+  </g>
 </svg>

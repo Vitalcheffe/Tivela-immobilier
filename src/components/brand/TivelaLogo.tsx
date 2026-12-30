@@ -29,7 +29,7 @@ const SIZE = {
 const THEME = {
   light: { stroke: '#111111', mute: 'rgba(17,17,17,0.42)', text: '#111111', caption: '#6B6B6B' },
   dark: { stroke: '#F6F1E8', mute: 'rgba(246,241,232,0.45)', text: '#F6F1E8', caption: 'rgba(246,241,232,0.62)' },
-  champagne: { stroke: '#C4A574', mute: 'rgba(196,165,116,0.5)', text: '#C4A574', caption: '#A88B5C' }
+  champagne: { stroke: '#F6F1E8', mute: 'rgba(246,241,232,0.45)', text: '#F6F1E8', caption: 'rgba(246,241,232,0.62)' }
 } as const;
 
 const DRAW_PATHS = [
@@ -140,7 +140,7 @@ function Wordmark({
             letterSpacing: '0.22em'
           }}
         >
-          Casablanca · Dubai
+          Maroc · Émirats
         </span>
       ) : null}
     </motion.span>

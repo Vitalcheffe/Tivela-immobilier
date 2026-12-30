@@ -5,8 +5,28 @@ import type { CurrencyCode, Neighborhood, Property } from './types';
 import { convert } from './currency';
 import { FALLBACK_RATES } from './constants';
 
+const CORRIDOR_DESCRIPTION =
+  'Marketplace immobilière et studio d’intelligence marché. Maroc ↔ Émirats Arabes Unis.';
+
+const AREA_SERVED = [
+  'Casablanca',
+  'Bouskoura',
+  'Marrakech',
+  'Rabat',
+  'Tanger',
+  'Agadir',
+  'Dubai',
+  'Abu Dhabi',
+  'Ras Al Khaimah',
+  'Sharjah'
+] as const;
+
+export function siteOrigin(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://tivela.ma').replace(/\/$/, '');
+}
+
 export function absoluteUrl(path = ''): string {
-  return `${SITE.url.replace(/\/$/, '')}${path}`;
+  return `${siteOrigin()}${path}`;
 }
 
 export function localePath(locale: string, path = ''): string {
@@ -65,9 +85,14 @@ export function buildOrganizationJsonLd() {
     name: SITE.name,
     alternateName: SITE.shortName,
     url: absoluteUrl(),
-    logo: absoluteUrl('/icon.svg'),
-    description: SITE.tagline.fr,
-    areaServed: ['MA', 'AE'],
+    logo: absoluteUrl('/favicon.svg'),
+    image: absoluteUrl('/opengraph-image'),
+    description: CORRIDOR_DESCRIPTION,
+    areaServed: [
+      { '@type': 'Country', name: 'Morocco' },
+      { '@type': 'Country', name: 'United Arab Emirates' },
+      ...AREA_SERVED.map((name) => ({ '@type': 'City', name }))
+    ],
     knowsLanguage: ['fr', 'en', 'ar'],
     ...(SITE.contactEmail ? { email: SITE.contactEmail } : {}),
     ...(SITE.contactPhone ? { telephone: SITE.contactPhone } : {})
@@ -81,8 +106,13 @@ export function buildRealEstateAgentJsonLd() {
     name: SITE.name,
     url: absoluteUrl(),
     image: absoluteUrl('/opengraph-image'),
-    description: SITE.tagline.fr,
-    areaServed: ['Casablanca', 'Bouskoura', 'Marrakech', 'Tangier', 'Dubai'],
+    description: CORRIDOR_DESCRIPTION,
+    logo: absoluteUrl('/favicon.svg'),
+    areaServed: [...AREA_SERVED],
+    address: {
+      '@type': 'PostalAddress',
+      addressCountry: 'MA'
+    },
     knowsLanguage: ['fr', 'en', 'ar'],
     ...(SITE.contactEmail ? { email: SITE.contactEmail } : {}),
     ...(SITE.contactPhone ? { telephone: SITE.contactPhone } : {})
@@ -204,17 +234,49 @@ export function faqJsonLd(items: { question: string; answer: string }[]) {
   return buildFaqJsonLd(items);
 }
 
+export function buildWebsiteJsonLd(locale: Locale = 'fr') {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: absoluteUrl(`/${locale}`),
+    inLanguage: locale,
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+      url: absoluteUrl()
+    },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${absoluteUrl(`/${locale}/collection`)}?q={search_term_string}`
+      },
+      'query-input': 'required name=search_term_string'
+    }
+  };
+}
+
+export function buildSiteGraphJsonLd(locale: Locale) {
+  return [
+    buildOrganizationJsonLd(),
+    buildRealEstateAgentJsonLd(),
+    buildWebsiteJsonLd(locale),
+    buildBreadcrumbJsonLd([{ name: SITE.shortName, url: `/${locale}` }])
+  ];
+}
+
 export function buildTivelaFaqJsonLd() {
   return buildFaqJsonLd([
     {
       question: 'Qu’est-ce que Tivela Immobilier ?',
       answer:
-        'Tivela Immobilier est une marketplace immobilière et un studio de commercialisation IA reliant le Maroc et Dubaï. Le site public est disponible en français, anglais et arabe.'
+        'Tivela Immobilier est une marketplace immobilière et un studio de commercialisation IA reliant le Maroc et les Émirats Arabes Unis. Le site public est disponible en français, anglais et arabe.'
     },
     {
       question: 'Quelles villes Tivela couvre-t-elle ?',
       answer:
-        'Le catalogue et les guides marché couvrent 56 zones au Maroc et à Dubaï, dont Casablanca, Rabat, Marrakech, Tanger, Agadir, Mohammedia et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan).'
+        'Le catalogue et les guides marché couvrent 56 zones au Maroc et à Dubaï, dont Casablanca, Bouskoura, Rabat, Marrakech, Tanger, Agadir, Mohammedia et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan). La carte Tivela lit aussi Abu Dhabi, Ras Al Khaimah et Charjah.'
     },
     {
       question: 'Les prix et rendements sont-ils contractuels ?',
