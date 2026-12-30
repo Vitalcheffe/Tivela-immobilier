@@ -9,12 +9,14 @@ export function MagneticLink({
   href,
   children,
   className = '',
-  strength = 16
+  strength = 16,
+  fullWidth = false
 }: {
   href: string;
   children: ReactNode;
   className?: string;
   strength?: number;
+  fullWidth?: boolean;
 }) {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLAnchorElement>(null);
@@ -35,11 +37,11 @@ export function MagneticLink({
   }
 
   return (
-    <motion.div className="inline-flex" animate={reduced ? undefined : { x: offset.x, y: offset.y }} transition={EDITORIAL_SPRING}>
+    <motion.div className={fullWidth ? 'flex w-full' : 'inline-flex'} animate={reduced ? undefined : { x: offset.x, y: offset.y }} transition={EDITORIAL_SPRING}>
       <Link
         ref={ref}
         href={href}
-        className={`relative isolate inline-flex items-center justify-center overflow-hidden rounded-full px-6 py-3 text-sm font-semibold ${className}`}
+        className={`relative isolate inline-flex items-center justify-center overflow-hidden rounded-full px-6 py-3 text-sm font-semibold ${fullWidth ? 'w-full' : ''} ${className}`}
         onPointerMove={onMove}
         onPointerEnter={() => setHover(true)}
         onPointerLeave={reset}

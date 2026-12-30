@@ -7,8 +7,8 @@ import { MagneticButton } from '@/components/motion';
 
 const COPY = {
   fr: {
-    mandate: 'Confier un mandat à cette agence',
-    contact: 'Contacter via Tivela',
+    mandate: 'Mandat vendeur',
+    contact: 'Écrire via Tivela',
     name: 'Nom',
     phone: 'WhatsApp / téléphone',
     email: 'Email',
@@ -20,8 +20,8 @@ const COPY = {
     error: 'Indiquez un nom et un WhatsApp ou un email.'
   },
   en: {
-    mandate: 'Entrust a mandate to this agency',
-    contact: 'Contact via Tivela',
+    mandate: 'Seller mandate',
+    contact: 'Write via Tivela',
     name: 'Name',
     phone: 'WhatsApp / phone',
     email: 'Email',
@@ -33,8 +33,8 @@ const COPY = {
     error: 'Please add a name and a WhatsApp number or email.'
   },
   ar: {
-    mandate: 'عهد بتفويض إلى هذه الوكالة',
-    contact: 'تواصل عبر تيڤيلا',
+    mandate: 'تفويض بائع',
+    contact: 'مراسلة عبر تيڤيلا',
     name: 'الاسم',
     phone: 'واتساب / الهاتف',
     email: 'البريد',
@@ -107,9 +107,9 @@ export function AgencyContactPanel({
 
   if (done) {
     return (
-      <div className="rounded-[28px] border border-line bg-white p-6 shadow-card">
+      <div className="rounded-[28px] border border-[#E7E3DC] bg-white p-6">
         <div className="flex items-start gap-3">
-          <Check className="mt-0.5 text-yield" size={18} />
+          <Check className="mt-0.5 text-[#1F7A4D]" size={18} />
           <p className="text-sm leading-relaxed">{t.done}</p>
         </div>
       </div>
@@ -117,19 +117,19 @@ export function AgencyContactPanel({
   }
 
   return (
-    <div className="rounded-[28px] border border-line bg-white p-6 shadow-card">
+    <div className="rounded-[28px] border border-[#E7E3DC] bg-white p-6">
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setIntent('mandate')}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${intent === 'mandate' ? 'bg-ink text-white' : 'bg-canvas text-ink'}`}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${intent === 'mandate' ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC] bg-[#FAF9F6] text-[#111111]'}`}
         >
           {t.mandate}
         </button>
         <button
           type="button"
           onClick={() => setIntent('contact')}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${intent === 'contact' ? 'bg-ink text-white' : 'bg-canvas text-ink'}`}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${intent === 'contact' ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC] bg-[#FAF9F6] text-[#111111]'}`}
         >
           {t.contact}
         </button>
@@ -139,7 +139,7 @@ export function AgencyContactPanel({
         <input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t.phone} autoComplete="tel" />
         <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.email} autoComplete="email" />
         <textarea className="input min-h-[88px] resize-none" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t.note} />
-        <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
+        <p className="flex items-start gap-2 text-xs leading-relaxed text-[#5C5852]">
           <Shield size={14} className="mt-0.5 shrink-0" />
           {t.privacy}
         </p>
@@ -147,9 +147,9 @@ export function AgencyContactPanel({
         <MagneticButton
           type="submit"
           disabled={busy}
-          className="!w-full !border-transparent bg-ink !tracking-normal text-white disabled:opacity-50"
+          className="!w-full !border-transparent bg-[#111111] !tracking-normal text-white disabled:opacity-50"
         >
-          {busy ? t.sending : intent === 'mandate' ? t.mandate : t.contact}
+          {busy ? t.sending : t.send}
         </MagneticButton>
       </form>
     </div>
