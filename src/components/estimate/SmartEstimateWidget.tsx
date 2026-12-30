@@ -232,9 +232,7 @@ export function SmartEstimateWidget({
   if (available.length === 0) {
     return (
       <section className={`border border-line bg-white pb-10 ${compact ? 'p-5' : 'p-6 md:p-8'}`}>
-        <p className="eyebrow">{t.eyebrow}</p>
-        <h2 className={`font-display font-semibold tracking-tight ${compact ? 'mt-2 text-2xl' : 'mt-2 text-3xl'}`}>{t.title}</h2>
-        <p className="mt-4 text-sm text-muted">{t.disclaimer}</p>
+        <h2 className={`font-display font-semibold tracking-tight ${compact ? 'text-2xl' : 'text-3xl'}`}>{t.title}</h2>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/sell" className="btn-primary">{t.sell}</Link>
           <Link href="/contact" className="btn-secondary">{t.offmarket}</Link>
@@ -245,9 +243,7 @@ export function SmartEstimateWidget({
 
   return (
     <section className={`border border-line bg-white pb-24 ${compact ? 'p-5' : 'p-6 md:p-8'}`}>
-      <p className="eyebrow">{t.eyebrow}</p>
-      <h2 className={`font-display font-semibold tracking-tight ${compact ? 'mt-2 text-2xl' : 'mt-2 text-3xl'}`}>{t.title}</h2>
-      {compact ? null : <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{t.subtitle}</p>}
+      <h2 className={`font-display font-semibold tracking-tight ${compact ? 'text-2xl' : 'text-3xl'}`}>{t.title}</h2>
 
       <div className={`mt-6 grid gap-3 ${compact ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
         <label className="block">
@@ -390,7 +386,6 @@ export function SmartEstimateWidget({
         <Link href="/sell" className="btn-primary">{t.sell}</Link>
         <Link href="/contact" className="btn-secondary">{t.offmarket}</Link>
       </div>
-      <p className="mt-4 text-xs text-muted">{t.disclaimer}</p>
     </section>
   );
 }

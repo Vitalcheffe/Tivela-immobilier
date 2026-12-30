@@ -16,7 +16,7 @@ function areaFor(budget: number, budgetCurrency: 'MAD' | 'AED' | 'EUR' | 'USD', 
 
 export function InvestmentExplorer({ zones }: { zones: ZoneMedian[] }) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
-  const { code, rates, live } = useCurrency();
+  const { code, rates } = useCurrency();
   const maZones = useMemo(() => zones.filter((z) => z.country === 'MA'), [zones]);
   const aeZones = useMemo(() => zones.filter((z) => z.country === 'AE'), [zones]);
   const [budget, setBudget] = useState(3000000);
@@ -81,7 +81,6 @@ export function InvestmentExplorer({ zones }: { zones: ZoneMedian[] }) {
           ))}
         </select>
         <p className="mt-5 text-5xl font-semibold tabular-nums">{formatNumber(area, locale)} <span className="text-lg font-medium text-muted">m²</span></p>
-        <p className="mt-1 text-xs text-muted">{copy.area} · {copy.fees}</p>
         <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
           <div className="rounded-[18px] bg-canvas p-3">
             <dt className="text-xs text-muted">{copy.yield}</dt>
@@ -105,16 +104,9 @@ export function InvestmentExplorer({ zones }: { zones: ZoneMedian[] }) {
 
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-8 md:py-20">
-      <span className="pill-lilac">{copy.eyebrow}</span>
-      <h2 className="mt-4 font-display text-4xl font-medium tracking-tight md:text-5xl">
+      <h2 className="font-display text-4xl font-medium tracking-tight md:text-5xl">
         {copy.title} <em className="font-editorial">{copy.accent}</em>
       </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{copy.lead}</p>
-      {!live ? (
-        <p className="mt-2 text-xs text-muted">
-          {locale === 'en' ? 'Fallback exchange rates, late 2025, labelled indicative.' : locale === 'ar' ? 'أسعار صرف احتياطية، إرشادية.' : 'Taux de change de secours, fin 2025, indicatifs.'}
-        </p>
-      ) : null}
 
       <label className="mt-6 block max-w-xl">
         <span className="field-label">{copy.budget} · {code}</span>

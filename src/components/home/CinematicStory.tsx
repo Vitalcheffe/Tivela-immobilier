@@ -5,7 +5,6 @@ import { useLocale } from 'next-intl';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Link } from '@/i18n/navigation';
 import type { ZoneMedian } from '@/lib/data';
-import { formatNumber } from '@/lib/currency';
 
 const CHAPTERS = {
   fr: [
@@ -31,14 +30,13 @@ const FRAMES = [
   '/media/brand/tivela-uae-still.jpg'
 ];
 
-export function CinematicStory({ zones }: { zones: ZoneMedian[] }) {
+export function CinematicStory({ zones: _zones }: { zones: ZoneMedian[] }) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const reduced = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const chapters = CHAPTERS[locale];
-  const ma = zones.filter((z) => z.country === 'MA').length;
-  const ae = zones.filter((z) => z.country === 'AE').length;
+  void _zones;
 
   const opacity0 = useTransform(scrollYProgress, [0, 0.28, 0.4], [1, 1, 0]);
   const opacity1 = useTransform(scrollYProgress, [0.28, 0.4, 0.62, 0.74], [0, 1, 1, 0]);
@@ -53,9 +51,7 @@ export function CinematicStory({ zones }: { zones: ZoneMedian[] }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={FRAMES[index]} alt="" className="h-56 w-full object-cover" />
             <div className="p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cobalt">{chapter.kicker}</p>
-              <h2 className="mt-3 font-display text-3xl font-medium">{chapter.title} <em className="font-editorial">{chapter.accent}</em></h2>
-              <p className="mt-3 text-sm leading-6 text-muted">{chapter.text}</p>
+              <h2 className="font-display text-3xl font-medium">{chapter.title} <em className="font-editorial">{chapter.accent}</em></h2>
             </div>
           </article>
         ))}
@@ -79,14 +75,9 @@ export function CinematicStory({ zones }: { zones: ZoneMedian[] }) {
         <div className="relative mx-auto min-h-[320px] w-full max-w-[1180px] px-4 md:px-8">
           {chapters.map((chapter, index) => (
             <motion.div key={chapter.kicker} style={{ opacity: opacities[index] }} className="absolute max-w-xl rounded-[32px] glass-strong p-6 md:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cobalt">{chapter.kicker}</p>
-              <h2 className="mt-3 font-display text-4xl font-medium tracking-tight md:text-5xl">
+              <h2 className="font-display text-4xl font-medium tracking-tight md:text-5xl">
                 {chapter.title} <em className="font-editorial">{chapter.accent}</em>
               </h2>
-              <p className="mt-4 text-sm leading-6 text-muted">{chapter.text}</p>
-              <p className="mt-4 text-xs text-muted">
-                {formatNumber(ma, locale)} {locale === 'en' ? 'Morocco zones' : locale === 'ar' ? 'منطقة مغربية' : 'zones Maroc'} · {formatNumber(ae, locale)} {locale === 'en' ? 'UAE zones' : locale === 'ar' ? 'منطقة إماراتية' : 'zones Émirats'}
-              </p>
               <Link href="/marche" className="btn-primary mt-5">{locale === 'en' ? 'Open the market' : locale === 'ar' ? 'افتح السوق' : 'Ouvrir le marché'}</Link>
             </motion.div>
           ))}

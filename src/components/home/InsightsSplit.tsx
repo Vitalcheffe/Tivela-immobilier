@@ -37,28 +37,15 @@ export function InsightsSplit({ snapshots, zones }: { snapshots: MarketSnapshot[
 
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-8 md:py-24">
-      <div className="mb-5 flex flex-wrap gap-2">
-        <span className="pill-mint">{locale === 'ar' ? 'أدلة' : locale === 'en' ? 'Evidence' : 'Preuves'}</span>
-        <span className="pill-lilac">{locale === 'ar' ? 'منهجية' : locale === 'en' ? 'Methodology' : 'Méthodologie'}</span>
-      </div>
-      <div className="grid items-end gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <h2 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
-          {locale === 'ar' ? (
-            <>ذكاء عقاري و<em className="font-editorial">رؤى</em></>
-          ) : locale === 'en' ? (
-            <>Property intelligence & <em className="font-editorial">insights</em></>
-          ) : (
-            <>Intelligence immobilière & <em className="font-editorial">insights</em></>
-          )}
-        </h2>
-        <p className="max-w-md text-sm leading-6 text-muted">
-          {locale === 'ar'
-            ? 'أسعار الطلب والمؤشرات الرسمية تُعرض منفصلة. كل رقم يحمل مصدره وعينته.'
-            : locale === 'en'
-              ? 'Asking prices and official indices stay separate. Every figure keeps its source and sample.'
-              : 'Prix demandés et indices officiels restent séparés. Chaque chiffre garde sa source et son échantillon.'}
-        </p>
-      </div>
+      <h2 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
+        {locale === 'ar' ? (
+          <>ذكاء عقاري و<em className="font-editorial">رؤى</em></>
+        ) : locale === 'en' ? (
+          <>Property intelligence & <em className="font-editorial">insights</em></>
+        ) : (
+          <>Intelligence immobilière & <em className="font-editorial">insights</em></>
+        )}
+      </h2>
 
       <div className="mt-8 grid overflow-hidden rounded-[32px] bg-white shadow-lift lg:grid-cols-[0.92fr_1.08fr]">
         <div className="space-y-3 p-5 md:p-7">

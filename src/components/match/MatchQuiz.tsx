@@ -100,17 +100,9 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
 
   return (
     <div className="mx-auto max-w-[980px] px-4 py-10 md:px-8">
-      <span className="pill-sky">Tivela Match</span>
-      <h1 className="mt-4 font-display text-4xl font-medium tracking-tight md:text-5xl">
+      <h1 className="font-display text-4xl font-medium tracking-tight md:text-5xl">
         {locale === 'en' ? <>Find the zone that <em className="font-editorial">fits</em></> : locale === 'ar' ? <>اعثر على المنطقة <em className="font-editorial">المناسبة</em></> : <>Trouver la zone qui <em className="font-editorial">correspond</em></>}
       </h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-        {locale === 'en'
-          ? 'Five answers rank real market zones. Scores use published medians, yields and samples — never invented listings.'
-          : locale === 'ar'
-            ? 'خمس إجابات ترتّب مناطق سوق حقيقية. الدرجات تعتمد المتوسطات والعوائد والعينات المنشورة.'
-            : 'Cinq réponses classent des zones de marché réelles. Le score utilise médianes, rendements et échantillons publiés.'}
-      </p>
 
       {step < 5 ? (
         <div className="mt-8 rounded-[28px] bg-white p-6 shadow-lift">

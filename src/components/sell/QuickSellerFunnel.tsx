@@ -399,18 +399,14 @@ export function QuickSellerFunnel({
       <div className="grid items-start gap-8 lg:grid-cols-[0.92fr_1.08fr]">
         <FadeRise>
           <div className="overflow-hidden rounded-[32px] border border-white/70 bg-[linear-gradient(180deg,#f7f4ee_0%,#ffffff_55%,#eef2ff_100%)] p-6 shadow-card md:p-8">
-            <span className="pill-peach">{t.eyebrow}</span>
-            <h1 className={`mt-5 font-display text-[clamp(2.1rem,4.4vw,3.6rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
+            <h1 className={`font-display text-[clamp(2.1rem,4.4vw,3.6rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
               {t.before} <em className="font-editorial text-cobalt">{t.accent}</em>
             </h1>
-            <p className="mt-4 text-sm leading-7 text-muted">{t.subtitle}</p>
             <div className="relative mt-8 overflow-hidden rounded-[28px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/media/editorial/villa-horizon.jpg" alt="" className="h-56 w-full object-cover md:h-72" />
-              <span className="glass absolute start-4 top-4 rounded-full px-3 py-1 text-[11px] font-semibold">{t.corridor}</span>
             </div>
             <p className="mt-6 text-lg font-semibold">{t.sideTitle}</p>
-            <p className="mt-2 text-sm leading-7 text-muted">{t.sideText}</p>
           </div>
         </FadeRise>
 

@@ -69,11 +69,9 @@ export function CorridorCompare({ zones }: { zones: ZoneMedian[] }) {
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-8 md:py-20">
       <FadeRise>
-        <span className="pill-sky">{t.eyebrow}</span>
-        <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">
+        <h2 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
           {t.title} <em className="font-editorial">{t.accent}</em>
         </h2>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{t.lead}</p>
       </FadeRise>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
@@ -109,7 +107,7 @@ export function CorridorCompare({ zones }: { zones: ZoneMedian[] }) {
                     <span className="text-sm font-medium text-muted">{card.currency}/m²</span>
                   </p>
                 ) : (
-                  <p className="text-sm text-muted">{t.indicative}</p>
+                  <p className="text-sm text-muted">—</p>
                 )}
                 <ul className="mt-4 space-y-2">
                   {picks.map((zone) => (
@@ -131,7 +129,6 @@ export function CorridorCompare({ zones }: { zones: ZoneMedian[] }) {
           );
         })}
       </div>
-      <p className="mt-4 text-xs text-muted">{t.indicative}</p>
     </section>
   );
 }

@@ -44,11 +44,6 @@ export function TrueCostCompare({
       <h2 className="font-display text-3xl font-medium">
         {locale === 'en' ? 'True cost, Morocco vs UAE' : locale === 'ar' ? 'التكلفة الحقيقية، المغرب والإمارات' : 'Coût réel, Maroc vs Émirats'}
       </h2>
-      <p className="mt-2 max-w-2xl text-sm text-muted">
-        {locale === 'en'
-          ? 'Editable assumptions. Morocco: registration 4%, land registration 1.5%, notary about 1.1%, agency 2.5–5% excl. tax. Dubai sale registration is 4% shared; other emirates use their published transfer fee when known.'
-          : 'Hypothèses modifiables. Maroc : enregistrement 4 %, conservation 1,5 %, notaire environ 1,1 %, agence 2,5–5 % HT. À Dubaï, l’enregistrement de vente est de 4 % partagés ; les autres émirats utilisent leurs frais publiés lorsqu’ils sont connus.'}
-      </p>
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <article className="rounded-[28px] bg-white p-5 shadow-card">
           <p className="font-semibold">{ma ? zoneNameOf(ma, locale) : 'Maroc'}</p>

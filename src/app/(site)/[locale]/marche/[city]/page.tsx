@@ -56,21 +56,7 @@ export default async function MarketCityPage({ params }: { params: Promise<{ loc
       />
       <header className="px-4 pt-4 md:px-8">
         <div className="mx-auto max-w-[1180px] rounded-[32px] bg-[linear-gradient(160deg,#dbeafe_0%,#f3e8ff_55%,#fce7f3_100%)] px-6 py-12 md:px-10">
-          <span className="pill-sky">{emirate ? (loc === 'en' ? 'Emirate' : loc === 'ar' ? 'إمارة' : 'Émirat') : loc === 'en' ? 'City' : loc === 'ar' ? 'مدينة' : 'Ville'}</span>
-          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">{name}</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-            {zones.length > 0
-              ? loc === 'en'
-                ? 'Open a zone for the P25–P75 band, sample and source. Figures stay indicative.'
-                : loc === 'ar'
-                  ? 'افتح منطقة لنطاق الربيع والعينة والمصدر. الأرقام إرشادية.'
-                  : 'Ouvrez une zone pour la bande P25–P75, l’échantillon et la source. Les chiffres restent indicatifs.'
-              : loc === 'en'
-                ? 'This place is part of the corridor, but no sourced median is published yet. Ask for coverage or set an alert.'
-                : loc === 'ar'
-                  ? 'هذا المكان جزء من الممر، لكن لا متوسط موثّق منشور بعد. اطلب التغطية أو فعّل تنبيهاً.'
-                  : 'Ce lieu fait partie du corridor, mais aucune médiane sourcée n’est encore publiée. Demandez la couverture ou créez une alerte.'}
-          </p>
+          <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">{name}</h1>
         </div>
       </header>
       <section className="mx-auto max-w-[1180px] px-4 py-10 md:px-8">

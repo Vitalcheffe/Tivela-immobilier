@@ -105,7 +105,6 @@ export function CommandPalette() {
                 }}
               >
                 <span>{hit.label}</span>
-                <span className="text-[11px] uppercase tracking-[0.12em] text-muted">{hit.kind}</span>
               </button>
             </li>
           ))}

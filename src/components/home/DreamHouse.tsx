@@ -50,7 +50,6 @@ export function DreamHouse() {
           {cards.map((card) => (
             <article key={card.title} className="glass rounded-[24px] p-5">
               <h3 className="text-lg font-semibold">{card.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">{card.text}</p>
               <Link href={card.href} className="mt-4 inline-flex text-sm font-semibold text-ink">
                 {more}
               </Link>

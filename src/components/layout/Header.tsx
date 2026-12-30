@@ -36,11 +36,13 @@ export function Header() {
   const { code, setCode } = useCurrency();
   const [open, setOpen] = useState(false);
   const [more, setMore] = useState(false);
+  const [prefs, setPrefs] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     setOpen(false);
     setMore(false);
+    setPrefs(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -111,28 +113,46 @@ export function Header() {
           >
             <Search size={15} />
           </button>
-          <div className="hidden items-center gap-1 rounded-full bg-white/70 p-1 md:flex">
-            {(['fr', 'en', 'ar'] as const).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => switchLocale(l)}
-                className={`rounded-full px-2 py-1 text-[11px] font-semibold uppercase ${l === locale ? 'bg-ink text-white' : 'text-ink/70'}`}
-              >
-                {l}
-              </button>
-            ))}
+          <div className="relative hidden md:block">
+            <button
+              type="button"
+              onClick={() => setPrefs((v) => !v)}
+              className="inline-flex items-center gap-1 rounded-full bg-white/80 px-3 py-2 text-[11px] font-semibold uppercase"
+              aria-expanded={prefs}
+              aria-label={locale === 'en' ? 'Language and currency' : locale === 'ar' ? 'اللغة والعملة' : 'Langue et devise'}
+            >
+              {locale} · {code}
+              <ChevronDown size={14} />
+            </button>
+            {prefs ? (
+              <div className="absolute end-0 mt-2 w-44 rounded-[20px] bg-white p-2 shadow-lift">
+                <div className="flex gap-1 p-1">
+                  {(['fr', 'en', 'ar'] as const).map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      onClick={() => switchLocale(l)}
+                      className={`flex-1 rounded-full px-2 py-1 text-[11px] font-semibold uppercase ${l === locale ? 'bg-ink text-white' : 'text-ink/70'}`}
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-1 grid grid-cols-2 gap-1 p-1">
+                  {CURRENCIES.map((c) => (
+                    <button
+                      key={c.code}
+                      type="button"
+                      onClick={() => setCode(c.code as CurrencyCode)}
+                      className={`rounded-full px-2 py-1 text-[11px] font-semibold ${c.code === code ? 'bg-ink text-white' : 'bg-canvas text-ink'}`}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
-          <select
-            value={code}
-            onChange={(e) => setCode(e.target.value as CurrencyCode)}
-            className="input hidden !w-auto !rounded-full !py-1.5 !ps-3 text-xs font-semibold xl:block"
-            aria-label={t('currency')}
-          >
-            {CURRENCIES.map((c) => (
-              <option key={c.code} value={c.code}>{c.label}</option>
-            ))}
-          </select>
           <Link href="/login" className="hidden whitespace-nowrap rounded-full bg-ink px-3.5 py-2 text-[12px] font-semibold text-white md:inline-flex">
             {t('login')}
           </Link>
@@ -152,6 +172,28 @@ export function Header() {
         <div className="pointer-events-auto mx-auto mt-2 max-w-[1180px] rounded-[28px] glass-strong p-4 lg:hidden">
           <div className="mb-3">
             <MarketSwitch />
+          </div>
+          <div className="mb-3 flex flex-wrap gap-2">
+            {(['fr', 'en', 'ar'] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                onClick={() => switchLocale(l)}
+                className={`rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase ${l === locale ? 'bg-ink text-white' : 'bg-white'}`}
+              >
+                {l}
+              </button>
+            ))}
+            {CURRENCIES.map((c) => (
+              <button
+                key={c.code}
+                type="button"
+                onClick={() => setCode(c.code as CurrencyCode)}
+                className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${c.code === code ? 'bg-ink text-white' : 'bg-white'}`}
+              >
+                {c.label}
+              </button>
+            ))}
           </div>
           <div className="flex flex-col gap-1">
             {[...PRIMARY, ...MORE].map((item) => (

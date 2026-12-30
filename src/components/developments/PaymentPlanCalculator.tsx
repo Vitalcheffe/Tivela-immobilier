@@ -41,8 +41,7 @@ export function PaymentPlanCalculator({ locale, project }: { locale: 'fr' | 'en'
 
   return (
     <section className="rounded-card border border-line bg-white p-5 shadow-card md:p-6">
-      <p className="eyebrow">{t.title}</p>
-      <p className="mt-2 text-sm leading-relaxed text-muted">{t.intro}</p>
+      <h2 className="text-lg font-semibold">{t.title}</h2>
 
       <div className="mt-5 grid gap-4 md:grid-cols-3">
         <label className="block md:col-span-3">

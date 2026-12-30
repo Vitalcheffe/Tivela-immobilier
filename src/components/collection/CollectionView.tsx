@@ -144,11 +144,9 @@ export function CollectionView({
   return (
     <div className="bg-canvas pb-36 text-ink md:pb-16">
       <div className="mx-auto max-w-[1240px] px-4 py-10 md:px-8 md:py-14">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.eyebrow}</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
+        <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
           {copy.titleLead} <em className="font-editorial">{copy.titleAccent}</em>
         </h1>
-        <p className="mt-3 max-w-2xl text-sm text-[#5C5852] md:text-base">{copy.subtitle}</p>
 
         <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-4 md:p-6">
           <CollectionSearch
@@ -229,7 +227,6 @@ export function CollectionView({
             <p className="text-lg font-semibold">
               {locale === 'en' ? 'No published listing matches yet' : locale === 'ar' ? 'لا إعلان منشور يطابق بعد' : 'Aucune annonce publiée ne correspond encore'}
             </p>
-            <p className="mt-2 text-sm text-muted">{copy.empty}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <button type="button" onClick={() => setDrawerOpen(true)} className="btn-primary">
                 {copy.emptyCta}

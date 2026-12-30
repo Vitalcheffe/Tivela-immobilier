@@ -17,7 +17,6 @@ export function EmiratesStrip() {
             className="rounded-full bg-white px-3 py-2 text-xs font-semibold shadow-card"
           >
             {emirate[locale]}
-            {!emirate.hasZones ? <span className="ms-1 text-muted">· {locale === 'en' ? 'coverage request' : locale === 'ar' ? 'طلب تغطية' : 'demande de couverture'}</span> : null}
           </Link>
         ))}
       </div>

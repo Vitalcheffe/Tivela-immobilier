@@ -38,8 +38,7 @@ export function BentoGrid({
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-10 md:px-8 md:py-16">
       <div className="text-center">
-        <span className="pill-lilac">{locale === 'ar' ? 'أدوات المحفظة' : locale === 'en' ? 'Portfolio tools' : 'Outils portefeuille'}</span>
-        <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">
+        <h2 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
           {locale === 'ar' ? (
             <>متعدد الأدوار، لحظي، <em className="font-editorial">ثلاثي اللغة</em></>
           ) : locale === 'en' ? (
@@ -48,21 +47,11 @@ export function BentoGrid({
             <>Multi-rôles, temps réel, <em className="font-editorial">trilingue</em></>
           )}
         </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-muted">
-          {locale === 'ar'
-            ? 'البائع والوكيل والمشتري والوكالة يعملون على نفس الكتالوج، بالفرنسية والإنجليزية والعربية.'
-            : locale === 'en'
-              ? 'Sellers, agents, buyers and agencies work from the same catalog, in French, English and Arabic.'
-              : 'Vendeurs, agents, acheteurs et agences travaillent sur le même catalogue, en français, anglais et arabe.'}
-        </p>
       </div>
 
       <div className="mt-10 grid gap-4 lg:grid-cols-3">
         <Link href="/marche" className="rounded-[28px] bg-white p-5 shadow-card">
           <p className="text-lg font-semibold">{locale === 'en' ? 'Unified market reading' : locale === 'ar' ? 'قراءة سوق موحّدة' : 'Lecture marché unifiée'}</p>
-          <p className="mt-2 text-sm leading-6 text-muted">
-            {locale === 'en' ? 'Compare sourced medians, yields and city guides in one place.' : locale === 'ar' ? 'قارن المتوسطات والعوائد وأدلة المدن في مكان واحد.' : 'Comparez médianes sourcées, rendements et guides de ville au même endroit.'}
-          </p>
           <svg viewBox="0 0 280 120" className="mt-4 h-28 w-full" aria-hidden="true">
             <defs>
               <pattern id="hatch-bento" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
@@ -77,9 +66,6 @@ export function BentoGrid({
 
         <Link href="/agences" className="relative min-h-[280px] overflow-hidden rounded-[28px] bg-[#111114] p-5 text-white shadow-lift">
           <p className="text-lg font-semibold">{locale === 'en' ? 'Verified counterparts' : locale === 'ar' ? 'أطراف موثّقة' : 'Contreparties vérifiées'}</p>
-          <p className="mt-2 max-w-[16rem] text-sm leading-6 text-white/70">
-            {locale === 'en' ? 'Agencies appear here only after verification. Empty today means the directory is waiting for real profiles.' : locale === 'ar' ? 'تظهر الوكالات هنا بعد التوثيق فقط. الدليل الفارغ ينتظر ملفات حقيقية.' : 'Les agences n’apparaissent qu’après vérification. Un annuaire vide attend des profils réels.'}
-          </p>
           <div className="mt-8 grid grid-cols-2 gap-3">
             <div className="rounded-[20px] bg-white/10 p-4">
               <p className="text-3xl font-semibold tabular-nums">{new Intl.NumberFormat(tag).format(zoneCount)}</p>
@@ -114,9 +100,6 @@ export function BentoGrid({
               <span className="glass rounded-full px-3 py-1 text-xs font-semibold">
                 {new Intl.NumberFormat(tag).format(zoneCount)} {ZONE_LABEL[locale]}
               </span>
-              <span className="glass self-end rounded-full px-3 py-1 text-xs font-semibold">
-                {locale === 'ar' ? 'كتالوج فارغ موجّه' : locale === 'en' ? 'Guided empty catalog' : 'Catalogue vide guidé'}
-              </span>
             </div>
           )}
         </Link>
@@ -124,13 +107,6 @@ export function BentoGrid({
         <div className="relative min-h-[260px] overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#ffedd5_0%,#fce7f3_55%,#ede9fe_100%)] p-6 shadow-card lg:col-span-2">
           <p className="max-w-sm text-3xl font-semibold leading-8">
             {locale === 'en' ? 'From a first asset to a rental book' : locale === 'ar' ? 'من أصل أول إلى دفتر إيجار' : "D'un premier bien à un carnet locatif"}
-          </p>
-          <p className="mt-3 max-w-md text-sm leading-6 text-ink/70">
-            {locale === 'en'
-              ? 'Publish a mandate, estimate a ticket, then follow viewings across Morocco and the UAE.'
-              : locale === 'ar'
-                ? 'انشر تفويضاً وقدّر تذكرة ثم تابع الزيارات بين المغرب والإمارات.'
-                : 'Publiez un mandat, estimez un ticket, puis suivez les visites entre le Maroc et les Émirats.'}
           </p>
           <Link href="/sell" className="btn-primary mt-6">{locale === 'en' ? 'Start now' : locale === 'ar' ? 'ابدأ الآن' : 'Commencer maintenant'}</Link>
         </div>

@@ -67,13 +67,6 @@ export function FeaturedCarousel({ properties, zones }: { properties: Property[]
           <h2 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
             {locale === 'ar' ? <>المناطق قبل <em className="font-editorial">الإعلانات</em></> : locale === 'en' ? <>Zones before <em className="font-editorial">listings</em></> : <>Les zones avant <em className="font-editorial">les annonces</em></>}
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted">
-            {locale === 'ar'
-              ? 'الكتالوج العام فارغ حالياً. ابدأ من متوسطات المناطق، أو قدّر عقاراً، أو انشر أصلاً، أو فعّل تنبيهاً.'
-              : locale === 'en'
-                ? 'The public catalog is empty for now. Start from zone medians, estimate a home, list an asset, or set an alert.'
-                : 'Le catalogue public est vide pour l’instant. Partez des médianes de zone, estimez un bien, publiez un actif ou créez une alerte.'}
-          </p>
         </div>
         <div className="mx-auto mt-10 grid max-w-[1180px] gap-4 px-4 md:grid-cols-3 md:px-8">
           {zonePicks.map((zone) => (

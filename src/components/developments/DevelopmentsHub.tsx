@@ -60,11 +60,9 @@ export function DevelopmentsHub({ locale, projects }: { locale: 'fr' | 'en' | 'a
         <section className="overflow-hidden rounded-card border border-line bg-white shadow-card">
           <div className="grid gap-10 px-6 py-12 md:px-12 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
-              <p className="eyebrow">{t.emptyEyebrow}</p>
-              <h2 className={`mt-5 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.12]'}`}>
+              <h2 className={`font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.12]'}`}>
                 {t.emptyTitle} <em className="font-editorial">{t.emptyAccent}</em>
               </h2>
-              <p className="mt-5 max-w-xl text-sm leading-7 text-muted">{t.emptyLead}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link href="/pour-promoteurs" className="btn-primary">
                   {t.emptyCtaDev}

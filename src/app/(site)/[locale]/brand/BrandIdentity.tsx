@@ -8,23 +8,20 @@ type Locale = 'fr' | 'en' | 'ar';
 const COPY = {
   fr: {
     eyebrow: 'Identité',
-    title: 'Un T de corridor,',
-    accent: 'deux marchés.',
-    lead: 'Le monogramme Tivela est un T géométrique formé de deux plans architecturaux, avec deux points cobalt. Il ne reprend aucun pictogramme de maison existant.',
+    title: 'Le monogramme',
+    accent: 'Tivela.',
     replay: 'Rejouer le tracé'
   },
   en: {
     eyebrow: 'Identity',
-    title: 'A corridor T,',
-    accent: 'two markets.',
-    lead: 'The Tivela monogram is a geometric T built from two architectural planes, with two cobalt nodes. It does not reuse an existing house icon.',
+    title: 'The Tivela',
+    accent: 'monogram.',
     replay: 'Replay the draw-in'
   },
   ar: {
     eyebrow: 'الهوية',
-    title: 'حرف ممر،',
-    accent: 'سوقان.',
-    lead: 'مونوغرام تيڤيلا حرف T هندسي من مستويين معماريين مع نقطتين زرقاوين. لا يعيد استخدام أيقونة منزل قائمة.',
+    title: 'مونوغرام',
+    accent: 'تيڤيلا.',
     replay: 'إعادة الرسم'
   }
 } as const;
@@ -37,11 +34,9 @@ export function BrandIdentity({ locale }: { locale: Locale }) {
     <div className="px-4 py-10 md:px-8">
       <section className="mx-auto grid max-w-[1180px] gap-10 rounded-[32px] bg-[linear-gradient(160deg,#dbeafe_0%,#eef1f5_48%,#f3e8ff_100%)] px-6 py-12 md:grid-cols-2 md:px-10">
         <div>
-          <p className="eyebrow">{t.eyebrow}</p>
-          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-6xl">
+          <h1 className="font-display text-4xl font-semibold tracking-tight md:text-6xl">
             {t.title} <em className="font-editorial">{t.accent}</em>
           </h1>
-          <p className="mt-4 max-w-lg text-sm leading-6 text-muted">{t.lead}</p>
           <button type="button" onClick={() => setReplayKey((n) => n + 1)} className="btn-primary mt-6">
             {t.replay}
           </button>

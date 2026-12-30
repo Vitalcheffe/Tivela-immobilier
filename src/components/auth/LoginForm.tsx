@@ -132,15 +132,13 @@ export function LoginForm() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
       >
-        <span className="pill-lilac">{copy.loginEyebrow}</span>
         <MixedHeading
           as="h1"
           before={copy.loginBefore}
           accent={copy.loginAccent}
           after={copy.loginAfter}
-          className="mt-4 text-4xl font-semibold leading-[1.08] md:text-[2.7rem]"
+          className="text-4xl font-semibold leading-[1.08] md:text-[2.7rem]"
         />
-        <p className="mt-3 text-sm leading-6 text-muted">{copy.loginLead}</p>
       </motion.div>
 
       {demo ? (
@@ -186,9 +184,7 @@ export function LoginForm() {
               hideLabel={copy.hidePassword}
               error={fieldErrors.password}
             />
-          ) : (
-            <p className="text-sm leading-6 text-muted">{copy.magicLinkLead}</p>
-          )}
+          ) : null}
 
           {error ? <AuthAlert tone="error">{error}</AuthAlert> : null}
           {success ? <AuthAlert tone="success">{success}</AuthAlert> : null}

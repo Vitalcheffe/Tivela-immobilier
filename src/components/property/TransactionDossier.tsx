@@ -167,7 +167,6 @@ export function TransactionDossier({
           <Link href={simulatorHref} className="inline-flex items-center border border-[#111111] bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
             {copy.openSimulator}
           </Link>
-          <p className="max-w-xl text-xs leading-5 text-[#5C5852]">{copy.disclaimer}</p>
         </div>
       </div>
     </section>

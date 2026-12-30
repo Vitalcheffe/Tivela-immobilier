@@ -170,12 +170,10 @@ export function MemoExperience({ locale, allZones }: { locale: MemoLocale; allZo
 
       <header className="border-b border-[#E7E3DC] px-4 pb-12 pt-28 md:px-8 md:pt-32">
         <div className="mx-auto max-w-[1120px]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.eyebrow}</p>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl tracking-tight text-[#111111] md:text-5xl">
+          <h1 className="max-w-3xl font-display text-4xl tracking-tight text-[#111111] md:text-5xl">
             {copy.title}{' '}
             <em className="font-editorial text-[#111111]">{copy.titleAccent}</em>
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#5C5852]">{copy.lead}</p>
         </div>
       </header>
 
@@ -476,8 +474,6 @@ export function MemoExperience({ locale, allZones }: { locale: MemoLocale; allZo
               </div>
             )}
           </div>
-
-          <p className="mt-8 text-xs leading-relaxed text-[#6B6B6B]">{copy.disclaimer}</p>
         </section>
       </div>
     </div>

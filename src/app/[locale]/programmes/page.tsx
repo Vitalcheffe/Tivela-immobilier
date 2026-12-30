@@ -58,9 +58,7 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
       />
       <div className="border-b border-line bg-surface">
         <div className="mx-auto max-w-site px-4 py-12 md:px-6 md:py-16">
-          <p className="eyebrow">{t.eyebrow}</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight md:text-5xl">{t.title}</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">{t.intro}</p>
+          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-5xl">{t.title}</h1>
         </div>
       </div>
       <div className="mx-auto max-w-site px-4 py-10 md:px-6">

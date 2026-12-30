@@ -86,17 +86,14 @@ export function SellClient() {
       </div>
       <div className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="overflow-hidden rounded-[32px] bg-[linear-gradient(180deg,#dbeafe_0%,#f3e8ff_100%)] p-6 shadow-card">
-          <span className="pill-peach">{copy.pill}</span>
-          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">
+          <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
             {copy.title} <em className="font-editorial text-cobalt">{copy.accent}</em>
           </h1>
-          <p className="mt-3 text-sm leading-6 text-muted">{copy.sub}</p>
           <div className="relative mt-8 overflow-hidden rounded-[28px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/media/editorial/villa-horizon.jpg" alt="" className="h-64 w-full object-cover md:h-80" />
           </div>
           <p className="mt-5 text-lg font-semibold">{copy.sideTitle}</p>
-          <p className="mt-2 text-sm leading-6 text-muted">{copy.sideText}</p>
           <a href={`/${loc}/vendre-express`} className="btn-secondary mt-5">{copy.express}</a>
         </div>
 

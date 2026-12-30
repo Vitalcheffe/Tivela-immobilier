@@ -105,12 +105,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1240px] rounded-[32px] glass-strong px-6 py-10 md:px-10">
         <div className="grid gap-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>
-            <TivelaLogo variant="lockup" size="sm" theme="light" caption />
-            <p className="mt-4 max-w-xs text-sm leading-6 text-muted">{copy.tagline}</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <span className="pill-sky">{copy.morocco}</span>
-              <span className="pill-lilac">{copy.uae}</span>
-            </div>
+            <TivelaLogo variant="lockup" size="sm" theme="light" />
             <p className="mt-5 max-w-sm text-xs leading-5 text-muted">{t('disclaimer')}</p>
           </div>
           <div>

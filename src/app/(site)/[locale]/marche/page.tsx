@@ -52,9 +52,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
       <JsonLd data={realEstateAgentJsonLd()} />
       <header className="px-4 pt-4 md:px-8">
         <div className="mx-auto max-w-[1180px] rounded-[32px] bg-[linear-gradient(160deg,#dbeafe_0%,#f3e8ff_55%,#fce7f3_100%)] px-6 py-12 md:px-10">
-          <span className="pill-lilac">{loc === 'en' ? 'Market' : loc === 'ar' ? 'السوق' : 'Marché'}</span>
-          <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">{t('title')}</h1>
-          <p className="mt-3 max-w-2xl text-muted">{t('subtitle')}</p>
+          <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">{t('title')}</h1>
         </div>
       </header>
 

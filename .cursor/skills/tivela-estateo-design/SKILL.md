@@ -36,7 +36,7 @@ Forbidden on icons, favicons, Apple icons, OpenGraph, manifest, and logo default
 - Structure: Plus Jakarta Sans
 - Voice: Instrument Serif italic for one accent phrase in a headline
 - Arabic: Amiri + Noto Kufi Arabic, `dir="rtl"`
-- Wordmark: original `tivela` lockup, never a borrowed house mark
+- Wordmark: keep the logo from commit `94a1b47` (`TivelaLogo`, favicon, app icons, OG). Do not replace the mark.
 
 ## Imagery
 

@@ -76,8 +76,7 @@ export function BrochureLeadForm({ locale, project }: { locale: 'fr' | 'en' | 'a
 
   return (
     <form onSubmit={onSubmit} className="rounded-card border border-line bg-white p-5 shadow-card md:p-6">
-      <p className="eyebrow">{t.title}</p>
-      <p className="mt-2 text-sm leading-relaxed text-muted">{t.intro}</p>
+      <h2 className="text-lg font-semibold">{t.title}</h2>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="field-label">{t.name}</span>

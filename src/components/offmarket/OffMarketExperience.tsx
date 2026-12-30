@@ -143,12 +143,10 @@ export function OffMarketExperience({ locale, dossiers }: { locale: OffMarketLoc
   return (
     <div className="bg-[#FAF9F6] pb-28 text-[#111111] md:pb-16">
       <section className="mx-auto max-w-[1180px] px-4 pb-8 pt-4 md:px-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.eyebrow}</p>
-        <h1 className="mt-4 max-w-4xl font-display text-4xl tracking-tight text-[#111111] md:text-6xl">
+        <h1 className="max-w-4xl font-display text-4xl tracking-tight text-[#111111] md:text-6xl">
           {copy.titleBefore} <em className="font-editorial">{copy.titleAccent}</em>
           {copy.titleAfter}
         </h1>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#5C5852]">{copy.lead}</p>
 
         <div className="mt-8 grid gap-3 md:grid-cols-3">
           {certs.map((cert) => (

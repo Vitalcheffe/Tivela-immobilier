@@ -38,17 +38,9 @@ export function MreJourney() {
   const steps = STEPS[locale];
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-10 md:px-8 md:py-16">
-      <span className="pill-peach">{locale === 'ar' ? 'مشترون عن بعد' : locale === 'en' ? 'Remote buyers' : 'Acheteurs à distance'}</span>
-      <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">
+      <h2 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
         {locale === 'ar' ? <>سبع خطوات قبل <em className="font-editorial">التوقيع</em></> : locale === 'en' ? <>Seven steps before <em className="font-editorial">signing</em></> : <>Sept étapes avant de <em className="font-editorial">signer</em></>}
       </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-        {locale === 'en'
-          ? 'The same sequence works in reverse for Moroccan buyers looking at the UAE. Advances, double billing and fictitious sales stay flagged.'
-          : locale === 'ar'
-            ? 'نفس التسلسل يعمل بالعكس للمشترين المغاربة في الإمارات. تبقى الدفعات المسبقة والفوترة المزدوجة والبيع الوهمي معلّمة.'
-            : 'La même séquence vaut à l’envers pour un acheteur marocain aux Émirats. Acomptes, double facturation et ventes fictives restent signalés.'}
-      </p>
       <ol className="mt-8 grid gap-3 md:grid-cols-2">
         {steps.map((step, index) => (
           <li key={step} className="flex gap-3 rounded-[22px] bg-white p-4 shadow-card">

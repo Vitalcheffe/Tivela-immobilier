@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { setRequestLocale } from 'next-intl/server';
 import { CollectionView } from '@/components/collection/CollectionView';
+import { CollectionSkeleton } from '@/components/skeletons/PublicSkeletons';
 import { COLLECTION_COPY, type CollectionLocale } from '@/components/collection/copy';
 import { dbZonesToRefs } from '@/components/collection/catalog';
 import { getAgencies, getMarketZones, getProperties } from '@/lib/data';
@@ -45,7 +46,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ loc
           ])
         ]}
       />
-      <Suspense fallback={<div className="px-4 py-16 text-sm text-[#5C5852]">…</div>}>
+      <Suspense fallback={<CollectionSkeleton />}>
         <CollectionView properties={properties} zones={zones} verifiedSlugs={verifiedSlugs} />
       </Suspense>
     </>

@@ -63,13 +63,11 @@ export function AgencyDirectoryHero({
       <FadeRise>
         <div className="mx-auto grid max-w-[1180px] overflow-hidden rounded-[32px] border border-white/70 bg-[linear-gradient(160deg,#f7f4ee_0%,#ffffff_42%,#eef2ff_100%)] shadow-card lg:grid-cols-[1.15fr_0.85fr]">
           <div className="px-6 py-10 md:px-12 md:py-14">
-            <span className="pill-lilac">{t.pill}</span>
-            <h1 className={`mt-5 max-w-4xl font-display text-[clamp(2.2rem,5vw,4.2rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
+            <h1 className={`max-w-4xl font-display text-[clamp(2.2rem,5vw,4.2rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
               {t.before}{' '}
               <em className="font-editorial text-cobalt">{t.accent}</em>
               {t.after ? ` ${t.after}` : null}
             </h1>
-            <p className="mt-5 max-w-2xl text-[15px] leading-7 text-muted">{t.subtitle}</p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold">

@@ -219,11 +219,7 @@ export function MarketZoneExperience({
         <FadeRise>
           <div className="mx-auto grid max-w-[1180px] overflow-hidden rounded-[32px] border border-white/70 bg-[linear-gradient(160deg,#f7f4ee_0%,#ffffff_46%,#eef2ff_100%)] shadow-card lg:grid-cols-[1.15fr_0.85fr]">
             <div className="px-6 py-10 md:px-12 md:py-12">
-              <div className="flex flex-wrap gap-2">
-                <span className="pill-lilac">{t.market}</span>
-                <span className="glass rounded-full px-3 py-1 text-[11px] font-semibold">{t.corridor}</span>
-              </div>
-              <p className="mt-5 text-sm font-semibold text-muted">{cityName}</p>
+              <p className="text-sm font-semibold text-muted">{cityName}</p>
               <h1 className={`mt-2 font-display text-[clamp(2.2rem,5vw,4.2rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
                 {before ? `${before} ` : null}
                 <em className="font-editorial text-cobalt">{accent}</em>

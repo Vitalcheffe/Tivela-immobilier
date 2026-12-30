@@ -18,29 +18,23 @@ const COPY = {
   fr: {
     line: "Investissez dans l'immobilier",
     accent: "d'exception",
-    explore: 'Commencer',
+    explore: 'Voir le marché',
     search: 'villa à Marrakech 5M',
-    yield: 'Rendement moyen',
-    zones: 'zones',
-    footnote: 'Médianes de marché indicatives, non contractuelles. Photo d’illustration, pas une annonce.'
+    yield: 'Rendement moyen'
   },
   en: {
     line: 'Invest in exceptional',
     accent: 'real estate',
-    explore: 'Start investing',
+    explore: 'See the market',
     search: 'villa in Marrakech 5M',
-    yield: 'Average yield',
-    zones: 'zones',
-    footnote: 'Indicative market medians, not contractual. Illustrative photo, not a listing.'
+    yield: 'Average yield'
   },
   ar: {
     line: 'استثمر في عقار',
     accent: 'استثنائي',
-    explore: 'ابدأ',
+    explore: 'عرض السوق',
     search: 'فيلا في مراكش 5 ملايين',
-    yield: 'متوسط العائد',
-    zones: 'مناطق',
-    footnote: 'متوسطات سوق إرشادية وغير تعاقدية. صورة توضيحية وليست إعلاناً.'
+    yield: 'متوسط العائد'
   }
 };
 
@@ -121,19 +115,21 @@ export function Hero({
         : locale === 'ar' ? 'المغرب' : locale === 'en' ? 'Morocco' : 'Maroc';
 
   return (
-    <section className="relative min-h-[100svh] overflow-hidden bg-[#7eb6ea]">
+    <section className="relative min-h-[100svh] overflow-hidden bg-[#5b9fd9]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/media/editorial/villa-pool-modern.jpg"
         alt=""
-        className="absolute inset-0 h-full w-full object-cover object-[center_62%]"
+        className="absolute inset-x-0 bottom-0 h-[58%] w-full object-cover object-[center_42%] md:h-[64%]"
       />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(126,182,234,0.18)_0%,rgba(126,182,234,0.04)_28%,transparent_48%,transparent_68%,rgba(238,241,245,0.55)_86%,#EEF1F5_100%)]" />
+      <div className="absolute inset-x-0 top-0 h-[46%] bg-[linear-gradient(180deg,#4e97d4_0%,#6aade0_58%,#7eb6ea_100%)]" />
+      <div className="absolute inset-x-0 top-[40%] h-28 bg-gradient-to-b from-[#7eb6ea] to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#EEF1F5] to-transparent" />
 
       <div className="relative mx-auto flex min-h-[100svh] max-w-[1180px] flex-col items-center px-4 pb-28 pt-28 text-center md:px-8 md:pt-32">
-        <h1 className={`max-w-3xl font-display text-[clamp(2.5rem,6vw,4.6rem)] font-medium tracking-tight text-white drop-shadow-[0_8px_24px_rgba(20,60,110,0.28)] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
-          <span className="block">{t.line}</span>
-          <em className="font-editorial font-normal text-white">{t.accent}</em>
+        <h1 className={`max-w-5xl font-display text-[clamp(2.15rem,5.4vw,4.4rem)] font-medium tracking-tight text-white drop-shadow-[0_8px_24px_rgba(20,60,110,0.28)] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
+          <span className="block md:whitespace-nowrap">{t.line}</span>
+          <em className="mt-1 block font-editorial font-normal text-white">{t.accent}</em>
         </h1>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link href="/match" className="btn-primary !px-6">{locale === 'en' ? 'Tivela Match' : 'Tivela Match'}</Link>
@@ -178,11 +174,10 @@ export function Hero({
             </ul>
           ) : null}
         </form>
-        <p className="mt-5 max-w-lg text-[11px] leading-5 text-white/90 drop-shadow">{t.footnote}</p>
       </div>
 
       <motion.aside
-        className="glass absolute start-4 top-[38%] hidden w-[220px] rounded-[28px] p-4 text-start lg:block xl:start-8"
+        className="glass absolute start-4 top-[42%] hidden w-[200px] rounded-[28px] p-4 text-start lg:block xl:start-8"
         animate={reduced ? undefined : { y: [0, -8, 0] }}
         transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
       >
@@ -205,10 +200,7 @@ export function Hero({
               {yieldAvg ? `${yieldAvg.toFixed(1)}%` : '—'}
             </text>
           </svg>
-          <div>
-            <p className="text-2xl font-semibold tabular-nums">{marketZones.length}</p>
-            <p className="text-xs text-muted">{t.zones} · {marketLabel}</p>
-          </div>
+          <p className="text-xs text-muted">{marketLabel}</p>
         </div>
       </motion.aside>
 
@@ -220,14 +212,18 @@ export function Hero({
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
           {locale === 'ar' ? 'أعلى المتوسطات' : locale === 'en' ? 'Highest medians' : 'Médianes les plus hautes'}
         </p>
-        <div className="mt-3 flex h-16 items-end gap-1.5">
+        <div className="mt-3 flex h-20 items-end gap-1.5">
           {topZones.map((zone, index) => (
-            <span
-              key={zone.slug}
-              title={zoneNameOf(zone, locale)}
-              className={`flex-1 rounded-full ${index === 0 ? 'bg-cobalt' : 'bg-cobalt/35'}`}
-              style={{ height: `${Math.max(28, (zone.medianPricePerSqm / maxMedian) * 100)}%` }}
-            />
+            <div key={zone.slug} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+              <span
+                title={zoneNameOf(zone, locale)}
+                className={`w-full rounded-full ${index === 0 ? 'bg-cobalt' : 'bg-cobalt/35'}`}
+                style={{ height: `${Math.max(22, (zone.medianPricePerSqm / maxMedian) * 56)}px` }}
+              />
+              <span className="w-full truncate text-center text-[9px] font-semibold text-muted">
+                {zoneNameOf(zone, locale).split(' ')[0]}
+              </span>
+            </div>
           ))}
         </div>
         {topZones[0] ? (

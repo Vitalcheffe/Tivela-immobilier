@@ -12,7 +12,7 @@ import { convert, formatNumber } from '@/lib/currency';
 export function BudgetBuy({ zones }: { zones: ZoneMedian[] }) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const { market } = useMarket();
-  const { code, rates, live } = useCurrency();
+  const { code, rates } = useCurrency();
   const [budget, setBudget] = useState(2500000);
 
   const picks = useMemo(() => {
@@ -55,12 +55,6 @@ export function BudgetBuy({ zones }: { zones: ZoneMedian[] }) {
       <h2 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">
         {copy.title} <em className="font-editorial">{copy.accent}</em> ?
       </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{copy.lead}</p>
-      {!live ? (
-        <p className="mt-2 text-xs text-muted">
-          {locale === 'en' ? 'Fallback exchange rates, late 2025, labelled indicative.' : locale === 'ar' ? 'أسعار صرف احتياطية أواخر 2025، إرشادية.' : 'Taux de change de secours, fin 2025, indicatifs.'}
-        </p>
-      ) : null}
       <label className="mt-6 block max-w-md">
         <span className="field-label">{copy.budget} · {code}</span>
         <input

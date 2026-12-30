@@ -27,8 +27,7 @@ export function MarketIntelligence({ zones }: { zones: ZoneMedian[] }) {
     <section className="mx-auto max-w-[1180px] px-4 py-16 md:px-8 md:py-24">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="pill-mint">{locale === 'en' ? 'Market intelligence' : locale === 'ar' ? 'ذكاء السوق' : 'Intelligence marché'}</span>
-          <h2 className="mt-4 font-display text-4xl font-medium tracking-tight md:text-5xl">
+          <h2 className="font-display text-4xl font-medium tracking-tight md:text-5xl">
             {locale === 'ar' ? <>كل رقم يحمل <em className="font-editorial">عينته</em></> : locale === 'en' ? <>Every figure keeps <em className="font-editorial">its sample</em></> : <>Chaque chiffre garde <em className="font-editorial">son échantillon</em></>}
           </h2>
         </div>
@@ -91,13 +90,6 @@ export function MarketIntelligence({ zones }: { zones: ZoneMedian[] }) {
                     : 'Aucune série de prix demandés n’est encore publiée pour cette ville.'}
               </p>
             )}
-            <p className="mt-4 text-xs leading-5 text-muted">
-              {locale === 'en'
-                ? 'Active listings observed 13–27 December 2026. Asking prices, not transactions. Single-source bias disclosed.'
-                : locale === 'ar'
-                  ? 'إعلانات نشطة مرصودة 13–27 ديسمبر 2026. أسعار مطلوبة وليست معاملات. انحياز المصدر الواحد معلن.'
-                  : 'Annonces actives observées du 13 au 27 décembre 2026. Prix demandés, pas des transactions. Biais d’une seule source assumé.'}
-            </p>
           </article>
 
           <article className="rounded-[32px] bg-ink p-6 text-white shadow-lift">
@@ -114,13 +106,6 @@ export function MarketIntelligence({ zones }: { zones: ZoneMedian[] }) {
                 <dd className="text-xl font-semibold tabular-nums">{IPAI_Q3_2026.transactionsQoqPct}%</dd>
               </div>
             </dl>
-            <p className="mt-4 text-xs leading-5 text-white/60">
-              {locale === 'en'
-                ? 'IPAI measures movement, not a dirham level per m². Shown apart from asking prices.'
-                : locale === 'ar'
-                  ? 'مؤشر IPAI يقيس الحركة لا مستوى الدرهم للمتر. يُعرض منفصلاً عن أسعار الطلب.'
-                  : 'L’IPAI mesure un mouvement, pas un niveau en dirhams au m². Affiché à part des prix demandés.'}
-            </p>
           </article>
         </div>
       </div>
