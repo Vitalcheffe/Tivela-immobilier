@@ -1,0 +1,15 @@
+.tivela-atlas .maplibregl-ctrl-group {
+  border: 1px solid #e7e3dc;
+  box-shadow: none;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.tivela-atlas .maplibregl-ctrl-attrib {
+  background: rgba(255, 255, 255, 0.92);
+  color: #5c5852;
+  font-size: 10px;
+}
+.tivela-atlas-fallback .leaflet-container {
+  background: #faf9f6;
+  font-family: inherit;
+}
