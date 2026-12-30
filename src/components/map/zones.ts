@@ -45,6 +45,9 @@ export interface MapZone {
   lat: number;
   /** WGS84 longitude. */
   lng: number;
+  sampleCount?: number;
+  confidence?: string;
+  nearbySlugs?: string[];
 }
 
 export type MapLayerId = 'plan' | 'satellite';
@@ -61,8 +64,19 @@ export const BUDGET_MIN = 1_500_000;
 export const BUDGET_MAX = 30_000_000;
 export const BUDGET_STEP = 100_000;
 export const DEFAULT_BUDGET = 5_000_000;
-export const DEFAULT_ZONE_A = 'bouskoura';
+export const DEFAULT_ZONE_A = 'bouskoura-golf';
 export const DEFAULT_ZONE_B = 'dubai-hills';
+
+const ZONE_ALIASES: Record<string, string> = {
+  bouskoura: 'bouskoura-golf',
+  anfa: 'anfa-prestige',
+  'dar-bouazza': 'dar-bouazza-ocean',
+  agadir: 'founty'
+};
+
+export function canonicalZoneId(id: string): string {
+  return ZONE_ALIASES[id] ?? id;
+}
 
 const AED_TO_MAD = FALLBACK_RATES.MAD / FALLBACK_RATES.AED;
 
@@ -87,52 +101,6 @@ function netFromGross(market: MarketId, gross: number): number {
   const drag = market === 'MA' ? 1.3 : 0.7;
   return Math.round((gross - drag) * 10) / 10;
 }
-
-interface ZoneMeta {
-  id: string;
-  source: string;
-  lat: number;
-  lng: number;
-}
-
-/** Verified WGS84 pins for Tivela luxury corridors. */
-const MOROCCO_ZONES: ZoneMeta[] = [
-  { id: 'bouskoura', source: 'bouskoura-golf', lat: 33.4489, lng: -7.6486 },
-  { id: 'anfa', source: 'anfa-prestige', lat: 33.5912, lng: -7.6695 },
-  { id: 'californie', source: 'californie', lat: 33.545, lng: -7.633 },
-  { id: 'racine', source: 'racine', lat: 33.588, lng: -7.632 },
-  { id: 'gauthier', source: 'gauthier', lat: 33.589, lng: -7.626 },
-  { id: 'dar-bouazza', source: 'dar-bouazza-ocean', lat: 33.533, lng: -7.783 },
-  { id: 'ain-diab', source: 'ain-diab', lat: 33.593, lng: -7.678 },
-  { id: 'souissi', source: 'souissi', lat: 33.9716, lng: -6.8498 },
-  { id: 'hay-riad', source: 'hay-riad', lat: 33.955, lng: -6.87 },
-  { id: 'agdal', source: 'agdal', lat: 33.998, lng: -6.85 },
-  { id: 'palmeraie', source: 'palmeraie', lat: 31.671, lng: -7.963 },
-  { id: 'gueliz', source: 'gueliz', lat: 31.634, lng: -8.013 },
-  { id: 'hivernage', source: 'hivernage', lat: 31.625, lng: -8.006 },
-  { id: 'amelkis', source: 'amelkis', lat: 31.612, lng: -7.945 },
-  { id: 'malabata', source: 'malabata', lat: 35.7806, lng: -5.7755 },
-  { id: 'agadir', source: 'founty', lat: 30.398, lng: -9.598 },
-  { id: 'marina-agadir', source: 'marina-agadir', lat: 30.42, lng: -9.615 }
-];
-
-const UAE_ZONES: ZoneMeta[] = [
-  { id: 'dubai-hills', source: 'dubai-hills', lat: 25.1056, lng: 55.245 },
-  { id: 'palm-jumeirah', source: 'palm-jumeirah', lat: 25.1124, lng: 55.139 },
-  { id: 'downtown-dubai', source: 'downtown-dubai', lat: 25.1972, lng: 55.2744 },
-  { id: 'dubai-marina', source: 'dubai-marina', lat: 25.08, lng: 55.14 },
-  { id: 'business-bay', source: 'business-bay', lat: 25.185, lng: 55.267 },
-  { id: 'creek-harbour', source: 'creek-harbour', lat: 25.205, lng: 55.348 },
-  { id: 'emirates-hills', source: 'emirates-hills', lat: 25.068, lng: 55.171 },
-  { id: 'jvc', source: 'jvc', lat: 25.065, lng: 55.209 },
-  { id: 'meydan', source: 'meydan', lat: 25.157, lng: 55.3 },
-  { id: 'saadiyat-island', source: 'saadiyat-island', lat: 24.54, lng: 54.434 },
-  { id: 'yas-island', source: 'yas-island', lat: 24.4958, lng: 54.6038 },
-  { id: 'al-reem-island', source: 'al-reem-island', lat: 24.498, lng: 54.406 },
-  { id: 'al-marjan-island', source: 'al-marjan-island', lat: 25.6762, lng: 55.744 },
-  { id: 'aljada', source: 'aljada', lat: 25.3167, lng: 55.475 },
-  { id: 'maryam-island', source: 'maryam-island', lat: 25.367, lng: 55.378 }
-];
 
 export const HUB_BOUNDS: Record<MarketId, LatLngBoundsTuple> = {
   MA: [
@@ -197,9 +165,6 @@ export const PLACE_BOUNDS: Record<string, LatLngBoundsTuple> = {
 
 export const TAGHAZOUT_AGADIR: { lat: number; lng: number } = { lat: 30.545, lng: -9.711 };
 
-const moroccoBySlug = Object.fromEntries(moroccoZones.map((z) => [z.slug, z]));
-const uaeBySlug = Object.fromEntries(uaeZones.map((z) => [z.slug, z]));
-
 function tails(median: number, p25: number, p75: number): { p10: number; p90: number } {
   return {
     p10: Math.round(median - (median - p25) * 1.65),
@@ -207,12 +172,10 @@ function tails(median: number, p25: number, p75: number): { p10: number; p90: nu
   };
 }
 
-function moroccoZone(meta: ZoneMeta): MapZone {
-  const src = moroccoBySlug[meta.source];
-  if (!src) throw new Error(`Missing Morocco zone ${meta.source}`);
+function catalogMoroccoZone(src: (typeof moroccoZones)[number]): MapZone {
   const { p10, p90 } = tails(src.medianPricePerSqm, src.p25PricePerSqm, src.p75PricePerSqm);
   return {
-    id: meta.id,
+    id: src.slug,
     market: 'MA',
     city: src.city,
     name: src.name,
@@ -229,20 +192,21 @@ function moroccoZone(meta: ZoneMeta): MapZone {
     assets: assetsOf(src.assetClass),
     blurb: src.description,
     feeRate: FEE_MA,
-    lat: meta.lat,
-    lng: meta.lng
+    lat: src.lat,
+    lng: src.lng,
+    sampleCount: src.sampleCount,
+    confidence: src.confidence,
+    nearbySlugs: src.nearbySlugs
   };
 }
 
-function uaeZone(meta: ZoneMeta): MapZone {
-  const src = uaeBySlug[meta.source];
-  if (!src) throw new Error(`Missing UAE zone ${meta.source}`);
+function catalogUaeZone(src: (typeof uaeZones)[number]): MapZone {
   const medianMadSqm = aedToMad(src.medianPricePerSqm);
   const p25MadSqm = aedToMad(src.p25PricePerSqm);
   const p75MadSqm = aedToMad(src.p75PricePerSqm);
   const { p10, p90 } = tails(medianMadSqm, p25MadSqm, p75MadSqm);
   return {
-    id: meta.id,
+    id: src.slug,
     market: 'AE',
     city: src.city,
     emirate: src.emirate,
@@ -261,36 +225,55 @@ function uaeZone(meta: ZoneMeta): MapZone {
     assets: assetsOf(src.assetClass),
     blurb: src.description,
     feeRate: src.transferFeeRate,
-    lat: meta.lat,
-    lng: meta.lng
+    lat: src.lat,
+    lng: src.lng,
+    sampleCount: src.sampleCount,
+    confidence: src.confidence,
+    nearbySlugs: src.nearbySlugs
   };
 }
 
-export const ZONES: MapZone[] = [...MOROCCO_ZONES.map(moroccoZone), ...UAE_ZONES.map(uaeZone)];
+export const ZONES: MapZone[] = [...moroccoZones.map(catalogMoroccoZone), ...uaeZones.map(catalogUaeZone)];
 
-export const ZONE_BY_ID: Record<string, MapZone> = Object.fromEntries(ZONES.map((z) => [z.id, z]));
+export const ZONE_BY_ID: Record<string, MapZone> = Object.fromEntries(
+  ZONES.flatMap((zone) => {
+    const aliases = Object.entries(ZONE_ALIASES)
+      .filter(([, slug]) => slug === zone.id)
+      .map(([alias]) => [alias, zone] as const);
+    return [[zone.id, zone] as const, ...aliases];
+  })
+);
 
-export const MOROCCO_CITIES: { id: MoroccoCity | 'all'; label: Localized }[] = [
+export const MOROCCO_CITIES: { id: string; label: Localized }[] = [
   { id: 'all', label: { fr: 'Tout le Maroc', en: 'All Morocco', ar: 'كل المغرب' } },
   { id: 'casablanca', label: { fr: 'Casablanca & Bouskoura', en: 'Casablanca & Bouskoura', ar: 'الدار البيضاء وبوسكورة' } },
+  { id: 'mohammedia', label: { fr: 'Mohammedia', en: 'Mohammedia', ar: 'المحمدية' } },
   { id: 'rabat', label: { fr: 'Rabat', en: 'Rabat', ar: 'الرباط' } },
+  { id: 'kenitra', label: { fr: 'Kénitra', en: 'Kenitra', ar: 'القنيطرة' } },
   { id: 'marrakech', label: { fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' } },
   { id: 'tanger', label: { fr: 'Tanger', en: 'Tangier', ar: 'طنجة' } },
-  { id: 'agadir', label: { fr: 'Agadir', en: 'Agadir', ar: 'أكادير' } }
+  { id: 'agadir', label: { fr: 'Agadir', en: 'Agadir', ar: 'أكادير' } },
+  { id: 'el-jadida', label: { fr: 'El Jadida', en: 'El Jadida', ar: 'الجديدة' } },
+  { id: 'fes', label: { fr: 'Fès', en: 'Fes', ar: 'فاس' } },
+  { id: 'meknes', label: { fr: 'Meknès', en: 'Meknes', ar: 'مكناس' } },
+  { id: 'oujda', label: { fr: 'Oujda', en: 'Oujda', ar: 'وجدة' } }
 ];
 
-export const UAE_EMIRATE_FILTERS: { id: UaeEmirate | 'all'; label: Localized }[] = [
+export const UAE_EMIRATE_FILTERS: { id: string; label: Localized }[] = [
   { id: 'all', label: { fr: 'Tous les Émirats', en: 'All emirates', ar: 'كل الإمارات' } },
   { id: 'dubai', label: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' } },
   { id: 'abu-dhabi', label: { fr: 'Abu Dhabi', en: 'Abu Dhabi', ar: 'أبوظبي' } },
+  { id: 'sharjah', label: { fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' } },
+  { id: 'ajman', label: { fr: 'Ajman', en: 'Ajman', ar: 'عجمان' } },
+  { id: 'umm-al-quwain', label: { fr: 'Umm Al Quwain', en: 'Umm Al Quwain', ar: 'أم القيوين' } },
   { id: 'ras-al-khaimah', label: { fr: 'Ras Al Khaimah', en: 'Ras Al Khaimah', ar: 'رأس الخيمة' } },
-  { id: 'sharjah', label: { fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' } }
+  { id: 'fujairah', label: { fr: 'Fujaïrah', en: 'Fujairah', ar: 'الفجيرة' } }
 ];
 
 export const COMPARE_PRESETS: { a: string; b: string; label: Localized }[] = [
-  { a: 'bouskoura', b: 'dubai-hills', label: { fr: 'Bouskoura ↔ Dubai Hills', en: 'Bouskoura ↔ Dubai Hills', ar: 'بوسكورة ↔ دبي هيلز' } },
-  { a: 'bouskoura', b: 'saadiyat-island', label: { fr: 'Bouskoura ↔ Saadiyat', en: 'Bouskoura ↔ Saadiyat', ar: 'بوسكورة ↔ السعديات' } },
-  { a: 'anfa', b: 'palm-jumeirah', label: { fr: 'Anfa ↔ Palm Jumeirah', en: 'Anfa ↔ Palm Jumeirah', ar: 'أنفا ↔ نخلة جميرا' } },
+  { a: 'bouskoura-golf', b: 'dubai-hills', label: { fr: 'Bouskoura ↔ Dubai Hills', en: 'Bouskoura ↔ Dubai Hills', ar: 'بوسكورة ↔ دبي هيلز' } },
+  { a: 'bouskoura-golf', b: 'saadiyat-island', label: { fr: 'Bouskoura ↔ Saadiyat', en: 'Bouskoura ↔ Saadiyat', ar: 'بوسكورة ↔ السعديات' } },
+  { a: 'anfa-prestige', b: 'palm-jumeirah', label: { fr: 'Anfa ↔ Palm Jumeirah', en: 'Anfa ↔ Palm Jumeirah', ar: 'أنفا ↔ نخلة جميرا' } },
   { a: 'palmeraie', b: 'al-marjan-island', label: { fr: 'Palmeraie ↔ Al Marjan', en: 'Palmeraie ↔ Al Marjan', ar: 'النخيل ↔ المرجان' } }
 ];
 
@@ -349,7 +332,10 @@ export function clampBudget(value: number): number {
 }
 
 export function parseZoneId(value: string | null | undefined, fallback: string): string {
-  if (value && ZONE_BY_ID[value]) return value;
+  if (value) {
+    const id = canonicalZoneId(value);
+    if (ZONE_BY_ID[id]) return id;
+  }
   return fallback;
 }
 
@@ -406,7 +392,7 @@ export function filterZones(
     if (market !== 'all' && z.market !== market) return false;
     if (asset !== 'all' && !z.assets.includes(asset)) return false;
     if (city !== 'all') {
-      if (z.market === 'AE') return z.emirate === city;
+      if (z.market === 'AE') return z.emirate === city || z.city === city;
       return z.city === city;
     }
     return true;

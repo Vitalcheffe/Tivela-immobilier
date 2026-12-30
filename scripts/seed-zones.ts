@@ -1,14 +1,19 @@
 /**
- * Seed de la table `market_zones` — migre les 56 agrégats de zone
- * (47 Maroc + 9 Dubaï) depuis les fichiers de référence src/data/*.ts
- * vers la base Supabase. Source de vérité APRÈS ce seed : la table.
+ * Seed de la table `market_zones` — migre les 62 agrégats de zone
+ * (47 Maroc + 15 EAU : Dubaï, Abu Dhabi, Charjah, Ras Al Khaimah)
+ * depuis les fichiers de référence src/data/*.ts vers la base Supabase.
+ * Source de vérité APRÈS ce seed : la table.
  * Les fichiers .ts deviennent des sources de seed, pas des sources runtime.
+ * Ajman, Umm Al Quwain et Fujaïrah restent navigables sans médiane inventée.
  *
  * Usage : NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… npm run seed:zones
  */
 
 import { createClient } from '@supabase/supabase-js';
-import { MARKET_ZONES } from '../src/data/zones';
+import { moroccoZones } from '../src/data/morocco-zones';
+import { uaeZones } from '../src/data/uae-zones';
+
+const MARKET_ZONES = [...moroccoZones, ...uaeZones];
 
 type ZoneRow = {
   id: string;

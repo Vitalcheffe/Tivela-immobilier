@@ -1,23 +1,27 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import { Map as MapLibreMap, Marker, NavigationControl } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { mapFocus, resolveZoneBand, type PropertyLocale } from './dossier-math';
 import { propertyCopy } from './copy';
 import type { Property } from '@/lib/types';
+import { marketMaxBounds } from '@/components/map/atlas-geo';
+import '@/components/map/atlas.css';
 
-/** Esri Light Gray Canvas — keyless architectural plan. Carto Positron public tiles now watermark “API KEY REQUIRED”. */
-const PLAN_BASE = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-const PLAN_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
-const SATELLITE_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-
-function pinHtml(): string {
-  return `<div style="display:flex;flex-direction:column;align-items:center;filter:none">
-    <div style="width:18px;height:18px;border:1.5px solid #111111;background:#FAF9F6;transform:rotate(45deg);box-shadow:0 0 0 4px rgba(250,249,246,0.92)"></div>
-    <div style="width:1.5px;height:14px;background:#111111;margin-top:-2px"></div>
-  </div>`;
-}
+const STYLE_PLAN = 'https://tiles.openfreemap.org/styles/positron';
+const SATELLITE_STYLE = {
+  version: 8 as const,
+  sources: {
+    esri: {
+      type: 'raster' as const,
+      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+      tileSize: 256,
+      attribution: 'Tiles © Esri'
+    }
+  },
+  layers: [{ id: 'esri', type: 'raster' as const, source: 'esri' }]
+};
 
 export function PropertyNeighborhoodMap({
   property,
@@ -30,143 +34,87 @@ export function PropertyNeighborhoodMap({
   const zone = resolveZoneBand(property);
   const focus = mapFocus(property, zone);
   const ref = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const planRef = useRef<L.LayerGroup | null>(null);
-  const satRef = useRef<L.TileLayer | null>(null);
-  const overlayRef = useRef<L.LayerGroup | null>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
   const [mode, setMode] = useState<'plan' | 'satellite'>('plan');
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(0);
+  const market = property.currency === 'AED' ? 'AE' : 'MA';
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-
-    const boot = () => {
-      if (mapRef.current || el.clientHeight < 40 || el.clientWidth < 40) return;
-      const map = L.map(el, {
-        center: [focus.lat, focus.lng],
-        zoom: focus.discreet ? 14 : 15,
-        zoomControl: true,
-        attributionControl: true,
-        scrollWheelZoom: false,
-        worldCopyJump: false,
-        minZoom: 11,
-        maxZoom: 18
-      });
-      mapRef.current = map;
-      const plan = L.layerGroup([
-        L.tileLayer(PLAN_BASE, {
-          attribution: 'Tiles &copy; Esri',
-          maxNativeZoom: 16,
-          maxZoom: 18
-        }),
-        L.tileLayer(PLAN_LABELS, {
-          attribution: 'Tiles &copy; Esri',
-          maxNativeZoom: 16,
-          maxZoom: 18
-        })
-      ]);
-      const satellite = L.tileLayer(SATELLITE_TILES, {
-        attribution: 'Tiles &copy; Esri',
-        maxZoom: 19
-      });
-      planRef.current = plan;
-      satRef.current = satellite;
-      plan.addTo(map);
-      const overlay = L.layerGroup().addTo(map);
-      overlayRef.current = overlay;
-      map.whenReady(() => {
-        if (mapRef.current !== map) return;
-        map.invalidateSize();
-        setReady(true);
-      });
-    };
-
-    boot();
-    const observer = new ResizeObserver(() => {
-      if (!mapRef.current) boot();
-      else mapRef.current.invalidateSize();
+    const map = new MapLibreMap({
+      container: el,
+      style: STYLE_PLAN,
+      center: [focus.lng, focus.lat],
+      zoom: focus.discreet ? 14 : 15.2,
+      pitch: 48,
+      maxBounds: marketMaxBounds(market),
+      minZoom: 11,
+      maxZoom: 18,
+      attributionControl: { compact: true },
+      cooperativeGestures: true
     });
+    map.addControl(new NavigationControl({ visualizePitch: true }), 'bottom-right');
+    map.on('load', () => {
+      if (map.getSource('openmaptiles') && !map.getLayer('tivela-buildings-3d')) {
+        map.addLayer({
+          id: 'tivela-buildings-3d',
+          type: 'fill-extrusion',
+          source: 'openmaptiles',
+          'source-layer': 'building',
+          minzoom: 13,
+          paint: {
+            'fill-extrusion-color': '#d5def0',
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
+            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+            'fill-extrusion-opacity': 0.8
+          }
+        });
+      }
+      const marker = document.createElement('div');
+      marker.className = 'tivela-atlas-pin is-active';
+      marker.innerHTML = '<span class="tivela-atlas-pin-card"><span>Tivela</span></span><span class="tivela-atlas-pin-stem"></span>';
+      new Marker({ element: marker, anchor: 'bottom' }).setLngLat([focus.lng, focus.lat]).addTo(map);
+      setReady((n) => n + 1);
+    });
+    mapRef.current = map;
+    const observer = new ResizeObserver(() => map.resize());
     observer.observe(el);
-
     return () => {
       observer.disconnect();
-      mapRef.current?.remove();
+      map.remove();
       mapRef.current = null;
-      planRef.current = null;
-      satRef.current = null;
-      overlayRef.current = null;
     };
-  }, [focus.lat, focus.lng, focus.discreet]);
+  }, [focus.lat, focus.lng, focus.discreet, market]);
 
   useEffect(() => {
     const map = mapRef.current;
-    const plan = planRef.current;
-    const satellite = satRef.current;
-    if (!map || !plan || !satellite) return;
-    if (mode === 'satellite') {
-      if (map.hasLayer(plan)) map.removeLayer(plan);
-      if (!map.hasLayer(satellite)) satellite.addTo(map);
-    } else {
-      if (map.hasLayer(satellite)) map.removeLayer(satellite);
-      if (!map.hasLayer(plan)) plan.addTo(map);
-    }
-    map.invalidateSize();
+    if (!map || !ready) return;
+    map.setStyle(mode === 'satellite' ? SATELLITE_STYLE : STYLE_PLAN);
   }, [mode, ready]);
 
-  useEffect(() => {
-    const map = mapRef.current;
-    const overlay = overlayRef.current;
-    if (!map || !overlay || !ready) return;
-    overlay.clearLayers();
-    L.circle([focus.lat, focus.lng], {
-      radius: focus.radiusM,
-      color: '#111111',
-      weight: 1,
-      opacity: 0.45,
-      fillColor: '#E7E3DC',
-      fillOpacity: 0.28
-    }).addTo(overlay);
-    const icon = L.divIcon({
-      className: '',
-      html: pinHtml(),
-      iconSize: [18, 34],
-      iconAnchor: [9, 32]
-    });
-    L.marker([focus.lat, focus.lng], { icon, keyboard: false, title: property.slug }).addTo(overlay);
-    map.setView([focus.lat, focus.lng], focus.discreet ? 14 : 15, { animate: false });
-  }, [focus.lat, focus.lng, focus.radiusM, focus.discreet, property.slug, ready]);
-
   return (
-    <div className="overflow-hidden border border-[#E7E3DC] bg-[#FAF9F6]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E3DC] px-4 py-3">
+    <div className="tivela-atlas overflow-hidden rounded-[24px] border border-white/70 bg-[#eef1f5]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/60 px-4 py-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.gps}</p>
-          <p className="mt-1 text-sm tabular-nums text-[#111111]" dir="ltr">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5c6370]">{copy.gps}</p>
+          <p className="mt-1 text-sm tabular-nums text-[#111114]" dir="ltr">
             {focus.lat.toFixed(4)} · {focus.lng.toFixed(4)}
           </p>
         </div>
-        <div className="inline-flex border border-[#E7E3DC] bg-white" role="group" aria-label={`${copy.plan} / ${copy.satellite}`}>
-          <button
-            type="button"
-            onClick={() => setMode('plan')}
-            className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] ${mode === 'plan' ? 'bg-[#111111] text-white' : 'bg-white text-[#111111]'}`}
-          >
+        <div className="inline-flex rounded-full bg-white/80 p-1" role="group" aria-label={`${copy.plan} / ${copy.satellite}`}>
+          <button type="button" onClick={() => setMode('plan')} className={`min-h-11 rounded-full px-3 text-xs font-semibold ${mode === 'plan' ? 'bg-[#111114] text-white' : ''}`}>
             {copy.plan}
           </button>
-          <button
-            type="button"
-            onClick={() => setMode('satellite')}
-            className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] ${mode === 'satellite' ? 'bg-[#111111] text-white' : 'bg-white text-[#111111]'}`}
-          >
+          <button type="button" onClick={() => setMode('satellite')} className={`min-h-11 rounded-full px-3 text-xs font-semibold ${mode === 'satellite' ? 'bg-[#111114] text-white' : ''}`}>
             {copy.satellite}
           </button>
         </div>
       </div>
       <div className="h-[320px] w-full md:h-[440px]">
-        <div ref={ref} className="h-full w-full" style={{ minHeight: 320, background: '#FAF9F6' }} aria-label={copy.mapTitle} />
+        <div ref={ref} className="h-full w-full" aria-label={copy.mapTitle} />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E3DC] px-4 py-3 text-xs text-[#5C5852]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/60 px-4 py-3 text-xs text-[#5c6370]">
         <span>
           {copy.radius} · <span dir="ltr">{focus.radiusM} m</span>
         </span>
