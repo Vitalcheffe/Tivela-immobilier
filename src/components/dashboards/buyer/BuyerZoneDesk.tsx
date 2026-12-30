@@ -16,7 +16,8 @@ const COPY = {
   fr: {
     eyebrow: 'Sélection acheteur',
     title: 'Zones gardées',
-    lead: 'La shortlist reprend les zones enregistrées depuis Match. Les prix viennent des médianes publiées.',
+    lead: 'La shortlist reprend les zones gardées ici ou retenues par Match. Les prix viennent des médianes publiées. Au Maroc, ces médianes sont indicatives.',
+    indicative: 'indicatif',
     empty: 'Aucune zone gardée pour l’instant.',
     save: 'Garder une zone',
     remove: 'Retirer',
@@ -34,7 +35,8 @@ const COPY = {
   en: {
     eyebrow: 'Buyer desk',
     title: 'Saved zones',
-    lead: 'The shortlist uses zones saved from Match. Prices come from published medians.',
+    lead: 'The shortlist uses zones saved here or kept by Match. Prices come from published medians. Moroccan medians are indicative.',
+    indicative: 'indicative',
     empty: 'No saved zone yet.',
     save: 'Save a zone',
     remove: 'Remove',
@@ -52,7 +54,8 @@ const COPY = {
   ar: {
     eyebrow: 'مكتب المشتري',
     title: 'المناطق المحفوظة',
-    lead: 'تعتمد القائمة على المناطق المحفوظة من Match. الأسعار من الوسطاء المنشورة.',
+    lead: 'تعتمد القائمة على المناطق المحفوظة هنا أو التي أبقاها Match. الأسعار من الوسطاء المنشورة. وسطاء المغرب استرشادية.',
+    indicative: 'استرشادي',
     empty: 'لا منطقة محفوظة بعد.',
     save: 'حفظ منطقة',
     remove: 'إزالة',
@@ -160,9 +163,10 @@ export function BuyerZoneDesk({ locale, zones }: { locale: string; zones: ZoneMe
                   <div><dt className="text-[#736E66]">{copy.area}</dt><dd className="mt-1 font-semibold tabular-nums">{formatNumber(Math.round(area), loc)}</dd></div>
                 </dl>
                 {zone.currency !== code ? <p className="mt-2 text-xs text-[#736E66]">{formatNumber(Math.round(zone.medianPricePerSqm), loc)} {zone.currency}/m²</p> : null}
+                {zone.country === 'MA' ? <p className="mt-2 text-xs text-[#736E66]">{copy.indicative}</p> : null}
                 <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
                   <Link href={zonePathOf(zone)} className="underline">{copy.report}</Link>
-                  <Link href={`/marche/comparer?a=${zone.slug}`} className="underline">{copy.compare}</Link>
+                  <Link href={saved.length > 1 ? `/marche/comparer?a=${saved[0].slug}&b=${saved[1].slug}` : `/marche/comparer?a=${zone.slug}`} className="underline">{copy.compare}</Link>
                   <Link href={`/simulateur?tab=cout&zone=${zone.slug}`} className="underline">{copy.cost}</Link>
                   <button type="button" className="underline" onClick={() => persist(shortlist.filter((slug) => slug !== zone.slug))}>{copy.remove}</button>
                 </div>

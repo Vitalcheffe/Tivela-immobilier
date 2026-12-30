@@ -9,7 +9,7 @@ import { zoneNameOf, zonePathOf } from '@/lib/data';
 import { convert, formatNumber, formatPercent } from '@/lib/currency';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import { writePrefs } from '@/components/layout/prefs';
+import { readPrefs, writePrefs } from '@/components/layout/prefs';
 import type { CurrencyCode } from '@/lib/types';
 
 type Goal = 'live' | 'invest' | 'abroad';
@@ -160,11 +160,14 @@ export function MatchQuiz({ zones }: { zones: ZoneMedian[] }) {
   const slider = SLIDER[code];
 
   function finish() {
+    const current = readPrefs();
+    const slugs = ranked.map((item) => item.zone.slug);
     writePrefs({
       budget,
       currency: code,
       intent: goal === 'invest' ? 'invest' : 'buy',
-      hub: 'compare'
+      hub: 'compare',
+      shortlist: [...new Set([...current.shortlist, ...slugs])]
     });
     setStep(5);
   }
