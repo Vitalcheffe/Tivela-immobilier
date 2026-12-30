@@ -442,7 +442,7 @@ export function CarteExperience({
 
   return (
     <div className="tivela-atlas bg-[#eef1f5] text-[#111114]" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-    <div className="relative h-[calc(100dvh-5.25rem)] overflow-hidden">
+    <div className="relative h-[calc(100dvh-12rem)] overflow-hidden md:h-[calc(100dvh-7rem)]">
       <h1 className="sr-only">{atlas.morocco} · {atlas.uae}</h1>
       <div className="absolute inset-0">
         {hub === 'compare' ? (
