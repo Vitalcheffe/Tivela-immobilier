@@ -26,6 +26,7 @@
     "src/lib/lead-scope.test.ts",
     "src/lib/signup-role.test.ts",
     "src/lib/auth-access.test.ts",
-    "src/lib/rbac-routes.test.ts"
+    "src/lib/rbac-routes.test.ts",
+    "src/lib/admin-permissions.test.ts"
   ]
 }

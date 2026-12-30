@@ -69,6 +69,7 @@ async function liveActorFromRequest(req: Request): Promise<RbacActor | null> {
   if (!user.email_confirmed_at) return null;
 
   const profile = await ensureUserProfile(admin, user);
+  if (profile.status === 'suspended') return null;
   return {
     userId: profile.userId,
     role: profile.role,
@@ -85,14 +86,20 @@ async function liveActorFromRequest(req: Request): Promise<RbacActor | null> {
  * - Mode démo (Supabase non configuré) → en-têtes x-tivela-* ou identité démo
  */
 export async function resolveActor(req: Request): Promise<RbacActor | null> {
-  if (await adminCookieValid()) {
+  const { getAdminActor } = await import('./admin-actor');
+  const staff = await getAdminActor();
+  if (staff) {
     return {
-      userId: 'admin-session',
+      userId: staff.userId,
       role: 'admin',
       agencyId: header(req, 'x-tivela-agency-id'),
-      email: null,
-      mode: isSupabaseConfigured() ? 'live' : 'demo'
+      email: staff.email,
+      mode: 'live'
     };
+  }
+
+  if (await adminCookieValid()) {
+    return null;
   }
 
   if (isSupabaseConfigured()) {

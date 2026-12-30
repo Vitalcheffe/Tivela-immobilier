@@ -2,12 +2,14 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { slugify } from '@/app/api/admin/command-center';
 import { isTivelaRole, type TivelaRole } from './rbac';
 import { sanitizeSignupRole } from './signup-role';
+import { isPendingSuperAdminEmail } from './admin-permissions';
 
 export interface EnsuredProfile {
   userId: string;
   role: TivelaRole;
   agencyId: string | null;
   email: string | null;
+  status: 'active' | 'suspended';
 }
 
 function metaString(user: User, key: string): string | null {
@@ -51,8 +53,11 @@ async function ensureAgencyForOwner(
       city,
       country,
       owner_id: user.id,
-      verified: false,
+      verified: true,
       is_demo: false,
+      managed: false,
+      suspended: false,
+      account_tier: 'basic',
       plan_tier: 'starter',
       max_seats: 3
     })
@@ -93,13 +98,14 @@ async function ensureAgencyForOwner(
 export async function ensureUserProfile(admin: SupabaseClient, user: User): Promise<EnsuredProfile> {
   const { data: existing } = await admin
     .from('user_profiles')
-    .select('role, agency_id, email')
+    .select('role, agency_id, email, status')
     .eq('user_id', user.id)
     .maybeSingle();
 
   let role: TivelaRole = isTivelaRole(existing?.role) ? existing.role : sanitizeSignupRole(user.user_metadata?.role);
   let agencyId = (existing?.agency_id as string | null) ?? null;
   const email = (existing?.email as string | null) ?? user.email ?? null;
+  let status: 'active' | 'suspended' = existing?.status === 'suspended' ? 'suspended' : 'active';
 
   if (!existing) {
     const { error } = await admin.from('user_profiles').insert({
@@ -111,15 +117,24 @@ export async function ensureUserProfile(admin: SupabaseClient, user: User): Prom
     if (error) {
       const { data: raced } = await admin
         .from('user_profiles')
-        .select('role, agency_id, email')
+        .select('role, agency_id, email, status')
         .eq('user_id', user.id)
         .maybeSingle();
       if (raced && isTivelaRole(raced.role)) {
         role = raced.role;
         agencyId = (raced.agency_id as string | null) ?? null;
+        status = raced.status === 'suspended' ? 'suspended' : 'active';
       } else {
         console.error('[profile] insert', error);
       }
+    }
+  }
+
+  if (isPendingSuperAdminEmail(email)) {
+    const { error: promoteError } = await admin.rpc('promote_super_admin', { p_email: email });
+    if (!promoteError) {
+      role = 'admin';
+      status = 'active';
     }
   }
 
@@ -135,5 +150,5 @@ export async function ensureUserProfile(admin: SupabaseClient, user: User): Prom
     if (metaError) console.error('[profile] app_metadata', metaError);
   }
 
-  return { userId: user.id, role, agencyId, email };
+  return { userId: user.id, role, agencyId, email, status };
 }

@@ -1,7 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
-import { ADMIN_COOKIE, verifyAdminSessionToken } from './lib/admin-session';
 import {
   dashboardPathForRole,
   isAuthEntryPath,
@@ -30,19 +29,20 @@ export default async function middleware(req: NextRequest) {
 
   if (pathname.startsWith('/admin') || pathname.startsWith('/api/admin')) {
     if (isPublicAdminPath(pathname)) {
-      return NextResponse.next();
+      const { response } = await refreshAuthSession(req);
+      return response;
     }
-    const ok = await verifyAdminSessionToken(req.cookies.get(ADMIN_COOKIE)?.value);
-    if (!ok) {
+    const { response, user } = await refreshAuthSession(req);
+    if (!user) {
       if (pathname.startsWith('/api/')) {
         return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
       }
       const url = req.nextUrl.clone();
       url.pathname = '/admin/login';
       url.searchParams.set('next', pathname);
-      return NextResponse.redirect(url);
+      return copyCookies(response, NextResponse.redirect(url));
     }
-    return NextResponse.next();
+    return response;
   }
 
   if (

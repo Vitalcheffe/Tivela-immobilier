@@ -1,14 +1,13 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { getProperties } from '@/lib/data';
-import { isAdminAuthenticated } from '@/lib/admin-auth';
+import { requireAdminPage } from '@/lib/admin-auth';
 import { CATEGORY_LABELS, STATUS_LABELS, cityLabel } from '@/lib/constants';
 import { formatPrice } from '@/lib/currency';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminProgramsPage() {
-  if (!(await isAdminAuthenticated())) redirect('/admin/login');
+  await requireAdminPage('listings.manage');
   const properties = await getProperties();
 
   return (

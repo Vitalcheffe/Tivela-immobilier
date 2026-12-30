@@ -1,11 +1,10 @@
-import { redirect } from 'next/navigation';
 import { getAdminConversations } from '@/lib/data';
-import { isAdminAuthenticated } from '@/lib/admin-auth';
+import { requireAdminPage } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminConversationsPage() {
-  if (!(await isAdminAuthenticated())) redirect('/admin/login');
+  await requireAdminPage('content.manage');
   const { conversations, sample } = await getAdminConversations();
 
   return (

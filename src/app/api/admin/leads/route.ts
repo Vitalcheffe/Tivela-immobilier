@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/data';
-import { isAdminAuthenticated } from '@/lib/admin-auth';
+import { requireAdminActor } from '@/lib/admin-auth';
+import { writeAdminAudit } from '@/lib/admin-audit';
 import { loadAdminLeads } from '../command-center';
 
 export const runtime = 'nodejs';
@@ -23,13 +24,14 @@ function unauthorized() {
 }
 
 export async function GET() {
-  if (!(await isAdminAuthenticated())) return unauthorized();
+  if (!(await requireAdminActor('leads.manage'))) return unauthorized();
   const payload = await loadAdminLeads();
   return NextResponse.json(payload);
 }
 
 export async function PATCH(req: Request) {
-  if (!(await isAdminAuthenticated())) return unauthorized();
+  const actor = await requireAdminActor('leads.manage');
+  if (!actor) return unauthorized();
 
   let body: unknown;
   try {
@@ -67,5 +69,6 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: 'update_failed' }, { status: 500 });
   }
 
+  await writeAdminAudit(actor, 'leads.update', 'lead', parsed.data.id, patch);
   return NextResponse.json({ ok: true, persisted: true });
 }

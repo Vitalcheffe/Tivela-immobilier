@@ -29,6 +29,7 @@ export default async function WorkspaceLayout({
   if (!admin) redirect(localizedPath(locale, '/login'));
 
   const profile = await ensureUserProfile(admin, user);
+  if (profile.status === 'suspended') redirect(localizedPath(locale, '/login'));
   if (profile.role === 'admin') redirect('/admin');
 
   const pathname = (await headers()).get('x-tivela-path') ?? localizedPath(locale, '/workspace');

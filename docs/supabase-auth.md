@@ -8,7 +8,9 @@ Ces réglages ne sont pas appliqués par le code. À faire dans le dashboard Sup
 - **Confirm email : ON.** Sans cela, un compte entre dans le workspace avant d’avoir prouvé l’adresse.
 - Désactiver les inscriptions anonymes.
 
-Le rôle public (`buyer`, `seller`, `agent`, `agency_owner`, `developer`) est choisi à l’inscription et stocké dans `user_profiles`. **Admin n’est pas un rôle d’inscription publique** : il reste la console `/admin` (mot de passe + cookie signé) et, côté base, la table `admin_users`.
+Le rôle public (`buyer`, `seller`, `agent`, `agency_owner`, `developer`) est choisi à l’inscription et stocké dans `user_profiles`. **Admin n’est pas un rôle d’inscription publique.** La console `/admin` utilise un compte Supabase présent dans `admin_staff`. Le super admin propriétaire est `amine@tivela.ma` : la migration 0008 le promeut si le compte Auth existe, sinon au premier signup ou à la première invitation.
+
+Les invitations staff et managed envoient un e-mail Supabase (`inviteUserByEmail`). SMTP doit être configuré, et `/admin` doit être une Redirect URL autorisée si le lien revient vers la console.
 
 ## Authentication → URL configuration
 
