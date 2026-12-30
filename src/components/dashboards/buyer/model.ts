@@ -1,6 +1,6 @@
 import { FALLBACK_RATES, FINANCE_RATES } from '@/lib/constants';
 import { convert } from '@/lib/currency';
-import type { CurrencyCode, RateTable } from '@/lib/types';
+import type { CurrencyCode, Property, RateTable } from '@/lib/types';
 
 export type BuyerLocale = 'fr' | 'en' | 'ar';
 export type BuyerCurrency = 'MAD' | 'AED' | 'EUR';
@@ -38,6 +38,13 @@ export interface Localized {
   ar: string;
 }
 
+/**
+ * Carte de bien côté espace acheteur. Les champs issus de la base
+ * (prix, surface, titres) sont remplis depuis `Property` ; les champs
+ * locatifs (loyer, charges, occupation) n'existent pas encore en base :
+ * ils restent `null` tant que la donnée réelle n'est pas publiée, et
+ * l'interface affiche « — ». Aucune valeur n'est inventée.
+ */
 export interface BuyerListing {
   id: string;
   hub: BuyerHub;
@@ -50,11 +57,11 @@ export interface BuyerListing {
   currency: 'MAD' | 'AED';
   surfaceSqm: number;
   bedrooms: number;
-  monthlyRent: number;
-  annualCharges: number;
-  occupancy: number;
-  photo: string;
-  photoAlt: Localized;
+  monthlyRent: number | null;
+  annualCharges: number | null;
+  occupancy: number | null;
+  photo: string | null;
+  photoAlt: Localized | null;
 }
 
 export interface BuyerCriteria {
@@ -98,8 +105,8 @@ export interface FinancingSnapshot {
   loan: number;
   monthly: number;
   annualDebt: number;
-  netAnnualRent: number;
-  cashOnCash: number;
+  netAnnualRent: number | null;
+  cashOnCash: number | null;
   rate: number;
   years: number;
 }
@@ -124,213 +131,52 @@ export const HUBS: { id: BuyerHub; country: MarketSide; label: Localized }[] = [
   { id: 'sharjah', country: 'AE', label: { fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' } }
 ];
 
-export const BUYER_LISTINGS: BuyerListing[] = [
-  {
-    id: 'MA-BSK-01',
-    hub: 'bouskoura',
-    city: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
-    zone: { fr: 'Bouskoura Golf', en: 'Bouskoura Golf', ar: 'بوسكورة غولف' },
-    country: 'MA',
-    title: { fr: 'Villa Les Cèdres — 5 chambres', en: 'Les Cèdres villa — 5 bedrooms', ar: 'فيلا الأرز — 5 غرف' },
-    typology: 'villa',
-    price: 8_900_000,
-    currency: 'MAD',
-    surfaceSqm: 420,
-    bedrooms: 5,
-    monthlyRent: 38_000,
-    annualCharges: 42_000,
-    occupancy: 0.92,
-    photo: '/media/editorial/villa-white-pool.jpg',
-    photoAlt: { fr: 'Villa blanche avec piscine', en: 'White villa with pool', ar: 'فيلا بيضاء مع مسبح' }
-  },
-  {
-    id: 'MA-ANF-02',
-    hub: 'casablanca',
-    city: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
-    zone: { fr: 'Anfa', en: 'Anfa', ar: 'أنفا' },
-    country: 'MA',
-    title: { fr: 'Penthouse Anfa Céleste', en: 'Anfa Céleste penthouse', ar: 'بنتهاوس أنفا سيليست' },
-    typology: 'penthouse',
-    price: 12_500_000,
-    currency: 'MAD',
-    surfaceSqm: 248,
-    bedrooms: 4,
-    monthlyRent: 52_000,
-    annualCharges: 78_000,
-    occupancy: 0.9,
-    photo: '/media/editorial/penthouse-suite.jpg',
-    photoAlt: { fr: 'Suite penthouse lumineuse', en: 'Sunlit penthouse suite', ar: 'جناح بنتهاوس مضيء' }
-  },
-  {
-    id: 'MA-RAK-03',
-    hub: 'marrakech',
-    city: { fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' },
-    zone: { fr: 'Palmeraie', en: 'Palmeraie', ar: 'النخيل' },
-    country: 'MA',
-    title: { fr: 'Villa patio Palmeraie', en: 'Palmeraie patio villa', ar: 'فيلا بفناء في النخيل' },
-    typology: 'villa',
-    price: 14_200_000,
-    currency: 'MAD',
-    surfaceSqm: 510,
-    bedrooms: 5,
-    monthlyRent: 72_000,
-    annualCharges: 54_000,
-    occupancy: 0.78,
-    photo: '/media/editorial/morocco-palmeraie.jpg',
-    photoAlt: { fr: 'Palmeraie de Marrakech', en: 'Marrakesh Palmeraie', ar: 'نخيل مراكش' }
-  },
-  {
-    id: 'MA-RBT-04',
-    hub: 'rabat',
-    city: { fr: 'Rabat', en: 'Rabat', ar: 'الرباط' },
-    zone: { fr: 'Souissi', en: 'Souissi', ar: 'السويسي' },
-    country: 'MA',
-    title: { fr: 'Villa Souissi jardin', en: 'Souissi garden villa', ar: 'فيلا حديقة السويسي' },
-    typology: 'villa',
-    price: 9_600_000,
-    currency: 'MAD',
-    surfaceSqm: 380,
-    bedrooms: 4,
-    monthlyRent: 34_000,
-    annualCharges: 36_000,
-    occupancy: 0.93,
-    photo: '/media/editorial/villa-classic.jpg',
-    photoAlt: { fr: 'Villa classique en pierre', en: 'Classic stone villa', ar: 'فيلا حجرية كلاسيكية' }
-  },
-  {
-    id: 'MA-TNG-05',
-    hub: 'tanger',
-    city: { fr: 'Tanger', en: 'Tangier', ar: 'طنجة' },
-    zone: { fr: 'Malabata', en: 'Malabata', ar: 'مالاباطا' },
-    country: 'MA',
-    title: { fr: 'Appartement vue détroit', en: 'Strait-view apartment', ar: 'شقة بإطلالة على المضيق' },
-    typology: 'apartment',
-    price: 4_150_000,
-    currency: 'MAD',
-    surfaceSqm: 142,
-    bedrooms: 3,
-    monthlyRent: 18_500,
-    annualCharges: 22_000,
-    occupancy: 0.88,
-    photo: '/media/editorial/interior-pool-view.jpg',
-    photoAlt: { fr: 'Intérieur ouvert sur l’eau', en: 'Open interior facing water', ar: 'داخل مفتوح على الماء' }
-  },
-  {
-    id: 'MA-AGA-06',
-    hub: 'agadir',
-    city: { fr: 'Agadir', en: 'Agadir', ar: 'أكادير' },
-    zone: { fr: 'Founty', en: 'Founty', ar: 'فونتي' },
-    country: 'MA',
-    title: { fr: 'Villa Founty front de mer', en: 'Founty seafront villa', ar: 'فيلا فونتي على البحر' },
-    typology: 'villa',
-    price: 7_400_000,
-    currency: 'MAD',
-    surfaceSqm: 340,
-    bedrooms: 4,
-    monthlyRent: 41_000,
-    annualCharges: 39_000,
-    occupancy: 0.8,
-    photo: '/media/editorial/villa-pool-terrace.jpg',
-    photoAlt: { fr: 'Terrasse et piscine de villa', en: 'Villa terrace and pool', ar: 'تراس ومسبح الفيلا' }
-  },
-  {
-    id: 'AE-DXB-07',
-    hub: 'dubai',
-    city: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
-    zone: { fr: 'Palm Jumeirah', en: 'Palm Jumeirah', ar: 'نخلة جميرا' },
-    country: 'AE',
-    title: { fr: 'Villa frond Palm Jumeirah', en: 'Palm Jumeirah frond villa', ar: 'فيلا نخلة جميرا' },
-    typology: 'villa',
-    price: 18_400_000,
-    currency: 'AED',
-    surfaceSqm: 620,
-    bedrooms: 5,
-    monthlyRent: 95_000,
-    annualCharges: 186_000,
-    occupancy: 0.86,
-    photo: '/media/editorial/dubai-palm.jpg',
-    photoAlt: { fr: 'Palm Jumeirah vue aérienne', en: 'Aerial view of Palm Jumeirah', ar: 'منظر جوي لنخلة جميرا' }
-  },
-  {
-    id: 'AE-DXB-08',
-    hub: 'dubai',
-    city: { fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
-    zone: { fr: 'Dubai Hills', en: 'Dubai Hills', ar: 'دبي هيلز' },
-    country: 'AE',
-    title: { fr: '3 ch. terrasse Dubai Hills', en: '3 bed terrace Dubai Hills', ar: 'ثلاث غرف مع تراس دبي هيلز' },
-    typology: 'apartment',
-    price: 2_450_000,
-    currency: 'AED',
-    surfaceSqm: 168,
-    bedrooms: 3,
-    monthlyRent: 14_800,
-    annualCharges: 28_400,
-    occupancy: 0.91,
-    photo: '/media/editorial/dubai-marina.jpg',
-    photoAlt: { fr: 'Marina de Dubaï', en: 'Dubai Marina', ar: 'مرسى دبي' }
-  },
-  {
-    id: 'AE-AUH-09',
-    hub: 'abu-dhabi',
-    city: { fr: 'Abu Dhabi', en: 'Abu Dhabi', ar: 'أبوظبي' },
-    zone: { fr: 'Saadiyat', en: 'Saadiyat', ar: 'السعديات' },
-    country: 'AE',
-    title: { fr: 'Villa Saadiyat culturelle', en: 'Saadiyat cultural villa', ar: 'فيلا السعديات الثقافية' },
-    typology: 'villa',
-    price: 9_800_000,
-    currency: 'AED',
-    surfaceSqm: 480,
-    bedrooms: 5,
-    monthlyRent: 62_000,
-    annualCharges: 94_000,
-    occupancy: 0.87,
-    photo: '/media/editorial/villa-lumen.jpg',
-    photoAlt: { fr: 'Villa contemporaine lumineuse', en: 'Bright contemporary villa', ar: 'فيلا معاصرة مضيئة' }
-  },
-  {
-    id: 'AE-RAK-10',
-    hub: 'ras-al-khaimah',
-    city: { fr: 'Ras Al Khaimah', en: 'Ras Al Khaimah', ar: 'رأس الخيمة' },
-    zone: { fr: 'Al Marjan', en: 'Al Marjan', ar: 'المرجان' },
-    country: 'AE',
-    title: { fr: 'Appartement Al Marjan vue mer', en: 'Al Marjan sea-view apartment', ar: 'شقة المرجان بإطلالة بحر' },
-    typology: 'apartment',
-    price: 1_680_000,
-    currency: 'AED',
-    surfaceSqm: 126,
-    bedrooms: 2,
-    monthlyRent: 9_400,
-    annualCharges: 16_800,
-    occupancy: 0.84,
-    photo: '/media/editorial/interior-living-white.jpg',
-    photoAlt: { fr: 'Séjour blanc contemporain', en: 'Contemporary white living room', ar: 'غرفة معيشة بيضاء معاصرة' }
-  },
-  {
-    id: 'AE-SHJ-11',
-    hub: 'sharjah',
-    city: { fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' },
-    zone: { fr: 'Aljada', en: 'Aljada', ar: 'الجادة' },
-    country: 'AE',
-    title: { fr: 'Appartement Aljada jardin', en: 'Aljada garden apartment', ar: 'شقة الجادة بحديقة' },
-    typology: 'apartment',
-    price: 1_120_000,
-    currency: 'AED',
-    surfaceSqm: 118,
-    bedrooms: 2,
-    monthlyRent: 6_800,
-    annualCharges: 12_400,
-    occupancy: 0.9,
-    photo: '/media/editorial/interior-open-plan.jpg',
-    photoAlt: { fr: 'Plateau ouvert lumineux', en: 'Bright open-plan interior', ar: 'مساحة مفتوحة مضيئة' }
-  }
-];
+/**
+ * Mappe une ligne réelle `properties` vers la carte acheteur.
+ * Retourne `null` pour tout bien que le moteur ne sait pas représenter
+ * honnêtement : location, terrain, off-plan (typologie d'unité inconnue)
+ * ou devise hors MAD/AED. Zéro valeur inventée.
+ */
+export function listingFromProperty(property: Property): BuyerListing | null {
+  if (property.listing_intent === 'rent') return null;
+  if (property.category === 'terrain' || property.category === 'off_plan') return null;
+  if (property.currency !== 'MAD' && property.currency !== 'AED') return null;
+  if (!property.slug || property.base_price <= 0) return null;
+
+  const typology: BuyerTypology = property.category === 'penthouse' ? 'penthouse' : 'villa';
+  const surface =
+    property.surface_min > 0 ? property.surface_min : property.surface_max > 0 ? property.surface_max : 0;
+  const photo =
+    property.gallery?.find((item) => typeof item.src === 'string' && item.src.length > 0)?.src ?? null;
+  const title = { fr: property.title_fr, en: property.title_en, ar: property.title_ar };
+  const zone = property.neighborhood_slug || property.city;
+
+  return {
+    id: property.slug,
+    hub: property.city as BuyerHub,
+    city: { fr: property.city, en: property.city, ar: property.city },
+    zone: { fr: zone, en: zone, ar: zone },
+    country: property.currency === 'MAD' ? 'MA' : 'AE',
+    title,
+    typology,
+    price: property.base_price,
+    currency: property.currency,
+    surfaceSqm: surface,
+    bedrooms: property.bedrooms_min ?? property.bedrooms_max ?? 0,
+    monthlyRent: null,
+    annualCharges: null,
+    occupancy: null,
+    photo,
+    photoAlt: photo ? title : null
+  };
+}
 
 export const DEFAULT_CRITERIA: BuyerCriteria = {
   intent: 'yield',
-  hubs: ['bouskoura', 'marrakech', 'dubai', 'abu-dhabi'],
+  hubs: [],
   budgetMax: 12_000_000,
   budgetCurrency: 'MAD',
-  minYield: 3.5,
+  minYield: 0,
   typology: 'all'
 };
 
@@ -434,11 +280,17 @@ export function acquisitionFor(
     priceDisplay: convertMoney(listing.price, listing.currency, display, rates),
     feesDisplay: convertMoney(feesNative, listing.currency, display, rates),
     totalDisplay: convertMoney(totalNative, listing.currency, display, rates),
-    pricePerSqmDisplay: convertMoney(listing.price / listing.surfaceSqm, listing.currency, display, rates)
+    pricePerSqmDisplay:
+      listing.surfaceSqm > 0 ? convertMoney(listing.price / listing.surfaceSqm, listing.currency, display, rates) : 0
   };
 }
 
-export function yieldFor(listing: BuyerListing): YieldBreakdown {
+/**
+ * Rendement locatif détaillé. Retourne `null` si la donnée locative réelle
+ * (loyer, charges, occupation) n'est pas publiée : aucune estimation inventée.
+ */
+export function yieldFor(listing: BuyerListing): YieldBreakdown | null {
+  if (listing.monthlyRent == null || listing.annualCharges == null || listing.occupancy == null) return null;
   const grossAnnualRent = listing.monthlyRent * 12;
   const collected = grossAnnualRent * listing.occupancy;
   const vacancyLoss = grossAnnualRent - collected;
@@ -498,9 +350,10 @@ export function financingFor(
   const rate = FINANCE_RATES[display] ?? FINANCE_RATES.MAD;
   const monthly = mortgagePayment(loan, rate, years);
   const yields = yieldFor(listing);
-  const netAnnualRent = convertMoney(yields.netAnnual, listing.currency, display, rates);
+  const netAnnualRent = yields ? convertMoney(yields.netAnnual, listing.currency, display, rates) : null;
   const cashNeeded = downPayment + fees;
-  const cashOnCash = cashNeeded > 0 ? (netAnnualRent - monthly * 12) / cashNeeded : 0;
+  const cashOnCash =
+    netAnnualRent != null && cashNeeded > 0 ? (netAnnualRent - monthly * 12) / cashNeeded : null;
   return {
     price,
     downPayment,
@@ -525,16 +378,15 @@ export function listingMatches(
   if (criteria.typology !== 'all' && listing.typology !== criteria.typology) return false;
   const price = convertMoney(listing.price, listing.currency, criteria.budgetCurrency, rates);
   if (price > criteria.budgetMax) return false;
-  const net = yieldFor(listing).netYieldOnTotalCost * 100;
-  if (net < criteria.minYield) return false;
+  if (criteria.minYield > 0) {
+    const yields = yieldFor(listing);
+    if (!yields) return false;
+    if (yields.netYieldOnTotalCost * 100 < criteria.minYield) return false;
+  }
   if (criteria.intent === 'golden-visa') {
     return goldenVisaFor(listing, rates).eligible;
   }
   return true;
-}
-
-export function defaultShortlist(): string[] {
-  return ['MA-BSK-01', 'MA-RAK-03', 'AE-DXB-07', 'AE-AUH-09'];
 }
 
 export const WORKSPACE_HOME: Record<string, string> = {

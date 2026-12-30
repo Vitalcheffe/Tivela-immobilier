@@ -1,17 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { TivelaLogo } from '@/components/brand/TivelaLogo';
 import { MixedHeading } from '@/components/ui/MixedHeading';
 import { buyerCopy } from './copy';
 import {
-  BUYER_LISTINGS,
   DEFAULT_CRITERIA,
   HUBS,
   acquisitionFor,
-  defaultShortlist,
   financingFor,
   formatBuyerMoney,
   formatBuyerPct,
@@ -32,20 +30,24 @@ import {
 const CURRENCIES: BuyerCurrency[] = ['MAD', 'AED', 'EUR'];
 const INTENTS: BuyerIntent[] = ['residence', 'yield', 'golden-visa'];
 const TYPOLOGIES: Array<BuyerTypology | 'all'> = ['all', 'villa', 'apartment', 'penthouse', 'riad'];
+const SHORTLIST_KEY = 'tivela-buyer-shortlist';
 
 export function BuyerWorkspace({
   locale,
+  listings,
   variant = 'full'
 }: {
   locale: string;
+  listings: BuyerListing[];
   variant?: 'full' | 'preview';
 }) {
   const copy = buyerCopy(locale);
   const preview = variant === 'preview';
+  const empty = listings.length === 0;
   const [step, setStep] = useState(0);
   const [criteria, setCriteria] = useState<BuyerCriteria>(DEFAULT_CRITERIA);
-  const [shortlist, setShortlist] = useState<string[]>(() => defaultShortlist());
-  const [selectedId, setSelectedId] = useState<string>(defaultShortlist()[0] ?? BUYER_LISTINGS[0].id);
+  const [shortlist, setShortlist] = useState<string[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [currency, setCurrency] = useState<BuyerCurrency>('MAD');
   const [downPct, setDownPct] = useState(30);
   const [visitMode, setVisitMode] = useState<VisitMode>('in-person');
@@ -55,15 +57,22 @@ export function BuyerWorkspace({
   const [visitMsg, setVisitMsg] = useState<string | null>(null);
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
 
-  const matches = useMemo(
-    () => BUYER_LISTINGS.filter((listing) => listingMatches(listing, criteria)),
-    [criteria]
-  );
-  const shortlisted = useMemo(
-    () => BUYER_LISTINGS.filter((listing) => shortlist.includes(listing.id)),
-    [shortlist]
-  );
-  const selected = BUYER_LISTINGS.find((listing) => listing.id === selectedId) ?? shortlisted[0] ?? matches[0] ?? null;
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SHORTLIST_KEY);
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        setShortlist(parsed.filter((value): value is string => typeof value === 'string'));
+      }
+    } catch {
+      /* stockage indisponible : la shortlist repart vide */
+    }
+  }, []);
+
+  const matches = useMemo(() => listings.filter((listing) => listingMatches(listing, criteria)), [listings, criteria]);
+  const shortlisted = useMemo(() => listings.filter((listing) => shortlist.includes(listing.id)), [listings, shortlist]);
+  const selected = listings.find((listing) => listing.id === selectedId) ?? shortlisted[0] ?? matches[0] ?? null;
   const finance = selected ? financingFor(selected, downPct, currency) : null;
   const compareRows = shortlisted.length > 0 ? shortlisted : matches.slice(0, 4);
 
@@ -75,7 +84,15 @@ export function BuyerWorkspace({
   }
 
   function toggleShortlist(id: string) {
-    setShortlist((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    setShortlist((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+      try {
+        window.localStorage.setItem(SHORTLIST_KEY, JSON.stringify(next));
+      } catch {
+        /* stockage indisponible */
+      }
+      return next;
+    });
     setSelectedId(id);
   }
 
@@ -86,7 +103,7 @@ export function BuyerWorkspace({
     }
     const interest = `${visitMode} · ${loc(selected.title, locale)} · ${visitWhen || 'asap'}`;
     try {
-      await fetch('/api/leads', {
+      const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -97,14 +114,18 @@ export function BuyerWorkspace({
           source: visitMode === 'whatsapp-video' ? 'whatsapp' : 'rdv'
         })
       });
+      if (!res.ok) {
+        setVisitMsg(copy.visitFailed);
+        return;
+      }
+      window.localStorage.setItem(
+        'tivela-buyer-visit',
+        JSON.stringify({ listingId: selected.id, visitMode, visitName, visitPhone, visitWhen })
+      );
+      setVisitMsg(copy.visitSent);
     } catch {
-      /* Demo workspace still confirms locally if the lead API is unavailable. */
+      setVisitMsg(copy.visitFailed);
     }
-    window.localStorage.setItem(
-      'tivela-buyer-visit',
-      JSON.stringify({ listingId: selected.id, visitMode, visitName, visitPhone, visitWhen })
-    );
-    setVisitMsg(copy.visitSent);
   }
 
   function saveAlert() {
@@ -124,9 +145,6 @@ export function BuyerWorkspace({
             <span className="hidden text-[#E7E3DC] md:inline">/</span>
             <span className="text-sm text-[#736E66]">{copy.corridorEyebrow}</span>
             <div className="ms-auto flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-[#E7E3DC] bg-[#FAF9F6] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#736E66]">
-                {copy.demo}
-              </span>
               <Link href="/pour-acheteurs" className="rounded-full border border-[#E7E3DC] px-3 py-1.5 text-xs font-medium hover:border-[#111111]">
                 {copy.backSite}
               </Link>
@@ -153,132 +171,234 @@ export function BuyerWorkspace({
           </div>
         ) : null}
 
-        <ol className="grid gap-2 md:grid-cols-4">
-          {copy.steps.map((label, index) => {
-            const active = index === step;
-            const done = index < step;
-            return (
-              <li key={label}>
+        {empty ? (
+          <EmptyCatalog copy={copy} />
+        ) : (
+          <>
+            <ol className="grid gap-2 md:grid-cols-4">
+              {copy.steps.map((label, index) => {
+                const active = index === step;
+                const done = index < step;
+                return (
+                  <li key={label}>
+                    <button
+                      type="button"
+                      onClick={() => setStep(index)}
+                      className={`flex w-full flex-col rounded-[24px] border px-4 py-3 text-start transition ${
+                        active
+                          ? 'border-[#111111] bg-[#111111] text-white'
+                          : done
+                            ? 'border-[#E7E3DC] bg-white text-[#111111]'
+                            : 'border-[#E7E3DC] bg-[#FAF9F6] text-[#736E66]'
+                      }`}
+                    >
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.16em]">{index + 1}</span>
+                      <span className="mt-1 text-sm font-semibold">{label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="mt-3 text-sm text-[#736E66]">{copy.stepHints[step]}</p>
+
+            <div className="mt-6 rounded-[32px] border border-[#E7E3DC] bg-white p-4 shadow-[0_18px_50px_-28px_rgba(17,17,17,0.18)] md:p-6">
+              {step === 0 ? (
+                <CriteriaStep
+                  copy={copy}
+                  locale={locale}
+                  criteria={criteria}
+                  matches={matches}
+                  onIntent={(intent) => setCriteria((prev) => ({ ...prev, intent }))}
+                  onHub={toggleHub}
+                  onBudget={(budgetMax) => setCriteria((prev) => ({ ...prev, budgetMax }))}
+                  onBudgetCurrency={(budgetCurrency) => setCriteria((prev) => ({ ...prev, budgetCurrency }))}
+                  onYield={(minYield) => setCriteria((prev) => ({ ...prev, minYield }))}
+                  onTypology={(typology) => setCriteria((prev) => ({ ...prev, typology }))}
+                />
+              ) : null}
+
+              {step === 1 ? (
+                <ShortlistStep
+                  copy={copy}
+                  locale={locale}
+                  currency={currency}
+                  listings={listings}
+                  matches={matches}
+                  shortlist={shortlist}
+                  compareRows={compareRows}
+                  onToggle={toggleShortlist}
+                  onSelect={(id) => {
+                    setSelectedId(id);
+                    setStep(2);
+                  }}
+                />
+              ) : null}
+
+              {step === 2 ? (
+                <FinanceStep
+                  copy={copy}
+                  locale={locale}
+                  selected={selected}
+                  shortlisted={shortlisted.length > 0 ? shortlisted : matches}
+                  currency={currency}
+                  downPct={downPct}
+                  finance={finance}
+                  onSelect={setSelectedId}
+                  onCurrency={setCurrency}
+                  onDown={setDownPct}
+                />
+              ) : null}
+
+              {step === 3 ? (
+                <VisitStep
+                  copy={copy}
+                  locale={locale}
+                  selected={selected}
+                  shortlisted={shortlisted.length > 0 ? shortlisted : matches}
+                  visitMode={visitMode}
+                  visitName={visitName}
+                  visitPhone={visitPhone}
+                  visitWhen={visitWhen}
+                  visitMsg={visitMsg}
+                  alertMsg={alertMsg}
+                  onSelect={setSelectedId}
+                  onMode={setVisitMode}
+                  onName={setVisitName}
+                  onPhone={setVisitPhone}
+                  onWhen={setVisitWhen}
+                  onVisit={requestVisit}
+                  onAlert={saveAlert}
+                />
+              ) : null}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setStep((value) => Math.max(0, value - 1))}
+                disabled={step === 0}
+                className="rounded-full border border-[#E7E3DC] bg-white px-5 py-2.5 text-sm font-semibold disabled:opacity-40"
+              >
+                {copy.back}
+              </button>
+              {step < 3 ? (
                 <button
                   type="button"
-                  onClick={() => setStep(index)}
-                  className={`flex w-full flex-col rounded-[24px] border px-4 py-3 text-start transition ${
-                    active
-                      ? 'border-[#111111] bg-[#111111] text-white'
-                      : done
-                        ? 'border-[#E7E3DC] bg-white text-[#111111]'
-                        : 'border-[#E7E3DC] bg-[#FAF9F6] text-[#736E66]'
-                  }`}
+                  onClick={() => setStep((value) => Math.min(3, value + 1))}
+                  className="rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white"
                 >
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em]">{index + 1}</span>
-                  <span className="mt-1 text-sm font-semibold">{label}</span>
+                  {copy.next}
                 </button>
-              </li>
-            );
-          })}
-        </ol>
-        <p className="mt-3 text-sm text-[#736E66]">{copy.stepHints[step]}</p>
-
-        <div className="mt-6 rounded-[32px] border border-[#E7E3DC] bg-white p-4 shadow-[0_18px_50px_-28px_rgba(17,17,17,0.18)] md:p-6">
-          {step === 0 ? (
-            <CriteriaStep
-              copy={copy}
-              locale={locale}
-              criteria={criteria}
-              matches={matches}
-              onIntent={(intent) => setCriteria((prev) => ({ ...prev, intent }))}
-              onHub={toggleHub}
-              onBudget={(budgetMax) => setCriteria((prev) => ({ ...prev, budgetMax }))}
-              onBudgetCurrency={(budgetCurrency) => setCriteria((prev) => ({ ...prev, budgetCurrency }))}
-              onYield={(minYield) => setCriteria((prev) => ({ ...prev, minYield }))}
-              onTypology={(typology) => setCriteria((prev) => ({ ...prev, typology }))}
-            />
-          ) : null}
-
-          {step === 1 ? (
-            <ShortlistStep
-              copy={copy}
-              locale={locale}
-              currency={currency}
-              matches={matches}
-              shortlist={shortlist}
-              compareRows={compareRows}
-              onToggle={toggleShortlist}
-              onSelect={(id) => {
-                setSelectedId(id);
-                setStep(2);
-              }}
-            />
-          ) : null}
-
-          {step === 2 ? (
-            <FinanceStep
-              copy={copy}
-              locale={locale}
-              selected={selected}
-              shortlisted={shortlisted.length > 0 ? shortlisted : matches}
-              currency={currency}
-              downPct={downPct}
-              finance={finance}
-              onSelect={setSelectedId}
-              onCurrency={setCurrency}
-              onDown={setDownPct}
-            />
-          ) : null}
-
-          {step === 3 ? (
-            <VisitStep
-              copy={copy}
-              locale={locale}
-              selected={selected}
-              shortlisted={shortlisted.length > 0 ? shortlisted : matches}
-              visitMode={visitMode}
-              visitName={visitName}
-              visitPhone={visitPhone}
-              visitWhen={visitWhen}
-              visitMsg={visitMsg}
-              alertMsg={alertMsg}
-              onSelect={setSelectedId}
-              onMode={setVisitMode}
-              onName={setVisitName}
-              onPhone={setVisitPhone}
-              onWhen={setVisitWhen}
-              onVisit={requestVisit}
-              onAlert={saveAlert}
-            />
-          ) : null}
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => setStep((value) => Math.max(0, value - 1))}
-            disabled={step === 0}
-            className="rounded-full border border-[#E7E3DC] bg-white px-5 py-2.5 text-sm font-semibold disabled:opacity-40"
-          >
-            {copy.back}
-          </button>
-          {step < 3 ? (
-            <button
-              type="button"
-              onClick={() => setStep((value) => Math.min(3, value + 1))}
-              className="rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white"
-            >
-              {copy.next}
-            </button>
-          ) : preview ? (
-            <Link href="/workspace/acheteur" className="rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white">
-              {copy.openFull}
-            </Link>
-          ) : (
-            <Link href="/signup?role=buyer" className="rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white">
-              {copy.signup}
-            </Link>
-          )}
-        </div>
-        <p className="mt-4 text-xs leading-6 text-[#736E66]">{copy.assumptions}</p>
+              ) : preview ? (
+                <Link href="/workspace/acheteur" className="rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white">
+                  {copy.openFull}
+                </Link>
+              ) : (
+                <Link href="/signup?role=buyer" className="rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white">
+                  {copy.signup}
+                </Link>
+              )}
+            </div>
+            <p className="mt-4 text-xs leading-6 text-[#736E66]">{copy.assumptions}</p>
+          </>
+        )}
       </div>
     </div>
+  );
+}
+
+/** Catalogue vide : état guidé éditorial, brief réel via /api/leads + lien marché. */
+function EmptyCatalog({ copy }: { copy: ReturnType<typeof buyerCopy> }) {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [project, setProject] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
+
+  async function sendBrief() {
+    if (name.trim().length < 2 || phone.trim().length < 6) {
+      setMsg(copy.emptyNeed);
+      return;
+    }
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          interest: project.trim() || null,
+          source: 'web'
+        })
+      });
+      if (!res.ok) {
+        setMsg(copy.emptyError);
+        return;
+      }
+      setName('');
+      setPhone('');
+      setProject('');
+      setMsg(copy.emptySent);
+    } catch {
+      setMsg(copy.emptyError);
+    }
+  }
+
+  return (
+    <section className="overflow-hidden rounded-[32px] border border-[#E7E3DC] bg-white shadow-[0_18px_50px_-28px_rgba(17,17,17,0.18)]">
+      <div className="border-b border-[#E7E3DC] bg-[#FAF9F6] px-6 py-10 md:px-12">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{copy.emptyEyebrow}</p>
+        <h2 className="mt-3 max-w-3xl font-display text-3xl leading-tight tracking-tight text-[#111111] md:text-5xl">
+          {copy.emptyTitle}
+        </h2>
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-[#736E66] md:text-base">{copy.emptyLead}</p>
+      </div>
+      <div className="grid gap-8 px-6 py-8 md:grid-cols-[1.1fr_0.9fr] md:px-12 md:py-10">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#736E66]">{copy.emptyCta}</p>
+          <div className="mt-4 grid gap-3">
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={copy.emptyName}
+              className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm"
+            />
+            <input
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              placeholder={copy.emptyPhone}
+              className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm"
+            />
+            <textarea
+              value={project}
+              onChange={(event) => setProject(event.target.value)}
+              placeholder={copy.emptyProject}
+              rows={4}
+              className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={sendBrief}
+            className="mt-4 rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            {copy.emptyCta}
+          </button>
+          {msg ? <p className="mt-3 text-sm text-[#736E66]">{msg}</p> : null}
+        </div>
+        <div className="flex flex-col justify-between rounded-[24px] border border-[#E5E1D8] bg-[#FAF9F6] p-6">
+          <div>
+            <p className="font-display text-xl tracking-tight text-[#111111]">{copy.emptyMarketTitle}</p>
+            <p className="mt-2 text-sm leading-7 text-[#736E66]">{copy.emptyMarketBody}</p>
+          </div>
+          <Link
+            href="/marche"
+            className="mt-5 inline-flex w-fit rounded-full border border-[#111111] px-5 py-2.5 text-sm font-semibold text-[#111111]"
+          >
+            {copy.emptyMarketCta}
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -419,6 +539,7 @@ function ShortlistStep({
   copy,
   locale,
   currency,
+  listings,
   matches,
   shortlist,
   compareRows,
@@ -428,25 +549,23 @@ function ShortlistStep({
   copy: ReturnType<typeof buyerCopy>;
   locale: string;
   currency: BuyerCurrency;
+  listings: BuyerListing[];
   matches: BuyerListing[];
   shortlist: string[];
   compareRows: BuyerListing[];
   onToggle: (id: string) => void;
   onSelect: (id: string) => void;
 }) {
-  const poolMap = new Map<string, BuyerListing>();
-  for (const listing of matches) poolMap.set(listing.id, listing);
-  for (const listing of BUYER_LISTINGS) poolMap.set(listing.id, listing);
-  const pool = [...poolMap.values()];
   return (
     <div className="space-y-6">
       <div className="grid gap-3 md:grid-cols-2">
-        {pool.map((listing) => {
+        {listings.map((listing) => {
           const saved = shortlist.includes(listing.id);
+          const yields = yieldFor(listing);
           return (
             <article key={listing.id} className="overflow-hidden rounded-[24px] border border-[#E7E3DC] bg-[#FAF9F6]">
               <div className="relative h-40">
-                <Image src={listing.photo} alt={loc(listing.photoAlt, locale)} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+                <ListingFigure listing={listing} locale={locale} />
               </div>
               <div className="p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#736E66]">
@@ -461,8 +580,9 @@ function ShortlistStep({
                   ) : null}
                 </div>
                 <p className="mt-2 text-sm text-[#736E66]">
-                  {formatBuyerMoney(acquisitionFor(listing, currency).priceDisplay, currency, locale)} ·{' '}
-                  {formatBuyerPct(yieldFor(listing).netYieldOnTotalCost, locale)} {copy.netYield}
+                  {formatBuyerMoney(acquisitionFor(listing, currency).priceDisplay, currency, locale)}
+                  {' · '}
+                  {yields ? `${formatBuyerPct(yields.netYieldOnTotalCost, locale)} ${copy.netYield}` : '—'}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
@@ -489,44 +609,57 @@ function ShortlistStep({
       <div>
         <h3 className="text-xl font-semibold">{copy.compare}</h3>
         <p className="mt-2 max-w-3xl text-sm leading-7 text-[#736E66]">{copy.compareLead}</p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="min-w-[720px] w-full border-separate border-spacing-0 text-sm">
-            <thead>
-              <tr>
-                <th className="sticky start-0 bg-white px-3 py-2 text-start text-xs uppercase tracking-[0.12em] text-[#736E66]">{copy.metric}</th>
-                {compareRows.map((listing) => (
-                  <th key={listing.id} className="px-3 py-2 text-start font-semibold">
-                    {loc(listing.zone, locale)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <CompareRow
-                label={copy.priceSqm}
-                values={compareRows.map((listing) => formatBuyerMoney(acquisitionFor(listing, currency).pricePerSqmDisplay, currency, locale))}
-              />
-              <CompareRow
-                label={copy.netYield}
-                values={compareRows.map((listing) => formatBuyerPct(yieldFor(listing).netYieldOnTotalCost, locale))}
-              />
-              <CompareRow
-                label={copy.fees}
-                values={compareRows.map((listing) => loc(acquisitionFor(listing, currency).feeLabel, locale))}
-              />
-              <CompareRow
-                label={copy.totalCost}
-                values={compareRows.map((listing) => formatBuyerMoney(acquisitionFor(listing, currency).totalDisplay, currency, locale))}
-              />
-              <CompareRow
-                label={copy.goldenVisa}
-                values={compareRows.map((listing) =>
-                  goldenVisaFor(listing).eligible ? copy.visaBadge : copy.goldenVisaNo
-                )}
-              />
-            </tbody>
-          </table>
-        </div>
+        {compareRows.length === 0 ? (
+          <p className="mt-4 rounded-2xl border border-[#E5E1D8] bg-[#FAF9F6] px-4 py-3 text-sm text-[#736E66]">
+            {copy.compareEmpty}
+          </p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="min-w-[720px] w-full border-separate border-spacing-0 text-sm">
+              <thead>
+                <tr>
+                  <th className="sticky start-0 bg-white px-3 py-2 text-start text-xs uppercase tracking-[0.12em] text-[#736E66]">{copy.metric}</th>
+                  {compareRows.map((listing) => (
+                    <th key={listing.id} className="px-3 py-2 text-start font-semibold">
+                      {loc(listing.zone, locale)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <CompareRow
+                  label={copy.priceSqm}
+                  values={compareRows.map((listing) =>
+                    listing.surfaceSqm > 0
+                      ? formatBuyerMoney(acquisitionFor(listing, currency).pricePerSqmDisplay, currency, locale)
+                      : '—'
+                  )}
+                />
+                <CompareRow
+                  label={copy.netYield}
+                  values={compareRows.map((listing) => {
+                    const yields = yieldFor(listing);
+                    return yields ? formatBuyerPct(yields.netYieldOnTotalCost, locale) : '—';
+                  })}
+                />
+                <CompareRow
+                  label={copy.fees}
+                  values={compareRows.map((listing) => loc(acquisitionFor(listing, currency).feeLabel, locale))}
+                />
+                <CompareRow
+                  label={copy.totalCost}
+                  values={compareRows.map((listing) => formatBuyerMoney(acquisitionFor(listing, currency).totalDisplay, currency, locale))}
+                />
+                <CompareRow
+                  label={copy.goldenVisa}
+                  values={compareRows.map((listing) =>
+                    goldenVisaFor(listing).eligible ? copy.visaBadge : copy.goldenVisaNo
+                  )}
+                />
+              </tbody>
+            </table>
+          </div>
+        )}
         <p className="mt-3 text-xs leading-6 text-[#736E66]">
           {copy.taxNoteMa} {copy.taxNoteAe}
         </p>
@@ -563,6 +696,7 @@ function FinanceStep({
   }
   const visa = goldenVisaFor(selected);
   const yields = yieldFor(selected);
+  const nativeCurrency: BuyerCurrency = selected.currency === 'AED' ? 'AED' : 'MAD';
   return (
     <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
       <div>
@@ -582,21 +716,21 @@ function FinanceStep({
           ))}
         </div>
         <div className="relative mt-4 h-48 overflow-hidden rounded-[24px]">
-          <Image src={selected.photo} alt={loc(selected.photoAlt, locale)} fill className="object-cover" sizes="480px" />
+          <ListingFigure listing={selected} locale={locale} />
         </div>
         <h3 className="mt-3 text-xl font-semibold">{loc(selected.title, locale)}</h3>
         <p className="mt-1 text-sm text-[#736E66]">
-          {hubLabel(selected.hub, locale)} · {selected.surfaceSqm} m²
+          {hubLabel(selected.hub, locale)} · {selected.surfaceSqm > 0 ? `${selected.surfaceSqm} m²` : '—'}
         </p>
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-          <Stat label={copy.occupancy} value={formatBuyerPct(selected.occupancy, locale, 0)} />
-          <Stat label={copy.charges} value={formatBuyerMoney(selected.annualCharges, selected.currency === 'AED' ? 'AED' : 'MAD', locale)} />
-          <Stat label={copy.tax} value={formatBuyerMoney(yields.tax, selected.currency === 'AED' ? 'AED' : 'MAD', locale)} />
-          <Stat label={copy.netIncome} value={formatBuyerMoney(yields.netAnnual, selected.currency === 'AED' ? 'AED' : 'MAD', locale)} />
+          <Stat label={copy.occupancy} value={selected.occupancy != null ? formatBuyerPct(selected.occupancy, locale, 0) : '—'} />
+          <Stat label={copy.charges} value={selected.annualCharges != null ? formatBuyerMoney(selected.annualCharges, nativeCurrency, locale) : '—'} />
+          <Stat label={copy.tax} value={yields ? formatBuyerMoney(yields.tax, nativeCurrency, locale) : '—'} />
+          <Stat label={copy.netIncome} value={yields ? formatBuyerMoney(yields.netAnnual, nativeCurrency, locale) : '—'} />
         </dl>
         <div className="mt-4 rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm">
           <p className="font-semibold">{copy.goldenVisa}</p>
-          <p className="mt-1 text-[#736E66]">{visa.eligible ? copy.visaBadge : copy.goldenVisaNo}</p>
+          <p className="mt-1 text-[#736E66]">{visa.eligible ? copy.goldenVisaYes : copy.goldenVisaNo}</p>
           {visa.eligible ? (
             <span className="mt-2 inline-flex rounded-full bg-[#111111] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
               {copy.visaBadge}
@@ -636,9 +770,9 @@ function FinanceStep({
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <Stat label={copy.monthly} value={formatBuyerMoney(finance.monthly, currency, locale)} />
           <Stat label={copy.cashNeeded} value={formatBuyerMoney(finance.cashNeeded, currency, locale)} />
-          <Stat label={copy.cashOnCash} value={formatBuyerPct(finance.cashOnCash, locale)} />
+          <Stat label={copy.cashOnCash} value={finance.cashOnCash != null ? formatBuyerPct(finance.cashOnCash, locale) : '—'} />
         </div>
-        <div className="mt-5 h-3 overflow-hidden rounded-full bg-[#E7E3DC]">
+        <div className="mt-5 h-3 overflow-hidden rounded-full bg-[#E5E1D8]">
           <div className="h-full bg-[#111111]" style={{ width: `${downPct}%` }} />
         </div>
         <p className="mt-3 text-xs leading-6 text-[#736E66]">
@@ -691,41 +825,47 @@ function VisitStep({
       <div>
         <h3 className="text-xl font-semibold">{copy.visitTitle}</h3>
         <p className="mt-2 text-sm leading-7 text-[#736E66]">{copy.visitLead}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {shortlisted.map((listing) => (
-            <button
-              key={listing.id}
-              type="button"
-              onClick={() => onSelect(listing.id)}
-              className={`rounded-full px-3 py-1.5 text-sm ${
-                selected?.id === listing.id ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'
-              }`}
-            >
-              {loc(listing.zone, locale)}
+        {selected ? (
+          <>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {shortlisted.map((listing) => (
+                <button
+                  key={listing.id}
+                  type="button"
+                  onClick={() => onSelect(listing.id)}
+                  className={`rounded-full px-3 py-1.5 text-sm ${
+                    selected?.id === listing.id ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'
+                  }`}
+                >
+                  {loc(listing.zone, locale)}
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {(['in-person', 'whatsapp-video'] as VisitMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => onMode(mode)}
+                  className={`rounded-full px-3 py-1.5 text-sm ${visitMode === mode ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
+                >
+                  {copy.modes[mode]}
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 grid gap-3">
+              <input value={visitName} onChange={(event) => onName(event.target.value)} placeholder={copy.visitName} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm" />
+              <input value={visitPhone} onChange={(event) => onPhone(event.target.value)} placeholder={copy.visitPhone} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm" />
+              <input value={visitWhen} onChange={(event) => onWhen(event.target.value)} placeholder={copy.visitWhen} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm" />
+            </div>
+            <button type="button" onClick={onVisit} className="mt-4 rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white">
+              {copy.requestVisit}
             </button>
-          ))}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {(['in-person', 'whatsapp-video'] as VisitMode[]).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() => onMode(mode)}
-              className={`rounded-full px-3 py-1.5 text-sm ${visitMode === mode ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
-            >
-              {copy.modes[mode]}
-            </button>
-          ))}
-        </div>
-        <div className="mt-4 grid gap-3">
-          <input value={visitName} onChange={(event) => onName(event.target.value)} placeholder={copy.visitName} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm" />
-          <input value={visitPhone} onChange={(event) => onPhone(event.target.value)} placeholder={copy.visitPhone} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm" />
-          <input value={visitWhen} onChange={(event) => onWhen(event.target.value)} placeholder={copy.visitWhen} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm" />
-        </div>
-        <button type="button" onClick={onVisit} className="mt-4 rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white">
-          {copy.requestVisit}
-        </button>
-        {visitMsg ? <p className="mt-3 text-sm text-[#736E66]">{visitMsg}</p> : null}
+            {visitMsg ? <p className="mt-3 text-sm text-[#736E66]">{visitMsg}</p> : null}
+          </>
+        ) : (
+          <p className="mt-4 text-sm text-[#736E66]">{copy.pickAsset}</p>
+        )}
       </div>
       <div>
         <h3 className="text-xl font-semibold">{copy.alertTitle}</h3>
@@ -743,6 +883,41 @@ function VisitStep({
   );
 }
 
+/**
+ * Visuel de bien : photo réelle de la galerie si présente, sinon
+ * un pastille éditoriale neutre — jamais d'image empruntée à un autre bien.
+ */
+function ListingFigure({ listing, locale, sizes = '(max-width: 768px) 100vw, 50vw' }: {
+  listing: BuyerListing;
+  locale: string;
+  sizes?: string;
+}) {
+  if (!listing.photo || !listing.photoAlt) {
+    return (
+      <div className="absolute inset-0 grid place-items-center bg-[#E5E1D8]">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#736E66]">Tivela</span>
+      </div>
+    );
+  }
+  if (listing.photo.startsWith('/')) {
+    return (
+      <Image
+        src={listing.photo}
+        alt={loc(listing.photoAlt, locale)}
+        fill
+        className="object-cover"
+        sizes={sizes}
+      />
+    );
+  }
+  // Visuel distant (stockage object) : <img> natif pour éviter la
+  // configuration de domaine next/image.
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={listing.photo} alt={loc(listing.photoAlt, locale)} className="absolute inset-0 h-full w-full object-cover" />
+  );
+}
+
 function ListingChip({
   listing,
   locale,
@@ -756,7 +931,7 @@ function ListingChip({
   return (
     <div className="flex gap-3 rounded-[20px] border border-[#E7E3DC] bg-[#FAF9F6] p-2">
       <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-2xl">
-        <Image src={listing.photo} alt={loc(listing.photoAlt, locale)} fill className="object-cover" sizes="80px" />
+        <ListingFigure listing={listing} locale={locale} sizes="80px" />
       </div>
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold">{loc(listing.title, locale)}</p>

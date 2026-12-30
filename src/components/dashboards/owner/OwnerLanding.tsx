@@ -3,35 +3,42 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
-import { persistPitchDecision } from './api';
 import { ownerCopy } from './copy';
 import type { DashLocale } from './locale';
 import {
   DEFAULT_ESTIMATE,
-  OWNER_PITCHES,
   recommendedStrategy,
   runOwnerEstimate,
   type OwnerEstimateInput,
-  type PitchDecision,
+  type OwnerPitch,
   type SaleStrategy
 } from './model';
 import { PitchComparator } from './PitchComparator';
 import { SmartEstimateAnchor } from './SmartEstimateAnchor';
 
+/**
+ * Aperçu « Exemple » : deux cartes abstraites, tous les champs de comparaison
+ * à « — », pour montrer la structure sans inventer le moindre chiffre ni nom.
+ */
+function examplePitches(copy: ReturnType<typeof ownerCopy>): OwnerPitch[] {
+  const base = {
+    listingId: null,
+    firm: null,
+    city: null,
+    commissionPct: null,
+    exclusivityDays: null,
+    status: null
+  };
+  return [
+    { ...base, id: 'example-agency', kind: 'agency', message: copy.examplePitchMessage },
+    { ...base, id: 'example-agent', kind: 'agent', message: copy.examplePitchMessage }
+  ];
+}
+
 export function OwnerLanding({ locale }: { locale: DashLocale }) {
   const copy = ownerCopy(locale);
   const [estimateInput, setEstimateInput] = useState<OwnerEstimateInput>(DEFAULT_ESTIMATE);
   const [strategy, setStrategy] = useState<SaleStrategy>(() => recommendedStrategy(runOwnerEstimate(DEFAULT_ESTIMATE)));
-  const [decisions, setDecisions] = useState<Record<string, PitchDecision>>({});
-
-  function accept(id: string) {
-    persistPitchDecision(id, 'accepted');
-    const next: Record<string, PitchDecision> = { [id]: 'accepted' };
-    for (const pitch of OWNER_PITCHES) {
-      if (pitch.id !== id) next[pitch.id] = 'declined';
-    }
-    setDecisions(next);
-  }
 
   return (
     <div className="bg-[#FAF9F6] text-[#111111]">
@@ -57,7 +64,7 @@ export function OwnerLanding({ locale }: { locale: DashLocale }) {
         <div className="relative h-72 overflow-hidden rounded-[32px] border border-[#E7E3DC] md:h-[420px]">
           <Image
             src="/media/editorial/villa-pool-white.jpg"
-            alt={copy.listingLabel}
+            alt={copy.heroAlt}
             fill
             className="object-cover"
             sizes="(min-width: 1024px) 520px, 100vw"
@@ -79,7 +86,13 @@ export function OwnerLanding({ locale }: { locale: DashLocale }) {
             onStrategy={setStrategy}
             compact
           />
-          <PitchComparator locale={locale} pitches={OWNER_PITCHES} decisions={decisions} onAccept={accept} compact />
+          <PitchComparator
+            locale={locale}
+            pitches={examplePitches(copy)}
+            decisions={{}}
+            compact
+            exampleNote={copy.exampleLabel}
+          />
         </div>
       </section>
 

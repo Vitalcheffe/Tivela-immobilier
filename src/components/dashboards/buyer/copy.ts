@@ -38,6 +38,20 @@ export interface BuyerCopy {
   removeShortlist: string;
   compare: string;
   compareLead: string;
+  compareEmpty: string;
+  emptyEyebrow: string;
+  emptyTitle: string;
+  emptyLead: string;
+  emptyName: string;
+  emptyPhone: string;
+  emptyProject: string;
+  emptyCta: string;
+  emptyNeed: string;
+  emptySent: string;
+  emptyError: string;
+  emptyMarketTitle: string;
+  emptyMarketBody: string;
+  emptyMarketCta: string;
   metric: string;
   priceSqm: string;
   netYield: string;
@@ -67,6 +81,7 @@ export interface BuyerCopy {
   visitWhen: string;
   requestVisit: string;
   visitSent: string;
+  visitFailed: string;
   visitNeed: string;
   alertTitle: string;
   alertLead: string;
@@ -160,6 +175,21 @@ const FR: BuyerCopy = {
   compare: 'Comparateur Maroc ↔ Émirats',
   compareLead:
     'Côte à côte : prix/m², rendement net après charges et impôts, coût total d’acquisition. Au Maroc, enveloppe notaire 6,6 %. À Dubaï, DLD 4 %. À Abu Dhabi, ADM 2 %. Aux Émirats, 0 % d’impôt personnel sur les loyers.',
+  compareEmpty: 'Ajoutez des biens à la shortlist pour lancer la comparaison.',
+  emptyEyebrow: 'Collection privée',
+  emptyTitle: 'La collection s’ouvre avec les premiers mandats',
+  emptyLead:
+    'Aucun bien public n’est encore en ligne — la collection s’ouvrira avec les premiers mandats réels. Décrivez votre projet : budget, hubs, intention. Le desk Tivela vous alerte dès qu’un bien correspond.',
+  emptyName: 'Nom',
+  emptyPhone: 'WhatsApp',
+  emptyProject: 'Votre projet — budget, ville, intention',
+  emptyCta: 'Envoyer mon brief',
+  emptyNeed: 'Indiquez un nom et un WhatsApp.',
+  emptySent: 'Brief enregistré. Le desk Tivela revient vers vous.',
+  emptyError: 'Envoi impossible pour le moment. Réessayez dans un instant.',
+  emptyMarketTitle: 'En attendant, lisez le marché',
+  emptyMarketBody: 'Médianes de zone, dynamiques de quartier et repères de rendement sur les deux rives du corridor.',
+  emptyMarketCta: 'Explorer l’intelligence de marché',
   metric: 'Indicateur',
   priceSqm: 'Prix / m²',
   netYield: 'Rendement net / coût total',
@@ -170,7 +200,7 @@ const FR: BuyerCopy = {
   goldenVisaNo: 'Sous le seuil 2 M AED',
   taxNoteMa: 'Maroc : IR locatif indicatif après abattement 40 %, taux 20 %.',
   taxNoteAe: 'Émirats : 0 % d’impôt personnel sur les revenus locatifs.',
-  assumptions: 'Chiffres de démonstration, étiquetés comme tels. Ils ne constituent pas un conseil fiscal ou juridique.',
+  assumptions: 'Frais et fiscalité indicatifs — notaire Maroc 6,6 %, DLD Dubaï 4 % + trustee, ADM 2 %. Aucun conseil fiscal ou juridique. Les biens affichés sont les mandats réels publiés sur Tivela.',
   financeTitle: 'Financement & cash réellement nécessaire',
   financeLead: 'Faites glisser l’apport et changez de devise. Mensualité et cash-on-cash se recalculent immédiatement.',
   downPayment: 'Apport',
@@ -189,6 +219,7 @@ const FR: BuyerCopy = {
   visitWhen: 'Créneau souhaité',
   requestVisit: 'Demander la visite',
   visitSent: 'Demande enregistrée. Un desk Tivela confirme le créneau.',
+  visitFailed: 'Envoi impossible pour le moment. Vérifiez votre connexion et réessayez.',
   visitNeed: 'Indiquez un nom, un WhatsApp et un bien.',
   alertTitle: 'Alerte off-market',
   alertLead: 'Critères discrets : hub, budget, rendement minimum, typologie. Rien n’est publié.',
@@ -329,6 +360,21 @@ const EN: BuyerCopy = {
   compare: 'Morocco ↔ UAE comparator',
   compareLead:
     'Side by side: price/m², net yield after charges and tax, total acquisition cost. Morocco notary envelope 6.6%. Dubai DLD 4%. Abu Dhabi ADM 2%. UAE personal rental tax 0%.',
+  compareEmpty: 'Add assets to the shortlist to start the comparison.',
+  emptyEyebrow: 'Private collection',
+  emptyTitle: 'The collection opens with its first mandates',
+  emptyLead:
+    'No public listing is live yet — the collection opens with the first real mandates. Describe your project: budget, hubs, intent. The Tivela desk alerts you as soon as a matching property arrives.',
+  emptyName: 'Name',
+  emptyPhone: 'WhatsApp',
+  emptyProject: 'Your project — budget, city, intent',
+  emptyCta: 'Send my brief',
+  emptyNeed: 'Add a name and a WhatsApp number.',
+  emptySent: 'Brief saved. The Tivela desk comes back to you.',
+  emptyError: 'Could not send right now. Try again in a moment.',
+  emptyMarketTitle: 'Meanwhile, read the market',
+  emptyMarketBody: 'Zone medians, neighbourhood dynamics and yield benchmarks on both sides of the corridor.',
+  emptyMarketCta: 'Explore market intelligence',
   metric: 'Metric',
   priceSqm: 'Price / m²',
   netYield: 'Net yield / total cost',
@@ -339,7 +385,7 @@ const EN: BuyerCopy = {
   goldenVisaNo: 'Below the AED 2M threshold',
   taxNoteMa: 'Morocco: indicative rental IR after 40% allowance, 20% rate.',
   taxNoteAe: 'UAE: 0% personal tax on rental income.',
-  assumptions: 'Demonstration figures, labelled as such. They are not tax or legal advice.',
+  assumptions: 'Indicative fees and tax — Morocco notary 6.6%, Dubai DLD 4% + trustee, ADM 2%. Not tax or legal advice. The assets shown are the real mandates published on Tivela.',
   financeTitle: 'Financing & cash actually required',
   financeLead: 'Move the down payment and switch currency. Monthly payment and cash-on-cash update immediately.',
   downPayment: 'Down payment',
@@ -358,6 +404,7 @@ const EN: BuyerCopy = {
   visitWhen: 'Preferred slot',
   requestVisit: 'Request the viewing',
   visitSent: 'Request saved. A Tivela desk confirms the slot.',
+  visitFailed: 'Could not send right now. Check your connection and try again.',
   visitNeed: 'Add a name, a WhatsApp number and an asset.',
   alertTitle: 'Off-market alert',
   alertLead: 'Discreet criteria: hub, budget, minimum yield, typology. Nothing is published.',
@@ -496,6 +543,21 @@ const AR: BuyerCopy = {
   compare: 'مقارن المغرب ↔ الإمارات',
   compareLead:
     'جنباً إلى جنب: السعر/م²، المردود الصافي بعد الرسوم والضريبة، كلفة الاقتناء الإجمالية. المغرب: غلاف الموثق 6.6٪. دبي: دائرة الأراضي 4٪. أبوظبي: 2٪. الإمارات: 0٪ ضريبة شخصية على الإيجار.',
+  compareEmpty: 'أضيفوا عقارات إلى القائمة لبدء المقارنة.',
+  emptyEyebrow: 'مجموعة خاصة',
+  emptyTitle: 'تفتح المجموعة مع أول التفويضات',
+  emptyLead:
+    'لا عقار معروض للجمهور بعد — تفتح المجموعة مع أول التفويضات الحقيقية. صفوا مشروعكم: الميزانية والمحاور والنية. يبلغكم مكتب تيڤيلا فور وصول عقار مناسب.',
+  emptyName: 'الاسم',
+  emptyPhone: 'واتساب',
+  emptyProject: 'مشروعكم — الميزانية والمدينة والنية',
+  emptyCta: 'إرسال بريفي',
+  emptyNeed: 'أدخلوا اسماً ورقم واتساب.',
+  emptySent: 'سُجّل البريف. يعود إليكم مكتب تيڤيلا.',
+  emptyError: 'تعذر الإرسال الآن. أعيدوا المحاولة بعد قليل.',
+  emptyMarketTitle: 'في الانتظار، اقرأوا السوق',
+  emptyMarketBody: 'وسطاء المناطق وحركة الأحياء ومراجع المردود على ضفتي الممر.',
+  emptyMarketCta: 'استكشاف ذكاء السوق',
   metric: 'المؤشر',
   priceSqm: 'السعر / م²',
   netYield: 'المردود الصافي / الكلفة الإجمالية',
@@ -506,7 +568,7 @@ const AR: BuyerCopy = {
   goldenVisaNo: 'دون عتبة 2 مليون درهم',
   taxNoteMa: 'المغرب: ضريبة إيجار إرشادية بعد خصم 40٪ وبمعدل 20٪.',
   taxNoteAe: 'الإمارات: 0٪ ضريبة شخصية على دخل الإيجار.',
-  assumptions: 'أرقام تجريبية معلَّمة كذلك. ليست استشارة ضريبية أو قانونية.',
+  assumptions: 'رسوم وضرائب استرشادية — موثق المغرب 6.6٪، دائرة أراضي دبي 4٪ + أمين، أبوظبي 2٪. ليست استشارة ضريبية أو قانونية. العقارات المعروضة هي التفويضات الحقيقية المنشورة على تيڤيلا.',
   financeTitle: 'التمويل والنقد المطلوب فعلياً',
   financeLead: 'حرّكوا الدفعة وبدّلوا العملة. يُعاد احتساب القسط والعائد على النقد فوراً.',
   downPayment: 'الدفعة الأولى',
@@ -525,6 +587,7 @@ const AR: BuyerCopy = {
   visitWhen: 'الموعد المرغوب',
   requestVisit: 'طلب الزيارة',
   visitSent: 'سُجّل الطلب. مكتب تيڤيلا يؤكد الموعد.',
+  visitFailed: 'تعذر الإرسال الآن. تحققوا من الاتصال وأعيدوا المحاولة.',
   visitNeed: 'أدخلوا اسماً ورقم واتساب وعقاراً.',
   alertTitle: 'تنبيه خارج السوق',
   alertLead: 'معايير سرية: المحور والميزانية والحد الأدنى للمردود والنوع. لا شيء يُنشر.',

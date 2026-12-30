@@ -155,7 +155,24 @@ export const OWNER_COPY = {
     navPitches: 'Mandats',
     navBuyers: 'Acheteurs',
     navNotary: 'Notaire',
-    primaryNow: 'Action principale'
+    primaryNow: 'Action principale',
+    heroAlt: 'Villa contemporaine avec piscine — visuel éditorial Tivela',
+    pitchesEmptyTitle: 'Aucun pitch reçu',
+    pitchesEmptyLead:
+      'Publiez votre bien : agences et agents répondront avec leur commission, leur exclusivité et leur plan d’action. Chaque pitch réel s’affichera ici, tel qu’il a été envoyé.',
+    pitchesEmptyCta: 'Publier mon bien',
+    exampleLabel: 'Exemple',
+    examplePitchMessage:
+      'Texte du pitch tel qu’il apparaîtra : commission proposée, durée d’exclusivité et plan marketing rédigés par l’agence. Illustration de la structure — aucune agence n’a encore répondu.',
+    activityEmptyTitle: 'Dossier en préparation',
+    activityEmptyLead:
+      'Aucun signal acheteur pour l’instant — c’est l’ordre normal du corridor. Voici ce qui active chaque signal :',
+    activitySteps: [
+      { title: 'Publier le bien', body: 'Un bien publié reçoit des pitches d’agences et intéresse les acheteurs du corridor.' },
+      { title: 'Comparer puis accepter un mandat', body: 'Le mandat accepté ouvre la mise en relation et rend les intérêts acheteurs visibles ici.' },
+      { title: 'Confirmer les visites', body: 'Chaque visite confirmée enrichit l’historique du dossier.' }
+    ],
+    signalsCount: 'Intérêts acheteurs enregistrés'
   },
   en: {
     metaTitle: 'Homeowner workspace — Tivela Immobilier',
@@ -311,7 +328,23 @@ export const OWNER_COPY = {
     navPitches: 'Mandates',
     navBuyers: 'Buyers',
     navNotary: 'Notary',
-    primaryNow: 'Primary action'
+    primaryNow: 'Primary action',
+    heroAlt: 'Contemporary villa with pool — Tivela editorial visual',
+    pitchesEmptyTitle: 'No pitch received yet',
+    pitchesEmptyLead:
+      'Publish your property: agencies and agents reply with their commission, exclusivity and action plan. Every real pitch appears here exactly as sent.',
+    pitchesEmptyCta: 'Publish my property',
+    exampleLabel: 'Example',
+    examplePitchMessage:
+      'Pitch text as it will appear: proposed commission, exclusivity length and marketing plan written by the agency. Structure illustration — no agency has replied yet.',
+    activityEmptyTitle: 'File in preparation',
+    activityEmptyLead: 'No buyer signal yet — this is the normal order of the corridor. Here is what activates each signal:',
+    activitySteps: [
+      { title: 'Publish the property', body: 'A published property receives agency pitches and interests corridor buyers.' },
+      { title: 'Compare, then accept a mandate', body: 'An accepted mandate opens the relationship and makes buyer interests visible here.' },
+      { title: 'Confirm viewings', body: 'Each confirmed viewing enriches the file history.' }
+    ],
+    signalsCount: 'Recorded buyer interests'
   },
   ar: {
     metaTitle: 'فضاء المالك — تيڤيلا العقارية',
@@ -467,7 +500,23 @@ export const OWNER_COPY = {
     navPitches: 'التفويضات',
     navBuyers: 'المشترون',
     navNotary: 'الموثق',
-    primaryNow: 'الإجراء الرئيسي'
+    primaryNow: 'الإجراء الرئيسي',
+    heroAlt: 'فيلا معاصرة مع مسبح — صورة تحريرية من تيڤيلا',
+    pitchesEmptyTitle: 'لا عرض وارد بعد',
+    pitchesEmptyLead:
+      'انشروا عقاركم: تردّ الوكالات والوكلاء بعمولتهم ومدة حصريتهم وخطة عملهم. يظهر كل عرض حقيقي هنا كما أُرسل.',
+    pitchesEmptyCta: 'نشر عقاري',
+    exampleLabel: 'مثال',
+    examplePitchMessage:
+      'نص العرض كما سيظهر: العمولة المقترحة ومدة الحصرية وخطة التسويق كما تكتبها الوكالة. توضيح للبنية — لم ترد أي وكالة بعد.',
+    activityEmptyTitle: 'الملف قيد الإعداد',
+    activityEmptyLead: 'لا إشارة مشترٍ بعد — هذا هو الترتيب الطبيعي للممر. إليكم ما يفعّل كل إشارة:',
+    activitySteps: [
+      { title: 'نشر العقار', body: 'العقار المنشور يتلقى عروض الوكالات ويهم مشتري الممر.' },
+      { title: 'المقارنة ثم قبول تفويض', body: 'التفويض المقبول يفتح التواصل ويجعل اهتمامات المشترين مرئية هنا.' },
+      { title: 'تأكيد الزيارات', body: 'كل زيارة مؤكدة تثري سجل الملف.' }
+    ],
+    signalsCount: 'اهتمامات مشترين مسجلة'
   }
 } as const;
 

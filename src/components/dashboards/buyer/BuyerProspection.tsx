@@ -3,9 +3,15 @@ import { Link } from '@/i18n/navigation';
 import { MixedHeading } from '@/components/ui/MixedHeading';
 import { BuyerWorkspace } from './BuyerWorkspace';
 import { buyerCopy } from './copy';
+import { listingFromProperty, type BuyerListing } from './model';
+import { getProperties } from '@/lib/data';
 
-export function BuyerProspection({ locale }: { locale: string }) {
+export async function BuyerProspection({ locale }: { locale: string }) {
   const copy = buyerCopy(locale);
+  const properties = await getProperties();
+  const listings: BuyerListing[] = properties
+    .map((property) => listingFromProperty(property))
+    .filter((listing): listing is BuyerListing => listing !== null);
 
   return (
     <div className="bg-[#FAF9F6] text-[#111111]">
@@ -82,7 +88,7 @@ export function BuyerProspection({ locale }: { locale: string }) {
         <h2 className="mt-3 font-display text-3xl md:text-4xl">{copy.previewTitle}</h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-[#736E66]">{copy.previewLead}</p>
         <div className="mt-8 overflow-hidden rounded-[32px] border border-[#E7E3DC] bg-white">
-          <BuyerWorkspace locale={locale} variant="preview" />
+          <BuyerWorkspace locale={locale} listings={listings} variant="preview" />
         </div>
       </section>
     </div>
