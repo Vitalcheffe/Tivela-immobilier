@@ -218,7 +218,7 @@
   "footer": {
     "tagline": "Real estate marketplace Morocco ↔ Dubai.",
     "rights": "All rights reserved.",
-    "disclaimer": "Prices, yields and schedules are indicative and non-contractual. Brand visuals are not listings.",
+    "disclaimer": "Listings are demonstration data when the database is not connected. Prices, yields and schedules are non-contractual. No legal identifiers are published unless supplied.",
     "nav": "Navigation",
     "cities": "Markets"
   },

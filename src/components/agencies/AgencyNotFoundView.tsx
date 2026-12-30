@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { MagneticLink } from '@/components/agencies/MagneticLink';
-import { asAgencyLocale } from '@/components/agencies/agency-locale';
+import { asAgencyLocale } from '@/data/agencies';
 
 const COPY = {
   fr: {

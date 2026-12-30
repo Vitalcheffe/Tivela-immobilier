@@ -49,9 +49,13 @@ export function PersonaStrip() {
   return (
     <section className="border-y border-[#E5E1D8] bg-[#FAF9F6]" aria-labelledby="persona-strip-title">
       <div className="mx-auto max-w-[1180px] px-4 py-12 md:px-8 md:py-16">
-        <h2 id="persona-strip-title" className="font-display text-3xl font-semibold tracking-tight text-[#111111] md:text-4xl">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{t.eyebrow}</p>
+        <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <h2 id="persona-strip-title" className="font-display text-3xl font-semibold tracking-tight text-[#111111] md:text-4xl">
             {t.title}
           </h2>
+          <p className="max-w-xl text-sm leading-6 text-[#5C5852]">{t.lead}</p>
+        </div>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {t.items.map((item) => (
             <li key={item.href}>
@@ -60,6 +64,7 @@ export function PersonaStrip() {
                 className="flex h-full flex-col border border-[#E5E1D8] bg-white px-4 py-5 transition hover:border-[#111111]"
               >
                 <span className="text-sm font-semibold text-[#111111]">{item.label}</span>
+                <span className="mt-2 text-xs leading-5 text-[#6B6B6B]">{item.hint}</span>
               </Link>
             </li>
           ))}

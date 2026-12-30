@@ -2,7 +2,8 @@ import { convert } from '@/lib/currency';
 import { FALLBACK_RATES } from '@/lib/constants';
 import { listingIntentOf, pricePerSqm } from '@/lib/property';
 import type { CurrencyCode, Property, RateTable } from '@/lib/types';
-import type { ZoneMedian } from '@/lib/data';
+import { getMoroccoZone, moroccoZones, type MoroccoZoneAggregate } from '@/data/morocco-zones';
+import { getUaeZone, UAE_TRANSFER_FEE, type UaeEmirate, type UaeZoneAggregate } from '@/data/uae-zones';
 
 export const GOLDEN_VISA_AED = 2_000_000;
 export const MOROCCO_ALL_IN_RATE = 0.066;
@@ -18,20 +19,6 @@ const TAIL_RATIO = P10_Z / P25_Z;
 
 export type DossierCurrency = 'MAD' | 'AED' | 'EUR';
 export type PropertyLocale = 'fr' | 'en' | 'ar';
-
-export type UaeEmirate = 'dubai' | 'abu-dhabi' | 'ras-al-khaimah' | 'sharjah';
-
-/**
- * Indicative buyer-side transfer fees by emirate (market practice, 2026).
- * Values mirrored from the seed source src/data/uae-zones.ts (UAE_TRANSFER_FEE);
- * runtime reads come from `market_zones.transfer_fee_rate` when present.
- */
-const UAE_TRANSFER_FEE: Record<UaeEmirate, number> = {
-  dubai: 0.04,
-  'abu-dhabi': 0.02,
-  'ras-al-khaimah': 0.02,
-  sharjah: 0.02
-};
 
 export interface ZoneBand {
   slug: string;
@@ -103,14 +90,34 @@ function percentiles(median: number, p25: number, p75: number): { p10: number; p
   };
 }
 
-/** Projection d'une médiane DB (vue ZoneMedian) vers la bande de dossier. */
-function fromZone(zone: ZoneMedian): ZoneBand {
+function fromMorocco(zone: MoroccoZoneAggregate): ZoneBand {
   const { p10, p90 } = percentiles(zone.medianPricePerSqm, zone.p25PricePerSqm, zone.p75PricePerSqm);
   return {
     slug: zone.slug,
     city: zone.city,
-    country: zone.country,
-    currency: zone.currency,
+    country: 'MA',
+    currency: 'MAD',
+    name: zone.name,
+    cityLabel: zone.cityLabel,
+    medianPricePerSqm: zone.medianPricePerSqm,
+    p25PricePerSqm: zone.p25PricePerSqm,
+    p75PricePerSqm: zone.p75PricePerSqm,
+    p10PricePerSqm: p10,
+    p90PricePerSqm: p90,
+    grossYieldPct: zone.grossYieldPct,
+    sampleCount: zone.sampleCount,
+    lat: zone.lat,
+    lng: zone.lng
+  };
+}
+
+function fromUae(zone: UaeZoneAggregate): ZoneBand {
+  const { p10, p90 } = percentiles(zone.medianPricePerSqm, zone.p25PricePerSqm, zone.p75PricePerSqm);
+  return {
+    slug: zone.slug,
+    city: zone.city,
+    country: 'AE',
+    currency: 'AED',
     name: zone.name,
     cityLabel: zone.cityLabel,
     medianPricePerSqm: zone.medianPricePerSqm,
@@ -122,8 +129,8 @@ function fromZone(zone: ZoneMedian): ZoneBand {
     sampleCount: zone.sampleCount,
     lat: zone.lat,
     lng: zone.lng,
-    emirate: zone.emirate ?? undefined,
-    transferFeeRate: zone.transferFeeRate ?? undefined
+    emirate: zone.emirate,
+    transferFeeRate: zone.transferFeeRate
   };
 }
 
@@ -133,24 +140,18 @@ export function countryOfProperty(property: Property): 'MA' | 'AE' {
     : 'MA';
 }
 
-/**
- * Résout la bande de zone d'un bien contre le référentiel injecté (table
- * `market_zones`, passé en props par la page serveur). Sans référentiel → null,
- * les modules dépendants dégradent proprement.
- */
-export function resolveZoneBand(property: Property, zones?: ZoneMedian[]): ZoneBand | null {
-  if (!zones || zones.length === 0) return null;
+export function resolveZoneBand(property: Property): ZoneBand | null {
   const country = countryOfProperty(property);
   if (country === 'MA') {
-    const exact = zones.find((z) => z.city === property.city && z.slug === property.neighborhood_slug);
-    if (exact) return fromZone(exact);
-    const bySlug = zones.find((z) => z.slug === property.neighborhood_slug);
-    if (bySlug) return fromZone(bySlug);
-    const cityFallback = zones.find((z) => z.city === property.city);
-    return cityFallback ? fromZone(cityFallback) : null;
+    const exact = getMoroccoZone(property.city, property.neighborhood_slug);
+    if (exact) return fromMorocco(exact);
+    const bySlug = moroccoZones.find((z) => z.slug === property.neighborhood_slug);
+    if (bySlug) return fromMorocco(bySlug);
+    const cityFallback = moroccoZones.find((z) => z.city === property.city);
+    return cityFallback ? fromMorocco(cityFallback) : null;
   }
-  const uae = zones.find((z) => z.slug === property.neighborhood_slug);
-  return uae ? fromZone(uae) : null;
+  const uae = getUaeZone(property.neighborhood_slug);
+  return uae ? fromUae(uae) : null;
 }
 
 export function isDiscreetListing(property: Property): boolean {
@@ -174,13 +175,9 @@ export function mapFocus(property: Property, zone: ZoneBand | null): {
   return { lat, lng, radiusM: discreet ? 900 : 480, discreet };
 }
 
-export function valuationProof(
-  property: Property,
-  rates: RateTable = FALLBACK_RATES,
-  zones?: ZoneMedian[]
-): ValuationProof | null {
+export function valuationProof(property: Property, rates: RateTable = FALLBACK_RATES): ValuationProof | null {
   if (listingIntentOf(property) === 'rent') return null;
-  const zone = resolveZoneBand(property, zones);
+  const zone = resolveZoneBand(property);
   if (!zone) return null;
   const areaPrice = pricePerSqm(property);
   const zonePricePerSqm = convert(areaPrice, property.currency, zone.currency, rates);
@@ -209,12 +206,11 @@ function emirateOf(property: Property, zone: ZoneBand | null): UaeEmirate {
 
 export function acquisitionBreakdown(
   property: Property,
-  rates: RateTable = FALLBACK_RATES,
-  zones?: ZoneMedian[]
+  rates: RateTable = FALLBACK_RATES
 ): AcquisitionBreakdown | null {
   if (listingIntentOf(property) === 'rent') return null;
   const country = countryOfProperty(property);
-  const zone = resolveZoneBand(property, zones);
+  const zone = resolveZoneBand(property);
 
   if (country === 'MA') {
     const purchaseMad = convert(property.base_price, property.currency, 'MAD', rates);
@@ -262,12 +258,8 @@ export function acquisitionBreakdown(
   };
 }
 
-export function yieldPreview(
-  property: Property,
-  rates: RateTable = FALLBACK_RATES,
-  zones?: ZoneMedian[]
-): YieldPreview {
-  const zone = resolveZoneBand(property, zones);
+export function yieldPreview(property: Property, rates: RateTable = FALLBACK_RATES): YieldPreview {
+  const zone = resolveZoneBand(property);
   const country = countryOfProperty(property);
   const holdingPct = country === 'MA' ? MOROCCO_HOLDING_PCT : UAE_HOLDING_PCT;
   const intent = listingIntentOf(property);
@@ -287,7 +279,7 @@ export function yieldPreview(
   }
 
   const grossYieldPct = property.estimated_yield || zone?.grossYieldPct || 0;
-  const allIn = acquisitionBreakdown(property, rates, zones);
+  const allIn = acquisitionBreakdown(property, rates);
   const capital = allIn?.totalAllIn ?? property.base_price;
   const annualGross = property.base_price * (grossYieldPct / 100);
   const annualNet = annualGross * (1 - holdingPct / 100);

@@ -5,7 +5,6 @@ import { Link } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { convert, formatNumber } from '@/lib/currency';
 import type { Property } from '@/lib/types';
-import type { ZoneMedian } from '@/lib/data';
 import { propertyCopy } from './copy';
 import {
   acquisitionBreakdown,
@@ -21,21 +20,18 @@ const CURRENCIES: DossierCurrency[] = ['MAD', 'AED', 'EUR'];
 
 export function TransactionDossier({
   property,
-  locale,
-  zones
+  locale
 }: {
   property: Property;
   locale: PropertyLocale;
-  /** Médianes de zones (table `market_zones`) injectées par la page serveur. */
-  zones?: ZoneMedian[];
 }) {
   const copy = propertyCopy(locale);
   const { rates } = useCurrency();
   const native: DossierCurrency = property.currency === 'AED' ? 'AED' : property.currency === 'EUR' ? 'EUR' : 'MAD';
   const [currency, setCurrency] = useState<DossierCurrency>(native);
-  const proof = useMemo(() => valuationProof(property, rates, zones), [property, rates, zones]);
-  const acquisition = useMemo(() => acquisitionBreakdown(property, rates, zones), [property, rates, zones]);
-  const yields = useMemo(() => yieldPreview(property, rates, zones), [property, rates, zones]);
+  const proof = useMemo(() => valuationProof(property, rates), [property, rates]);
+  const acquisition = useMemo(() => acquisitionBreakdown(property, rates), [property, rates]);
+  const yields = useMemo(() => yieldPreview(property, rates), [property, rates]);
   const country = countryOfProperty(property);
 
   const money = (amount: number, from: Property['currency']) => {
@@ -167,6 +163,7 @@ export function TransactionDossier({
           <Link href={simulatorHref} className="inline-flex items-center border border-[#111111] bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
             {copy.openSimulator}
           </Link>
+          <p className="max-w-xl text-xs leading-5 text-[#5C5852]">{copy.disclaimer}</p>
         </div>
       </div>
     </section>

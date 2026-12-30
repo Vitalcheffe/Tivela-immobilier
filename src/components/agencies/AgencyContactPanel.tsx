@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Shield } from 'lucide-react';
-import type { AgencyLocale } from '@/components/agencies/agency-locale';
+import type { AgencyLocale } from '@/data/agencies';
 import { MagneticButton } from '@/components/motion';
 
 const COPY = {

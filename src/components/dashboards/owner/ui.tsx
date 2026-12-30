@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
-import '@/components/workspace-os/workspace-os.css';
 
 export function OwnerCard({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`tivela-os-panel ${className}`}>{children}</section>;
+  return (
+    <section className={`rounded-[28px] border border-[#E7E3DC] bg-white p-5 shadow-[0_18px_50px_-28px_rgba(17,17,17,0.18)] md:p-6 ${className}`}>
+      {children}
+    </section>
+  );
 }
 
 export function OwnerPill({
@@ -13,15 +16,19 @@ export function OwnerPill({
   tone?: 'slate' | 'emerald' | 'ink';
 }) {
   const map = {
-    slate: 'tivela-os-chip',
-    emerald: 'tivela-os-chip tivela-os-chip-green',
-    ink: 'tivela-os-chip'
+    slate: 'border-[#E7E3DC] bg-[#FAF9F6] text-[#736E66]',
+    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    ink: 'border-[#111111] bg-[#111111] text-white'
   } as const;
-  return <span className={map[tone]}>{children}</span>;
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${map[tone]}`}>
+      {children}
+    </span>
+  );
 }
 
 export function OwnerEyebrow({ children }: { children: ReactNode }) {
-  return <p className="tivela-os-kicker">{children}</p>;
+  return <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{children}</p>;
 }
 
 export function OwnerPrimaryButton({
@@ -35,7 +42,8 @@ export function OwnerPrimaryButton({
   href?: string;
   type?: 'button' | 'submit';
 }) {
-  const cls = 'tivela-os-btn tivela-os-btn-ink';
+  const cls =
+    'inline-flex items-center justify-center rounded-full bg-[#111111] px-5 py-3 text-sm font-semibold text-white transition hover:bg-black';
   if (href) {
     return (
       <a href={href} className={cls}>
@@ -59,7 +67,8 @@ export function OwnerGhostButton({
   onClick?: () => void;
   href?: string;
 }) {
-  const cls = 'tivela-os-btn tivela-os-btn-ghost';
+  const cls =
+    'inline-flex items-center justify-center rounded-full border border-[#E7E3DC] bg-white px-5 py-3 text-sm font-semibold text-[#111111] transition hover:border-[#111111]';
   if (href) {
     return (
       <a href={href} className={cls}>

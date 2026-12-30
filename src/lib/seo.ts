@@ -17,11 +17,8 @@ const AREA_SERVED = [
   'Agadir',
   'Dubai',
   'Abu Dhabi',
-  'Sharjah',
-  'Ajman',
-  'Umm Al Quwain',
   'Ras Al Khaimah',
-  'Fujairah'
+  'Sharjah'
 ] as const;
 
 export function siteOrigin(): string {

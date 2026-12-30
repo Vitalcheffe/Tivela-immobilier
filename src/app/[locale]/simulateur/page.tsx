@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { RealEstateSimulator } from '@/components/simulator/RealEstateSimulator';
-import { TrueCostCompare } from '@/components/simulator/TrueCostCompare';
-import { getMarketZones, toZoneMedian } from '@/lib/data';
 import { SIMULATOR_COPY } from '@/components/simulator/copy';
 import { parseTab, type SimulatorLocale } from '@/components/simulator/calc';
 import { JsonLd } from '@/components/ui/JsonLd';
@@ -38,7 +36,7 @@ export default async function SimulateurPage({
   searchParams
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ tab?: string; zone?: string; budget?: string; currency?: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
   const { locale } = await params;
   const query = await searchParams;
@@ -82,13 +80,6 @@ export default async function SimulateurPage({
         ]}
       />
       <RealEstateSimulator locale={loc} initialTab={parseTab(query.tab)} />
-      <TrueCostCompare
-        locale={loc}
-        zones={(await getMarketZones()).map(toZoneMedian)}
-        initialZone={query.zone}
-        initialBudget={query.budget ? Number(query.budget) : undefined}
-        initialCurrency={query.currency}
-      />
     </>
   );
 }

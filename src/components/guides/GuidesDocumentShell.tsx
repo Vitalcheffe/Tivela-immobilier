@@ -5,7 +5,6 @@ import { getMessages, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { CurrencyProvider } from '@/components/providers/CurrencyProvider';
 import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
-import { MarketProvider } from '@/components/providers/MarketProvider';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { MetaPixel } from '@/components/analytics/MetaPixel';
 import { TivelaAdvisor } from '@/components/advisor/TivelaAdvisor';
@@ -66,15 +65,13 @@ export async function GuidesDocumentShell({
 
   return (
     <html lang={locale} dir={dir} className={`${jakarta.variable} ${instrument.variable} ${amiri.variable} ${kufi.variable}`}>
-      <body className="bg-canvas text-ink antialiased">
+      <body className="bg-[#FAF9F6] text-[#111111] antialiased">
         <NextIntlClientProvider messages={messages}>
           <CurrencyProvider>
             <FavoritesProvider>
-              <MarketProvider>
-                <SiteChrome>{children}</SiteChrome>
-                <TivelaAdvisor />
-                <MetaPixel />
-              </MarketProvider>
+              <SiteChrome>{children}</SiteChrome>
+              <TivelaAdvisor />
+              <MetaPixel />
             </FavoritesProvider>
           </CurrencyProvider>
         </NextIntlClientProvider>

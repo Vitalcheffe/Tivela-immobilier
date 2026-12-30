@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
-import { buildSuggestions, type CollectionFilters, type HubId, type IntentTab, type SearchHit, type ZoneRef } from './catalog';
+import { buildSuggestions, type CollectionFilters, type HubId, type IntentTab, type SearchHit } from './catalog';
 import type { CollectionCopy, CollectionLocale } from './copy';
 import type { Property } from '@/lib/types';
 
@@ -13,7 +13,6 @@ export function CollectionSearch({
   copy,
   filters,
   properties,
-  zones,
   onIntent,
   onQuery,
   onPick
@@ -22,7 +21,6 @@ export function CollectionSearch({
   copy: CollectionCopy;
   filters: CollectionFilters;
   properties: Property[];
-  zones?: ZoneRef[];
   onIntent: (intent: IntentTab) => void;
   onQuery: (q: string) => void;
   onPick: (hit: SearchHit) => void;
@@ -32,8 +30,8 @@ export function CollectionSearch({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const hits = useMemo(
-    () => buildSuggestions(filters.q, locale, properties, filters.hub as HubId, zones),
-    [filters.q, filters.hub, locale, properties, zones]
+    () => buildSuggestions(filters.q, locale, properties, filters.hub as HubId),
+    [filters.q, filters.hub, locale, properties]
   );
 
   useEffect(() => {

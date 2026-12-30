@@ -112,11 +112,10 @@ export function TivelaAdvisor() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="tivela-advisor-drawer"
-        className="concierge-fab fixed z-[72] start-3 md:start-auto md:end-5 bottom-[max(6.4rem,calc(env(safe-area-inset-bottom)+6.4rem))] inline-flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-lift md:bottom-5 md:h-auto md:w-auto md:gap-2 md:px-4 md:py-2.5 md:text-[12px] md:font-semibold"
-        aria-label={copy.pill}
+        className="fixed z-[72] end-4 md:end-5 bottom-[max(5.75rem,calc(env(safe-area-inset-bottom)+5.75rem))] inline-flex items-center gap-2 rounded-full border border-[#E5E1D8] bg-[#111111] px-4 py-2.5 text-[12px] font-semibold tracking-[0.08em] text-[#FAF9F6] shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)]"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden />
-        <span className="hidden md:inline">{copy.pill}</span>
+        <span className="h-1.5 w-1.5 rounded-full bg-[#FAF9F6]" aria-hidden />
+        {copy.pill}
       </button>
 
       <div
@@ -136,7 +135,8 @@ export function TivelaAdvisor() {
         >
           <header className="flex items-start justify-between gap-4 border-b border-[#E5E1D8] bg-[#FAF9F6] px-5 py-5 text-[#111111]">
             <div>
-              <h2 className="font-display text-2xl tracking-tight">{copy.title}</h2>
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#736E66]">{copy.subtitle}</p>
+              <h2 className="mt-1 font-display text-2xl tracking-tight">{copy.title}</h2>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label={copy.close} className="rounded-full border border-[#E5E1D8] p-2">
               <X size={16} />
@@ -207,7 +207,8 @@ export function TivelaAdvisor() {
 
             {offerLead && !whatsappUrl ? (
               <form onSubmit={onLead} className="rounded-2xl border border-[#E5E1D8] bg-white p-4">
-                <p className="text-sm font-semibold">{copy.leadTitle}</p>
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#5C5852]">{copy.leadTitle}</p>
+                <p className="mt-1 text-sm text-[#4A4A4A]">{copy.leadHint}</p>
                 <div className="mt-3 grid gap-2">
                   <input value={name} onChange={(e) => setName(e.target.value)} placeholder={copy.name} className="input" autoComplete="name" />
                   <input

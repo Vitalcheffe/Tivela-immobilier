@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
-import type { ZoneMedian } from '@/lib/data';
+import { MARKET_CITIES, getZonesByCity, type MarketZone } from '@/data/zones';
 import {
   computeSmartEstimate,
   type EstimateCondition,
@@ -142,7 +142,6 @@ const COPY = {
 
 export function SmartEstimateWidget({
   locale,
-  zones,
   defaultCity = 'casablanca',
   defaultZone = 'anfa-prestige',
   defaultType = 'apartment',
@@ -152,8 +151,6 @@ export function SmartEstimateWidget({
   compact = false
 }: {
   locale: Locale;
-  /** Médianes de zones injectées par le serveur (table `market_zones`). */
-  zones?: ZoneMedian[];
   defaultCity?: string;
   defaultZone?: string;
   defaultType?: EstimatePropertyType;
@@ -164,16 +161,8 @@ export function SmartEstimateWidget({
 }) {
   const t = COPY[locale];
   const { code, rates, fmt } = useCurrency();
-  const available = useMemo(() => zones ?? [], [zones]);
   const [city, setCity] = useState(defaultCity);
-  const cityZones = useMemo(() => available.filter((z) => z.city === city), [available, city]);
-  const cities = useMemo(() => {
-    const map = new Map<string, ZoneMedian['cityLabel']>();
-    for (const z of available) {
-      if (!map.has(z.city)) map.set(z.city, z.cityLabel);
-    }
-    return Array.from(map, ([slug, label]) => ({ slug, label }));
-  }, [available]);
+  const zones = useMemo(() => getZonesByCity(city), [city]);
   const [zone, setZone] = useState(defaultZone);
   const [propertyType, setPropertyType] = useState<EstimatePropertyType>(defaultType);
   const [surfaceSqm, setSurfaceSqm] = useState(defaultSurface);
@@ -192,24 +181,15 @@ export function SmartEstimateWidget({
   }, [defaultCity, defaultZone, defaultType, defaultSurface]);
 
   useEffect(() => {
-    if (available.length > 0 && !available.some((z) => z.city === city) && cities[0]) {
-      setCity(cities[0].slug);
-    }
-  }, [available, cities, city]);
-
-  useEffect(() => {
-    if (!cityZones.some((z) => z.slug === zone) && cityZones[0]) setZone(cityZones[0].slug);
-  }, [cityZones, zone]);
+    if (!zones.some((z) => z.slug === zone) && zones[0]) setZone(zones[0].slug);
+  }, [zones, zone]);
 
   const result: SmartEstimateResult | null = useMemo(() => {
-    const selectedZone = cityZones.find((z) => z.slug === zone);
-    if (!selectedZone) return null;
     try {
       const parsedAsking = asking.trim() ? Number(asking) : undefined;
       return computeSmartEstimate({
         city,
         zone,
-        zoneMedian: selectedZone,
         propertyType,
         surfaceSqm,
         condition,
@@ -224,32 +204,22 @@ export function SmartEstimateWidget({
     } catch {
       return null;
     }
-  }, [city, zone, cityZones, propertyType, surfaceSqm, condition, floor, pool, terrace, garden, asking, askingPrice, askingCurrency, code, locale, rates]);
+  }, [city, zone, propertyType, surfaceSqm, condition, floor, pool, terrace, garden, asking, askingPrice, askingCurrency, code, locale, rates]);
 
-  const selected: ZoneMedian | undefined = cityZones.find((z) => z.slug === zone);
+  const selected: MarketZone | undefined = zones.find((z) => z.slug === zone);
   const confLabel = result?.confidence === 'high' ? t.highC : result?.confidence === 'medium' ? t.mediumC : t.lowC;
-
-  if (available.length === 0) {
-    return (
-      <section className={`border border-line bg-white pb-10 ${compact ? 'p-5' : 'p-6 md:p-8'}`}>
-        <h2 className={`font-display font-semibold tracking-tight ${compact ? 'text-2xl' : 'text-3xl'}`}>{t.title}</h2>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/sell" className="btn-primary">{t.sell}</Link>
-          <Link href="/contact" className="btn-secondary">{t.offmarket}</Link>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section className={`border border-line bg-white pb-24 ${compact ? 'p-5' : 'p-6 md:p-8'}`}>
-      <h2 className={`font-display font-semibold tracking-tight ${compact ? 'text-2xl' : 'text-3xl'}`}>{t.title}</h2>
+      <p className="eyebrow">{t.eyebrow}</p>
+      <h2 className={`font-display font-semibold tracking-tight ${compact ? 'mt-2 text-2xl' : 'mt-2 text-3xl'}`}>{t.title}</h2>
+      {compact ? null : <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{t.subtitle}</p>}
 
       <div className={`mt-6 grid gap-3 ${compact ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
         <label className="block">
           <span className="field-label">{t.city}</span>
           <select className="input" value={city} onChange={(e) => setCity(e.target.value)}>
-            {cities.map((c) => (
+            {MARKET_CITIES.map((c) => (
               <option key={c.slug} value={c.slug}>{c.label[locale]}</option>
             ))}
           </select>
@@ -257,7 +227,7 @@ export function SmartEstimateWidget({
         <label className="block">
           <span className="field-label">{t.zone}</span>
           <select className="input" value={zone} onChange={(e) => setZone(e.target.value)}>
-            {cityZones.map((z) => (
+            {zones.map((z) => (
               <option key={z.slug} value={z.slug}>{z.name[locale]}</option>
             ))}
           </select>
@@ -386,6 +356,7 @@ export function SmartEstimateWidget({
         <Link href="/sell" className="btn-primary">{t.sell}</Link>
         <Link href="/contact" className="btn-secondary">{t.offmarket}</Link>
       </div>
+      <p className="mt-4 text-xs text-muted">{t.disclaimer}</p>
     </section>
   );
 }

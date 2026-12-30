@@ -3,32 +3,26 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Shield } from 'lucide-react';
-import type { PublicAgency } from '@/lib/types';
+import {
+  AGENCY_CITIES,
+  estimateSellerRange,
+  formatMoney,
+  loc,
+  zonesForCity,
+  type AgencyCity,
+  type AgencyLocale,
+  type SaleMode,
+  type SellerAmenity,
+  type SellerPropertyType
+} from '@/data/agencies';
 import { AnimatedCounter, FadeRise, MagneticButton } from '@/components/motion';
-
-/** Zone de marché réelle (market_zones Supabase), mappée côté serveur. */
-export interface FunnelZone {
-  slug: string;
-  city: string;
-  country: 'MA' | 'AE';
-  name: { fr: string; en: string; ar: string };
-  cityLabel: { fr: string; en: string; ar: string };
-  /** Médiane de marché agrégée dans la devise du marché — 0 si absente. */
-  medianPricePerSqm: number;
-  currency: 'MAD' | 'AED';
-}
-
-type SellerPropertyType = 'villa' | 'apartment' | 'penthouse' | 'land' | 'riad';
-type SellerAmenity = 'pool' | 'garden' | 'view' | 'renovated';
-type SaleMode = 'three_offers' | 'off_market';
-type FunnelLocale = 'fr' | 'en' | 'ar';
 
 const COPY = {
   fr: {
     eyebrow: 'Vente express · 30 secondes',
     before: 'Estimez, choisissez,',
     accent: 'confiez',
-    subtitle: 'Quatre étapes. Une lecture de marché fondée sur les médianes de zones réelles. Vos coordonnées restent masquées jusqu’à ce que vous choisissiez. Maroc & Émirats Arabes Unis.',
+    subtitle: 'Quatre étapes. Une fourchette marché. Vos coordonnées restent masquées jusqu’à ce que vous choisissiez votre agent. Maroc & Émirats Arabes Unis.',
     corridor: 'Maroc & Émirats Arabes Unis',
     step: 'Étape',
     of: 'sur',
@@ -47,22 +41,17 @@ const COPY = {
     garden: 'Jardin',
     view: 'Vue mer / golf',
     renovated: 'Neuf / rénové',
-    median: 'Médiane de zone',
-    estimate: 'Lecture de marché indicative',
-    estimateNote:
-      'Fourchette mécanique ±8 % autour de la médiane de zone publiée par Tivela (agrégats de marché anonymisés). Ce n’est ni une expertise, ni un prix de réserve.',
-    estimateUnavailable: 'Aucune médiane publiée pour cette zone — la lecture de marché s’affichera dès que les données de zone seront disponibles.',
+    estimate: 'Fourchette marché indicative',
+    estimateNote: 'Lecture indicative à partir de la surface, du quartier et des atouts. Ce n’est pas une expertise contractuelle.',
     mode: 'Mode de vente',
-    three: 'Recevoir des propositions d’agences vérifiées',
-    threeHint: 'Tivela sélectionne des maisons vérifiées adaptées à votre bien.',
-    threeDirect: 'Être accompagné par Tivela',
-    threeDirectHint: 'Le réseau d’agences vérifiées s’ouvre par invitation — un concierge Tivela conduit votre dossier directement.',
+    three: 'Recevoir 3 propositions d’agences vérifiées',
+    threeHint: 'Tivela sélectionne trois maisons adaptées à votre bien.',
     off: 'Vente Off-Market confidentielle',
     offHint: 'Aucun affichage public. Un cercle restreint d’acheteurs qualifiés.',
     name: 'Nom',
     phone: 'WhatsApp / téléphone',
     email: 'Email',
-    privacy: 'Vos coordonnées restent masquées jusqu’à ce que vous validiez la suite',
+    privacy: 'Vos coordonnées restent masquées jusqu’à ce que vous choisissiez votre agent',
     next: 'Continuer',
     back: 'Retour',
     submit: 'Recevoir ma confirmation',
@@ -80,13 +69,13 @@ const COPY = {
     wa: 'Écrire au concierge WhatsApp',
     waFallback: 'Contacter Tivela',
     sideTitle: 'Une lecture claire, avant toute mise en relation.',
-    sideText: 'Médianes de zones réelles, fourchette transparente, et un desk unique pour le Maroc et les Émirats Arabes Unis.'
+    sideText: 'Photographie réelle, fourchette indicative, et un desk unique pour le Maroc et les Émirats Arabes Unis.'
   },
   en: {
     eyebrow: 'Express sale · 30 seconds',
     before: 'Estimate, choose,',
     accent: 'entrust',
-    subtitle: 'Four steps. A market reading grounded in real zone medians. Your details stay hidden until you choose. Morocco & United Arab Emirates.',
+    subtitle: 'Four steps. A market range. Your details stay hidden until you choose your agent. Morocco & United Arab Emirates.',
     corridor: 'Morocco & United Arab Emirates',
     step: 'Step',
     of: 'of',
@@ -105,22 +94,17 @@ const COPY = {
     garden: 'Garden',
     view: 'Sea / golf view',
     renovated: 'New / renovated',
-    median: 'Zone median',
-    estimate: 'Indicative market reading',
-    estimateNote:
-      'Mechanical ±8% band around Tivela’s published zone median (anonymised market aggregates). This is neither a survey nor a reserve price.',
-    estimateUnavailable: 'No median published for this zone — the market reading will appear once zone data is available.',
+    estimate: 'Indicative market range',
+    estimateNote: 'Indicative reading from area, district and assets. This is not a contractual valuation.',
     mode: 'Sale mode',
-    three: 'Receive proposals from verified agencies',
-    threeHint: 'Tivela selects verified houses suited to your property.',
-    threeDirect: 'Be guided by Tivela',
-    threeDirectHint: 'The verified-agency network opens by invitation — a Tivela concierge runs your file directly.',
+    three: 'Receive 3 proposals from verified agencies',
+    threeHint: 'Tivela selects three houses suited to your property.',
     off: 'Confidential off-market sale',
     offHint: 'No public listing. A tight circle of qualified buyers.',
     name: 'Name',
     phone: 'WhatsApp / phone',
     email: 'Email',
-    privacy: 'Your details stay hidden until you approve the next step',
+    privacy: 'Your details stay hidden until you choose your agent',
     next: 'Continue',
     back: 'Back',
     submit: 'Receive my confirmation',
@@ -138,13 +122,13 @@ const COPY = {
     wa: 'Message the WhatsApp concierge',
     waFallback: 'Contact Tivela',
     sideTitle: 'A clear reading, before any introduction.',
-    sideText: 'Real zone medians, a transparent band, and one desk for Morocco and the United Arab Emirates.'
+    sideText: 'Real photography, an indicative range, and one desk for Morocco and the United Arab Emirates.'
   },
   ar: {
     eyebrow: 'بيع سريع · 30 ثانية',
     before: 'قدّر، اختر،',
     accent: 'فوّض',
-    subtitle: 'أربع خطوات. قراءة سوق مبنية على وسائط مناطق حقيقية. تبقى بياناتك مخفية إلى أن تختار. المغرب والإمارات العربية المتحدة.',
+    subtitle: 'أربع خطوات. نطاق سوق. تبقى بياناتك مخفية إلى أن تختار وكيلك. المغرب والإمارات العربية المتحدة.',
     corridor: 'المغرب والإمارات العربية المتحدة',
     step: 'الخطوة',
     of: 'من',
@@ -163,22 +147,17 @@ const COPY = {
     garden: 'حديقة',
     view: 'إطلالة بحر / غولف',
     renovated: 'جديد / مرمم',
-    median: 'وسيط المنطقة',
-    estimate: 'قراءة سوق استرشادية',
-    estimateNote:
-      'نطاق ميكانيكي ±8٪ حول وسيط المنطقة المنشور من تيڤيلا (تجميعات سوق مجهولة الهوية). ليست خبرة ولا سعر حجز.',
-    estimateUnavailable: 'لا وسيط منشور لهذه المنطقة — ستظهر قراءة السوق عند توفر بيانات المنطقة.',
+    estimate: 'نطاق السوق الاسترشادي',
+    estimateNote: 'قراءة استرشادية من المساحة والحي والمزايا. ليست خبرة تعاقدية.',
     mode: 'طريقة البيع',
-    three: 'استلام عروض من وكالات موثّقة',
-    threeHint: 'تختار تيڤيلا دوراً موثّقة مناسبة لعقارك.',
-    threeDirect: 'بمرافقة تيڤيلا',
-    threeDirectHint: 'تُفتح شبكة الوكالات الموثّقة بالدعوة — كونسيرج تيڤيلا يقود ملفك مباشرة.',
+    three: 'استلام 3 عروض من وكالات موثّقة',
+    threeHint: 'تختار تيڤيلا ثلاث دور مناسبة لعقارك.',
     off: 'بيع سري خارج السوق',
     offHint: 'لا عرض علني. دائرة ضيقة من مشترين مؤهلين.',
     name: 'الاسم',
     phone: 'واتساب / الهاتف',
     email: 'البريد',
-    privacy: 'تبقى بياناتك مخفية إلى أن توافق على الخطوة التالية',
+    privacy: 'تبقى بياناتك مخفية إلى أن تختار وكيلك',
     next: 'متابعة',
     back: 'رجوع',
     submit: 'استلام التأكيد',
@@ -196,40 +175,19 @@ const COPY = {
     wa: 'مراسلة كونسيرج واتساب',
     waFallback: 'التواصل مع تيڤيلا',
     sideTitle: 'قراءة واضحة قبل أي تواصل.',
-    sideText: 'وسائط مناطق حقيقية ونطاق شفاف ومكتب واحد للمغرب والإمارات العربية المتحدة.'
+    sideText: 'تصوير حقيقي، نطاق استرشادي، ومكتب واحد للمغرب والإمارات العربية المتحدة.'
   }
 } as const;
 
 const TYPES: SellerPropertyType[] = ['villa', 'apartment', 'penthouse', 'land', 'riad'];
 const AMENITIES: SellerAmenity[] = ['pool', 'garden', 'view', 'renovated'];
 
-/** ±8 % mécanique autour de la médiane réelle — affichée comme telle. */
-const RANGE_SPREAD = 0.08;
-
-interface MarketReading {
-  zone: FunnelZone;
-  medianTotal: number;
-  low: number;
-  high: number;
-  currency: 'MAD' | 'AED';
-}
-
-export function QuickSellerFunnel({
-  locale,
-  zones,
-  agencies
-}: {
-  locale: FunnelLocale;
-  /** Zones de marché réelles (market_zones), passées par la page serveur. */
-  zones: FunnelZone[];
-  /** Agences réelles vérifiées (getAgencies) — vide aujourd'hui. */
-  agencies: PublicAgency[];
-}) {
+export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
   const t = COPY[locale];
   const [step, setStep] = useState(1);
   const [type, setType] = useState<SellerPropertyType | ''>('');
-  const [city, setCity] = useState(zones[0]?.city ?? '');
-  const [zone, setZone] = useState(zones[0]?.slug ?? '');
+  const [city, setCity] = useState<AgencyCity>('casablanca');
+  const [zone, setZone] = useState(zonesForCity('casablanca')[0]?.slug ?? '');
   const [surface, setSurface] = useState('280');
   const [rooms, setRooms] = useState('5');
   const [amenities, setAmenities] = useState<SellerAmenity[]>([]);
@@ -242,36 +200,24 @@ export function QuickSellerFunnel({
   const [done, setDone] = useState(false);
   const numberLocale = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
 
-  const cities = useMemo(() => {
-    const seen: string[] = [];
-    for (const zoneItem of zones) {
-      if (!seen.includes(zoneItem.city)) seen.push(zoneItem.city);
-    }
-    return seen;
-  }, [zones]);
-
-  const cityZones = useMemo(() => zones.filter((z) => z.city === city), [zones, city]);
-  const activeZone = useMemo(() => cityZones.find((z) => z.slug === zone) ?? cityZones[0], [cityZones, zone]);
-  const hasAgencies = agencies.length > 0;
-
-  const reading = useMemo<MarketReading | null>(() => {
-    if (!activeZone || !activeZone.medianPricePerSqm) return null;
-    const surfaceValue = Number(surface) || 0;
-    if (surfaceValue <= 0) return null;
-    const medianTotal = activeZone.medianPricePerSqm * surfaceValue;
-    return {
-      zone: activeZone,
-      medianTotal,
-      low: Math.round((medianTotal * (1 - RANGE_SPREAD)) / 1000) * 1000,
-      high: Math.round((medianTotal * (1 + RANGE_SPREAD)) / 1000) * 1000,
-      currency: activeZone.currency
-    };
-  }, [activeZone, surface]);
+  const zones = zonesForCity(city);
+  const estimate = useMemo(
+    () =>
+      estimateSellerRange({
+        type: type || 'villa',
+        zoneSlug: zone,
+        surface: Number(surface) || 0,
+        rooms: Number(rooms) || 0,
+        amenities
+      }),
+    [type, zone, surface, rooms, amenities]
+  );
 
   const progress = done ? 100 : (step / 4) * 100;
   const waPhone = process.env.NEXT_PUBLIC_WHATSAPP_PHONE?.replace(/[^\d]/g, '') ?? '';
+  const cityMarket = AGENCY_CITIES.find((c) => c.slug === city)?.market;
   const marketHint =
-    activeZone?.country === 'AE'
+    cityMarket === 'AE'
       ? locale === 'ar' ? 'الإمارات العربية المتحدة' : locale === 'en' ? 'United Arab Emirates' : 'Émirats Arabes Unis'
       : locale === 'ar' ? 'المغرب' : locale === 'en' ? 'Morocco' : 'Maroc';
 
@@ -279,11 +225,10 @@ export function QuickSellerFunnel({
     if (error) setError('');
   }
 
-  function changeCity(next: string) {
+  function changeCity(next: AgencyCity) {
     clearError();
     setCity(next);
-    const firstZone = zones.find((z) => z.city === next)?.slug ?? '';
-    setZone(firstZone);
+    setZone(zonesForCity(next)[0]?.slug ?? '');
   }
 
   function toggleAmenity(key: SellerAmenity) {
@@ -294,24 +239,18 @@ export function QuickSellerFunnel({
   function canContinue(): boolean {
     if (step === 1) return Boolean(type && city && zone);
     if (step === 2) return Number(surface) >= 20 && Number(rooms) >= 1;
-    if (step === 3) return Boolean(mode);
+    if (step === 3) return Boolean(mode && estimate);
     return name.trim().length >= 2 && Boolean(phone.trim() || email.trim());
   }
 
   async function submit() {
-    if (!canContinue() || !type || !mode) {
+    if (!canContinue() || !type || !mode || !estimate) {
       setError(step === 4 ? t.contactNeed : t.need);
       return;
     }
     setError('');
     setBusy(true);
-    const zoneName = activeZone ? activeZone.name[locale] : zone;
-    const rangeLabel = reading
-      ? `${reading.low}-${reading.high} ${reading.currency}`
-      : activeZone?.medianPricePerSqm
-        ? `médiane/m² ${activeZone.medianPricePerSqm} ${activeZone.currency}`
-        : 'médiane indisponible';
-    const routedTo = mode === 'three_offers' && !hasAgencies ? 'direct-tivela' : mode;
+    const zoneName = loc(locale, estimate.zone.name);
     const interest = [
       'Vente express',
       type,
@@ -320,8 +259,8 @@ export function QuickSellerFunnel({
       `${surface}m2`,
       `${rooms}p`,
       amenities.join(',') || '—',
-      routedTo,
-      rangeLabel
+      mode,
+      `${estimate.low}-${estimate.high} ${estimate.currency}`
     ]
       .join(' · ')
       .slice(0, 600);
@@ -399,14 +338,18 @@ export function QuickSellerFunnel({
       <div className="grid items-start gap-8 lg:grid-cols-[0.92fr_1.08fr]">
         <FadeRise>
           <div className="overflow-hidden rounded-[32px] border border-white/70 bg-[linear-gradient(180deg,#f7f4ee_0%,#ffffff_55%,#eef2ff_100%)] p-6 shadow-card md:p-8">
-            <h1 className={`font-display text-[clamp(2.1rem,4.4vw,3.6rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
+            <span className="pill-peach">{t.eyebrow}</span>
+            <h1 className={`mt-5 font-display text-[clamp(2.1rem,4.4vw,3.6rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
               {t.before} <em className="font-editorial text-cobalt">{t.accent}</em>
             </h1>
+            <p className="mt-4 text-sm leading-7 text-muted">{t.subtitle}</p>
             <div className="relative mt-8 overflow-hidden rounded-[28px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/media/editorial/villa-horizon.jpg" alt="" className="h-56 w-full object-cover md:h-72" />
+              <span className="glass absolute start-4 top-4 rounded-full px-3 py-1 text-[11px] font-semibold">{t.corridor}</span>
             </div>
             <p className="mt-6 text-lg font-semibold">{t.sideTitle}</p>
+            <p className="mt-2 text-sm leading-7 text-muted">{t.sideText}</p>
           </div>
         </FadeRise>
 
@@ -453,15 +396,12 @@ export function QuickSellerFunnel({
                       </fieldset>
                       <label className="block">
                         <span className="field-label">{t.city}</span>
-                        <select className="input" value={city} onChange={(e) => changeCity(e.target.value)}>
-                          {cities.map((citySlug) => {
-                            const label = zones.find((z) => z.city === citySlug)?.cityLabel[locale] ?? citySlug;
-                            return (
-                              <option key={citySlug} value={citySlug}>
-                                {label}
-                              </option>
-                            );
-                          })}
+                        <select className="input" value={city} onChange={(e) => changeCity(e.target.value as AgencyCity)}>
+                          {AGENCY_CITIES.map((c) => (
+                            <option key={c.slug} value={c.slug}>
+                              {loc(locale, c.label)}
+                            </option>
+                          ))}
                         </select>
                         <p className="mt-2 text-xs text-muted">{marketHint}</p>
                       </label>
@@ -469,15 +409,15 @@ export function QuickSellerFunnel({
                         <span className="field-label">{t.zone}</span>
                         <select
                           className="input"
-                          value={activeZone?.slug ?? ''}
+                          value={zone}
                           onChange={(e) => {
                             clearError();
                             setZone(e.target.value);
                           }}
                         >
-                          {cityZones.map((z) => (
+                          {zones.map((z) => (
                             <option key={z.slug} value={z.slug}>
-                              {z.name[locale]}
+                              {loc(locale, z.name)}
                             </option>
                           ))}
                         </select>
@@ -526,32 +466,27 @@ export function QuickSellerFunnel({
                     <div className="space-y-5">
                       <div className="rounded-[24px] border border-line bg-canvas p-5">
                         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{t.estimate}</p>
-                        {activeZone ? (
-                          <p className="mt-2 text-xs text-muted">
-                            {activeZone.name[locale]} · {t.median}{' '}
-                            <span className="font-semibold tabular-nums text-ink" dir="ltr">
-                              {new Intl.NumberFormat(numberLocale).format(activeZone.medianPricePerSqm)} {activeZone.currency}/m²
-                            </span>
+                        {estimate ? (
+                          <p className="mt-3 font-display text-2xl font-semibold tracking-tight md:text-3xl">
+                            <AnimatedCounter value={estimate.low} locale={numberLocale} /> {estimate.currency}
+                            <span className="mx-2 text-muted">—</span>
+                            <AnimatedCounter value={estimate.high} locale={numberLocale} /> {estimate.currency}
                           </p>
                         ) : null}
-                        {reading ? (
-                          <p className="mt-3 font-display text-2xl font-semibold tracking-tight md:text-3xl" dir="ltr">
-                            <AnimatedCounter value={reading.low} locale={numberLocale} /> {reading.currency}
-                            <span className="mx-2 text-muted">—</span>
-                            <AnimatedCounter value={reading.high} locale={numberLocale} /> {reading.currency}
-                          </p>
-                        ) : (
-                          <p className="mt-3 text-sm leading-6 text-muted">{t.estimateUnavailable}</p>
-                        )}
                         <p className="mt-3 text-xs leading-relaxed text-muted">{t.estimateNote}</p>
+                        {estimate ? (
+                          <p className="sr-only">
+                            {formatMoney(estimate.low, estimate.currency, locale)} — {formatMoney(estimate.high, estimate.currency, locale)}
+                          </p>
+                        ) : null}
                       </div>
                       <fieldset>
                         <legend className="field-label">{t.mode}</legend>
                         <div className="space-y-2">
                           <ModeCard
                             active={mode === 'three_offers'}
-                            title={hasAgencies ? t.three : t.threeDirect}
-                            hint={hasAgencies ? t.threeHint : t.threeDirectHint}
+                            title={t.three}
+                            hint={t.threeHint}
                             onClick={() => {
                               clearError();
                               setMode('three_offers');

@@ -15,8 +15,8 @@ export default async function AdminLeadsPage() {
       <div>
         <h1 className="text-3xl font-bold">Leads</h1>
         <p className="text-sm text-muted mt-1">
-          {sorted.length} leads réels — triés par score.
-          {sample ? ' Service role absent : liste vide, aucune donnée d’exemple.' : ''}
+          {sorted.length} leads — triés par score.
+          {sample ? ' Données d’exemple tant que Supabase n’est pas configuré.' : ''}
         </p>
       </div>
       <LeadsTable leads={sorted} csv="" />

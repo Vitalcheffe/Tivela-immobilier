@@ -28,10 +28,6 @@ import {
   type ScriptLang
 } from './model';
 import { CurrencyToggle, DeskShell, Eyebrow, Field, Panel, Pill, inputClass } from './ui';
-import { WorkspaceShell } from '@/components/workspace-os/WorkspaceShell';
-import { osCopy } from '@/components/workspace-os/copy';
-import { DonutChart, GradientBars, KpiCounter, bucketByDay } from '@/components/workspace-os/charts';
-import { OsChecklist } from '@/components/workspace-os/primitives';
 
 type Section = 'today' | 'radar' | 'split' | 'match';
 type PitchState = 'idle' | 'sending' | 'sent' | 'error' | 'exists' | 'unauthorized';
@@ -141,14 +137,9 @@ export function AgentWorkspace({
     { id: 'match', label: copy.navMatch }
   ];
 
-  const os = osCopy(locale);
-  const leadSeries = bucketByDay(
-    leadsState.data.map((lead) => lead.createdAt),
-    7
-  );
-  const body = (
+  return (
     <DeskShell preview={preview}>
-      <div className={preview ? 'p-3 md:p-4' : ''}>
+      <div className={preview ? 'p-3 md:p-4' : 'mx-auto max-w-[92rem] px-4 py-6 md:px-6 md:py-8'}>
         {!preview ? (
           <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -172,60 +163,9 @@ export function AgentWorkspace({
           </div>
         )}
 
-        <p className="tivela-os-panel mb-4 text-xs" style={{ color: 'var(--os-muted)' }}>
+        <p className="mb-4 rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-xs text-[#736E66]">
           {authState === 'authenticated' ? copy.connectedBanner : copy.signedOutBanner}
         </p>
-        {!preview ? (
-          <p className="tivela-os-lead mb-4">
-            {new Date().toLocaleString(locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA', { timeZone: 'Africa/Casablanca' })} · Casablanca
-            {' · '}
-            {new Date().toLocaleString(locale === 'ar' ? 'ar-AE' : locale === 'en' ? 'en-GB' : 'fr-MA', { timeZone: 'Asia/Dubai' })} · Dubai
-          </p>
-        ) : null}
-        {!preview ? (
-          <div className="tivela-os-grid mb-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
-            <Panel>
-              <KpiCounter label={copy.navRadar} value={String(radarAll.length)} hint="mandats ouverts réels" />
-            </Panel>
-            <Panel>
-              <KpiCounter label={copy.navMatch} value={String(matches.length)} hint="leads masqués, score réel" />
-            </Panel>
-            <Panel>
-              <KpiCounter label={copy.navToday} value={String(remaining)} hint="actions restantes" />
-            </Panel>
-          </div>
-        ) : null}
-        {!preview ? (
-          <div className="tivela-os-grid mb-4" style={{ gridTemplateColumns: '1.2fr 0.8fr' }}>
-            <Panel>
-              <Eyebrow>{copy.navMatch}</Eyebrow>
-              <GradientBars series={leadSeries} emptyLabel={os.emptyChart} />
-            </Panel>
-            <Panel>
-              <DonutChart
-                emptyLabel={os.emptyChart}
-                center={String(radarAll.length)}
-                caption={copy.navRadar}
-                slices={[
-                  { label: copy.marketMa, value: radarAll.filter((m) => m.country === 'MA').length, color: '#2f55ff' },
-                  { label: copy.marketAe, value: radarAll.filter((m) => m.country === 'AE').length, color: '#ff5fa8' }
-                ]}
-              />
-            </Panel>
-          </div>
-        ) : null}
-        {!preview && radarAll.length === 0 && matches.length === 0 ? (
-          <div className="mb-4">
-            <OsChecklist
-              title={os.onboarding}
-              items={[
-                { id: 'login', label: os.login, done: authState === 'authenticated', href: '/login' },
-                { id: 'radar', label: copy.navRadar, done: radarAll.length > 0, onClick: () => setSection('radar') },
-                { id: 'match', label: copy.navMatch, done: matches.length > 0, onClick: () => setSection('match') }
-              ]}
-            />
-          </div>
-        ) : null}
 
         <div className="mb-4 flex flex-wrap gap-2">
           {nav.map((item) => (
@@ -541,31 +481,6 @@ export function AgentWorkspace({
         ) : null}
       </div>
     </DeskShell>
-  );
-
-  if (preview) return body;
-
-  return (
-    <WorkspaceShell
-      locale={locale}
-      roleLabel={os.agent}
-      activeId={section}
-      notices={
-        matches.length > 0
-          ? [{ id: 'leads', title: copy.navMatch, body: String(matches.length) }]
-          : radarAll.length > 0
-            ? [{ id: 'radar', title: copy.navRadar, body: String(radarAll.length) }]
-            : []
-      }
-      nav={[
-        { id: 'today', label: copy.navToday, onSelect: () => setSection('today') },
-        { id: 'radar', label: copy.navRadar, onSelect: () => setSection('radar') },
-        { id: 'split', label: copy.navSplit, onSelect: () => setSection('split') },
-        { id: 'match', label: copy.navMatch, onSelect: () => setSection('match') }
-      ]}
-    >
-      {body}
-    </WorkspaceShell>
   );
 }
 

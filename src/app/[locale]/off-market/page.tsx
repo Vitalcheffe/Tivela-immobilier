@@ -3,9 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { OffMarketExperience } from '@/components/offmarket/OffMarketExperience';
 import { offMarketCopy } from '@/components/offmarket/copy';
 import { asOffMarketLocale } from '@/components/offmarket/locale';
-import { exceptionDossiersFrom } from '@/components/offmarket/adapter';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { getProperties } from '@/lib/data';
 import { routing, type Locale } from '@/i18n/routing';
 import { breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
@@ -31,11 +29,6 @@ export default async function OffMarketPage({ params }: { params: Promise<{ loca
   const loc = asOffMarketLocale(locale);
   const copy = offMarketCopy(loc);
   setRequestLocale(locale);
-  // Dossiers réels uniquement : properties status='exception', is_demo=false
-  // exclu par getProperties(). Aucun dossier en base aujourd'hui → coffre vide
-  // avec mécanisme + qualification, aucune fiche fabriquée.
-  const properties = await getProperties();
-  const dossiers = exceptionDossiersFrom(properties);
 
   return (
     <>
@@ -48,7 +41,7 @@ export default async function OffMarketPage({ params }: { params: Promise<{ loca
           buildFaqJsonLd(copy.faqs.map((faq) => ({ question: faq.q, answer: faq.a })))
         ]}
       />
-      <OffMarketExperience locale={loc} dossiers={dossiers} />
+      <OffMarketExperience locale={loc} />
     </>
   );
 }

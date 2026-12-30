@@ -4,11 +4,11 @@ export const SITE = {
   name: 'Tivela Immobilier',
   shortName: 'Tivela',
   tagline: {
-    fr: "L'immobilier d'exception, Maroc ↔ Émirats Arabes Unis.",
-    en: 'Exceptional real estate, Morocco ↔ United Arab Emirates.',
-    ar: 'عقارات استثنائية، المغرب ↔ الإمارات العربية المتحدة.'
+    fr: "L'immobilier d'exception, sans frontière. Casablanca ↔ Dubaï.",
+    en: 'Exceptional real estate, without borders. Casablanca ↔ Dubai.',
+    ar: 'عقارات استثنائية بلا حدود. الدار البيضاء ↔ دبي.'
   },
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://tivela.ma',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://immo.tivela.ma',
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || '',
   contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE || '',
   whatsappPhone: process.env.NEXT_PUBLIC_WHATSAPP_PHONE || ''
@@ -24,13 +24,8 @@ export const CURRENCIES: { code: CurrencyCode; label: string }[] = [
 export const CITIES = [
   { slug: 'casablanca', country: 'MA' as const, fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' },
   { slug: 'marrakech', country: 'MA' as const, fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' },
-  { slug: 'rabat', country: 'MA' as const, fr: 'Rabat', en: 'Rabat', ar: 'الرباط' },
   { slug: 'tanger', country: 'MA' as const, fr: 'Tanger', en: 'Tangier', ar: 'طنجة' },
-  { slug: 'agadir', country: 'MA' as const, fr: 'Agadir', en: 'Agadir', ar: 'أكادير' },
-  { slug: 'dubai', country: 'AE' as const, fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
-  { slug: 'abu-dhabi', country: 'AE' as const, fr: 'Abu Dhabi', en: 'Abu Dhabi', ar: 'أبوظبي' },
-  { slug: 'sharjah', country: 'AE' as const, fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' },
-  { slug: 'ras-al-khaimah', country: 'AE' as const, fr: 'Ras Al Khaimah', en: 'Ras Al Khaimah', ar: 'رأس الخيمة' }
+  { slug: 'dubai', country: 'AE' as const, fr: 'Dubaï', en: 'Dubai', ar: 'دبي' }
 ];
 
 export const CATEGORY_LABELS: Record<PropertyCategory, { fr: string; en: string; ar: string }> = {
