@@ -34,6 +34,22 @@ Forbidden on icons, favicons, Apple icons, OpenGraph, manifest, and logo default
 - No AI-generated villas, interiors, skylines, or people
 - No Unsplash/Pexels hotlinks in new UI when a local editorial file exists
 
+## Institutional Zero-Toy & Real Maps Only
+
+Tivela handles multi-million MAD / AED / EUR luxury real-estate transactions. The product is an institutional marketplace, not a game, toy, or schematic demo.
+
+Agents must NEVER draw fake, schematic, illustrated, or hand-drawn SVG maps, fake coastlines, invented country outlines, decorative plate diagrams, or toy map widgets on any Tivela surface.
+
+Every map MUST use real interactive geographic tiles (Leaflet, client-only, `ssr: false`) with:
+
+- Default layer: CartoDB Positron Light Architectural (`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png`)
+- Toggle layer: Esri World Imagery satellite (`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}`)
+- Real WGS84 GPS coordinates for every marker
+- Bounded Morocco and UAE hub navigation — never a zoomed-out world map
+- Import `leaflet/dist/leaflet.css` in the client map module
+
+If a map cannot load real tiles, do not substitute a drawing.
+
 ## Layout grammar
 
 - Generous whitespace, one primary action per viewport
@@ -48,3 +64,4 @@ Forbidden on icons, favicons, Apple icons, OpenGraph, manifest, and logo default
 3. Photos from `/media/editorial/`?
 4. Mixed sans + italic serif on editorial headlines?
 5. Hairlines `#E7E3DC` family, not gold rules?
+6. Any map using real Leaflet tiles and GPS, never a hand-drawn SVG plate?

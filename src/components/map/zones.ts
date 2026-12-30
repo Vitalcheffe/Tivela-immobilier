@@ -30,8 +30,10 @@ export interface MapZone {
   emirateName?: Localized;
   /** Median transaction price, Moroccan dirhams per square metre. */
   medianMadSqm: number;
+  p10MadSqm: number;
   p25MadSqm: number;
   p75MadSqm: number;
+  p90MadSqm: number;
   yoy: number;
   grossYield: number;
   netYield: number;
@@ -39,10 +41,14 @@ export interface MapZone {
   assets: AssetKind[];
   blurb: Localized;
   feeRate: number;
-  /** Position on the architectural plate, 0–100. */
-  x: number;
-  y: number;
+  /** WGS84 latitude. */
+  lat: number;
+  /** WGS84 longitude. */
+  lng: number;
 }
+
+export type MapLayerId = 'plan' | 'satellite';
+export type LatLngBoundsTuple = [[number, number], [number, number]];
 
 export const SQFT_PER_SQM = 10.7639;
 export const FEE_MA = 0.066;
@@ -82,57 +88,129 @@ function netFromGross(market: MarketId, gross: number): number {
   return Math.round((gross - drag) * 10) / 10;
 }
 
-interface PlateMeta {
+interface ZoneMeta {
   id: string;
-  x: number;
-  y: number;
   source: string;
+  lat: number;
+  lng: number;
 }
 
-const MOROCCO_PLATE: PlateMeta[] = [
-  { id: 'bouskoura', source: 'bouskoura-golf', x: 40.2, y: 46.8 },
-  { id: 'anfa', source: 'anfa-prestige', x: 32.4, y: 40.6 },
-  { id: 'californie', source: 'californie', x: 36.8, y: 43.4 },
-  { id: 'racine', source: 'racine', x: 34.6, y: 37.2 },
-  { id: 'gauthier', source: 'gauthier', x: 38.8, y: 38.6 },
-  { id: 'dar-bouazza', source: 'dar-bouazza-ocean', x: 28.6, y: 45.8 },
-  { id: 'ain-diab', source: 'ain-diab', x: 29.8, y: 37.8 },
-  { id: 'souissi', source: 'souissi', x: 50.4, y: 27.2 },
-  { id: 'hay-riad', source: 'hay-riad', x: 46.2, y: 31.4 },
-  { id: 'agdal', source: 'agdal', x: 43.8, y: 27.8 },
-  { id: 'palmeraie', source: 'palmeraie', x: 58.6, y: 54.2 },
-  { id: 'gueliz', source: 'gueliz', x: 50.8, y: 57.6 },
-  { id: 'hivernage', source: 'hivernage', x: 54.4, y: 60.8 },
-  { id: 'amelkis', source: 'amelkis', x: 61.2, y: 58.4 },
-  { id: 'malabata', source: 'malabata', x: 52.8, y: 16.4 },
-  { id: 'agadir', source: 'founty', x: 30.4, y: 79.2 },
-  { id: 'marina-agadir', source: 'marina-agadir', x: 27.6, y: 76.4 }
+/** Verified WGS84 pins for Tivela luxury corridors. */
+const MOROCCO_ZONES: ZoneMeta[] = [
+  { id: 'bouskoura', source: 'bouskoura-golf', lat: 33.4489, lng: -7.6486 },
+  { id: 'anfa', source: 'anfa-prestige', lat: 33.5912, lng: -7.6695 },
+  { id: 'californie', source: 'californie', lat: 33.545, lng: -7.633 },
+  { id: 'racine', source: 'racine', lat: 33.588, lng: -7.632 },
+  { id: 'gauthier', source: 'gauthier', lat: 33.589, lng: -7.626 },
+  { id: 'dar-bouazza', source: 'dar-bouazza-ocean', lat: 33.533, lng: -7.783 },
+  { id: 'ain-diab', source: 'ain-diab', lat: 33.593, lng: -7.678 },
+  { id: 'souissi', source: 'souissi', lat: 33.9716, lng: -6.8498 },
+  { id: 'hay-riad', source: 'hay-riad', lat: 33.955, lng: -6.87 },
+  { id: 'agdal', source: 'agdal', lat: 33.998, lng: -6.85 },
+  { id: 'palmeraie', source: 'palmeraie', lat: 31.671, lng: -7.963 },
+  { id: 'gueliz', source: 'gueliz', lat: 31.634, lng: -8.013 },
+  { id: 'hivernage', source: 'hivernage', lat: 31.625, lng: -8.006 },
+  { id: 'amelkis', source: 'amelkis', lat: 31.612, lng: -7.945 },
+  { id: 'malabata', source: 'malabata', lat: 35.7806, lng: -5.7755 },
+  { id: 'agadir', source: 'founty', lat: 30.398, lng: -9.598 },
+  { id: 'marina-agadir', source: 'marina-agadir', lat: 30.42, lng: -9.615 }
 ];
 
-const UAE_PLATE: PlateMeta[] = [
-  { id: 'dubai-hills', source: 'dubai-hills', x: 53.6, y: 58.8 },
-  { id: 'palm-jumeirah', source: 'palm-jumeirah', x: 43.8, y: 47.4 },
-  { id: 'downtown-dubai', source: 'downtown-dubai', x: 58.8, y: 48.6 },
-  { id: 'dubai-marina', source: 'dubai-marina', x: 46.4, y: 53.6 },
-  { id: 'business-bay', source: 'business-bay', x: 56.4, y: 53.2 },
-  { id: 'creek-harbour', source: 'creek-harbour', x: 64.2, y: 46.2 },
-  { id: 'emirates-hills', source: 'emirates-hills', x: 49.2, y: 56.4 },
-  { id: 'jvc', source: 'jvc', x: 50.6, y: 61.4 },
-  { id: 'meydan', source: 'meydan', x: 61.6, y: 54.8 },
-  { id: 'saadiyat-island', source: 'saadiyat-island', x: 26.8, y: 55.6 },
-  { id: 'yas-island', source: 'yas-island', x: 17.6, y: 67.4 },
-  { id: 'al-reem-island', source: 'al-reem-island', x: 22.4, y: 61.2 },
-  { id: 'al-marjan-island', source: 'al-marjan-island', x: 74.8, y: 25.6 },
-  { id: 'aljada', source: 'aljada', x: 67.4, y: 43.8 },
-  { id: 'maryam-island', source: 'maryam-island', x: 60.8, y: 39.4 }
+const UAE_ZONES: ZoneMeta[] = [
+  { id: 'dubai-hills', source: 'dubai-hills', lat: 25.1056, lng: 55.245 },
+  { id: 'palm-jumeirah', source: 'palm-jumeirah', lat: 25.1124, lng: 55.139 },
+  { id: 'downtown-dubai', source: 'downtown-dubai', lat: 25.1972, lng: 55.2744 },
+  { id: 'dubai-marina', source: 'dubai-marina', lat: 25.08, lng: 55.14 },
+  { id: 'business-bay', source: 'business-bay', lat: 25.185, lng: 55.267 },
+  { id: 'creek-harbour', source: 'creek-harbour', lat: 25.205, lng: 55.348 },
+  { id: 'emirates-hills', source: 'emirates-hills', lat: 25.068, lng: 55.171 },
+  { id: 'jvc', source: 'jvc', lat: 25.065, lng: 55.209 },
+  { id: 'meydan', source: 'meydan', lat: 25.157, lng: 55.3 },
+  { id: 'saadiyat-island', source: 'saadiyat-island', lat: 24.54, lng: 54.434 },
+  { id: 'yas-island', source: 'yas-island', lat: 24.4958, lng: 54.6038 },
+  { id: 'al-reem-island', source: 'al-reem-island', lat: 24.498, lng: 54.406 },
+  { id: 'al-marjan-island', source: 'al-marjan-island', lat: 25.6762, lng: 55.744 },
+  { id: 'aljada', source: 'aljada', lat: 25.3167, lng: 55.475 },
+  { id: 'maryam-island', source: 'maryam-island', lat: 25.367, lng: 55.378 }
 ];
+
+export const HUB_BOUNDS: Record<MarketId, LatLngBoundsTuple> = {
+  MA: [
+    [29.85, -10.15],
+    [35.95, -5.45]
+  ],
+  AE: [
+    [24.28, 54.2],
+    [25.85, 55.95]
+  ]
+};
+
+export const HUB_MAX_BOUNDS: Record<MarketId, LatLngBoundsTuple> = {
+  MA: [
+    [27.6, -13.3],
+    [36.15, -1.0]
+  ],
+  AE: [
+    [22.55, 51.4],
+    [26.55, 56.55]
+  ]
+};
+
+export const PLACE_BOUNDS: Record<string, LatLngBoundsTuple> = {
+  casablanca: [
+    [33.42, -7.82],
+    [33.62, -7.58]
+  ],
+  marrakech: [
+    [31.58, -8.05],
+    [31.7, -7.92]
+  ],
+  rabat: [
+    [33.93, -6.89],
+    [34.03, -6.82]
+  ],
+  tanger: [
+    [35.75, -5.82],
+    [35.8, -5.75]
+  ],
+  agadir: [
+    [30.38, -9.74],
+    [30.56, -9.57]
+  ],
+  dubai: [
+    [25.04, 55.1],
+    [25.23, 55.38]
+  ],
+  'abu-dhabi': [
+    [24.46, 54.38],
+    [24.57, 54.64]
+  ],
+  'ras-al-khaimah': [
+    [25.65, 55.72],
+    [25.7, 55.77]
+  ],
+  sharjah: [
+    [25.29, 55.35],
+    [25.39, 55.5]
+  ]
+};
+
+export const TAGHAZOUT_AGADIR: { lat: number; lng: number } = { lat: 30.545, lng: -9.711 };
 
 const moroccoBySlug = Object.fromEntries(moroccoZones.map((z) => [z.slug, z]));
 const uaeBySlug = Object.fromEntries(uaeZones.map((z) => [z.slug, z]));
 
-function moroccoZone(meta: PlateMeta): MapZone {
+function tails(median: number, p25: number, p75: number): { p10: number; p90: number } {
+  return {
+    p10: Math.round(median - (median - p25) * 1.65),
+    p90: Math.round(median + (p75 - median) * 1.65)
+  };
+}
+
+function moroccoZone(meta: ZoneMeta): MapZone {
   const src = moroccoBySlug[meta.source];
   if (!src) throw new Error(`Missing Morocco zone ${meta.source}`);
+  const { p10, p90 } = tails(src.medianPricePerSqm, src.p25PricePerSqm, src.p75PricePerSqm);
   return {
     id: meta.id,
     market: 'MA',
@@ -140,8 +218,10 @@ function moroccoZone(meta: PlateMeta): MapZone {
     name: src.name,
     cityName: src.cityLabel,
     medianMadSqm: src.medianPricePerSqm,
+    p10MadSqm: p10,
     p25MadSqm: src.p25PricePerSqm,
     p75MadSqm: src.p75PricePerSqm,
+    p90MadSqm: p90,
     yoy: src.yoyDeltaPct,
     grossYield: src.grossYieldPct,
     netYield: netFromGross('MA', src.grossYieldPct),
@@ -149,14 +229,18 @@ function moroccoZone(meta: PlateMeta): MapZone {
     assets: assetsOf(src.assetClass),
     blurb: src.description,
     feeRate: FEE_MA,
-    x: meta.x,
-    y: meta.y
+    lat: meta.lat,
+    lng: meta.lng
   };
 }
 
-function uaeZone(meta: PlateMeta): MapZone {
+function uaeZone(meta: ZoneMeta): MapZone {
   const src = uaeBySlug[meta.source];
   if (!src) throw new Error(`Missing UAE zone ${meta.source}`);
+  const medianMadSqm = aedToMad(src.medianPricePerSqm);
+  const p25MadSqm = aedToMad(src.p25PricePerSqm);
+  const p75MadSqm = aedToMad(src.p75PricePerSqm);
+  const { p10, p90 } = tails(medianMadSqm, p25MadSqm, p75MadSqm);
   return {
     id: meta.id,
     market: 'AE',
@@ -165,9 +249,11 @@ function uaeZone(meta: PlateMeta): MapZone {
     name: src.name,
     cityName: src.cityLabel,
     emirateName: src.emirateLabel,
-    medianMadSqm: aedToMad(src.medianPricePerSqm),
-    p25MadSqm: aedToMad(src.p25PricePerSqm),
-    p75MadSqm: aedToMad(src.p75PricePerSqm),
+    medianMadSqm,
+    p10MadSqm: p10,
+    p25MadSqm,
+    p75MadSqm,
+    p90MadSqm: p90,
     yoy: src.yoyDeltaPct,
     grossYield: src.grossYieldPct,
     netYield: netFromGross('AE', src.grossYieldPct),
@@ -175,18 +261,18 @@ function uaeZone(meta: PlateMeta): MapZone {
     assets: assetsOf(src.assetClass),
     blurb: src.description,
     feeRate: src.transferFeeRate,
-    x: meta.x,
-    y: meta.y
+    lat: meta.lat,
+    lng: meta.lng
   };
 }
 
-export const ZONES: MapZone[] = [...MOROCCO_PLATE.map(moroccoZone), ...UAE_PLATE.map(uaeZone)];
+export const ZONES: MapZone[] = [...MOROCCO_ZONES.map(moroccoZone), ...UAE_ZONES.map(uaeZone)];
 
 export const ZONE_BY_ID: Record<string, MapZone> = Object.fromEntries(ZONES.map((z) => [z.id, z]));
 
 export const MOROCCO_CITIES: { id: MoroccoCity | 'all'; label: Localized }[] = [
   { id: 'all', label: { fr: 'Tout le Maroc', en: 'All Morocco', ar: 'كل المغرب' } },
-  { id: 'casablanca', label: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' } },
+  { id: 'casablanca', label: { fr: 'Casablanca & Bouskoura', en: 'Casablanca & Bouskoura', ar: 'الدار البيضاء وبوسكورة' } },
   { id: 'rabat', label: { fr: 'Rabat', en: 'Rabat', ar: 'الرباط' } },
   { id: 'marrakech', label: { fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' } },
   { id: 'tanger', label: { fr: 'Tanger', en: 'Tangier', ar: 'طنجة' } },
@@ -338,9 +424,14 @@ export function sortZones(zones: MapZone[], sort: SortKey): MapZone[] {
 }
 
 export function priceExtent(zones: MapZone[]): { min: number; max: number } {
-  const values = zones.flatMap((z) => [z.p25MadSqm, z.medianMadSqm, z.p75MadSqm]);
+  const values = zones.flatMap((z) => [z.p10MadSqm, z.medianMadSqm, z.p90MadSqm]);
   if (!values.length) return { min: 0, max: 1 };
   return { min: Math.min(...values), max: Math.max(...values) };
+}
+
+export function boundsForView(market: MarketId, place: string): LatLngBoundsTuple {
+  if (place !== 'all' && PLACE_BOUNDS[place]) return PLACE_BOUNDS[place];
+  return HUB_BOUNDS[market];
 }
 
 export function heatColor(value: number, min: number, max: number): string {

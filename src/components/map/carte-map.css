@@ -1,0 +1,47 @@
+.tivela-carte-map .leaflet-container {
+  background: #faf9f6 !important;
+  font-family: var(--font-sans) !important;
+  height: 100%;
+  width: 100%;
+}
+
+.tivela-carte-map .leaflet-control-zoom a {
+  background: #faf9f6 !important;
+  color: #111111 !important;
+  border-color: #e7e3dc !important;
+}
+
+.tivela-carte-map .leaflet-control-attribution {
+  background: rgba(250, 249, 246, 0.92) !important;
+  color: #5c5852 !important;
+  font-size: 10px !important;
+}
+
+.tivela-carte-map .leaflet-div-icon {
+  background: transparent;
+  border: 0;
+}
+
+.tivela-price-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #faf9f6;
+  color: #111111;
+  border: 1px solid #111111;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px -12px rgba(17, 17, 17, 0.45);
+}
+
+.tivela-price-pill.is-active,
+.tivela-price-pill:hover {
+  background: #111111;
+  color: #faf9f6;
+}
