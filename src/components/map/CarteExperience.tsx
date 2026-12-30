@@ -1,16 +1,22 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { EDITORIAL_EASE } from '@/components/motion/ease';
 import { COPY } from './copy';
+import { DualHubExplorer } from './DualHubExplorer';
+import { HubSwitcher } from './HubSwitcher';
 import { InvestmentComparator } from './InvestmentComparator';
-import { MoroccoDubaiPriceExplorer } from './MoroccoDubaiPriceExplorer';
 import {
   DEFAULT_BUDGET,
   DEFAULT_ZONE_A,
   DEFAULT_ZONE_B,
+  ZONE_BY_ID,
   clampBudget,
+  parseHub,
   parseZoneId,
   type CarteLocale,
+  type HubId,
   type PriceUnit
 } from './zones';
 
@@ -19,17 +25,21 @@ interface CarteExperienceProps {
   initialA?: string;
   initialB?: string;
   initialBudget?: string;
+  initialHub?: string;
 }
 
-export function CarteExperience({ locale, initialA, initialB, initialBudget }: CarteExperienceProps) {
+export function CarteExperience({ locale, initialA, initialB, initialBudget, initialHub }: CarteExperienceProps) {
   const copy = COPY[locale];
   const [unit, setUnit] = useState<PriceUnit>('MAD');
+  const [hub, setHub] = useState<HubId>(() => parseHub(initialHub));
   const [zoneA, setZoneA] = useState(() => parseZoneId(initialA, DEFAULT_ZONE_A));
   const [zoneB, setZoneB] = useState(() => parseZoneId(initialB, DEFAULT_ZONE_B));
   const [budgetMad, setBudgetMad] = useState(() => clampBudget(initialBudget ? Number(initialBudget) : DEFAULT_BUDGET));
+  const [selectedId, setSelectedId] = useState<string>(() => parseZoneId(initialA, DEFAULT_ZONE_A));
 
-  const syncUrl = useCallback((a: string, b: string, budget: number) => {
+  const syncUrl = useCallback((nextHub: HubId, a: string, b: string, budget: number) => {
     const url = new URL(window.location.href);
+    url.searchParams.set('hub', nextHub);
     url.searchParams.set('a', a);
     url.searchParams.set('b', b);
     url.searchParams.set('budget', String(budget));
@@ -37,37 +47,92 @@ export function CarteExperience({ locale, initialA, initialB, initialBudget }: C
   }, []);
 
   useEffect(() => {
-    syncUrl(zoneA, zoneB, budgetMad);
-  }, [zoneA, zoneB, budgetMad, syncUrl]);
+    syncUrl(hub, zoneA, zoneB, budgetMad);
+  }, [hub, zoneA, zoneB, budgetMad, syncUrl]);
 
-  const onCompare = useCallback((slot: 'a' | 'b', zoneId: string) => {
-    if (slot === 'a') setZoneA(zoneId);
-    else setZoneB(zoneId);
-    document.getElementById('comparateur')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const onSelect = useCallback(
+    (id: string) => {
+      setSelectedId(id);
+      const zone = ZONE_BY_ID[id];
+      if (!zone) return;
+      if (hub === 'MA' && zone.market === 'AE') setHub('AE');
+      if (hub === 'AE' && zone.market === 'MA') setHub('MA');
+    },
+    [hub]
+  );
+
+  const scrollToComparator = useCallback(() => {
+    const go = () => document.getElementById('comparateur')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(go);
+    });
+    window.setTimeout(go, 160);
+    window.setTimeout(go, 520);
   }, []);
 
-  const header = useMemo(() => copy, [copy]);
+  const onCompare = useCallback(
+    (slot: 'a' | 'b', zoneId: string) => {
+      if (slot === 'a') {
+        setZoneA(zoneId);
+        if (zoneB === zoneId) setZoneB(zoneId === DEFAULT_ZONE_B ? DEFAULT_ZONE_A : DEFAULT_ZONE_B);
+      } else {
+        setZoneB(zoneId);
+        if (zoneA === zoneId) setZoneA(zoneId === DEFAULT_ZONE_A ? DEFAULT_ZONE_B : DEFAULT_ZONE_A);
+      }
+      setSelectedId(zoneId);
+      setHub('compare');
+      scrollToComparator();
+    },
+    [scrollToComparator, zoneA, zoneB]
+  );
+
+  const onHub = useCallback(
+    (next: HubId) => {
+      setHub(next);
+      if (next === 'MA' && ZONE_BY_ID[selectedId]?.market !== 'MA') setSelectedId(DEFAULT_ZONE_A);
+      if (next === 'AE' && ZONE_BY_ID[selectedId]?.market !== 'AE') setSelectedId(DEFAULT_ZONE_B);
+      if (next === 'compare') scrollToComparator();
+    },
+    [scrollToComparator, selectedId]
+  );
 
   return (
-    <div className="overflow-x-hidden">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto max-w-site px-4 py-14 md:px-6 md:py-20">
-          <p className="eyebrow">{header.eyebrow}</p>
-          <h1 className="mt-4 max-w-4xl font-display text-4xl font-semibold leading-[1.05] md:text-6xl">{header.title}</h1>
-          <p className="mt-5 max-w-2xl text-base text-muted md:text-lg">{header.subtitle}</p>
-          <p className="mt-4 text-xs text-muted">{header.disclaimer}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#explorateur" className="btn-primary">
-              {header.explorerTitle}
-            </a>
-            <a href="#comparateur" className="btn-secondary">
-              {header.comparatorTitle}
-            </a>
+    <div className="overflow-x-hidden bg-canvas">
+      <header className="px-4 pt-4 md:px-6">
+        <div className="mx-auto max-w-[1180px] overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#dbeafe_0%,#f3e8ff_52%,#fce7f3_100%)] px-6 py-12 md:px-10 md:py-16">
+          <p className="eyebrow">{copy.eyebrow}</p>
+          <h1 className={`mt-4 max-w-4xl font-display text-4xl font-semibold tracking-tight md:text-6xl ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
+            {copy.titleBefore} <em className="font-editorial text-cobalt">{copy.titleAccent}</em> {copy.titleAfter}
+          </h1>
+          <p className="mt-5 max-w-2xl text-base text-ink/70 md:text-lg">{copy.subtitle}</p>
+          <p className="mt-4 text-xs text-muted">{copy.disclaimer}</p>
+          <div className="mt-8">
+            <HubSwitcher hub={hub} copy={copy} onChange={onHub} />
           </div>
+          <motion.p
+            key={hub}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
+            className="mt-5 text-xs uppercase tracking-[0.16em] text-ink/50"
+          >
+            {copy.corridor}
+          </motion.p>
         </div>
       </header>
 
-      <MoroccoDubaiPriceExplorer locale={locale} unit={unit} onUnitChange={setUnit} onCompare={onCompare} />
+      <div className="pt-10">
+        <DualHubExplorer
+          locale={locale}
+          hub={hub}
+          unit={unit}
+          selectedId={selectedId}
+          onUnitChange={setUnit}
+          onSelect={onSelect}
+          onCompare={onCompare}
+        />
+      </div>
+
       <InvestmentComparator
         locale={locale}
         unit={unit}
@@ -79,8 +144,8 @@ export function CarteExperience({ locale, initialA, initialB, initialBudget }: C
         onBudgetMad={(value) => setBudgetMad(clampBudget(value))}
       />
 
-      <section className="border-t border-line">
-        <div className="mx-auto max-w-site px-4 py-12 md:px-6">
+      <section className="px-4 pb-16 md:px-6">
+        <div className="mx-auto max-w-[1180px] rounded-[28px] bg-white p-6 shadow-card md:p-8">
           <p className="eyebrow">{copy.methodTitle}</p>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted">{copy.methodBody}</p>
           <p className="mt-4 text-xs uppercase tracking-[0.14em] text-muted">{copy.sources}</p>
