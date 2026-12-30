@@ -185,12 +185,15 @@ export async function getMarketZonesByCity(city: string): Promise<MarketZone[]> 
 /* Agences — annuaire public : lignes réelles vérifiées uniquement.   */
 /* ------------------------------------------------------------------ */
 
+const PUBLIC_AGENCY_COLUMNS =
+  'id, name, slug, city, country, license_number, plan_tier, max_seats, verified, created_at';
+
 export async function getAgencies(): Promise<PublicAgency[]> {
   const supabase = getSupabase();
   if (!supabase) return [];
   const { data, error } = await supabase
     .from('agencies')
-    .select('*')
+    .select(PUBLIC_AGENCY_COLUMNS)
     .eq('is_demo', false)
     .eq('verified', true)
     .order('name', { ascending: true });
@@ -203,7 +206,7 @@ export async function getAgencyBySlug(slug: string): Promise<PublicAgency | null
   if (!supabase) return null;
   const { data, error } = await supabase
     .from('agencies')
-    .select('*')
+    .select(PUBLIC_AGENCY_COLUMNS)
     .eq('slug', slug)
     .eq('is_demo', false)
     .eq('verified', true)

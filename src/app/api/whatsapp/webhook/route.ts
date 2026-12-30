@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { createHmac, timingSafeEqual } from 'node:crypto';
 import { runConcierge } from '@/lib/chat-engine';
 import { saveLead } from '@/lib/leads';
+import { verifyWhatsAppSignature } from '@/lib/whatsapp-signature';
 
 export const runtime = 'nodejs';
 
@@ -13,27 +13,18 @@ export const runtime = 'nodejs';
  *          → lead score → réponse envoyée via Graph API → alerte équipe.
  *
  * Configuration Meta : callback URL = {NEXT_PUBLIC_SITE_URL}/api/whatsapp/webhook
- * Variables requises : WHATSAPP_VERIFY_TOKEN, WHATSAPP_TOKEN, WHATSAPP_PHONE_ID
- * (WHATSAPP_APP_SECRET active la vérification de signature X-Hub-Signature-256.)
+ * Variables requises : WHATSAPP_VERIFY_TOKEN, WHATSAPP_APP_SECRET,
+ * WHATSAPP_TOKEN, WHATSAPP_PHONE_ID. Sans secret, POST est refusé.
  */
-
-function verifySignature(raw: string, header: string | null): boolean {
-  const secret = process.env.WHATSAPP_APP_SECRET;
-  if (!secret) return true; // non configuré — on n'applique pas la vérification
-  if (!header?.startsWith('sha256=')) return false;
-  const expected = createHmac('sha256', secret).update(raw, 'utf8').digest('hex');
-  const a = Buffer.from(header.slice(7));
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const mode = url.searchParams.get('hub.mode');
   const token = url.searchParams.get('hub.verify_token');
   const challenge = url.searchParams.get('hub.challenge');
+  const expected = process.env.WHATSAPP_VERIFY_TOKEN;
 
-  if (mode === 'subscribe' && token && token === process.env.WHATSAPP_VERIFY_TOKEN) {
+  if (mode === 'subscribe' && expected && token && token === expected) {
     return new NextResponse(challenge ?? '', { status: 200 });
   }
   return new NextResponse('forbidden', { status: 403 });
@@ -58,7 +49,7 @@ interface WaPayload {
 
 export async function POST(req: Request) {
   const raw = await req.text();
-  if (!verifySignature(raw, req.headers.get('x-hub-signature-256'))) {
+  if (!verifyWhatsAppSignature(raw, req.headers.get('x-hub-signature-256'), process.env.WHATSAPP_APP_SECRET)) {
     return NextResponse.json({ error: 'bad_signature' }, { status: 401 });
   }
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { saveLead } from '@/lib/leads';
+import { clientIp, rateLimited } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -18,24 +19,6 @@ const BodySchema = z.object({
   source: z.enum(['web', 'whatsapp', 'preview', 'rdv', 'concierge', 'brochure', 'billing_upgrade', 'simulator']),
   company: z.string().max(120).optional().nullable()
 });
-
-const hits = new Map<string, number[]>();
-
-function clientIp(req: Request): string {
-  return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-}
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((at) => now - at < 10 * 60 * 1000);
-  if (recent.length >= 8) {
-    hits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(ip, recent);
-  return false;
-}
 
 /** Enregistrement d'un lead depuis les formulaires publics (RDV, brochure, contact). */
 export async function POST(req: Request) {
@@ -55,7 +38,7 @@ export async function POST(req: Request) {
   if (d.company?.trim()) {
     return NextResponse.json({ ok: true, saved: true });
   }
-  if (rateLimited(clientIp(req))) {
+  if (rateLimited(`leads:${clientIp(req)}`, 8, 10 * 60 * 1000)) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
   const hasContact = Boolean(d.phone || d.email);

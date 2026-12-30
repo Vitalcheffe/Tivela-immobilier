@@ -17,5 +17,15 @@
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "src/lib/search/parse-query.test.ts", "src/lib/market/compare-currency.test.ts"]
+  "exclude": [
+    "node_modules",
+    "src/lib/search/parse-query.test.ts",
+    "src/lib/market/compare-currency.test.ts",
+    "src/lib/rate-limit.test.ts",
+    "src/lib/whatsapp-signature.test.ts",
+    "src/lib/lead-scope.test.ts",
+    "src/lib/signup-role.test.ts",
+    "src/lib/auth-access.test.ts",
+    "src/lib/rbac-routes.test.ts"
+  ]
 }

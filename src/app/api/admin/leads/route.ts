@@ -6,10 +6,17 @@ import { loadAdminLeads } from '../command-center';
 
 export const runtime = 'nodejs';
 
-const BodySchema = z.object({
-  id: z.string().min(1).max(80),
-  status: z.enum(['new', 'contacted', 'qualified', 'visit', 'closed'])
-});
+const BodySchema = z
+  .object({
+    id: z.string().min(1).max(80),
+    status: z.enum(['new', 'contacted', 'qualified', 'visit', 'closed']).optional(),
+    assigned_agency_id: z.string().uuid().nullable().optional(),
+    assigned_user_id: z.string().trim().min(1).max(80).nullable().optional()
+  })
+  .refine(
+    (value) => value.status !== undefined || value.assigned_agency_id !== undefined || value.assigned_user_id !== undefined,
+    { message: 'empty_patch' }
+  );
 
 function unauthorized() {
   return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
@@ -40,7 +47,12 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: 'store_unavailable' }, { status: 503 });
   }
 
-  const { error } = await admin.from('leads').update({ status: parsed.data.status }).eq('id', parsed.data.id);
+  const patch: { status?: string; assigned_agency_id?: string | null; assigned_user_id?: string | null } = {};
+  if (parsed.data.status !== undefined) patch.status = parsed.data.status;
+  if (parsed.data.assigned_agency_id !== undefined) patch.assigned_agency_id = parsed.data.assigned_agency_id;
+  if (parsed.data.assigned_user_id !== undefined) patch.assigned_user_id = parsed.data.assigned_user_id;
+
+  const { error } = await admin.from('leads').update(patch).eq('id', parsed.data.id);
   if (error) {
     const constraint = /check|constraint|status/i.test(error.message);
     if (constraint && parsed.data.status === 'contacted') {

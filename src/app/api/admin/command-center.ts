@@ -31,7 +31,9 @@ function asLead(row: Record<string, unknown>): CommandLead {
     source: String(row.source ?? 'web'),
     lead_score: Number(row.lead_score ?? 0),
     status: String(row.status ?? 'new'),
-    notes: (row.notes as string | null) ?? null
+    notes: (row.notes as string | null) ?? null,
+    assigned_agency_id: (row.assigned_agency_id as string | null) ?? null,
+    assigned_user_id: (row.assigned_user_id as string | null) ?? null
   };
 }
 

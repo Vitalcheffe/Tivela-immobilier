@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Mail } from 'lucide-react';
@@ -12,13 +13,14 @@ import { AuthAlert } from './AuthAlert';
 import { AuthShell } from './AuthShell';
 import { PasswordField } from './PasswordField';
 import { persistAuthSession, readStoredAuthRole, workspacePath } from './session';
-import { authRoleFromUnknown } from './roles';
 import { getBrowserSupabase, isBrowserSupabaseConfigured, isValidEmail, mapAuthError } from './supabase-browser';
+import { syncLiveProfile } from './sync-profile';
 
 export function LoginForm() {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const copy = authCopy(locale);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const demo = !isBrowserSupabaseConfigured();
   const [mode, setMode] = useState<'password' | 'magic'>('password');
   const [email, setEmail] = useState('');
@@ -29,14 +31,20 @@ export function LoginForm() {
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 
   useEffect(() => {
+    if (searchParams.get('error') === 'auth_callback') setError(copy.errors.callback);
     const supabase = getBrowserSupabase();
     if (!supabase) return;
-    void supabase.auth.getSession().then(({ data }) => {
+    void supabase.auth.getSession().then(async ({ data }) => {
       if (!data.session) return;
-      const role = authRoleFromUnknown(data.session.user.user_metadata?.role) ?? readStoredAuthRole();
-      router.replace(workspacePath(role));
+      if (!data.session.user.email_confirmed_at) {
+        router.replace(`/confirm-email?email=${encodeURIComponent(data.session.user.email ?? '')}`);
+        return;
+      }
+      const synced = await syncLiveProfile(data.session.access_token);
+      if (!synced) return;
+      router.replace(workspacePath(synced.role));
     });
-  }, [router]);
+  }, [router, searchParams, copy.errors.callback]);
 
   function validate(requirePassword: boolean) {
     const next: { email?: string; password?: string } = {};
@@ -77,10 +85,23 @@ export function LoginForm() {
         password
       });
       if (authError) {
-        setError(mapAuthError(authError.message, copy.errors));
+        const mapped = mapAuthError(authError.message, copy.errors);
+        setError(mapped);
+        if (mapped === copy.errors.emailNotConfirmed) {
+          router.replace(`/confirm-email?email=${encodeURIComponent(email.trim())}`);
+        }
         return;
       }
-      const role = authRoleFromUnknown(data.user?.user_metadata?.role) ?? readStoredAuthRole() ?? 'buyer';
+      if (data.user && !data.user.email_confirmed_at) {
+        router.replace(`/confirm-email?email=${encodeURIComponent(email.trim())}`);
+        return;
+      }
+      const synced = data.session?.access_token ? await syncLiveProfile(data.session.access_token) : null;
+      if (!synced) {
+        setError(copy.errors.generic);
+        return;
+      }
+      const role = synced.role;
       persistAuthSession({
         role,
         email: data.user?.email ?? email.trim(),
@@ -110,7 +131,7 @@ export function LoginForm() {
       }
       const { error: authError } = await supabase.auth.signInWithOtp({
         email: email.trim(),
-        options: { emailRedirectTo: `${window.location.origin}/${locale}/workspace` }
+        options: { emailRedirectTo: `${window.location.origin}/${locale}/auth/callback?next=/${locale}/workspace` }
       });
       if (authError) {
         setError(mapAuthError(authError.message, copy.errors));
@@ -212,6 +233,9 @@ export function LoginForm() {
         >
           {mode === 'password' ? copy.magicLink : copy.usePassword}
         </button>
+        <Link href="/forgot-password" className="text-start font-medium text-cobalt hover:text-cobalt-deep">
+          {copy.forgotLink}
+        </Link>
         <p className="text-muted">
           {copy.noAccount}{' '}
           <Link href="/signup" className="font-semibold text-ink hover:text-cobalt">

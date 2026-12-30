@@ -7,6 +7,7 @@ import {
   createAdminSessionToken,
   timingSafePasswordEqual
 } from '@/lib/admin-session';
+import { clientIp, rateLimited } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -15,6 +16,10 @@ const BodySchema = z.object({
 });
 
 export async function POST(req: Request) {
+  if (rateLimited(`admin-login:${clientIp(req)}`, 5, 15 * 60 * 1000)) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+  }
+
   if (!adminSecretsConfigured()) {
     return NextResponse.json({ error: 'admin_not_configured' }, { status: 503 });
   }

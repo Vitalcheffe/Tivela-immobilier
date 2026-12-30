@@ -90,6 +90,8 @@ export interface CommandLead {
   lead_score: number;
   status: string;
   notes: string | null;
+  assigned_agency_id?: string | null;
+  assigned_user_id?: string | null;
 }
 
 export interface CommandProperty {
