@@ -177,6 +177,19 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
 
   return (
     <div className="space-y-6 text-ink">
+      <div className="flex flex-wrap gap-2 sm:hidden">
+        {[
+          { href: '/admin/leads', label: 'Leads' },
+          { href: '/admin/programs', label: 'Programmes' },
+          { href: '/admin/conversations', label: 'Conversations' },
+          { href: '/admin/previews', label: 'Previews' }
+        ].map((link) => (
+          <a key={link.href} href={link.href} className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold">
+            {link.label}
+          </a>
+        ))}
+      </div>
+
       <div className="rounded-[28px] bg-[#0B0B0F] text-white p-5 md:p-7 shadow-lift">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
@@ -228,19 +241,6 @@ export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
       {notice ? (
         <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{notice}</p>
       ) : null}
-
-      <div className="flex gap-2 overflow-x-auto pb-1 sm:hidden">
-        {[
-          { href: '/admin/leads', label: 'Leads' },
-          { href: '/admin/programs', label: 'Programmes' },
-          { href: '/admin/conversations', label: 'Conversations' },
-          { href: '/admin/previews', label: 'Previews' }
-        ].map((link) => (
-          <a key={link.href} href={link.href} className="shrink-0 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold">
-            {link.label}
-          </a>
-        ))}
-      </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map((item) => (
