@@ -3,7 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { BuyerWorkspace } from '@/components/dashboards/buyer/BuyerWorkspace';
 import { buyerCopy } from '@/components/dashboards/buyer/copy';
 import { asBuyerLocale, listingFromProperty, type BuyerListing } from '@/components/dashboards/buyer/model';
-import { getProperties } from '@/lib/data';
+import { getMarketZones, getProperties, toZoneMedian } from '@/lib/data';
 import { buildMetadata } from '@/lib/seo';
 import { routing, type Locale } from '@/i18n/routing';
 
@@ -30,10 +30,10 @@ export default async function BuyerWorkspacePage({ params }: { params: Promise<{
   setRequestLocale(locale);
 
   // Biens réels uniquement (is_demo = false). Base vide → état vide guidé.
-  const properties = await getProperties();
+  const [properties, zones] = await Promise.all([getProperties(), getMarketZones()]);
   const listings: BuyerListing[] = properties
     .map((property) => listingFromProperty(property))
     .filter((listing): listing is BuyerListing => listing !== null);
 
-  return <BuyerWorkspace locale={locale} listings={listings} />;
+  return <BuyerWorkspace locale={locale} listings={listings} zones={zones.map(toZoneMedian)} />;
 }

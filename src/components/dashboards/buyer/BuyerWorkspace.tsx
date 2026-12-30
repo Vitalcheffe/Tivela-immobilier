@@ -6,6 +6,8 @@ import { Link } from '@/i18n/navigation';
 import { MixedHeading } from '@/components/ui/MixedHeading';
 import { WorkspaceAppChrome } from '@/components/layout/WorkspaceAppChrome';
 import { buyerCopy } from './copy';
+import { BuyerZoneDesk } from './BuyerZoneDesk';
+import type { ZoneMedian } from '@/lib/data';
 import {
   DEFAULT_CRITERIA,
   HUBS,
@@ -35,10 +37,12 @@ const SHORTLIST_KEY = 'tivela-buyer-shortlist';
 export function BuyerWorkspace({
   locale,
   listings,
+  zones = [],
   variant = 'full'
 }: {
   locale: string;
   listings: BuyerListing[];
+  zones?: ZoneMedian[];
   variant?: 'full' | 'preview';
 }) {
   const copy = buyerCopy(locale);
@@ -149,6 +153,8 @@ export function BuyerWorkspace({
             <p className="mt-4 text-sm leading-7 text-[#736E66] md:text-base">{copy.corridorLead}</p>
           </div>
         ) : null}
+
+        <BuyerZoneDesk locale={locale} zones={zones} />
 
         {empty ? (
           <EmptyCatalog copy={copy} />
