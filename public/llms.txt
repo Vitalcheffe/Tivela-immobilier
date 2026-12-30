@@ -2,7 +2,7 @@
 
 > Marketplace immobilière d’exception et studio d’intelligence marché reliant le Maroc et les Émirats Arabes Unis (Dubaï, Abu Dhabi, Ras Al Khaimah, Charjah). Site public trilingue FR / EN / AR.
 
-Tivela Immobilier aide acheteurs, vendeurs, agents, agences, promoteurs, investisseurs et opérateurs à explorer, publier et commercialiser des biens entre le Maroc et les Émirats. URL publique : variable `NEXT_PUBLIC_SITE_URL` (défaut de marque `https://tivela.ma` ; déploiement courant souvent `https://immo.tivela.ma`).
+Tivela Immobilier aide acheteurs, vendeurs, agents, agences, promoteurs, investisseurs et opérateurs à explorer, publier et commercialiser des biens entre le Maroc et les Émirats. URL publique canonique : `https://tivela.ma` (surcharge possible via `NEXT_PUBLIC_SITE_URL`).
 
 ## Faits clés
 
@@ -37,6 +37,17 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 - `/llms-full.txt` — Dossier factuel étendu
 - `/sitemap.xml` — Plan du site
 - `/robots.txt` — Directives robots
+
+## Dedicated Persona Workspaces & Prospection Pages
+
+Pages publiques de prospection, indexables en `/fr`, `/en` et `/ar`. Chaque persona ouvre ensuite son workspace privé correspondant. Les espaces `/workspace/*` restent hors indexation.
+
+- Agences — prospection `https://tivela.ma/fr/pour-agences` · `https://tivela.ma/en/pour-agences` · `https://tivela.ma/ar/pour-agences` — workspace `https://tivela.ma/fr/workspace/agence`
+- Agents indépendants — prospection `https://tivela.ma/fr/pour-agents` · `https://tivela.ma/en/pour-agents` · `https://tivela.ma/ar/pour-agents` — workspace `https://tivela.ma/fr/workspace/agent`
+- Propriétaires — prospection `https://tivela.ma/fr/pour-proprietaires` · `https://tivela.ma/en/pour-proprietaires` · `https://tivela.ma/ar/pour-proprietaires` — workspace `https://tivela.ma/fr/workspace/proprietaire`
+- Promoteurs — prospection `https://tivela.ma/fr/pour-promoteurs` · `https://tivela.ma/en/pour-promoteurs` · `https://tivela.ma/ar/pour-promoteurs` — workspace `https://tivela.ma/fr/workspace/promoteur`
+- Acheteurs — prospection `https://tivela.ma/fr/pour-acheteurs` · `https://tivela.ma/en/pour-acheteurs` · `https://tivela.ma/ar/pour-acheteurs` — workspace `https://tivela.ma/fr/workspace/acheteur`
+- Passerelle workspace (privée) : `https://tivela.ma/fr/workspace`
 
 ## Optional
 

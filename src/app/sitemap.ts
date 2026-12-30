@@ -20,6 +20,15 @@ const INDEXABLE_STATIC_PAGES = [
   '/sell'
 ] as const;
 
+/** Pages de prospection persona : 5 routes × FR/EN/AR. */
+const PERSONA_PROSPECTION_PAGES = [
+  '/pour-agences',
+  '/pour-agents',
+  '/pour-proprietaires',
+  '/pour-promoteurs',
+  '/pour-acheteurs'
+] as const;
+
 /** Chemins marché indexables : 56 zones Maroc + Dubaï. */
 export function marketSitemapPaths(): string[] {
   return MARKET_ZONES.map((zone) => zonePath(zone));
@@ -47,6 +56,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const page of INDEXABLE_STATIC_PAGES) {
     entries.push(...sitemapEntry(page, now, page === '' ? 1 : 0.8, page === '' ? 'daily' : 'weekly'));
+  }
+
+  for (const page of PERSONA_PROSPECTION_PAGES) {
+    entries.push(...sitemapEntry(page, now, 0.9, 'weekly'));
   }
 
   for (const property of properties) {

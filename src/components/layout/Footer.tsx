@@ -22,7 +22,15 @@ export function Footer() {
       agents: 'Agents indépendants',
       agencies: 'Agences',
       market: 'Guides marché',
-      contact: 'Contact'
+      contact: 'Contact',
+      profiles: 'Espaces par profil',
+      profileLinks: [
+        { href: '/pour-agences', label: 'Pour Agences' },
+        { href: '/pour-agents', label: 'Pour Agents' },
+        { href: '/pour-proprietaires', label: 'Pour Propriétaires' },
+        { href: '/pour-promoteurs', label: 'Pour Promoteurs' },
+        { href: '/pour-acheteurs', label: 'Pour Acheteurs' }
+      ]
     },
     en: {
       tagline: 'From property search to portfolio growth.',
@@ -38,7 +46,15 @@ export function Footer() {
       agents: 'Independent agents',
       agencies: 'Agencies',
       market: 'Market guides',
-      contact: 'Contact'
+      contact: 'Contact',
+      profiles: 'By Profile',
+      profileLinks: [
+        { href: '/pour-agences', label: 'For agencies' },
+        { href: '/pour-agents', label: 'For agents' },
+        { href: '/pour-proprietaires', label: 'For owners' },
+        { href: '/pour-promoteurs', label: 'For developers' },
+        { href: '/pour-acheteurs', label: 'For buyers' }
+      ]
     },
     ar: {
       tagline: 'من البحث العقاري إلى نمو المحفظة.',
@@ -54,7 +70,15 @@ export function Footer() {
       agents: 'وكلاء مستقلون',
       agencies: 'الوكالات',
       market: 'أدلة السوق',
-      contact: 'تواصل'
+      contact: 'تواصل',
+      profiles: 'حسب ملفك',
+      profileLinks: [
+        { href: '/pour-agences', label: 'للوكالات' },
+        { href: '/pour-agents', label: 'للوكلاء' },
+        { href: '/pour-proprietaires', label: 'للملّاك' },
+        { href: '/pour-promoteurs', label: 'للمطوّرين' },
+        { href: '/pour-acheteurs', label: 'للمشترين' }
+      ]
     }
   }[locale];
 
@@ -110,6 +134,21 @@ export function Footer() {
             </ul>
           </div>
         </div>
+        <nav className="mt-10 border-t border-[#E7E3DC] pt-8" aria-label={copy.profiles}>
+          <p className="text-sm font-semibold text-[#111111]">{copy.profiles}</p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {copy.profileLinks.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="flex h-full items-center border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm text-[#5C5852] transition hover:border-[#111111] hover:text-[#111111]"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="mt-10 flex flex-col justify-between gap-3 border-t border-line pt-5 text-xs text-muted sm:flex-row">
           <p>© {new Date().getFullYear()} Tivela Immobilier — {t('rights')}</p>
           <p>FR · EN · العربية · MAD / AED / EUR / USD</p>
