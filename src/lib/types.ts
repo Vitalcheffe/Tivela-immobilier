@@ -4,8 +4,8 @@ export type PropertyCategory = 'off_plan' | 'villa' | 'penthouse' | 'terrain';
 export type PropertyStatus = 'off_plan' | 'under_construction' | 'ready' | 'exception';
 export type ListingIntent = 'sale' | 'rent' | 'off_plan';
 export type LeadProfile = 'resident' | 'mre' | 'gulf' | 'europe' | 'investor';
-export type LeadStatus = 'new' | 'qualified' | 'visit' | 'closed';
-export type LeadSource = 'web' | 'whatsapp' | 'preview' | 'rdv' | 'concierge' | 'brochure' | 'billing_upgrade' | 'simulator';
+export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'visit' | 'offer' | 'won' | 'lost' | 'closed';
+export type LeadSource = 'web' | 'whatsapp' | 'preview' | 'rdv' | 'concierge' | 'brochure' | 'billing_upgrade' | 'simulator' | 'estimate';
 export type ChatChannel = 'web' | 'whatsapp';
 
 export interface Developer {

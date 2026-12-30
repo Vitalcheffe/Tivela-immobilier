@@ -31,6 +31,12 @@
     "src/lib/mail.test.ts",
     "src/lib/listing-workflow.test.ts",
     "src/lib/seo-hubs.test.ts",
-    "src/lib/legacy-redirects.test.ts"
+    "src/lib/legacy-redirects.test.ts",
+    "src/lib/lead-pipeline.test.ts",
+    "src/lib/analytics.test.ts",
+    "src/lib/billing.test.ts",
+    "src/lib/payments.test.ts",
+    "src/lib/estimate-comps.test.ts",
+    "src/lib/simulator-capacity.test.ts"
   ]
 }

@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/data';
+import { recordAnalyticsEvent, sessionHash } from '@/lib/analytics';
+import { clientIp } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -17,5 +19,10 @@ export async function POST(req: Request) {
   const next = Number(data.view_count ?? 0) + 1;
   const updated = await admin.from('properties').update({ view_count: next }).eq('id', data.id);
   if (updated.error) return NextResponse.json({ ok: true });
+  await recordAnalyticsEvent({
+    event: 'listing_view',
+    listingSlug: slug,
+    sessionHash: sessionHash({ ip: clientIp(req), ua: req.headers.get('user-agent') })
+  });
   return NextResponse.json({ ok: true });
 }

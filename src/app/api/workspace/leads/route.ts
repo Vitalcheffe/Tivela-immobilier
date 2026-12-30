@@ -3,6 +3,8 @@ import { jsonError, resolveActor } from '@/lib/rbac-auth';
 import { getSupabaseAdmin } from '@/lib/data';
 import { isLiveStore } from '@/lib/rbac-store';
 import { leadScopeForActor } from '@/lib/lead-scope';
+import { isLeadStatus } from '@/lib/lead-pipeline';
+import { recordLeadEvent } from '@/lib/notifications';
 
 export const runtime = 'nodejs';
 
@@ -30,7 +32,7 @@ export async function GET(req: Request) {
     let query = admin
       .from('leads')
       .select(
-        'id, created_at, name, phone, email, budget, currency, profile, interest, interest_property, source, language, lead_score, status, assigned_agency_id, assigned_user_id'
+        'id, created_at, name, phone, email, budget, currency, profile, interest, interest_property, source, language, lead_score, status, assigned_agency_id, assigned_user_id, first_touched_at'
       )
       .order('created_at', { ascending: false })
       .limit(200);
@@ -56,7 +58,8 @@ export async function GET(req: Request) {
       source: String(row.source ?? ''),
       language: String(row.language ?? 'fr'),
       lead_score: Number(row.lead_score ?? 0),
-      status: String(row.status ?? 'new')
+      status: String(row.status ?? 'new'),
+      first_touched_at: (row.first_touched_at as string | null) ?? null
     }));
 
     return NextResponse.json({ ok: true, mode: actor.mode, leads });
@@ -72,8 +75,7 @@ export async function PATCH(req: Request) {
     const scope = leadScopeForActor(actor);
     if (scope.kind === 'none') return jsonError('forbidden', 403);
     const body = (await req.json().catch(() => null)) as { id?: string; status?: string } | null;
-    const allowed = ['new', 'contacted', 'qualified', 'visit', 'closed'];
-    if (!body?.id || !body.status || !allowed.includes(body.status)) return jsonError('invalid_body', 400);
+    if (!body?.id || !body.status || !isLeadStatus(body.status)) return jsonError('invalid_body', 400);
 
     const admin = getSupabaseAdmin();
     if (!admin) return jsonError('store_unavailable', 503);
@@ -93,6 +95,13 @@ export async function PATCH(req: Request) {
       const retry = await admin.from('leads').update({ status: body.status }).eq('id', body.id);
       if (retry.error) return jsonError('server_error', 500);
     }
+    await recordLeadEvent({
+      leadId: body.id,
+      actorUserId: actor.userId,
+      kind: 'status',
+      fromStatus: String(lead.status ?? ''),
+      toStatus: body.status
+    });
     return NextResponse.json({ ok: true });
   } catch {
     return jsonError('server_error', 500);

@@ -6,6 +6,7 @@ import { CURRENCIES } from '@/lib/constants';
 import type { CurrencyCode } from '@/lib/types';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { TivelaLogo } from '@/components/brand/TivelaLogo';
+import { NotificationBell } from '@/components/dashboards/shared/NotificationBell';
 
 export function WorkspaceAppChrome({
   children,
@@ -47,6 +48,7 @@ export function WorkspaceAppChrome({
           </Link>
           <div className="flex items-center gap-2">
             {roleLabel ? <span className="glass hidden rounded-full px-3 py-2 text-[12px] font-semibold md:inline">{roleLabel}</span> : null}
+            <NotificationBell locale={locale} />
             <select
               value={code}
               onChange={(e) => setCode(e.target.value as CurrencyCode)}

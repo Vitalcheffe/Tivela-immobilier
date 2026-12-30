@@ -14,6 +14,7 @@ export async function GET(req: Request) {
 
   const admin = getSupabaseAdmin();
   if (!admin) return NextResponse.json({ error: 'store_unavailable' }, { status: 503 });
+  const started = await admin.from('cron_runs').insert({ job: 'sla', ok: null }).select('id').maybeSingle();
 
   const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { data, error } = await admin
@@ -49,5 +50,11 @@ export async function GET(req: Request) {
     reminded += 1;
   }
 
+  if (started.data?.id) {
+    await admin
+      .from('cron_runs')
+      .update({ finished_at: new Date().toISOString(), ok: true, detail: { reminded } })
+      .eq('id', started.data.id);
+  }
   return NextResponse.json({ ok: true, reminded });
 }

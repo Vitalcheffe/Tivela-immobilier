@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getBrowserSupabase, isBrowserSupabaseConfigured } from '@/components/auth/supabase-browser';
+import { getBrowserSupabase as getRealtimeClient } from '@/lib/supabase/client';
 
 export type WorkspaceAuthState = 'checking' | 'authenticated' | 'signed-out';
 export type WorkspaceErrorCode = 'unauthorized' | 'forbidden' | 'not_found' | 'server_error' | 'network' | null;
@@ -67,7 +68,7 @@ export interface WorkspaceLead {
   source: string;
   language: string;
   leadScore: number;
-  status: 'new' | 'contacted' | 'qualified' | 'visit' | 'closed';
+  status: 'new' | 'contacted' | 'qualified' | 'visit' | 'offer' | 'won' | 'lost' | 'closed';
 }
 
 export interface WorkspaceMandate {
@@ -297,8 +298,16 @@ function useWorkspaceResource<T, M = null>(
         meta: metaOf ? metaOf(payload) : null
       });
     })();
+    const client = getRealtimeClient();
+    const channel = client
+      ?.channel(`workspace-${url}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'leads' }, () => {
+        if (!cancelled) setReload((n) => n + 1);
+      })
+      .subscribe();
     return () => {
       cancelled = true;
+      if (client && channel) void client.removeChannel(channel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, reload]);

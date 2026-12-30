@@ -156,6 +156,19 @@ export function BuyerWorkspace({
         ) : null}
 
         {!preview ? <SavedSearchDesk locale={locale} /> : null}
+        {!preview ? (
+          <div className="mb-6 flex flex-wrap gap-2">
+            <Link href="/simulateur?tab=credit" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">
+              {locale === 'en' ? 'Mortgage simulator' : locale === 'ar' ? 'محاكي القرض' : 'Simulateur de crédit'}
+            </Link>
+            <Link href="/estimation" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">
+              {locale === 'en' ? 'Price estimate' : locale === 'ar' ? 'تقدير السعر' : 'Estimation de prix'}
+            </Link>
+            <Link href="/collection/comparer" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">
+              {locale === 'en' ? 'Compare' : locale === 'ar' ? 'مقارنة' : 'Comparateur'}
+            </Link>
+          </div>
+        ) : null}
         <BuyerZoneDesk locale={locale} zones={zones} />
 
         {empty ? (

@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { SupplyDesk } from '@/components/supply/SupplyDesk';
-import { LeadStatusDesk } from '@/components/supply/LeadStatusDesk';
+import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
+import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
+import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
 import { Link } from '@/i18n/navigation';
 import { AGENCE_PRO_MONTHLY_MAD, getPlan } from '@/lib/pricing';
 import {
@@ -41,7 +43,6 @@ import {
   type SeatRole
 } from './model';
 import { CurrencyToggle, DeskShell, Eyebrow, Field, Panel, Pill, inputClass } from './ui';
-import { LeadPipeline } from '@/components/dashboards/agent/LeadPipeline';
 
 type Section = 'overview' | 'pipeline' | 'mandates' | 'team' | 'roi';
 
@@ -216,7 +217,8 @@ export function AgencyWorkspace({
         {!preview ? (
           <>
             <SupplyDesk locale={locale} mode="listing" />
-            <LeadStatusDesk locale={locale} />
+            <KpiBoard locale={locale} />
+            <BillingPanel locale={locale} />
           </>
         ) : null}
         {!preview ? (
@@ -247,7 +249,7 @@ export function AgencyWorkspace({
           {authState === 'authenticated' ? copy.connectedBanner : copy.signedOutBanner}
         </p>
 
-        <LeadPipeline locale={locale} />
+        <LeadKanban locale={locale} />
 
         <div className="mb-4 flex flex-wrap gap-2">
           {nav.map((item) => (

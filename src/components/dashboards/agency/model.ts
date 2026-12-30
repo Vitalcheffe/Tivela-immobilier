@@ -127,12 +127,16 @@ export function hoursSince(iso: string, nowMs: number = Date.now()): number {
 export function leadStatusToStage(status: string): AgencyStage {
   switch (status) {
     case 'contacted':
-      return 'pitched';
     case 'qualified':
-      return 'offer';
+      return 'pitched';
     case 'visit':
       return 'visit';
+    case 'offer':
+      return 'offer';
+    case 'won':
     case 'closed':
+      return 'closing';
+    case 'lost':
       return 'closing';
     case 'new':
     default:

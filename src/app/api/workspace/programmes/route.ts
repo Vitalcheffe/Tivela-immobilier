@@ -5,6 +5,7 @@ import { jsonError, readJsonBody, resolveActor } from '@/lib/rbac-auth';
 import { slugifyListing } from '@/lib/listing-workflow';
 import { autoPublishFor, loadPublisherFlags, missingRelation } from '@/lib/supply-store';
 import { notifyListingState } from '@/lib/supply-mail';
+import { loadActorPlan, withinLimit } from '@/lib/billing';
 
 export const runtime = 'nodejs';
 
@@ -56,6 +57,15 @@ export async function POST(req: Request) {
 
   const admin = getSupabaseAdmin();
   if (!admin) return jsonError('store_unavailable', 503);
+  const plan = await loadActorPlan(actor.userId, actor.role, actor.agencyId);
+  const counted = await admin
+    .from('developer_projects')
+    .select('id', { count: 'exact', head: true })
+    .eq('developer_user_id', actor.userId)
+    .eq('is_demo', false);
+  if (!withinLimit(counted.count ?? 0, plan.limits.programmeLimit)) {
+    return jsonError('programme_limit_reached', 409);
+  }
   const slug = `${slugifyListing(parsed.data.title)}-${Date.now().toString(36)}`;
   const unitsTotal = parsed.data.units.length;
   const price = parsed.data.price_from ?? Math.min(...parsed.data.units.map((unit) => unit.price));

@@ -48,7 +48,7 @@ const SOURCE_LABELS: Record<SourceFilter, string> = {
   offplan_brochure: 'Off-plan brochure'
 };
 
-const STATUS_OPTIONS: PipelineStatus[] = ['new', 'contacted', 'qualified', 'closed'];
+const STATUS_OPTIONS: PipelineStatus[] = ['new', 'contacted', 'visit', 'offer', 'won', 'lost'];
 
 export function AdminCommandCenter({ initial }: { initial: CommandSnapshot }) {
   const [tab, setTab] = useState<TabId>('leads');
