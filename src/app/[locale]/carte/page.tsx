@@ -28,7 +28,7 @@ export default async function CartePage({
   searchParams
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ a?: string; b?: string; budget?: string }>;
+  searchParams: Promise<{ a?: string; b?: string; budget?: string; hub?: string }>;
 }) {
   const { locale } = await params;
   const query = await searchParams;
@@ -58,7 +58,13 @@ export default async function CartePage({
           }
         ]}
       />
-      <CarteExperience locale={loc} initialA={query.a} initialB={query.b} initialBudget={query.budget} />
+      <CarteExperience
+        locale={loc}
+        initialA={query.a}
+        initialB={query.b}
+        initialBudget={query.budget}
+        initialHub={query.hub}
+      />
     </>
   );
 }
