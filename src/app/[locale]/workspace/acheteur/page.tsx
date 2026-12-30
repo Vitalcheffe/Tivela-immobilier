@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: copy.metaWorkspaceTitle,
     description: copy.metaWorkspaceDescription,
     path: '/workspace/acheteur',
-    locale: loc as Locale
+    locale: loc as Locale,
+    index: false
   });
 }
 

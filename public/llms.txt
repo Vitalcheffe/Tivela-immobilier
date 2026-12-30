@@ -39,7 +39,9 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 - `/fr/sell` — Publier un bien
 - `/fr/contact` — Contact
 - `/llms-full.txt` — Dossier factuel étendu
-- `/sitemap.xml` — Plan du site
+- `/sitemap.xml` — Index des sitemaps (pages, annonces, programmes, zones, guides)
+- `/acheter` — Hubs ville construits sur les médianes de zones publiées
+- `/profils/mre` — Parcours acheteur MRE, si des zones marocaines sont publiées
 - `/robots.txt` — Directives robots
 
 ## Intelligence institutionnelle, NDA et guides d’autorité

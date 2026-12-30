@@ -4,6 +4,7 @@
  */
 
 import { routing, type Locale } from '@/i18n/routing';
+import { PILLAR_GUIDES } from './pillar-guides';
 
 export type GuideLocale = Locale;
 export type GuideCategory = 'morocco' | 'uae' | 'tax-legal' | 'investor';
@@ -1515,7 +1516,7 @@ export const GUIDES: Guide[] = [
 ];
 
 export function getGuide(slug: string): Guide | undefined {
-  return GUIDES.find((guide) => guide.slug === slug);
+  return GUIDES.find((guide) => guide.slug === slug) ?? PILLAR_GUIDES.find((guide) => guide.slug === slug);
 }
 
 export function getRelatedGuides(guide: Guide): Guide[] {

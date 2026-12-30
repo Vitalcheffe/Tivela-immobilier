@@ -48,7 +48,14 @@ export default function robots(): MetadataRoute.Robots {
         disallow
       }))
     ],
-    sitemap: `${origin}/sitemap.xml`,
+    sitemap: [
+      `${origin}/sitemap.xml`,
+      `${origin}/sitemap/pages.xml`,
+      `${origin}/sitemap/listings.xml`,
+      `${origin}/sitemap/programmes.xml`,
+      `${origin}/sitemap/zones.xml`,
+      `${origin}/sitemap/guides.xml`
+    ],
     host: origin
   };
 }

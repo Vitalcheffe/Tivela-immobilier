@@ -45,9 +45,10 @@ interface MetaInput {
   path: string;
   locale: Locale;
   ogImage?: string;
+  index?: boolean;
 }
 
-export function buildMetadata({ title, description, path, locale, ogImage }: MetaInput): Metadata {
+export function buildMetadata({ title, description, path, locale, ogImage, index = true }: MetaInput): Metadata {
   const url = absoluteUrl(localePath(locale, path));
   const image = ogImage ?? '/opengraph-image';
   return {
@@ -71,7 +72,8 @@ export function buildMetadata({ title, description, path, locale, ogImage }: Met
       title,
       description,
       images: [absoluteUrl(image)]
-    }
+    },
+    robots: index ? { index: true, follow: true } : { index: false, follow: false }
   };
 }
 
@@ -121,15 +123,18 @@ export function realEstateAgentJsonLd() {
   return buildRealEstateAgentJsonLd();
 }
 
-export function buildListingJsonLd(p: Property, n: Neighborhood | null) {
+export function buildListingJsonLd(p: Property, n: Neighborhood | null, locale: Locale = 'fr') {
   const priceUsd = Math.round(convert(p.base_price, p.currency, 'USD', FALLBACK_RATES));
   const image = p.gallery[0]?.src ? [absoluteUrl(p.gallery[0].src)] : undefined;
+  const name = locale === 'ar' ? p.title_ar : locale === 'en' ? p.title_en : p.title_fr;
+  const description = locale === 'ar' ? p.description_ar : locale === 'en' ? p.description_en : p.description_fr;
   return {
     '@context': 'https://schema.org',
     '@type': 'RealEstateListing',
-    name: p.title_fr,
-    description: p.description_fr,
-    url: absoluteUrl(`/fr/collection/${p.slug}`),
+    name,
+    description,
+    url: absoluteUrl(`/${locale}/collection/${p.slug}`),
+    inLanguage: locale,
     ...(image ? { image } : {}),
     ...(n
       ? {

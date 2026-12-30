@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ListingExperience } from '@/components/property/ListingExperience';
 import { ViewBeacon } from '@/components/property/ViewBeacon';
 import { getNeighborhoodBySlug, getProperty } from '@/lib/data';
-import { buildMetadata, residenceJsonLd, breadcrumbJsonLd } from '@/lib/seo';
+import { buildListingJsonLd, buildMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
 export function generateStaticParams() {
@@ -54,7 +54,7 @@ export default async function PropertyPage({
     <>
       <JsonLd
         data={[
-          residenceJsonLd(p, hood),
+          buildListingJsonLd(p, hood, locale as Locale),
           breadcrumbJsonLd([
             { name: 'Tivela', url: `/${locale}` },
             { name: tCommon('discover'), url: `/${locale}/collection` },

@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: copy.metaTitle,
     description: copy.metaDescription,
     path: '/workspace/agence',
-    locale: loc as Locale
+    locale: loc as Locale,
+    index: false
   });
 }
 

@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: META[safe].title,
     description: META[safe].description,
     path: '/login',
-    locale: safe
+    locale: safe,
+    index: false
   });
 }
 

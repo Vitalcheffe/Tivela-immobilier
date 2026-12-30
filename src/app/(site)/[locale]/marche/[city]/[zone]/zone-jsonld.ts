@@ -117,6 +117,8 @@ export function buildZoneDatasetJsonLd(locale: Locale, zone: MarketZone) {
           : `Agrégats Tivela anonymisés pour ${name}, ${cityName} : médiane ${formatNumber(zone.medianPricePerSqm, locale)} ${unit}, rendement brut ${zone.grossYieldPct.toFixed(1)} %. Indicatif, non contractuel.${note}`,
     url,
     inLanguage: locale,
+    license: absoluteUrl('/llms.txt'),
+    isAccessibleForFree: true,
     temporalCoverage,
     spatialCoverage: {
       '@type': 'Place',

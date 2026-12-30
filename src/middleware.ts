@@ -12,6 +12,7 @@ import {
 } from './lib/auth-access';
 import { copyCookies, refreshAuthSession } from './lib/supabase/middleware';
 import { isSupabaseConfigured } from './lib/data';
+import { legacyRedirectPath } from './lib/legacy-redirects';
 
 const intl = createMiddleware(routing);
 
@@ -26,6 +27,21 @@ function roleFromUser(user: { app_metadata?: Record<string, unknown> } | null): 
 
 export default async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  const forwardedProto = req.headers.get('x-forwarded-proto');
+  if (forwardedProto === 'http') {
+    const httpsUrl = req.nextUrl.clone();
+    httpsUrl.protocol = 'https:';
+    return NextResponse.redirect(httpsUrl, 301);
+  }
+
+  const legacy = legacyRedirectPath(pathname);
+  if (legacy) {
+    const target = req.nextUrl.clone();
+    target.pathname = legacy;
+    target.search = '';
+    return NextResponse.redirect(target, 301);
+  }
 
   if (pathname.startsWith('/admin') || pathname.startsWith('/api/admin')) {
     if (isPublicAdminPath(pathname)) {

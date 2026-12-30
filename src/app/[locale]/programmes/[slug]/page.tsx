@@ -8,7 +8,7 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import { getDeveloperProjectBySlug } from '@/lib/data';
 import { programmeDescription, programmeTitle, toOffPlanProgramme } from '@/lib/programmes';
 import { routing, type Locale } from '@/i18n/routing';
-import { breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
+import { absoluteUrl, breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
 export const dynamicParams = true;
 export const dynamic = 'force-dynamic';
@@ -54,11 +54,51 @@ export default async function ProgrammeDetailPage({
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: 'Tivela', url: localePath(locKey) },
-          { name: t.crumbs, url: localePath(locKey, '/programmes') },
-          { name: programmeTitle(programme, locKey), url: localePath(locKey, `/programmes/${slug}`) }
-        ])}
+        data={[
+          breadcrumbJsonLd([
+            { name: 'Tivela', url: localePath(locKey) },
+            { name: t.crumbs, url: localePath(locKey, '/programmes') },
+            { name: programmeTitle(programme, locKey), url: localePath(locKey, `/programmes/${slug}`) }
+          ]),
+          {
+            '@context': 'https://schema.org',
+            '@type': 'RealEstateListing',
+            name: programmeTitle(programme, locKey),
+            description: programmeDescription(programme, locKey),
+            url: absoluteUrl(localePath(locKey, `/programmes/${slug}`)),
+            inLanguage: locKey,
+            ...(programme.coverSrc ? { image: [programme.coverSrc.startsWith('http') ? programme.coverSrc : absoluteUrl(programme.coverSrc)] } : {}),
+            contentLocation: {
+              '@type': 'Place',
+              name: programme.zone || programme.city,
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: programme.city,
+                addressCountry: programme.country
+              }
+            },
+            ...(programme.priceFrom
+              ? {
+                  offers: {
+                    '@type': 'Offer',
+                    price: programme.priceFrom,
+                    priceCurrency: programme.currency,
+                    availability: 'https://schema.org/InStock'
+                  }
+                }
+              : {})
+          },
+          buildFaqJsonLd([
+            {
+              question: locKey === 'en' ? 'Who develops this programme?' : 'Qui porte ce programme ?',
+              answer: programme.developerName || (locKey === 'en' ? 'The developer name is shown only when the published record includes it.' : 'Le nom du promoteur n’apparaît que s’il figure dans la fiche publiée.')
+            },
+            {
+              question: locKey === 'en' ? 'Are prices and delivery dates contractual?' : 'Les prix et la livraison sont-ils contractuels ?',
+              answer: locKey === 'en' ? 'No. Published prices, availability and delivery dates are indicative.' : 'Non. Les prix, disponibilités et dates de livraison publiés sont indicatifs.'
+            }
+          ])
+        ]}
       />
       <DevelopmentDetail locale={locKey} programme={programme} />
     </>

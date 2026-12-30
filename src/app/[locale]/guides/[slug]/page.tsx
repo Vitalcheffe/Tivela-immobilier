@@ -4,13 +4,14 @@ import { setRequestLocale } from 'next-intl/server';
 import { GuideArticle } from '@/components/guides/GuideArticle';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { GUIDES, asGuideLocale, getGuide, locGuide } from '@/data/guides';
+import { PILLAR_GUIDES } from '@/data/pillar-guides';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
 export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => GUIDES.map((guide) => ({ locale, slug: guide.slug })));
+  return routing.locales.flatMap((locale) => [...GUIDES, ...PILLAR_GUIDES].map((guide) => ({ locale, slug: guide.slug })));
 }
 
 export async function generateMetadata({

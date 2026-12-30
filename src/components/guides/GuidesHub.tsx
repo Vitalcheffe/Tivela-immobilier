@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { GUIDE_CATEGORIES, GUIDES, type GuideCategory, type GuideLocale } from '@/data/guides';
+import { PILLAR_GUIDES } from '@/data/pillar-guides';
 import { GuideCard } from './GuideCard';
 import { guidesHubCopy } from './copy';
 
@@ -11,7 +12,10 @@ export function GuidesHub({ locale }: { locale: GuideLocale }) {
   const copy = guidesHubCopy(locale);
   const [category, setCategory] = useState<GuideCategory | 'all'>('all');
   const guides = useMemo(
-    () => (category === 'all' ? GUIDES : GUIDES.filter((guide) => guide.categories.includes(category))),
+    () => {
+      const all = [...PILLAR_GUIDES, ...GUIDES];
+      return category === 'all' ? all : all.filter((guide) => guide.categories.includes(category));
+    },
     [category]
   );
 
