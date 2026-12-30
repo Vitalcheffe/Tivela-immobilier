@@ -2,16 +2,20 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { jsonError, readJsonBody, resolveActor } from '@/lib/rbac-auth';
 import { canReviewPitch, canSubmitPitch, PITCH_STATUSES } from '@/lib/rbac';
+import { getSupabaseAdmin } from '@/lib/data';
 import {
   createLeadUnlock,
   createPitch,
   getPitch,
+  isLiveStore,
   listPitchesForActor,
   presentPitch,
   updatePitchStatus
 } from '@/lib/rbac-store';
 
 export const runtime = 'nodejs';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const CreateSchema = z.object({
   listing_id: z.string().min(1).max(120),
@@ -67,6 +71,34 @@ export async function POST(req: Request) {
     if (!parsed.success) return jsonError('invalid_body', 400);
 
     if (parsed.data.seller_id === actor.userId) return jsonError('cannot_pitch_own_listing', 400);
+
+    // Validation serveur (mode live uniquement) : le vendeur doit exister dans
+    // seller_mandates (owner_ref) ; si listing_id est un UUID de mandat, il doit
+    // exister et appartenir à ce vendeur. Aucun pitch sur un objet inexistant.
+    if (isLiveStore()) {
+      const admin = getSupabaseAdmin();
+      if (admin) {
+        const { data: sellerMandates } = await admin
+          .from('seller_mandates')
+          .select('id, owner_ref')
+          .eq('owner_ref', parsed.data.seller_id)
+          .limit(1);
+        if (!sellerMandates || sellerMandates.length === 0) {
+          return jsonError('seller_mandate_not_found', 404);
+        }
+        if (UUID_RE.test(parsed.data.listing_id)) {
+          const { data: mandate } = await admin
+            .from('seller_mandates')
+            .select('id, owner_ref')
+            .eq('id', parsed.data.listing_id)
+            .maybeSingle();
+          if (!mandate) return jsonError('listing_not_found', 404);
+          if (String((mandate as { owner_ref: string }).owner_ref) !== parsed.data.seller_id) {
+            return jsonError('seller_mandate_mismatch', 409);
+          }
+        }
+      }
+    }
 
     const agencyId =
       actor.role === 'agency_owner' || actor.role === 'agency_member'

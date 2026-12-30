@@ -1,14 +1,5 @@
-export type AgentCity =
-  | 'Casablanca'
-  | 'Bouskoura'
-  | 'Marrakech'
-  | 'Rabat'
-  | 'Tanger'
-  | 'Agadir'
-  | 'Dubai'
-  | 'Abu Dhabi'
-  | 'Ras Al Khaimah'
-  | 'Sharjah';
+import { convertDesk, formatDesk, type DeskCurrency } from './money';
+import type { WorkspaceLead, WorkspaceMandate, WorkspacePitch } from '@/lib/workspace-api';
 
 export type MarketSide = 'all' | 'MA' | 'AE';
 export type ScriptLang = 'fr' | 'en' | 'ar';
@@ -24,35 +15,24 @@ export interface RadarMandate {
   listingId: string;
   sellerId: string;
   title: Localized;
-  city: AgentCity;
-  zone: string;
-  country: 'MA' | 'AE';
+  city: string;
+  country: 'MA' | 'AE' | null;
   price: number;
-  currency: 'MAD' | 'AED';
-  surface: number;
-  bedrooms: number;
-  estimateLow: number;
-  estimateMid: number;
-  estimateHigh: number;
+  currency: 'MAD' | 'AED' | null;
   verified: boolean;
   waitingHours: number;
-  commissionHint: number;
+  pitchesIn: number;
+  createdAt: string;
 }
 
 export interface BuyerMatch {
   id: string;
   name: string;
-  city: string;
-  country: 'MA' | 'AE' | 'EU' | 'GCC';
   budget: number;
-  currency: 'MAD' | 'AED';
+  currency: 'MAD' | 'AED' | null;
   intent: Localized;
-  listingId: string;
-  listingTitle: Localized;
   score: number;
-  phoneMasked: string;
-  phone: string;
-  mandateLocked: boolean;
+  phoneMasked: string | null;
 }
 
 export interface DailyAction {
@@ -62,7 +42,7 @@ export interface DailyAction {
   done: boolean;
 }
 
-export const AGENT_CITIES: { id: AgentCity; country: 'MA' | 'AE'; label: Localized }[] = [
+export const AGENT_CITIES: { id: string; country: 'MA' | 'AE'; label: Localized }[] = [
   { id: 'Casablanca', country: 'MA', label: { fr: 'Casablanca', en: 'Casablanca', ar: 'الدار البيضاء' } },
   { id: 'Bouskoura', country: 'MA', label: { fr: 'Bouskoura', en: 'Bouskoura', ar: 'بوسكورة' } },
   { id: 'Marrakech', country: 'MA', label: { fr: 'Marrakech', en: 'Marrakesh', ar: 'مراكش' } },
@@ -75,294 +55,8 @@ export const AGENT_CITIES: { id: AgentCity; country: 'MA' | 'AE'; label: Localiz
   { id: 'Sharjah', country: 'AE', label: { fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' } }
 ];
 
-export const RADAR_MANDATES: RadarMandate[] = [
-  {
-    id: 'R-BSK-01',
-    listingId: 'M-BSK-01',
-    sellerId: 'seller-bsk-01',
-    title: { fr: 'Villa Bouskoura Golf — 5 ch.', en: 'Bouskoura Golf villa — 5 bed', ar: 'فيلا بوسكورة غولف — 5 غرف' },
-    city: 'Bouskoura',
-    zone: 'Golf',
-    country: 'MA',
-    price: 8_900_000,
-    currency: 'MAD',
-    surface: 420,
-    bedrooms: 5,
-    estimateLow: 8_200_000,
-    estimateMid: 8_750_000,
-    estimateHigh: 9_400_000,
-    verified: true,
-    waitingHours: 5.5,
-    commissionHint: 2.4
-  },
-  {
-    id: 'R-CAS-11',
-    listingId: 'M-CAS-11',
-    sellerId: 'seller-cas-11',
-    title: { fr: 'Duplex Anfa jardin', en: 'Anfa garden duplex', ar: 'دوبلكس أنفا بحديقة' },
-    city: 'Casablanca',
-    zone: 'Anfa',
-    country: 'MA',
-    price: 5_600_000,
-    currency: 'MAD',
-    surface: 210,
-    bedrooms: 3,
-    estimateLow: 5_200_000,
-    estimateMid: 5_550_000,
-    estimateHigh: 5_950_000,
-    verified: true,
-    waitingHours: 1.8,
-    commissionHint: 2.5
-  },
-  {
-    id: 'R-RAK-07',
-    listingId: 'M-RAK-07',
-    sellerId: 'seller-rak-07',
-    title: { fr: 'Riad Palmeraie — patio', en: 'Palmeraie riad — patio', ar: 'رياض النخيل — فناء' },
-    city: 'Marrakech',
-    zone: 'Palmeraie',
-    country: 'MA',
-    price: 6_200_000,
-    currency: 'MAD',
-    surface: 310,
-    bedrooms: 4,
-    estimateLow: 5_700_000,
-    estimateMid: 6_150_000,
-    estimateHigh: 6_650_000,
-    verified: true,
-    waitingHours: 2.1,
-    commissionHint: 2.3
-  },
-  {
-    id: 'R-RBT-02',
-    listingId: 'M-RBT-02',
-    sellerId: 'seller-rbt-02',
-    title: { fr: 'Appartement Agdal terrasse', en: 'Agdal terrace apartment', ar: 'شقة أكدال مع تراس' },
-    city: 'Rabat',
-    zone: 'Agdal',
-    country: 'MA',
-    price: 3_450_000,
-    currency: 'MAD',
-    surface: 142,
-    bedrooms: 3,
-    estimateLow: 3_150_000,
-    estimateMid: 3_400_000,
-    estimateHigh: 3_680_000,
-    verified: true,
-    waitingHours: 7.2,
-    commissionHint: 2.5
-  },
-  {
-    id: 'R-TNG-03',
-    listingId: 'M-TNG-03',
-    sellerId: 'seller-tng-03',
-    title: { fr: 'Villa Malabata vue détroit', en: 'Malabata villa strait view', ar: 'فيلا مالاباطا إطلالة المضيق' },
-    city: 'Tanger',
-    zone: 'Malabata',
-    country: 'MA',
-    price: 7_400_000,
-    currency: 'MAD',
-    surface: 280,
-    bedrooms: 4,
-    estimateLow: 6_900_000,
-    estimateMid: 7_350_000,
-    estimateHigh: 7_900_000,
-    verified: true,
-    waitingHours: 8.4,
-    commissionHint: 2.2
-  },
-  {
-    id: 'R-AGA-05',
-    listingId: 'M-AGA-05',
-    sellerId: 'seller-aga-05',
-    title: { fr: 'Villa Founty piscine', en: 'Founty pool villa', ar: 'فيلا فونتي بمسبح' },
-    city: 'Agadir',
-    zone: 'Founty',
-    country: 'MA',
-    price: 4_800_000,
-    currency: 'MAD',
-    surface: 260,
-    bedrooms: 4,
-    estimateLow: 4_400_000,
-    estimateMid: 4_750_000,
-    estimateHigh: 5_100_000,
-    verified: false,
-    waitingHours: 11,
-    commissionHint: 2.5
-  },
-  {
-    id: 'R-DXB-22',
-    listingId: 'M-DXB-22',
-    sellerId: 'seller-dxb-22',
-    title: { fr: '3 ch. Dubai Hills Park', en: '3 bed Dubai Hills Park', ar: 'ثلاث غرف دبي هيلز بارك' },
-    city: 'Dubai',
-    zone: 'Dubai Hills',
-    country: 'AE',
-    price: 2_850_000,
-    currency: 'AED',
-    surface: 168,
-    bedrooms: 3,
-    estimateLow: 2_620_000,
-    estimateMid: 2_810_000,
-    estimateHigh: 3_040_000,
-    verified: true,
-    waitingHours: 3.8,
-    commissionHint: 2.0
-  },
-  {
-    id: 'R-AUH-04',
-    listingId: 'M-AUH-04',
-    sellerId: 'seller-auh-04',
-    title: { fr: 'Villa Saadiyat Grove', en: 'Saadiyat Grove villa', ar: 'فيلا السعديات غروف' },
-    city: 'Abu Dhabi',
-    zone: 'Saadiyat',
-    country: 'AE',
-    price: 9_200_000,
-    currency: 'AED',
-    surface: 510,
-    bedrooms: 5,
-    estimateLow: 8_600_000,
-    estimateMid: 9_150_000,
-    estimateHigh: 9_800_000,
-    verified: false,
-    waitingHours: 14,
-    commissionHint: 2.0
-  },
-  {
-    id: 'R-RAK-19',
-    listingId: 'M-RAK-19',
-    sellerId: 'seller-uae-19',
-    title: { fr: 'Villa Al Marjan vue mer', en: 'Al Marjan sea-view villa', ar: 'فيلا المرجان إطلالة بحر' },
-    city: 'Ras Al Khaimah',
-    zone: 'Al Marjan',
-    country: 'AE',
-    price: 3_150_000,
-    currency: 'AED',
-    surface: 240,
-    bedrooms: 4,
-    estimateLow: 2_900_000,
-    estimateMid: 3_120_000,
-    estimateHigh: 3_380_000,
-    verified: true,
-    waitingHours: 4.6,
-    commissionHint: 2.0
-  },
-  {
-    id: 'R-SHJ-08',
-    listingId: 'M-SHJ-08',
-    sellerId: 'seller-shj-08',
-    title: { fr: 'Townhouse Aljada', en: 'Aljada townhouse', ar: 'تاون هاوس الجادة' },
-    city: 'Sharjah',
-    zone: 'Aljada',
-    country: 'AE',
-    price: 1_680_000,
-    currency: 'AED',
-    surface: 190,
-    bedrooms: 3,
-    estimateLow: 1_540_000,
-    estimateMid: 1_660_000,
-    estimateHigh: 1_790_000,
-    verified: true,
-    waitingHours: 6.1,
-    commissionHint: 2.0
-  }
-];
-
-export const BUYER_MATCHES: BuyerMatch[] = [
-  {
-    id: 'B-01',
-    name: 'Sofia L.',
-    city: 'Paris',
-    country: 'EU',
-    budget: 15_500_000,
-    currency: 'MAD',
-    intent: { fr: 'MRE, villa Californie sous 16 M', en: 'MRE, Californie villa under 16M', ar: 'من الجالية، فيلا كاليفورنيا دون 16 مليوناً' },
-    listingId: 'AG-CAS-1888',
-    listingTitle: { fr: 'Villa contemporaine Californie', en: 'Contemporary villa Californie', ar: 'فيلا معاصرة كاليفورنيا' },
-    score: 91,
-    phoneMasked: '+33 6•• ••• •24',
-    phone: '+33618442224',
-    mandateLocked: true
-  },
-  {
-    id: 'B-02',
-    name: 'James W.',
-    city: 'London',
-    country: 'EU',
-    budget: 2_600_000,
-    currency: 'AED',
-    intent: { fr: 'Cash, Dubai Hills 3 ch.', en: 'Cash, Dubai Hills 3 bed', ar: 'نقداً، دبي هيلز ثلاث غرف' },
-    listingId: 'M-DXB-22',
-    listingTitle: { fr: '3 ch. Dubai Hills Park', en: '3 bed Dubai Hills Park', ar: 'ثلاث غرف دبي هيلز بارك' },
-    score: 88,
-    phoneMasked: '+971 5• ••• ••62',
-    phone: '+971504412262',
-    mandateLocked: true
-  },
-  {
-    id: 'B-03',
-    name: 'Fatima Z.',
-    city: 'Riyadh',
-    country: 'GCC',
-    budget: 19_000_000,
-    currency: 'AED',
-    intent: { fr: 'Family office, Palm ou Saadiyat', en: 'Family office, Palm or Saadiyat', ar: 'مكتب عائلي، النخلة أو السعديات' },
-    listingId: 'M-AUH-04',
-    listingTitle: { fr: 'Villa Saadiyat Grove', en: 'Saadiyat Grove villa', ar: 'فيلا السعديات غروف' },
-    score: 84,
-    phoneMasked: '+966 5• ••• ••40',
-    phone: '+966501187740',
-    mandateLocked: false
-  },
-  {
-    id: 'B-04',
-    name: 'Amine R.',
-    city: 'Casablanca',
-    country: 'MA',
-    budget: 9_200_000,
-    currency: 'MAD',
-    intent: { fr: 'Primo villa Bouskoura', en: 'First villa in Bouskoura', ar: 'أول فيلا في بوسكورة' },
-    listingId: 'M-BSK-01',
-    listingTitle: { fr: 'Villa Bouskoura Golf — 5 ch.', en: 'Bouskoura Golf villa — 5 bed', ar: 'فيلا بوسكورة غولف — 5 غرف' },
-    score: 86,
-    phoneMasked: '+212 6•• ••• •41',
-    phone: '+212661204841',
-    mandateLocked: false
-  }
-];
-
-export const DAILY_SEED: DailyAction[] = [
-  {
-    id: 'pitch',
-    title: { fr: 'Pitcher un mandat ouvert', en: 'Pitch an open mandate', ar: 'تقديم عرض على وكالة مفتوحة' },
-    detail: {
-      fr: 'Villa Bouskoura Golf attend depuis 5,5 h — 2 pitches déjà reçus.',
-      en: 'Bouskoura Golf villa has waited 5.5 h — 2 pitches already in.',
-      ar: 'فيلا بوسكورة غولف تنتظر منذ 5.5 ساعات — عرضان مستلمان.'
-    },
-    done: false
-  },
-  {
-    id: 'whatsapp',
-    title: { fr: 'Relancer un acheteur chaud', en: 'Follow up a hot buyer', ar: 'متابعة مشترٍ ساخن' },
-    detail: {
-      fr: 'Sofia L. — score 91, visite Californie à confirmer.',
-      en: 'Sofia L. — score 91, Californie viewing to confirm.',
-      ar: 'صوفيا ل. — درجة 91، زيارة كاليفورنيا للتأكيد.'
-    },
-    done: false
-  },
-  {
-    id: 'visit',
-    title: { fr: 'Confirmer une visite programmée', en: 'Confirm a scheduled viewing', ar: 'تأكيد زيارة مبرمجة' },
-    detail: {
-      fr: 'Aujourd’hui 11:00 — Villa contemporaine Californie.',
-      en: 'Today 11:00 — Contemporary villa Californie.',
-      ar: 'اليوم 11:00 — فيلا معاصرة كاليفورنيا.'
-    },
-    done: false
-  }
-];
+/** Valeur par défaut du champ commission du formulaire de pitch (réglage UI, pas une donnée). */
+export const DEFAULT_COMMISSION_PCT = 2.5;
 
 /** Traditional agency split kept by the agent: 40–50 %. Midpoint 45 %. */
 export const TRADITIONAL_AGENT_KEEP = 0.45;
@@ -370,10 +64,150 @@ export const TRADITIONAL_AGENT_KEEP = 0.45;
 export const TIVELA_AGENT_KEEP = 0.88;
 export const TIVELA_PLATFORM_FEE = 0.12;
 
-export function filterRadar(mandates: RadarMandate[], side: MarketSide, city: AgentCity | 'all'): RadarMandate[] {
+const COUNTRY_BY_CITY: Record<string, 'MA' | 'AE'> = {
+  casablanca: 'MA',
+  bouskoura: 'MA',
+  marrakech: 'MA',
+  rabat: 'MA',
+  tanger: 'MA',
+  agadir: 'MA',
+  dubai: 'AE',
+  'abu dhabi': 'AE',
+  'ras al khaimah': 'AE',
+  sharjah: 'AE'
+};
+
+const GENERIC_INTENT: Localized = { fr: 'Demande à qualifier', en: 'Request to qualify', ar: 'طلب للتأهيل' };
+
+const PROFILE_LABELS: Record<string, Localized> = {
+  resident: { fr: 'Résident', en: 'Resident', ar: 'مقيم' },
+  mre: { fr: 'MRE', en: 'MRE', ar: 'من الجالية المغربية' },
+  gulf: { fr: 'Golfe', en: 'Gulf', ar: 'خليجي' },
+  europe: { fr: 'Europe', en: 'Europe', ar: 'أوروبي' },
+  investor: { fr: 'Investisseur', en: 'Investor', ar: 'مستثمر' }
+};
+
+export function countryForCity(city: string | null): 'MA' | 'AE' | null {
+  if (!city) return null;
+  return COUNTRY_BY_CITY[city.trim().toLowerCase()] ?? null;
+}
+
+export function hoursSince(iso: string, nowMs: number = Date.now()): number {
+  const at = Date.parse(iso);
+  if (!Number.isFinite(at)) return 0;
+  return Math.max(0, (nowMs - at) / 3_600_000);
+}
+
+/** Mapping helper : mandats réels (seller_mandates via API) → radar. Zéro fabrication. */
+export function mapApiMandates(rows: WorkspaceMandate[], nowMs: number = Date.now()): RadarMandate[] {
+  return rows.map((mandate) => ({
+    id: mandate.id,
+    listingId: mandate.id,
+    sellerId: mandate.ownerRef,
+    title: { fr: mandate.propertyType, en: mandate.propertyType, ar: mandate.propertyType },
+    city: mandate.city,
+    country: countryForCity(mandate.city),
+    price: mandate.targetPrice,
+    currency: null,
+    verified: mandate.verified,
+    waitingHours: hoursSince(mandate.createdAt, nowMs),
+    pitchesIn: mandate.pitchesIn,
+    createdAt: mandate.createdAt
+  }));
+}
+
+/** Mapping helper : leads réels → fiches matching acheteurs (contacts masqués RGPD). */
+export function mapLeadsToMatches(rows: WorkspaceLead[]): BuyerMatch[] {
+  return rows.map((lead) => ({
+    id: lead.id,
+    name: lead.name ?? '—',
+    budget: lead.budget ?? 0,
+    currency: lead.currency,
+    intent: lead.interest
+      ? { fr: lead.interest, en: lead.interest, ar: lead.interest }
+      : lead.profile
+        ? PROFILE_LABELS[lead.profile] ?? GENERIC_INTENT
+        : GENERIC_INTENT,
+    score: lead.leadScore,
+    phoneMasked: lead.phoneMasked ?? lead.emailMasked
+  }));
+}
+
+export function pitchedListingIds(pitches: WorkspacePitch[]): Set<string> {
+  return new Set(pitches.map((p) => p.listingId));
+}
+
+const PROTOCOL = {
+  pitchTitle: { fr: 'Pitcher un mandat ouvert', en: 'Pitch an open mandate', ar: 'تقديم عرض على وكالة مفتوحة' },
+  pitchDetailReal: { fr: '{n} mandat(s) réel(s) encore à pitcher{extra}.', en: '{n} real mandate(s) still to pitch{extra}.', ar: '{n} وكالة حقيقية بعدُ بدون عرضكم{extra}.' },
+  pitchDetailDone: { fr: 'Tous les mandats visibles ont déjà reçu votre proposition.', en: 'All visible mandates already carry your proposal.', ar: 'كل الوكالات الظاهرة استلمت عرضكم.' },
+  pitchDetailEmpty: { fr: 'Aucun mandat ouvert pour l’instant — surveillez le radar, il se remplit dès qu’un vendeur publie.', en: 'No open mandate yet — watch the radar, it fills as soon as a seller publishes.', ar: 'لا وكالات مفتوحة بعد — راقبوا الرادار، يمتلئ حالما ينشر بائع.' },
+  whatsappTitle: { fr: 'Relancer vos leads qualifiés', en: 'Follow up your qualified leads', ar: 'متابعة العملاء المؤهلين' },
+  whatsappDetailReal: { fr: '{n} lead(s) réel(s) en attente de relance.', en: '{n} real lead(s) awaiting a follow-up.', ar: '{n} عميل حقيقي في انتظار المتابعة.' },
+  whatsappDetailEmpty: { fr: 'Aucun lead réel à relancer — les demandes du site arrivent ici dès leur capture.', en: 'No real lead to follow up yet — site requests land here once captured.', ar: 'لا عميل حقيقي للمتابعة — تصل طلبات الموقع هنا حالما تُسجَّل.' },
+  visitTitle: { fr: 'Confirmer les visites en cours', en: 'Confirm ongoing viewings', ar: 'تأكيد الزيارات الجارية' },
+  visitDetailReal: { fr: '{n} visite(s) en cours sur vos leads réels.', en: '{n} viewing(s) in progress on your real leads.', ar: '{n} زيارة جارية على عملائكم الحقيقيين.' },
+  visitDetailEmpty: { fr: 'Aucune visite programmée — proposez une visite à un lead qualifié.', en: 'No viewing booked — offer a viewing to a qualified lead.', ar: 'لا زيارة مبرمجة — اقترحوا زيارة على عميل مؤهَّل.' }
+} satisfies Record<string, Localized>;
+
+function withCount(text: Localized, n: number, extra = ''): Localized {
+  return {
+    fr: text.fr.replace('{n}', String(n)).replace('{extra}', extra),
+    en: text.en.replace('{n}', String(n)).replace('{extra}', extra),
+    ar: text.ar.replace('{n}', String(n)).replace('{extra}', extra)
+  };
+}
+
+/**
+ * Routine du jour GÉNÉRÉE uniquement à partir des lignes réelles
+ * (mandats ouverts, leads par statut, pitches déjà envoyés).
+ * Sans données : protocole guidé, sans aucun objet fabriqué.
+ */
+export function buildDailyActions(
+  mandates: RadarMandate[],
+  leads: WorkspaceLead[],
+  pitchedIds: Set<string>
+): DailyAction[] {
+  const toPitch = mandates.filter((m) => !pitchedIds.has(m.listingId));
+  const cities = Array.from(new Set(mandates.map((m) => m.city).filter(Boolean))).slice(0, 3).join(', ');
+  const actions: DailyAction[] = [];
+
+  if (mandates.length === 0) {
+    actions.push({ id: 'pitch', title: PROTOCOL.pitchTitle, detail: PROTOCOL.pitchDetailEmpty, done: false });
+  } else if (toPitch.length === 0) {
+    actions.push({ id: 'pitch', title: PROTOCOL.pitchTitle, detail: PROTOCOL.pitchDetailDone, done: false });
+  } else {
+    actions.push({
+      id: 'pitch',
+      title: PROTOCOL.pitchTitle,
+      detail: withCount(PROTOCOL.pitchDetailReal, toPitch.length, cities ? ` (${cities})` : ''),
+      done: false
+    });
+  }
+
+  const toFollow = leads.filter((l) => l.status === 'new' || l.status === 'contacted' || l.status === 'qualified');
+  actions.push({
+    id: 'whatsapp',
+    title: PROTOCOL.whatsappTitle,
+    detail: toFollow.length > 0 ? withCount(PROTOCOL.whatsappDetailReal, toFollow.length) : PROTOCOL.whatsappDetailEmpty,
+    done: false
+  });
+
+  const visits = leads.filter((l) => l.status === 'visit');
+  actions.push({
+    id: 'visit',
+    title: PROTOCOL.visitTitle,
+    detail: visits.length > 0 ? withCount(PROTOCOL.visitDetailReal, visits.length) : PROTOCOL.visitDetailEmpty,
+    done: false
+  });
+
+  return actions;
+}
+
+export function filterRadar(mandates: RadarMandate[], side: MarketSide, city: string | 'all'): RadarMandate[] {
   return mandates.filter((m) => {
     if (side !== 'all' && m.country !== side) return false;
-    if (city !== 'all' && m.city !== city) return false;
+    if (city !== 'all' && m.city.toLowerCase() !== city.toLowerCase()) return false;
     return true;
   });
 }
@@ -397,27 +231,44 @@ export function splitDelta(price: number, ratePct: number): { traditional: numbe
   return { traditional, tivela, uplift: tivela - traditional };
 }
 
-export function whatsappDigits(phone: string): string {
-  return phone.replace(/\D/g, '');
+/** Prix réel : converti si la devise est connue, sinon montant brut sans suffixe. */
+export function formatPrice(
+  price: number,
+  currency: 'MAD' | 'AED' | null,
+  display: DeskCurrency,
+  locale: string,
+  compact = false
+): string {
+  if (currency) return formatDesk(price, currency, display, locale, undefined, compact);
+  if (!price) return '—';
+  return new Intl.NumberFormat(locale === 'ar' ? 'ar-MA-u-nu-latn' : locale === 'en' ? 'en-GB' : 'fr-MA', {
+    notation: compact && Math.abs(price) >= 1_000_000 ? 'compact' : 'standard',
+    maximumFractionDigits: 1
+  }).format(price);
 }
 
+/** Script WhatsApp généré à partir d'un lead réel uniquement. */
 export function buyerScript(match: BuyerMatch, lang: ScriptLang): string {
-  const title = match.listingTitle[lang];
+  const intent = match.intent[lang];
   if (lang === 'ar') {
-    return `مرحباً ${match.name}، أنا وكيل مستقل على Tivela. العقار ${title} يطابق ميزانيتكم (درجة ${match.score}). هل نؤكد زيارة؟`;
+    return `مرحباً، أنا وكيل مستقل على Tivela. أتابع طلبكم «${intent}» (درجة ${match.score}). هل نحدد موعداً؟`;
   }
   if (lang === 'en') {
-    return `Hello ${match.name}, I am an independent Tivela agent. ${title} matches your brief (score ${match.score}). Shall we confirm a viewing?`;
+    return `Hello, I am an independent Tivela agent. I am following your request "${intent}" (score ${match.score}). Shall we schedule a viewing?`;
   }
-  return `Bonjour ${match.name}, je suis agent indépendant Tivela. ${title} correspond à votre recherche (score ${match.score}). Confirmons-nous une visite ?`;
+  return `Bonjour, je suis agent indépendant Tivela. Je suis votre demande « ${intent} » (score ${match.score}). Fixons-nous une visite ?`;
 }
 
+/**
+ * WhatsApp : le script part sans numéro — aucun téléphone complet ne sort du
+ * workspace tant que le contact n'est pas réellement déverrouillé.
+ */
 export function buyerWhatsappHref(match: BuyerMatch, lang: ScriptLang): string {
-  const text = buyerScript(match, lang);
-  if (!match.mandateLocked) return `https://wa.me/?text=${encodeURIComponent(text)}`;
-  return `https://wa.me/${whatsappDigits(match.phone)}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/?text=${encodeURIComponent(buyerScript(match, lang))}`;
 }
 
 export function expectedMonthlyNet(closes: number, ticket: number, ratePct: number): number {
   return closes * tivelaNet(ticket, ratePct);
 }
+
+export { convertDesk };

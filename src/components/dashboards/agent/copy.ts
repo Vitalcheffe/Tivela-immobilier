@@ -22,12 +22,14 @@ export interface AgentCopy {
   workspaceEyebrow: string;
   workspaceTitle: string;
   workspaceLead: string;
-  demoBanner: string;
-  nbaEyebrow: string;
+  signedOutBanner: string;
+  connectedBanner: string;
   navToday: string;
   navRadar: string;
   navSplit: string;
   navMatch: string;
+  nbaEyebrow: string;
+  nbaEmpty: string;
   routineTitle: string;
   routineLead: string;
   markDone: string;
@@ -40,15 +42,20 @@ export interface AgentCopy {
   marketAe: string;
   verified: string;
   pendingKyc: string;
-  estimate: string;
-  pitchCta: string;
+  hours: string;
+  waiting: string;
+  pitchesIn: string;
+  pitchesInOne: string;
   pitchCommission: string;
   pitchPlan: string;
   pitchSend: string;
   pitchSent: string;
-  pitchDemo: string;
   pitchExists: string;
   pitchError: string;
+  actionUnauthorized: string;
+  emptyRadarTitle: string;
+  emptyRadarBody: string;
+  emptyRadarCta: string;
   splitTitle: string;
   splitLead: string;
   price: string;
@@ -61,25 +68,25 @@ export interface AgentCopy {
   tivelaNet: string;
   uplift: string;
   splitHint: string;
+  monthlyNet: string;
+  monthlyHint: string;
   matchTitle: string;
   matchLead: string;
   score: string;
-  scriptLang: string;
   whatsapp: string;
   masked: string;
-  unlocked: string;
-  hours: string;
-  waiting: string;
+  emptyMatchTitle: string;
+  emptyMatchBody: string;
+  emptyMatchCta: string;
   openWorkspace: string;
   createAccount: string;
-  monthlyNet: string;
-  monthlyHint: string;
+  signInCta: string;
 }
 
 const FR: AgentCopy = {
   metaTitle: 'Espace agent indépendant — Tivela Immobilier',
   metaDescription:
-    'Workspace agent Tivela : radar de mandats Maroc ↔ Émirats, split jusqu’à 88 % net, matching acheteurs et scripts WhatsApp trilingues.',
+    'Workspace agent Tivela : radar de mandats réels Maroc ↔ Émirats, split jusqu’à 88 % net, matching sur vos leads réels et scripts WhatsApp trilingues.',
   landingEyebrow: 'Pour les agents indépendants',
   landingTitle: 'Votre journée de closing, déjà',
   landingAccent: 'tracée',
@@ -90,252 +97,209 @@ const FR: AgentCopy = {
   corridorTitle: 'Du mandat ouvert à la visite confirmée',
   corridorLead: 'Le corridor agent tient en quatre stations. Chaque station a une sortie unique : l’action suivante.',
   corridor: [
-    { step: '01', title: 'Routine du jour', body: 'Pitch, relance WhatsApp, confirmation de visite. Trois cartes, pas un CRM vide.' },
-    { step: '02', title: 'Radar de mandats', body: 'Casablanca, Bouskoura, Marrakech, Rabat, Tanger, Agadir, Dubaï, Abu Dhabi, RAK, Charjah.' },
+    { step: '01', title: 'Routine du jour', body: 'Pitch, relance, visite. Trois cartes générées depuis vos lignes réelles — jamais un CRM vide.' },
+    { step: '02', title: 'Radar de mandats', body: 'Mandats réels de seller_mandates, filtrés par ville. Aucune carte d’exemple.' },
     { step: '03', title: 'Split personnel', body: 'Commission brute, retenue Tivela 12 %, co-broker éventuel. Comparé au 45 % d’une agence classique.' },
-    { step: '04', title: 'Matching transfrontalier', body: 'Acheteurs scorés, script FR / EN / AR, numéro masqué tant que le mandat n’est pas verrouillé.' }
+    { step: '04', title: 'Matching guidé', body: 'Vos leads réels, scorés, script FR / EN / AR, contact masqué tant que le mandat n’est pas verrouillé.' }
   ],
-  previewEyebrow: 'Aperçu interactif',
+  previewEyebrow: 'Exemple — aperçu interactif',
   previewTitle: 'Le dashboard agent, cliquable avant inscription',
-  previewLead: 'Filtrez une ville, calculez votre net, lancez un script WhatsApp. Les chiffres suivent vos réglages.',
+  previewLead:
+    'Exemple de parcours : les calculateurs ci-dessous sont réels et suivent vos réglages. Aucune donnée fictive n’est affichée — sans session, chaque section reste vide et guidée.',
   faqTitle: 'Questions d’agent',
   faq: [
     { q: 'Pourquoi 88 % et pas 90 % par défaut ?', a: 'Le plan agent indépendant retient 12 % plateforme. Le curseur monte jusqu’à 90 % si votre accord commercial le prévoit. La formule reste : prix × commission × keep × (1 − co-broker).' },
-    { q: 'Le radar invente-t-il des mandats ?', a: 'Les cartes de démonstration reprennent les dossiers /vendre-express. Un pitch réel part vers /api/workspace/pitches ; sans session, il reste local.' },
-    { q: 'Puis-je écrire à un acheteur avant le mandat ?', a: 'WhatsApp s’ouvre avec le script, sans numéro. Le téléphone n’apparaît qu’après verrouillage du mandat.' }
+    { q: 'Le radar invente-t-il des mandats ?', a: 'Non. Le radar n’affiche que les mandats réels de seller_mandates. Sans session ou sans mandat, vous voyez un état vide guidé — jamais une carte d’exemple.' },
+    { q: 'Puis-je écrire à un acheteur avant le mandat ?', a: 'WhatsApp s’ouvre avec le script, sans numéro. Le téléphone reste masqué tant que le mandat n’est pas verrouillé.' }
   ],
-  closeTitle: 'Passez du radar au desk réel',
-  closeLead: 'Créez l’accès agent indépendant, ou ouvrez le workspace de démonstration.',
+  closeTitle: 'Passez de l’exemple au desk réel',
+  closeLead: 'Créez l’accès agent indépendant, ou explorez l’aperçu pour comprendre le corridor.',
   workspaceEyebrow: 'Workspace agent',
-  workspaceTitle: 'Desk indépendant',
-  workspaceLead: 'Maroc ↔ Émirats. Trois actions, un radar, un split, un matcher.',
-  demoBanner: 'Mode démonstration — les pitches API non authentifiés restent locaux.',
-  nbaEyebrow: 'Prochaine action',
+  workspaceTitle: 'Votre desk indépendant',
+  workspaceLead: 'Maroc ↔ Émirats. Une routine générée de vos lignes réelles, un radar, un split, un matcher.',
+  signedOutBanner:
+    'Aperçu — connectez-vous pour afficher vos données réelles. Ce workspace n’invente aucune ligne : sans session, chaque section reste vide et guidée.',
+  connectedBanner: 'Données réelles synchronisées — mandats, leads et propositions.',
   navToday: 'Aujourd’hui',
   navRadar: 'Radar',
   navSplit: 'Commission',
   navMatch: 'Matching',
+  nbaEyebrow: 'Prochaine action',
+  nbaEmpty: 'Aucune donnée réelle pour l’instant. On construit le chemin du client : pitchez un mandat ou capturez un lead — la prochaine action apparaîtra ici.',
   routineTitle: 'Routine de closing',
-  routineLead: 'Trois actions, dans cet ordre. Cochez-les pour fermer la boucle du matin.',
+  routineLead: 'Générée uniquement depuis vos lignes réelles. Cochez les actions pour fermer la boucle du matin.',
   markDone: 'Marquer fait',
   done: 'Fait',
-  radarTitle: 'Radar des mandats ouverts',
-  radarLead: 'Filtrez le marché et la ville. Le Smart Estimate ancre votre proposition.',
-  allCities: 'Toutes les villes',
+  radarTitle: 'Radar de mandats',
+  radarLead: 'Mandats réels ouverts (seller_mandates), filtrés par marché et par ville.',
+  allCities: 'Toutes villes',
   marketAll: 'Tous marchés',
   marketMa: 'Maroc',
   marketAe: 'Émirats',
   verified: 'Vendeur vérifié',
-  pendingKyc: 'KYC en cours',
-  estimate: 'Smart Estimate',
-  pitchCta: 'Envoyer ma proposition de mandat',
-  pitchCommission: 'Commission %',
-  pitchPlan: 'Plan de commercialisation',
-  pitchSend: 'Envoyer ma proposition de mandat',
-  pitchSent: 'Proposition enregistrée.',
-  pitchDemo: 'API non authentifiée — proposition conservée en démonstration.',
-  pitchExists: 'Une proposition existe déjà pour ce mandat.',
-  pitchError: 'Commission et plan (8 caractères min.) requis.',
-  splitTitle: 'Commission et split',
-  splitLead: 'Net agent après Tivela, comparé à une agence classique qui vous laisse 40–50 %.',
-  price: 'Prix de vente',
-  rate: 'Commission %',
-  cobroker: 'Part co-broker',
-  keepTivela: 'Keep Tivela (85–90 %)',
-  keepAgency: 'Keep agence classique (40–50 %)',
-  gross: 'Commission brute',
-  traditionalNet: 'Net agence classique',
-  tivelaNet: 'Net Tivela indépendant',
-  uplift: 'Écart en votre faveur',
-  splitHint: 'Net Tivela = prix × taux × keep × (1 − co-broker). Net classique = prix × taux × keep agence.',
-  matchTitle: 'Matching acheteurs',
-  matchLead: 'Chaque carte ouvre un script WhatsApp dans la langue choisie.',
-  score: 'Score',
-  scriptLang: 'Langue du script',
-  whatsapp: 'Lancer WhatsApp',
-  masked: 'PII masquée — mandat non verrouillé',
-  unlocked: 'Mandat verrouillé — contact ouvert',
+  pendingKyc: 'Profil vendeur incomplet',
   hours: 'h',
   waiting: 'En attente',
+  pitchesIn: 'pitches reçus',
+  pitchesInOne: 'pitch reçu',
+  pitchCommission: 'Commission %',
+  pitchPlan: 'Plan marketing',
+  pitchSend: 'Envoyer la proposition',
+  pitchSent: 'Proposition enregistrée.',
+  pitchExists: 'Une proposition existe déjà pour ce mandat.',
+  pitchError: 'Envoi impossible. Vérifiez commission et plan (8 caractères min.).',
+  actionUnauthorized: 'Connectez-vous pour effectuer cette action.',
+  emptyRadarTitle: 'Aucun mandat ouvert pour l’instant',
+  emptyRadarBody:
+    'Les vendeurs publient via /vendre-express. Dès qu’un mandat réel arrive, il apparaît ici avec sa ville, son délai d’attente et le nombre de pitches reçus.',
+  emptyRadarCta: 'Voir /vendre-express',
+  splitTitle: 'Split personnel',
+  splitLead: 'Commission brute, retenue plateforme, co-broker. Comparez au régime d’agence classique.',
+  price: 'Prix de vente',
+  rate: 'Commission',
+  cobroker: 'Part co-broker',
+  keepTivela: 'Part gardée (Tivela)',
+  keepAgency: 'Part gardée (agence)',
+  gross: 'Commission brute',
+  traditionalNet: 'Net agence classique',
+  tivelaNet: 'Net Tivela',
+  uplift: 'Gain Tivela',
+  splitHint: 'Formule : prix × commission × part gardée × (1 − co-broker).',
+  monthlyNet: 'Net mensuel estimé',
+  monthlyHint: 'Net mensuel = closings × net Tivela sur le ticket saisi (hypothèse de travail, pas une donnée).',
+  matchTitle: 'Matching acheteurs',
+  matchLead: 'Vos leads réels, scorés. Le script WhatsApp se génère dans la langue choisie ; le contact reste masqué.',
+  score: 'Score',
+  whatsapp: 'WhatsApp',
+  masked: 'Contact masqué — RGPD',
+  emptyMatchTitle: 'Déverrouillez un lead pour générer le script',
+  emptyMatchBody:
+    'Aucun lead réel disponible pour l’instant. Les demandes capturées sur le site apparaîtront ici — jamais de fiche acheteur d’exemple.',
+  emptyMatchCta: 'Pitchez un mandat',
   openWorkspace: 'Ouvrir le workspace complet',
   createAccount: 'Créer un accès agent',
-  monthlyNet: 'Net mensuel projeté',
-  monthlyHint: 'Closings × net Tivela sur le ticket saisi. Hypothèse de travail, pas une garantie.'
+  signInCta: 'Créer mon accès'
 };
 
 const EN: AgentCopy = {
   ...FR,
   metaTitle: 'Independent agent workspace — Tivela Immobilier',
   metaDescription:
-    'Tivela agent workspace: Morocco ↔ UAE mandate radar, split up to 88% net, buyer matching and trilingual WhatsApp scripts.',
+    'Tivela agent workspace: real-mandate radar Morocco ↔ UAE, split up to 88% net, matching on your real leads and trilingual WhatsApp scripts.',
   landingEyebrow: 'For independent agents',
   landingTitle: 'Your closing day, already',
-  landingAccent: 'drawn',
-  landingLead:
-    'Three morning actions. An open-mandate radar. A readable split versus a classic agency. A WhatsApp script in the buyer’s language. The workspace builds the path; you walk it.',
+  landingAccent: 'mapped',
   landingCta: 'Open the agent workspace',
   landingPreview: 'Try the live radar',
-  corridorTitle: 'From open mandate to confirmed viewing',
-  corridorLead: 'The agent corridor has four stations. Each station has one exit: the next action.',
-  corridor: [
-    { step: '01', title: 'Daily routine', body: 'Pitch, WhatsApp follow-up, viewing confirmation. Three cards, not an empty CRM.' },
-    { step: '02', title: 'Mandate radar', body: 'Casablanca, Bouskoura, Marrakesh, Rabat, Tangier, Agadir, Dubai, Abu Dhabi, RAK, Sharjah.' },
-    { step: '03', title: 'Personal split', body: 'Gross commission, 12% Tivela fee, optional co-broker. Compared with a classic agency’s 45%.' },
-    { step: '04', title: 'Cross-border matching', body: 'Scored buyers, FR / EN / AR script, number masked until the mandate locks.' }
-  ],
-  previewEyebrow: 'Interactive preview',
-  previewTitle: 'The agent dashboard, clickable before signup',
-  previewLead: 'Filter a city, compute your net, launch a WhatsApp script. Figures follow your settings.',
-  faqTitle: 'Agent questions',
-  faq: [
-    { q: 'Why 88% and not 90% by default?', a: 'The independent plan keeps a 12% platform fee. The slider goes to 90% if your commercial agreement allows it. Formula: price × commission × keep × (1 − co-broker).' },
-    { q: 'Does the radar invent mandates?', a: 'Demo cards reuse /vendre-express files. A live pitch posts to /api/workspace/pitches; without a session it stays local.' },
-    { q: 'Can I message a buyer before the mandate?', a: 'WhatsApp opens with the script and no number. The phone appears only after the mandate locks.' }
-  ],
-  closeTitle: 'Move from radar to the real desk',
-  closeLead: 'Create independent-agent access, or open the demo workspace.',
-  workspaceEyebrow: 'Agent workspace',
-  workspaceTitle: 'Independent desk',
-  workspaceLead: 'Morocco ↔ UAE. Three actions, one radar, one split, one matcher.',
-  demoBanner: 'Demo mode — unauthenticated API pitches stay local.',
-  nbaEyebrow: 'Next best action',
+  previewEyebrow: 'Example — interactive preview',
+  previewLead:
+    'Example journey: the calculators below are real and follow your settings. No fictional data is displayed — without a session, every section stays empty and guided.',
+  closeTitle: 'Move from the example to the real desk',
+  closeLead: 'Create independent-agent access, or explore the preview to understand the corridor.',
+  workspaceTitle: 'Your independent desk',
+  workspaceLead: 'Morocco ↔ UAE. A routine generated from your real rows, a radar, a split, a matcher.',
+  signedOutBanner: 'Preview — sign in to display your real data. This workspace never invents rows: without a session, every section stays empty and guided.',
+  connectedBanner: 'Real data synced — mandates, leads and pitches.',
   navToday: 'Today',
   navRadar: 'Radar',
   navSplit: 'Commission',
   navMatch: 'Matching',
   routineTitle: 'Closing routine',
-  routineLead: 'Three actions, in this order. Tick them to close the morning loop.',
+  routineLead: 'Generated only from your real rows. Tick the actions to close the morning loop.',
   markDone: 'Mark done',
   done: 'Done',
-  radarTitle: 'Open mandate radar',
-  radarLead: 'Filter market and city. Smart Estimate anchors your proposal.',
+  radarLead: 'Real open mandates (seller_mandates), filtered by market and city.',
   allCities: 'All cities',
   marketAll: 'All markets',
   marketMa: 'Morocco',
   marketAe: 'UAE',
   verified: 'Verified seller',
-  pendingKyc: 'KYC in review',
-  estimate: 'Smart Estimate',
-  pitchCta: 'Send my mandate proposal',
-  pitchCommission: 'Commission %',
-  pitchPlan: 'Go-to-market plan',
-  pitchSend: 'Send my mandate proposal',
-  pitchSent: 'Proposal recorded.',
-  pitchDemo: 'API unauthenticated — proposal kept in demo.',
-  pitchExists: 'A proposal already exists for this mandate.',
-  pitchError: 'Commission and plan (8 characters min.) required.',
-  splitTitle: 'Commission and split',
-  splitLead: 'Agent net after Tivela, compared with a classic agency that leaves you 40–50%.',
-  price: 'Sale price',
-  rate: 'Commission %',
-  cobroker: 'Co-broker share',
-  keepTivela: 'Tivela keep (85–90%)',
-  keepAgency: 'Classic agency keep (40–50%)',
-  gross: 'Gross commission',
-  traditionalNet: 'Classic agency net',
-  tivelaNet: 'Tivela independent net',
-  uplift: 'Gap in your favour',
-  splitHint: 'Tivela net = price × rate × keep × (1 − co-broker). Classic net = price × rate × agency keep.',
-  matchTitle: 'Buyer matching',
-  matchLead: 'Each card opens a WhatsApp script in the selected language.',
-  score: 'Score',
-  scriptLang: 'Script language',
-  whatsapp: 'Launch WhatsApp',
-  masked: 'PII masked — mandate unlocked',
-  unlocked: 'Mandate locked — contact open',
+  pendingKyc: 'Seller profile incomplete',
   hours: 'h',
   waiting: 'Waiting',
+  pitchesIn: 'pitches in',
+  pitchesInOne: 'pitch in',
+  pitchSend: 'Send proposal',
+  pitchSent: 'Proposal recorded.',
+  pitchExists: 'A proposal already exists for this mandate.',
+  pitchError: 'Could not send. Check commission and plan (8 characters min.).',
+  actionUnauthorized: 'Sign in to perform this action.',
+  emptyRadarTitle: 'No open mandate yet',
+  emptyRadarBody: 'Sellers publish via /vendre-express. As soon as a real mandate arrives, it shows up here with its city, waiting time and pitches received.',
+  emptyRadarCta: 'See /vendre-express',
+  splitTitle: 'Personal split',
+  gross: 'Gross commission',
+  traditionalNet: 'Classic agency net',
+  tivelaNet: 'Tivela net',
+  uplift: 'Tivela gain',
+  matchLead: 'Your real leads, scored. The WhatsApp script generates in the chosen language; the contact stays masked.',
+  emptyMatchTitle: 'Unlock a lead to generate the script',
+  emptyMatchBody: 'No real lead available yet. Requests captured on the site will appear here — never a sample buyer card.',
+  emptyMatchCta: 'Pitch a mandate',
   openWorkspace: 'Open the full workspace',
   createAccount: 'Create agent access',
-  monthlyNet: 'Projected monthly net',
-  monthlyHint: 'Closings × Tivela net on the entered ticket. Working assumption, not a guarantee.'
+  signInCta: 'Create my access'
 };
 
 const AR: AgentCopy = {
   ...FR,
   metaTitle: 'مساحة الوكيل المستقل — تيڤيلا العقارية',
-  metaDescription: 'مساحة وكيل تيڤيلا: رادار وكالات المغرب ↔ الإمارات، تقسيم حتى 88٪ صافٍ، مطابقة مشترين ونصوص واتساب ثلاثية اللغة.',
   landingEyebrow: 'للوكلاء المستقلين',
-  landingTitle: 'يوم الإغلاق',
-  landingAccent: 'مرسوم مسبقاً',
-  landingLead:
-    'ثلاثة إجراءات صباحاً. رادار وكالات مفتوحة. تقسيم واضح مقابل الوكالة التقليدية. نص واتساب بلغة المشتري. المساحة تبني الطريق وأنت تسلكه.',
+  landingTitle: 'يوم الإغلاق لديكم',
+  landingAccent: 'مرسوم سلفاً',
   landingCta: 'فتح مساحة الوكيل',
   landingPreview: 'تجربة الرادار مباشرة',
-  corridorTitle: 'من الوكالة المفتوحة إلى الزيارة المؤكدة',
-  corridorLead: 'ممر الوكيل أربع محطات. لكل محطة مخرج واحد: الإجراء التالي.',
-  corridor: [
-    { step: '01', title: 'روتين اليوم', body: 'عرض، متابعة واتساب، تأكيد زيارة. ثلاث بطاقات لا نظام فارغ.' },
-    { step: '02', title: 'رادار الوكالات', body: 'الدار البيضاء، بوسكورة، مراكش، الرباط، طنجة، أكادير، دبي، أبوظبي، رأس الخيمة، الشارقة.' },
-    { step: '03', title: 'التقسيم الشخصي', body: 'عمولة إجمالية، رسوم تيڤيلا 12٪، وسيط مشارك اختياري. مقارنة بـ 45٪ في وكالة تقليدية.' },
-    { step: '04', title: 'مطابقة عابرة للحدود', body: 'مشترون مقيّمون، نص فرنسي / إنجليزي / عربي، الرقم مخفي حتى تثبيت الوكالة.' }
-  ],
-  previewEyebrow: 'معاينة تفاعلية',
-  previewTitle: 'لوحة الوكيل قابلة للنقر قبل التسجيل',
-  previewLead: 'صفِّ مدينة، احسب صافيك، أطلق نص واتساب. الأرقام تتبع إعداداتك.',
-  faqTitle: 'أسئلة الوكيل',
-  faq: [
-    { q: 'لماذا 88٪ وليس 90٪ افتراضياً؟', a: 'خطة الوكيل المستقل تقتطع 12٪ للمنصة. المنزلق يصل إلى 90٪ إذا سمح الاتفاق. المعادلة: السعر × العمولة × الحصة × (1 − الوسيط المشارك).' },
-    { q: 'هل يخترع الرادار وكالات؟', a: 'بطاقات العرض تعيد ملفات /vendre-express. العرض الحقيقي يُرسل إلى /api/workspace/pitches؛ بلا جلسة يبقى محلياً.' },
-    { q: 'هل أراسل مشترياً قبل الوكالة؟', a: 'واتساب يُفتح بالنص بلا رقم. يظهر الهاتف بعد تثبيت الوكالة فقط.' }
-  ],
-  closeTitle: 'انتقل من الرادار إلى المكتب الحقيقي',
-  closeLead: 'أنشئ دخول الوكيل المستقل، أو افتح مساحة العرض.',
+  previewEyebrow: 'مثال — معاينة تفاعلية',
+  previewLead: 'مثال للمسار: الحاسبات أدناه حقيقية وتتبع إعداداتكم. لا تُعرض أي بيانات وهمية — بدون جلسة يبقى كل قسم فارغاً وموجَّهاً.',
+  closeTitle: 'انتقلوا من المثال إلى المكتب الحقيقي',
+  closeLead: 'أنشئوا دخول الوكيل المستقل، أو استكشفوا المعاينة لفهم الممر.',
   workspaceEyebrow: 'مساحة الوكيل',
-  workspaceTitle: 'مكتب مستقل',
-  workspaceLead: 'المغرب ↔ الإمارات. ثلاثة إجراءات، رادار، تقسيم، مطابقة.',
-  demoBanner: 'وضع تجريبي — عروض الواجهة غير الموثّقة تبقى محلية.',
-  nbaEyebrow: 'الإجراء التالي',
+  workspaceTitle: 'مكتبكم المستقل',
+  workspaceLead: 'المغرب ↔ الإمارات. روتين مولَّد من صفوفكم الحقيقية، رادار، قسمة، مطابقة.',
+  signedOutBanner: 'معاينة — سجّلوا الدخول لعرض بياناتكم الحقيقية. هذه المساحة لا تختلق أي سطر: بدون جلسة يبقى كل قسم فارغاً وموجَّهاً.',
+  connectedBanner: 'بيانات حقيقية متزامنة — الوكالات والعملاء والعروض.',
   navToday: 'اليوم',
   navRadar: 'الرادار',
   navSplit: 'العمولة',
   navMatch: 'المطابقة',
+  nbaEyebrow: 'الإجراء التالي',
   routineTitle: 'روتين الإغلاق',
-  routineLead: 'ثلاثة إجراءات بهذا الترتيب. علّموها لإغلاق حلقة الصباح.',
-  markDone: 'تعليم كمنجز',
-  done: 'منجز',
-  radarTitle: 'رادار الوكالات المفتوحة',
-  radarLead: 'صفِّ السوق والمدينة. التقدير الذكي يثبّت عرضك.',
+  routineLead: 'مولَّد فقط من صفوفكم الحقيقية. ضعوا علامة على الإجراءات لإغلاق حلقة الصباح.',
+  markDone: 'وضع علامة تم',
+  done: 'تم',
+  radarTitle: 'رادار الوكالات',
+  radarLead: 'وكالات حقيقية مفتوحة (seller_mandates)، مصفّاة بالسوق والمدينة.',
   allCities: 'كل المدن',
   marketAll: 'كل الأسواق',
   marketMa: 'المغرب',
   marketAe: 'الإمارات',
   verified: 'بائع موثّق',
-  pendingKyc: 'اعرف عميلك قيد المراجعة',
-  estimate: 'التقدير الذكي',
-  pitchCta: 'إرسال عرض الوكالة',
-  pitchCommission: 'العمولة ٪',
-  pitchPlan: 'خطة التسويق',
-  pitchSend: 'إرسال عرض الوكالة',
-  pitchSent: 'تم تسجيل العرض.',
-  pitchDemo: 'الواجهة غير موثّقة — العرض محفوظ في الوضع التجريبي.',
-  pitchExists: 'يوجد عرض مسبقاً على هذه الوكالة.',
-  pitchError: 'العمولة والخطة (8 أحرف على الأقل) مطلوبان.',
-  splitTitle: 'العمولة والتقسيم',
-  splitLead: 'صافي الوكيل بعد تيڤيلا، مقارنة بوكالة تقليدية تترك لك 40–50٪.',
-  price: 'سعر البيع',
-  rate: 'العمولة ٪',
-  cobroker: 'حصة الوسيط المشارك',
-  keepTivela: 'حصة تيڤيلا (85–90٪)',
-  keepAgency: 'حصة الوكالة التقليدية (40–50٪)',
-  gross: 'العمولة الإجمالية',
-  traditionalNet: 'صافي الوكالة التقليدية',
-  tivelaNet: 'صافي تيڤيلا المستقل',
-  uplift: 'الفارق لصالحك',
-  splitHint: 'صافي تيڤيلا = السعر × النسبة × الحصة × (1 − الوسيط). الصافي التقليدي = السعر × النسبة × حصة الوكالة.',
-  matchTitle: 'مطابقة المشترين',
-  matchLead: 'كل بطاقة تفتح نص واتساب باللغة المختارة.',
-  score: 'الدرجة',
-  scriptLang: 'لغة النص',
-  whatsapp: 'فتح واتساب',
-  masked: 'بيانات مخفية — الوكالة غير مثبتة',
-  unlocked: 'الوكالة مثبتة — الاتصال مفتوح',
+  pendingKyc: 'ملف البائع غير مكتمل',
   hours: 'س',
   waiting: 'قيد الانتظار',
+  pitchesIn: 'عروض مستلمة',
+  pitchesInOne: 'عرض مستلم',
+  pitchCommission: 'العمولة ٪',
+  pitchPlan: 'خطة التسويق',
+  pitchSend: 'إرسال العرض',
+  pitchSent: 'تم تسجيل العرض.',
+  pitchExists: 'يوجد عرض مسبقاً على هذه الوكالة.',
+  pitchError: 'تعذّر الإرسال. تحقق من العمولة والخطة (8 أحرف على الأقل).',
+  actionUnauthorized: 'سجّلوا الدخول لتنفيذ هذا الإجراء.',
+  emptyRadarTitle: 'لا وكالات مفتوحة بعد',
+  emptyRadarBody: 'ينشر البائعون عبر /vendre-express. حالما تصل وكالة حقيقية تظهر هنا مع مدينتها ومدة انتظارها وعدد العروض.',
+  emptyRadarCta: 'رؤية /vendre-express',
+  matchTitle: 'مطابقة المشترين',
+  matchLead: 'عملاؤكم الحقيقيون، مقيَّمون. يتولَّد نص واتساب باللغة المختارة، وجهة الاتصال تبقى مخفية.',
+  score: 'الدرجة',
+  whatsapp: 'واتساب',
+  masked: 'جهة الاتصال مخفية — حماية البيانات',
+  emptyMatchTitle: 'افتحوا قفل عميل لتوليد النص',
+  emptyMatchBody: 'لا عميل حقيقي متاح بعد. تظهر هنا الطلبات المسجَّلة على الموقع — بلا أي بطاقة مثالية.',
+  emptyMatchCta: 'قدّموا عرض وكالة',
   openWorkspace: 'فتح المساحة الكاملة',
   createAccount: 'إنشاء دخول وكيل',
-  monthlyNet: 'الصافي الشهري المتوقع',
-  monthlyHint: 'الإغلاقات × صافي تيڤيلا على التذكرة المدخلة. فرضية عمل لا ضمان.'
+  signInCta: 'إنشاء دخولي'
 };
 
 const TABLE: Record<DashLocale, AgentCopy> = { fr: FR, en: EN, ar: AR };

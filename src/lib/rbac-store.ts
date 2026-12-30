@@ -96,14 +96,18 @@ export interface SellerContactRecord {
 
 export const DEMO_AGENCY_ID = '11111111-1111-4111-8111-111111111111';
 
-export const DEMO_ACTORS: Record<TivelaRole, { userId: string; agencyId: string | null; email: string }> = {
-  buyer: { userId: 'demo-buyer-1', agencyId: null, email: 'buyer.demo@tivela.example' },
-  seller: { userId: 'demo-seller-1', agencyId: null, email: 'seller.casa@example.com' },
-  agent: { userId: 'demo-agent-1', agencyId: null, email: 'agent.indep@example.com' },
-  agency_owner: { userId: 'demo-agency-owner-1', agencyId: DEMO_AGENCY_ID, email: 'owner.atlas@example.com' },
-  agency_member: { userId: 'demo-agency-member-1', agencyId: DEMO_AGENCY_ID, email: 'agent.atlas@example.com' },
-  developer: { userId: 'demo-developer-1', agencyId: null, email: 'dev.atlas@example.com' },
-  admin: { userId: 'demo-admin-1', agencyId: null, email: 'admin@tivela.example' }
+/**
+ * Identités de repli du mode mémoire (Supabase non configuré) : identifiants
+ techniques neutres, aucun e-mail ni nom de personne fabriqué.
+ */
+export const DEMO_ACTORS: Record<TivelaRole, { userId: string; agencyId: string | null; email: string | null }> = {
+  buyer: { userId: 'demo-buyer-1', agencyId: null, email: null },
+  seller: { userId: 'demo-seller-1', agencyId: null, email: null },
+  agent: { userId: 'demo-agent-1', agencyId: null, email: null },
+  agency_owner: { userId: 'demo-agency-owner-1', agencyId: DEMO_AGENCY_ID, email: null },
+  agency_member: { userId: 'demo-agency-member-1', agencyId: DEMO_AGENCY_ID, email: null },
+  developer: { userId: 'demo-developer-1', agencyId: null, email: null },
+  admin: { userId: 'demo-admin-1', agencyId: null, email: null }
 };
 
 interface MemoryState {
@@ -120,121 +124,15 @@ function nowIso(): string {
 }
 
 function seedMemory(): MemoryState {
-  const created = '2026-12-01T09:00:00.000Z';
+  // Zéro donnée fabriquée : le store mémoire démarre vide, comme la base.
+  // Les lignes réelles naissent des actions réelles (invitations, pitches, unlocks).
   return {
-    agencies: [
-      {
-        id: DEMO_AGENCY_ID,
-        name: 'Atlas Prestige Realty',
-        slug: 'atlas-prestige-realty',
-        city: 'Casablanca',
-        country: 'MA',
-        license_number: 'DEMO-LIC-0001',
-        plan_tier: 'pro',
-        max_seats: 5,
-        verified: true,
-        owner_id: 'demo-agency-owner-1',
-        created_at: created
-      }
-    ],
-    seats: [
-      {
-        id: '22222222-2222-4222-8222-222222222221',
-        agency_id: DEMO_AGENCY_ID,
-        user_id: 'demo-agency-owner-1',
-        email: 'owner.atlas@example.com',
-        seat_role: 'owner',
-        status: 'active',
-        invite_token: null,
-        invited_by: null,
-        created_at: created
-      },
-      {
-        id: '22222222-2222-4222-8222-222222222222',
-        agency_id: DEMO_AGENCY_ID,
-        user_id: 'demo-agency-member-1',
-        email: 'agent.atlas@example.com',
-        seat_role: 'agent',
-        status: 'active',
-        invite_token: null,
-        invited_by: 'demo-agency-owner-1',
-        created_at: created
-      }
-    ],
-    pitches: [
-      {
-        id: '33333333-3333-4333-8333-333333333331',
-        listing_id: 'M-DEMO',
-        seller_id: 'demo-seller-1',
-        pitcher_user_id: 'demo-agent-1',
-        agency_id: null,
-        commission_pct: 2.5,
-        exclusivity_days: 90,
-        pitch_message: 'Représentation exclusive villa Bouskoura, shooting et portails internationaux.',
-        marketing_plan_json: { channels: ['tivela', 'portails'], visits: 'semaine 1' },
-        status: 'pending',
-        created_at: created
-      }
-    ],
+    agencies: [],
+    seats: [],
+    pitches: [],
     unlocks: [],
-    projects: [
-      {
-        id: '44444444-4444-4444-8444-444444444441',
-        developer_user_id: 'demo-developer-1',
-        title: 'Les Cèdres Bouskoura',
-        slug: 'les-cedres-bouskoura-program',
-        city: 'Bouskoura',
-        zone: 'Golf City',
-        country: 'MA',
-        units_total: 48,
-        units_available: 19,
-        price_from_mad: 8900000,
-        price_from_aed: null,
-        delivery_quarter: '2027-Q4',
-        status: 'selling',
-        created_at: created
-      },
-      {
-        id: '44444444-4444-4444-8444-444444444442',
-        developer_user_id: 'demo-developer-1',
-        title: 'Anfa Céleste Residences',
-        slug: 'anfa-celeste-residences',
-        city: 'Casablanca',
-        zone: 'Casa Anfa',
-        country: 'MA',
-        units_total: 120,
-        units_available: 64,
-        price_from_mad: 4200000,
-        price_from_aed: null,
-        delivery_quarter: '2028-Q2',
-        status: 'launching',
-        created_at: created
-      },
-      {
-        id: '44444444-4444-4444-8444-444444444443',
-        developer_user_id: 'demo-developer-1',
-        title: 'Creek Harbour Signature',
-        slug: 'creek-harbour-signature',
-        city: 'Dubai',
-        zone: 'Dubai Creek Harbour',
-        country: 'AE',
-        units_total: 86,
-        units_available: 31,
-        price_from_mad: null,
-        price_from_aed: 2450000,
-        delivery_quarter: '2028-Q1',
-        status: 'selling',
-        created_at: created
-      }
-    ],
-    sellers: [
-      {
-        user_id: 'demo-seller-1',
-        phone: '+212 661 23 45 89',
-        email: 'seller.casa@example.com',
-        exact_address: '12 Villa des Oliviers, Bouskoura'
-      }
-    ]
+    projects: [],
+    sellers: []
   };
 }
 

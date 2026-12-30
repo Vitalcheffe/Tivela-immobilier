@@ -2,23 +2,26 @@
 
 import { useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
+import { authedFetch, useWorkspaceLeads, useWorkspaceMandates, useWorkspacePitches } from '@/lib/workspace-api';
 import { agentCopy } from './copy';
 import { loc3 } from './locale';
-import { formatDesk, formatPct, type DeskCurrency } from './money';
+import { convertDesk, formatDesk, formatPct, type DeskCurrency } from './money';
 import {
   AGENT_CITIES,
-  BUYER_MATCHES,
-  DAILY_SEED,
-  RADAR_MANDATES,
+  DEFAULT_COMMISSION_PCT,
   TIVELA_AGENT_KEEP,
   TRADITIONAL_AGENT_KEEP,
   buyerWhatsappHref,
+  buildDailyActions,
   expectedMonthlyNet,
   filterRadar,
+  formatPrice,
   grossCommission,
+  mapApiMandates,
+  mapLeadsToMatches,
+  pitchedListingIds,
   tivelaNet,
   traditionalNet,
-  type AgentCity,
   type DailyAction,
   type MarketSide,
   type RadarMandate,
@@ -27,7 +30,7 @@ import {
 import { CurrencyToggle, DeskShell, Eyebrow, Field, Panel, Pill, inputClass } from './ui';
 
 type Section = 'today' | 'radar' | 'split' | 'match';
-type PitchState = 'idle' | 'sending' | 'sent' | 'demo' | 'error' | 'exists';
+type PitchState = 'idle' | 'sending' | 'sent' | 'error' | 'exists' | 'unauthorized';
 
 export function AgentWorkspace({
   locale,
@@ -41,9 +44,8 @@ export function AgentWorkspace({
   const [section, setSection] = useState<Section>('today');
   const [currency, setCurrency] = useState<DeskCurrency>('MAD');
   const [side, setSide] = useState<MarketSide>('all');
-  const [city, setCity] = useState<AgentCity | 'all'>('all');
-  const [actions, setActions] = useState<DailyAction[]>(DAILY_SEED);
-  const [pitched, setPitched] = useState<Record<string, 'api' | 'demo'>>({});
+  const [city, setCity] = useState<string>('all');
+  const [doneIds, setDoneIds] = useState<Set<string>>(new Set());
   const [drafts, setDrafts] = useState<Record<string, { commission: string; plan: string; state: PitchState }>>({});
   const [price, setPrice] = useState(8_900_000);
   const [priceCurrency, setPriceCurrency] = useState<'MAD' | 'AED'>('MAD');
@@ -54,48 +56,78 @@ export function AgentWorkspace({
   const [closes, setCloses] = useState(2);
   const [scriptLang, setScriptLang] = useState<ScriptLang>(locale === 'ar' || locale === 'en' ? locale : 'fr');
 
-  const radar = useMemo(() => filterRadar(RADAR_MANDATES, side, city), [side, city]);
+  const mandatesState = useWorkspaceMandates();
+  const leadsState = useWorkspaceLeads();
+  const pitchesState = useWorkspacePitches();
+
+  const radarAll = useMemo(() => mapApiMandates(mandatesState.data), [mandatesState.data]);
+  const radar = useMemo(() => filterRadar(radarAll, side, city), [radarAll, side, city]);
+  const pitchedIds = useMemo(() => pitchedListingIds(pitchesState.data), [pitchesState.data]);
+  const matches = useMemo(() => mapLeadsToMatches(leadsState.data), [leadsState.data]);
+  const actions = useMemo(
+    () =>
+      buildDailyActions(radarAll, leadsState.data, pitchedIds).map((action) => ({
+        ...action,
+        done: doneIds.has(action.id)
+      })),
+    [radarAll, leadsState.data, pitchedIds, doneIds]
+  );
+
+  const authState =
+    mandatesState.auth === 'authenticated' || leadsState.auth === 'authenticated'
+      ? 'authenticated'
+      : mandatesState.auth === 'checking' || leadsState.auth === 'checking'
+        ? 'checking'
+        : 'signed-out';
+
   const remaining = actions.filter((a) => !a.done).length;
-  const nativePriceMad = priceCurrency === 'MAD' ? price : price * (9.7 / 3.6725);
+  const nativePriceMad = priceCurrency === 'MAD' ? price : convertDesk(price, 'AED', 'MAD');
   const gross = grossCommission(price, rate);
   const trad = traditionalNet(price, rate, keepAgency);
   const tivela = tivelaNet(price, rate, keepTivela, cobroker);
   const monthly = expectedMonthlyNet(closes, nativePriceMad, rate);
 
   async function sendPitch(mandate: RadarMandate) {
-    const draft = drafts[mandate.listingId] ?? { commission: String(mandate.commissionHint), plan: '', state: 'idle' as PitchState };
+    const draft = drafts[mandate.listingId] ?? { commission: String(DEFAULT_COMMISSION_PCT), plan: '', state: 'idle' as PitchState };
     const commission = Number(draft.commission);
     if (!Number.isFinite(commission) || commission <= 0 || commission > 15 || draft.plan.trim().length < 8) {
       setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, state: 'error' } }));
       return;
     }
     setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, state: 'sending' } }));
-    let mode: 'api' | 'demo' | 'exists' = 'demo';
-    try {
-      const res = await fetch('/api/workspace/pitches', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          listing_id: mandate.listingId,
-          seller_id: mandate.sellerId,
-          commission_pct: commission,
-          exclusivity_days: 90,
-          pitch_message: draft.plan.trim(),
-          marketing_plan_json: { plan: draft.plan.trim(), estimateMid: mandate.estimateMid, kind: 'agent' }
-        })
-      });
-      if (res.ok) mode = 'api';
-      else if (res.status === 409) mode = 'exists';
-    } catch {
-      mode = 'demo';
+    const res = await authedFetch('/api/workspace/pitches', {
+      method: 'POST',
+      body: JSON.stringify({
+        listing_id: mandate.listingId,
+        seller_id: mandate.sellerId,
+        commission_pct: commission,
+        exclusivity_days: 90,
+        pitch_message: draft.plan.trim(),
+        marketing_plan_json: { plan: draft.plan.trim(), kind: 'agent' }
+      })
+    });
+    if (!res) {
+      setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, state: 'error' } }));
+      return;
     }
-    if (mode === 'exists') {
+    if (res.status === 401 || res.status === 403) {
+      setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, state: 'unauthorized' } }));
+      return;
+    }
+    if (res.status === 409 || res.status === 404) {
       setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, state: 'exists' } }));
       return;
     }
-    setPitched((prev) => ({ ...prev, [mandate.listingId]: mode }));
-    setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, state: mode === 'api' ? 'sent' : 'demo' } }));
-    setActions((prev) => prev.map((a) => (a.id === 'pitch' ? { ...a, done: true } : a)));
+    if (!res.ok) {
+      setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, state: 'error' } }));
+      return;
+    }
+    setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, state: 'sent' } }));
+    pitchesState.refetch?.();
+  }
+
+  function markDone(id: DailyAction['id']) {
+    setDoneIds((prev) => new Set(prev).add(id));
   }
 
   const nav: { id: Section; label: string }[] = [
@@ -131,7 +163,9 @@ export function AgentWorkspace({
           </div>
         )}
 
-        <p className="mb-4 rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-xs text-[#736E66]">{copy.demoBanner}</p>
+        <p className="mb-4 rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-xs text-[#736E66]">
+          {authState === 'authenticated' ? copy.connectedBanner : copy.signedOutBanner}
+        </p>
 
         <div className="mb-4 flex flex-wrap gap-2">
           {nav.map((item) => (
@@ -150,10 +184,8 @@ export function AgentWorkspace({
 
         <Panel className="mb-4">
           <Eyebrow>{copy.nbaEyebrow}</Eyebrow>
-          <p className="mt-2 text-sm">
-            {remaining > 0
-              ? loc3(locale, actions.find((a) => !a.done)?.detail ?? actions[0].detail)
-              : copy.routineLead}
+          <p className="mt-2 text-sm leading-relaxed text-[#111111]">
+            {remaining > 0 ? loc3(locale, actions.find((a) => !a.done)?.detail ?? actions[0].detail) : copy.nbaEmpty}
           </p>
           <button
             type="button"
@@ -185,7 +217,7 @@ export function AgentWorkspace({
                   <button
                     type="button"
                     onClick={() => {
-                      setActions((prev) => prev.map((a) => (a.id === action.id ? { ...a, done: true } : a)));
+                      markDone(action.id);
                       if (action.id === 'pitch') setSection('radar');
                       if (action.id === 'whatsapp') setSection('match');
                     }}
@@ -207,100 +239,115 @@ export function AgentWorkspace({
               {copy.radarTitle.split(' ')[0]} <em className="font-editorial">{copy.radarTitle.split(' ').slice(1).join(' ')}</em>
             </h2>
             <p className="mt-1 text-sm text-[#736E66]">{copy.radarLead}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {(['all', 'MA', 'AE'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => {
-                    setSide(m);
-                    setCity('all');
-                  }}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${side === m ? 'bg-[#111111] text-white' : 'bg-[#E7E3DC]'}`}
-                >
-                  {m === 'all' ? copy.marketAll : m === 'MA' ? copy.marketMa : copy.marketAe}
-                </button>
-              ))}
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setCity('all')}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${city === 'all' ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
-              >
-                {copy.allCities}
-              </button>
-              {AGENT_CITIES.filter((c) => side === 'all' || c.country === side).map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setCity(c.id)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${city === c.id ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
-                >
-                  {loc3(locale, c.label)}
-                </button>
-              ))}
-            </div>
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
-              {radar.map((mandate) => {
-                const sent = pitched[mandate.listingId];
-                const draft = drafts[mandate.listingId] ?? {
-                  commission: String(mandate.commissionHint),
-                  plan: '',
-                  state: 'idle' as PitchState
-                };
-                return (
-                  <article key={mandate.id} className="rounded-2xl border border-[#E7E3DC] p-4">
-                    <div className="flex flex-wrap gap-2">
-                      <Pill tone={mandate.verified ? 'emerald' : 'stone'}>{mandate.verified ? copy.verified : copy.pendingKyc}</Pill>
-                      <Pill>
-                        {mandate.waitingHours.toFixed(1)} {copy.hours} · {copy.waiting}
-                      </Pill>
-                    </div>
-                    <h3 className="mt-3 text-base font-semibold">{loc3(locale, mandate.title)}</h3>
-                    <p className="text-xs text-[#736E66]">
-                      {mandate.zone} · {mandate.city} · {mandate.surface} m²
-                    </p>
-                    <p className="mt-2 text-sm font-semibold" dir="ltr">{formatDesk(mandate.price, mandate.currency, currency, locale, undefined, true)}</p>
-                    <p className="mt-1 text-xs text-[#736E66]">
-                      {copy.estimate}: {formatDesk(mandate.estimateLow, mandate.currency, currency, locale, undefined, true)} –{' '}
-                      {formatDesk(mandate.estimateHigh, mandate.currency, currency, locale, undefined, true)}
-                    </p>
-                    {sent ? (
-                      <p className="mt-3 text-sm font-semibold text-[#1F4D38]">{sent === 'api' ? copy.pitchSent : copy.pitchDemo}</p>
-                    ) : (
-                      <div className="mt-3 grid gap-2">
-                        <Field label={copy.pitchCommission}>
-                          <input
-                            className={inputClass}
-                            value={draft.commission}
-                            onChange={(e) =>
-                              setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, commission: e.target.value } }))
-                            }
-                          />
-                        </Field>
-                        <Field label={copy.pitchPlan}>
-                          <textarea
-                            className={`${inputClass} min-h-[72px]`}
-                            value={draft.plan}
-                            onChange={(e) => setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, plan: e.target.value } }))}
-                          />
-                        </Field>
-                        {draft.state === 'error' ? <p className="text-xs text-[#9A3412]">{copy.pitchError}</p> : null}
-                        {draft.state === 'exists' ? <p className="text-xs text-[#9A3412]">{copy.pitchExists}</p> : null}
-                        <button
-                          type="button"
-                          onClick={() => sendPitch(mandate)}
-                          className="rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white"
-                        >
-                          {copy.pitchSend}
-                        </button>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
+            {radarAll.length === 0 ? (
+              <div className="mt-4">
+                <GuidedCard
+                  eyebrow={copy.previewEyebrow}
+                  title={copy.emptyRadarTitle}
+                  body={copy.emptyRadarBody}
+                  ctaLabel={copy.emptyRadarCta}
+                  ctaHref="/vendre-express"
+                />
+              </div>
+            ) : (
+              <>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {(['all', 'MA', 'AE'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => {
+                        setSide(m);
+                        setCity('all');
+                      }}
+                      className={`rounded-full px-3 py-1.5 text-xs font-semibold ${side === m ? 'bg-[#111111] text-white' : 'bg-[#E7E3DC]'}`}
+                    >
+                      {m === 'all' ? copy.marketAll : m === 'MA' ? copy.marketMa : copy.marketAe}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCity('all')}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${city === 'all' ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
+                  >
+                    {copy.allCities}
+                  </button>
+                  {AGENT_CITIES.filter((c) => side === 'all' || c.country === side).map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setCity(c.id)}
+                      className={`rounded-full px-3 py-1.5 text-xs font-semibold ${city === c.id ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
+                    >
+                      {loc3(locale, c.label)}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                  {radar.map((mandate) => {
+                    const alreadyPitched = pitchedIds.has(mandate.listingId);
+                    const draft = drafts[mandate.listingId] ?? {
+                      commission: String(DEFAULT_COMMISSION_PCT),
+                      plan: '',
+                      state: 'idle' as PitchState
+                    };
+                    return (
+                      <article key={mandate.id} className="rounded-2xl border border-[#E7E3DC] p-4">
+                        <div className="flex flex-wrap gap-2">
+                          <Pill tone={mandate.verified ? 'emerald' : 'stone'}>{mandate.verified ? copy.verified : copy.pendingKyc}</Pill>
+                          <Pill>
+                            {mandate.waitingHours.toFixed(1)} {copy.hours} · {copy.waiting}
+                          </Pill>
+                          <Pill>
+                            {mandate.pitchesIn} {mandate.pitchesIn === 1 ? copy.pitchesInOne : copy.pitchesIn}
+                          </Pill>
+                        </div>
+                        <h3 className="mt-3 text-base font-semibold">{loc3(locale, mandate.title)}</h3>
+                        <p className="text-xs text-[#736E66]">{mandate.city}</p>
+                        <p className="mt-2 text-sm font-semibold" dir="ltr">
+                          {formatPrice(mandate.price, mandate.currency, currency, locale, true)}
+                        </p>
+                        {alreadyPitched || draft.state === 'sent' ? (
+                          <p className="mt-3 text-sm font-semibold text-[#1F4D38]">{copy.pitchSent}</p>
+                        ) : (
+                          <div className="mt-3 grid gap-2">
+                            <Field label={copy.pitchCommission}>
+                              <input
+                                className={inputClass}
+                                value={draft.commission}
+                                onChange={(e) =>
+                                  setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, commission: e.target.value } }))
+                                }
+                              />
+                            </Field>
+                            <Field label={copy.pitchPlan}>
+                              <textarea
+                                className={`${inputClass} min-h-[72px]`}
+                                value={draft.plan}
+                                onChange={(e) => setDrafts((prev) => ({ ...prev, [mandate.listingId]: { ...draft, plan: e.target.value } }))}
+                              />
+                            </Field>
+                            {draft.state === 'error' ? <p className="text-xs text-[#9A3412]">{copy.pitchError}</p> : null}
+                            {draft.state === 'exists' ? <p className="text-xs text-[#9A3412]">{copy.pitchExists}</p> : null}
+                            {draft.state === 'unauthorized' ? <p className="text-xs text-[#9A3412]">{copy.actionUnauthorized}</p> : null}
+                            <button
+                              type="button"
+                              disabled={draft.state === 'sending'}
+                              onClick={() => sendPitch(mandate)}
+                              className="rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60"
+                            >
+                              {copy.pitchSend}
+                            </button>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </Panel>
         )}
 
@@ -376,38 +423,49 @@ export function AgentWorkspace({
                 ))}
               </div>
             </div>
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              {BUYER_MATCHES.map((match) => (
-                <article key={match.id} className="rounded-2xl border border-[#E7E3DC] p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold" dir="ltr">
-                      {match.name}
-                    </h3>
-                    <Pill tone="emerald">
-                      {copy.score} {match.score}
-                    </Pill>
-                  </div>
-                  <p className="mt-1 text-xs text-[#736E66]">
-                    {match.city} · {formatDesk(match.budget, match.currency, currency, locale, undefined, true)}
-                  </p>
-                  <p className="mt-2 text-sm">{loc3(locale, match.intent)}</p>
-                  <p className="mt-2 text-xs font-semibold">{loc3(locale, match.listingTitle)}</p>
-                  <div className="mt-2">
-                    <Pill tone={match.mandateLocked ? 'emerald' : 'stone'}>{match.mandateLocked ? copy.unlocked : copy.masked}</Pill>
-                  </div>
-                  <p className="mt-2 text-xs text-[#736E66]">{match.mandateLocked ? match.phone : match.phoneMasked}</p>
-                  <a
-                    href={buyerWhatsappHref(match, scriptLang)}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => setActions((prev) => prev.map((a) => (a.id === 'whatsapp' ? { ...a, done: true } : a)))}
-                    className="mt-3 inline-flex rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white"
-                  >
-                    {copy.whatsapp}
-                  </a>
-                </article>
-              ))}
-            </div>
+            {matches.length === 0 ? (
+              <div className="mt-4">
+                <GuidedCard
+                  eyebrow={copy.previewEyebrow}
+                  title={copy.emptyMatchTitle}
+                  body={copy.emptyMatchBody}
+                  ctaLabel={copy.emptyMatchCta}
+                  onCta={() => setSection('radar')}
+                />
+              </div>
+            ) : (
+              <div className="mt-4 grid gap-3 md:grid-cols-2">
+                {matches.map((match) => (
+                  <article key={match.id} className="rounded-2xl border border-[#E7E3DC] p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-semibold" dir="ltr">
+                        {match.name}
+                      </h3>
+                      <Pill tone="emerald">
+                        {copy.score} {match.score}
+                      </Pill>
+                    </div>
+                    <p className="mt-1 text-xs text-[#736E66]" dir="ltr">
+                      {formatPrice(match.budget, match.currency, currency, locale, true)}
+                    </p>
+                    <p className="mt-2 text-sm">{loc3(locale, match.intent)}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <Pill tone="stone">{copy.masked}</Pill>
+                      {match.phoneMasked ? <span className="text-xs text-[#736E66]">{match.phoneMasked}</span> : null}
+                    </div>
+                    <a
+                      href={buyerWhatsappHref(match, scriptLang)}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => markDone('whatsapp')}
+                      className="mt-3 inline-flex rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white"
+                    >
+                      {copy.whatsapp}
+                    </a>
+                  </article>
+                ))}
+              </div>
+            )}
           </Panel>
         ) : null}
 
@@ -433,6 +491,40 @@ function Row({ label, value }: { label: string; value: string }) {
       <dd className="font-semibold tabular-nums" dir="ltr">
         {value}
       </dd>
+    </div>
+  );
+}
+
+function GuidedCard({
+  eyebrow,
+  title,
+  body,
+  ctaLabel,
+  ctaHref,
+  onCta
+}: {
+  eyebrow: string;
+  title: string;
+  body: string;
+  ctaLabel: string;
+  ctaHref?: string;
+  onCta?: () => void;
+}) {
+  return (
+    <div className="rounded-[28px] border border-dashed border-[#E5E1D8] bg-[#FAF9F6] px-6 py-10 text-center md:py-14">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight md:text-3xl">{title}</h3>
+      <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#736E66]">{body}</p>
+      {ctaHref ? (
+        <Link href={ctaHref} className="mt-6 inline-flex rounded-full bg-[#111111] px-5 py-2.5 text-xs font-semibold text-white">
+          {ctaLabel}
+        </Link>
+      ) : null}
+      {onCta ? (
+        <button type="button" onClick={onCta} className="mt-6 inline-flex rounded-full bg-[#111111] px-5 py-2.5 text-xs font-semibold text-white">
+          {ctaLabel}
+        </button>
+      ) : null}
     </div>
   );
 }
