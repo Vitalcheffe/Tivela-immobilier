@@ -1,23 +1,28 @@
-import { Link } from '@/i18n/navigation';
+import type { Metadata } from 'next';
+import { setRequestLocale } from 'next-intl/server';
+import { SignupFlow } from '@/components/auth/SignupFlow';
+import { buildMetadata } from '@/lib/seo';
+import type { Locale } from '@/i18n/routing';
 
-export default function SignupPage() {
-  return (
-    <div className="mx-auto max-w-xl px-4 py-16">
-      <span className="pill-mint">Rôles</span>
-      <h1 className="mt-4 font-display text-4xl font-semibold">Créer un <em className="font-editorial text-cobalt">accès</em></h1>
-      <p className="mt-3 text-sm leading-6 text-muted">Choisissez un rôle pour explorer la démonstration. Aucun compte réel n’est créé.</p>
-      <div className="mt-8 grid gap-3">
-        {[
-          ['seller', 'Vendeur'],
-          ['buyer', 'Acheteur'],
-          ['agent', 'Agent indépendant'],
-          ['agency', 'Agence']
-        ].map(([role, label]) => (
-          <Link key={role} href={`/workspace?role=${role}`} className="rounded-[24px] bg-white px-4 py-4 text-sm font-medium shadow-card hover:shadow-lift">
-            {label}
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
+const META = {
+  fr: { title: 'Créer un accès — Tivela Immobilier', description: 'Ouvrez votre espace privé Tivela selon votre rôle.' },
+  en: { title: 'Create access — Tivela Immobilier', description: 'Open your private Tivela workspace for your role.' },
+  ar: { title: 'إنشاء حساب — Tivela Immobilier', description: 'افتح مساحتك الخاصة في Tivela حسب دورك.' }
+} as const;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const safe = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
+  return buildMetadata({
+    title: META[safe].title,
+    description: META[safe].description,
+    path: '/signup',
+    locale: safe
+  });
+}
+
+export default async function SignupPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  return <SignupFlow />;
 }
