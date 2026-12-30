@@ -53,9 +53,11 @@ export function TransactionDossier({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{copy.dossierEyebrow}</p>
-            <h2 className="mt-2 font-display text-3xl font-semibold text-[#111111]">
-              {copy.dossierTitle.split(',')[0]}{' '}
-              <em className="font-editorial">{copy.dossierTitle.split(',').slice(1).join(',').trim()}</em>
+            <h2 className="mt-2 font-display text-3xl font-semibold leading-tight text-[#111111]">
+              <span className="block">{copy.dossierTitle.split(',')[0]}</span>
+              {copy.dossierTitle.includes(',') ? (
+                <em className="font-editorial mt-1 block">{copy.dossierTitle.split(',').slice(1).join(',').trim()}</em>
+              ) : null}
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#5C5852]">{copy.dossierLead}</p>
           </div>
