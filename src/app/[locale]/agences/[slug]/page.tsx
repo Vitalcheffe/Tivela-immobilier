@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { setRequestLocale } from 'next-intl/server';
 import { AgencyProfileView } from '@/components/agencies/AgencyProfileView';
+import { MagneticLink } from '@/components/agencies/MagneticLink';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { agencies, asAgencyLocale, cityLabel, getAgencyBySlug, loc } from '@/data/agencies';
 import { routing, type Locale } from '@/i18n/routing';
@@ -50,20 +50,28 @@ export default async function AgencyProfilePage({
   if (!agency) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-6 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Tivela</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">
-          {locKey === 'ar' ? 'الملف غير موجود' : locKey === 'en' ? 'Profile not found' : 'Profil introuvable'}
+        <p className="eyebrow">Tivela</p>
+        <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight">
+          {locKey === 'ar' ? (
+            <>الملف <em className="font-editorial text-cobalt">غير موجود</em></>
+          ) : locKey === 'en' ? (
+            <>Profile <em className="font-editorial text-cobalt">not found</em></>
+          ) : (
+            <>Profil <em className="font-editorial text-cobalt">introuvable</em></>
+          )}
         </h1>
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-4 text-sm leading-7 text-muted">
           {locKey === 'ar'
             ? 'هذه الوكالة ليست في الدليل الموثّق.'
             : locKey === 'en'
               ? 'This agency is not in the verified directory.'
               : 'Cette agence n’est pas dans l’annuaire vérifié.'}
         </p>
-        <Link href={`/${locKey}/agences`} className="btn-primary mt-8">
-          {locKey === 'ar' ? 'العودة إلى الدليل' : locKey === 'en' ? 'Back to the directory' : 'Retour à l’annuaire'}
-        </Link>
+        <div className="mt-8">
+          <MagneticLink href="/agences" className="bg-ink text-white shadow-[0_10px_30px_-12px_rgba(18,18,22,0.55)]">
+            {locKey === 'ar' ? 'العودة إلى الدليل' : locKey === 'en' ? 'Back to the directory' : 'Retour à l’annuaire'}
+          </MagneticLink>
+        </div>
       </div>
     );
   }

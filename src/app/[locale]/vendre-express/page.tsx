@@ -10,17 +10,17 @@ const META = {
   fr: {
     title: 'Vendre en 30 secondes — Tivela Immobilier',
     description:
-      'Tunnel vendeur express : type de bien, surface, fourchette marché et choix entre 3 propositions d’agences vérifiées ou une vente off-market confidentielle.'
+      'Tunnel vendeur express au Maroc et aux Émirats Arabes Unis : type de bien, surface, fourchette marché et choix entre 3 propositions d’agences vérifiées ou une vente off-market confidentielle.'
   },
   en: {
     title: 'Sell in 30 seconds — Tivela Immobilier',
     description:
-      'Express seller funnel: property type, area, market range, then three verified agency proposals or a confidential off-market sale.'
+      'Express seller funnel for Morocco and the United Arab Emirates: property type, area, market range, then three verified agency proposals or a confidential off-market sale.'
   },
   ar: {
     title: 'البيع في 30 ثانية — تيڤيلا العقارية',
     description:
-      'مسار بائع سريع: نوع العقار والمساحة ونطاق السوق ثم ثلاثة عروض من وكالات موثّقة أو بيع سري خارج السوق.'
+      'مسار بائع سريع في المغرب والإمارات العربية المتحدة: نوع العقار والمساحة ونطاق السوق ثم ثلاثة عروض من وكالات موثّقة أو بيع سري خارج السوق.'
   }
 } as const;
 

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Check, Shield } from 'lucide-react';
 import type { AgencyLocale } from '@/data/agencies';
+import { MagneticButton } from '@/components/motion';
 
 const COPY = {
   fr: {
@@ -106,7 +107,7 @@ export function AgencyContactPanel({
 
   if (done) {
     return (
-      <div className="rounded-card border border-line bg-white p-6">
+      <div className="rounded-[28px] border border-line bg-white p-6 shadow-card">
         <div className="flex items-start gap-3">
           <Check className="mt-0.5 text-yield" size={18} />
           <p className="text-sm leading-relaxed">{t.done}</p>
@@ -116,19 +117,19 @@ export function AgencyContactPanel({
   }
 
   return (
-    <div className="rounded-card border border-line bg-white p-6 shadow-card">
+    <div className="rounded-[28px] border border-line bg-white p-6 shadow-card">
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setIntent('mandate')}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${intent === 'mandate' ? 'bg-ink text-white' : 'bg-surface text-ink'}`}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${intent === 'mandate' ? 'bg-ink text-white' : 'bg-canvas text-ink'}`}
         >
           {t.mandate}
         </button>
         <button
           type="button"
           onClick={() => setIntent('contact')}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${intent === 'contact' ? 'bg-ink text-white' : 'bg-surface text-ink'}`}
+          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${intent === 'contact' ? 'bg-ink text-white' : 'bg-canvas text-ink'}`}
         >
           {t.contact}
         </button>
@@ -143,9 +144,13 @@ export function AgencyContactPanel({
           {t.privacy}
         </p>
         {error ? <p className="text-xs text-red-700">{error}</p> : null}
-        <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-50">
+        <MagneticButton
+          type="submit"
+          disabled={busy}
+          className="!w-full !border-transparent bg-ink !tracking-normal text-white disabled:opacity-50"
+        >
           {busy ? t.sending : intent === 'mandate' ? t.mandate : t.contact}
-        </button>
+        </MagneticButton>
       </form>
     </div>
   );
