@@ -65,6 +65,40 @@ export async function GET(req: Request) {
   }
 }
 
+export async function PATCH(req: Request) {
+  try {
+    const actor = await resolveActor(req);
+    if (!actor) return jsonError('unauthorized', 401);
+    const scope = leadScopeForActor(actor);
+    if (scope.kind === 'none') return jsonError('forbidden', 403);
+    const body = (await req.json().catch(() => null)) as { id?: string; status?: string } | null;
+    const allowed = ['new', 'contacted', 'qualified', 'visit', 'closed'];
+    if (!body?.id || !body.status || !allowed.includes(body.status)) return jsonError('invalid_body', 400);
+
+    const admin = getSupabaseAdmin();
+    if (!admin) return jsonError('store_unavailable', 503);
+    const { data: lead } = await admin
+      .from('leads')
+      .select('id, assigned_agency_id, assigned_user_id, status')
+      .eq('id', body.id)
+      .maybeSingle();
+    if (!lead) return jsonError('not_found', 404);
+    if (scope.kind === 'agency' && lead.assigned_agency_id !== scope.agencyId) return jsonError('forbidden', 403);
+    if (scope.kind === 'user' && lead.assigned_user_id !== scope.userId) return jsonError('forbidden', 403);
+
+    const patch: Record<string, unknown> = { status: body.status };
+    if (lead.status === 'new' && body.status !== 'new') patch.first_touched_at = new Date().toISOString();
+    const updated = await admin.from('leads').update(patch).eq('id', body.id);
+    if (updated.error) {
+      const retry = await admin.from('leads').update({ status: body.status }).eq('id', body.id);
+      if (retry.error) return jsonError('server_error', 500);
+    }
+    return NextResponse.json({ ok: true });
+  } catch {
+    return jsonError('server_error', 500);
+  }
+}
+
 function maskPhone(phone: string | null): string | null {
   if (!phone) return null;
   const digits = phone.replace(/\D/g, '');

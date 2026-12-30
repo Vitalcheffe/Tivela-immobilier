@@ -29,6 +29,8 @@ import {
 } from './model';
 import { CurrencyToggle, DeskShell, Eyebrow, Field, Panel, Pill, inputClass } from './ui';
 import { LeadPipeline } from './LeadPipeline';
+import { SupplyDesk } from '@/components/supply/SupplyDesk';
+import { LeadStatusDesk } from '@/components/supply/LeadStatusDesk';
 
 type Section = 'today' | 'radar' | 'split' | 'match';
 type PitchState = 'idle' | 'sending' | 'sent' | 'error' | 'exists' | 'unauthorized';
@@ -168,7 +170,9 @@ export function AgentWorkspace({
           {authState === 'authenticated' ? copy.connectedBanner : copy.signedOutBanner}
         </p>
 
+        {!preview ? <SupplyDesk locale={locale} mode="listing" /> : null}
         <LeadPipeline locale={locale} />
+        {!preview ? <LeadStatusDesk locale={locale} /> : null}
 
         <div className="mb-4 flex flex-wrap gap-2">
           {nav.map((item) => (

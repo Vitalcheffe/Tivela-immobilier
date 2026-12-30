@@ -19,6 +19,8 @@ import {
   type UnitStatus
 } from './model';
 import { UnitMatrix } from './UnitMatrix';
+import { SupplyDesk } from '@/components/supply/SupplyDesk';
+import { LeadStatusDesk } from '@/components/supply/LeadStatusDesk';
 
 type Station = 1 | 2 | 3 | 4;
 
@@ -65,6 +67,9 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
           <h1 className="mt-3 font-display text-4xl tracking-tight md:text-5xl">
             {copy.workspaceTitle} <em className="font-editorial">{copy.workspaceAccent}</em>
           </h1>
+          <div className="mt-8">
+            <SupplyDesk locale={locale} mode="programme" />
+          </div>
           <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white px-6 py-10">
             <p className="font-display text-2xl tracking-tight">
               {load.loading
@@ -114,6 +119,11 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
               </p>
             </div>
           </div>
+        </div>
+
+        <div className="mt-8">
+          <SupplyDesk locale={locale} mode="programme" />
+          <LeadStatusDesk locale={locale} />
         </div>
 
         <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-5">

@@ -22,6 +22,9 @@ export function leadScopeForActor(actor: LeadScopeActor): LeadScope {
     if (actor.agencyId) return { kind: 'agency', agencyId: actor.agencyId };
     return { kind: 'user', userId: actor.userId };
   }
+  if (actor.role === 'seller' || actor.role === 'developer') {
+    return { kind: 'user', userId: actor.userId };
+  }
   return { kind: 'none' };
 }
 

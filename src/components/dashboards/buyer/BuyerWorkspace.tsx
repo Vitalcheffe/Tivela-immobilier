@@ -7,6 +7,7 @@ import { MixedHeading } from '@/components/ui/MixedHeading';
 import { WorkspaceAppChrome } from '@/components/layout/WorkspaceAppChrome';
 import { buyerCopy } from './copy';
 import { BuyerZoneDesk } from './BuyerZoneDesk';
+import { SavedSearchDesk } from '@/components/supply/SavedSearchDesk';
 import type { ZoneMedian } from '@/lib/data';
 import {
   DEFAULT_CRITERIA,
@@ -154,6 +155,7 @@ export function BuyerWorkspace({
           </div>
         ) : null}
 
+        {!preview ? <SavedSearchDesk locale={locale} /> : null}
         <BuyerZoneDesk locale={locale} zones={zones} />
 
         {empty ? (

@@ -59,12 +59,22 @@ export function getSupabaseAdmin(): SupabaseClient | null {
 export async function getProperties(): Promise<Property[]> {
   const supabase = getSupabase();
   if (!supabase) return withDevCatalog([], DEV_PROPERTIES);
-  const { data, error } = await supabase
+  const published = await supabase
     .from('properties')
     .select('*')
     .eq('is_demo', false)
+    .eq('listing_state', 'published')
     .order('featured', { ascending: false })
     .order('created_at', { ascending: false });
+  const fallback = published.error
+    ? await supabase
+        .from('properties')
+        .select('*')
+        .eq('is_demo', false)
+        .order('featured', { ascending: false })
+        .order('created_at', { ascending: false })
+    : published;
+  const { data, error } = fallback;
   if (error || !data) return withDevCatalog([], DEV_PROPERTIES);
   return withDevCatalog(data as Property[], DEV_PROPERTIES);
 }
@@ -79,12 +89,17 @@ export async function getProperty(slug: string): Promise<Property | null> {
   if (!supabase) {
     return isDevCatalogEnabled() ? DEV_PROPERTIES.find((item) => item.slug === slug) ?? null : null;
   }
-  const { data, error } = await supabase
+  const published = await supabase
     .from('properties')
     .select('*')
     .eq('slug', slug)
     .eq('is_demo', false)
+    .eq('listing_state', 'published')
     .maybeSingle();
+  const resolved = published.error
+    ? await supabase.from('properties').select('*').eq('slug', slug).eq('is_demo', false).maybeSingle()
+    : published;
+  const { data, error } = resolved;
   if (!error && data) return data as Property;
   const live = await getProperties();
   if (live.some((item) => !item.is_demo)) return null;
@@ -222,11 +237,16 @@ export async function getAgencyBySlug(slug: string): Promise<PublicAgency | null
 export async function getDeveloperProjects(): Promise<DeveloperProject[]> {
   const supabase = getSupabase();
   if (!supabase) return withDevCatalog([], DEV_PROGRAMMES);
-  const { data, error } = await supabase
+  const published = await supabase
     .from('developer_projects')
     .select('*')
     .eq('is_demo', false)
+    .eq('publication_state', 'published')
     .order('created_at', { ascending: false });
+  const fallback = published.error
+    ? await supabase.from('developer_projects').select('*').eq('is_demo', false).order('created_at', { ascending: false })
+    : published;
+  const { data, error } = fallback;
   if (error || !data) return withDevCatalog([], DEV_PROGRAMMES);
   return withDevCatalog(data as DeveloperProject[], DEV_PROGRAMMES);
 }
@@ -236,12 +256,17 @@ export async function getDeveloperProjectBySlug(slug: string): Promise<Developer
   if (!supabase) {
     return isDevCatalogEnabled() ? DEV_PROGRAMMES.find((item) => item.slug === slug) ?? null : null;
   }
-  const { data, error } = await supabase
+  const published = await supabase
     .from('developer_projects')
     .select('*')
     .eq('slug', slug)
     .eq('is_demo', false)
+    .eq('publication_state', 'published')
     .maybeSingle();
+  const resolved = published.error
+    ? await supabase.from('developer_projects').select('*').eq('slug', slug).eq('is_demo', false).maybeSingle()
+    : published;
+  const { data, error } = resolved;
   if (!error && data) return data as DeveloperProject;
   const live = await getDeveloperProjects();
   if (live.some((item) => !item.is_demo)) return null;

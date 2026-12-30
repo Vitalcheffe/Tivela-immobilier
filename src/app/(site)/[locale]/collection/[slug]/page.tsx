@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ListingExperience } from '@/components/property/ListingExperience';
+import { ViewBeacon } from '@/components/property/ViewBeacon';
 import { getNeighborhoodBySlug, getProperty } from '@/lib/data';
 import { buildMetadata, residenceJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
@@ -61,6 +62,7 @@ export default async function PropertyPage({
           ])
         ]}
       />
+      <ViewBeacon slug={slug} />
       <ListingExperience
         property={p}
         title={title}

@@ -8,6 +8,7 @@ const LINKS = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/leads', label: 'Leads', icon: Users },
   { href: '/admin/programs', label: 'Programmes', icon: Building2 },
+  { href: '/admin/moderation', label: 'Modération', icon: Building2 },
   { href: '/admin/conversations', label: 'Conversations', icon: MessageSquare },
   { href: '/admin/previews', label: 'Previews', icon: Presentation },
   { href: '/admin/accounts', label: 'Comptes', icon: Users },

@@ -25,8 +25,8 @@ test('RBAC permission matrix matches route expectations', () => {
 
 test('lead APIs stay scoped by role', () => {
   assert.equal(leadScopeForActor({ userId: 'a', role: 'buyer', agencyId: null }).kind, 'none');
-  assert.equal(leadScopeForActor({ userId: 'a', role: 'seller', agencyId: null }).kind, 'none');
-  assert.equal(leadScopeForActor({ userId: 'a', role: 'developer', agencyId: null }).kind, 'none');
+  assert.equal(leadScopeForActor({ userId: 'a', role: 'seller', agencyId: null }).kind, 'user');
+  assert.equal(leadScopeForActor({ userId: 'a', role: 'developer', agencyId: null }).kind, 'user');
   assert.equal(leadScopeForActor({ userId: 'a', role: 'agent', agencyId: null }).kind, 'user');
   assert.equal(leadScopeForActor({ userId: 'a', role: 'agency_owner', agencyId: 'ag' }).kind, 'agency');
   assert.equal(leadScopeForActor({ userId: 'admin', role: 'admin', agencyId: null }).kind, 'all');

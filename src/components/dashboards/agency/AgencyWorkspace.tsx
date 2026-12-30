@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { SupplyDesk } from '@/components/supply/SupplyDesk';
+import { LeadStatusDesk } from '@/components/supply/LeadStatusDesk';
 import { Link } from '@/i18n/navigation';
 import { AGENCE_PRO_MONTHLY_MAD, getPlan } from '@/lib/pricing';
 import {
@@ -211,6 +213,12 @@ export function AgencyWorkspace({
   return (
     <DeskShell preview={preview}>
       <div className={preview ? 'p-3 md:p-4' : 'mx-auto max-w-[92rem] px-4 py-6 md:px-6 md:py-8'}>
+        {!preview ? (
+          <>
+            <SupplyDesk locale={locale} mode="listing" />
+            <LeadStatusDesk locale={locale} />
+          </>
+        ) : null}
         {!preview ? (
           <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>

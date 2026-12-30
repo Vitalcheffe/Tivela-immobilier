@@ -2,6 +2,7 @@ import { getSupabaseAdmin } from './data';
 import { computeLeadScore, type LeadSignals } from './lead-score';
 import { detectLanguage } from './chat-engine';
 import { sendLeadAlert } from './notify';
+import { routeLeadToOwner } from './lead-routing';
 import type { CurrencyCode, LeadProfile, LeadSource } from './types';
 
 /**
@@ -48,6 +49,7 @@ export async function saveLead(input: SaveLeadInput): Promise<{ saved: boolean; 
       .select('id')
       .single();
     if (!error && data) {
+      const routed = await routeLeadToOwner(admin, data.id as string, input.interest_property);
       await sendLeadAlert({
         name: input.name,
         phone: input.phone,
@@ -55,7 +57,9 @@ export async function saveLead(input: SaveLeadInput): Promise<{ saved: boolean; 
         score,
         source: input.source,
         interest: input.interest ?? input.interest_property,
-        summary: input.summary
+        summary: input.summary,
+        assignedAgencyId: routed.assignedAgencyId,
+        assignedUserId: routed.assignedUserId
       });
       return { saved: true, id: data.id as string };
     }

@@ -28,6 +28,7 @@
     "src/lib/auth-access.test.ts",
     "src/lib/rbac-routes.test.ts",
     "src/lib/admin-permissions.test.ts",
-    "src/lib/mail.test.ts"
+    "src/lib/mail.test.ts",
+    "src/lib/listing-workflow.test.ts"
   ]
 }

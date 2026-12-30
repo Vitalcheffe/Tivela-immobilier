@@ -21,6 +21,8 @@ import { SellingTracker } from './SellingTracker';
 import { SmartEstimateAnchor } from './SmartEstimateAnchor';
 import { OwnerLaunchPanel } from './OwnerLaunchPanel';
 import { OwnerMandateStatus } from './OwnerMandateStatus';
+import { SupplyDesk } from '@/components/supply/SupplyDesk';
+import { LeadStatusDesk } from '@/components/supply/LeadStatusDesk';
 
 const EMPTY_DOCS: Record<NotaryDocId, boolean> = {
   titre: false,
@@ -95,6 +97,8 @@ export function OwnerWorkspace({ locale }: { locale: DashLocale }) {
         </div>
 
         <div className="mt-8">
+          <SupplyDesk locale={locale} mode="listing" />
+          <LeadStatusDesk locale={locale} />
           <OwnerLaunchPanel locale={locale} />
         </div>
 
