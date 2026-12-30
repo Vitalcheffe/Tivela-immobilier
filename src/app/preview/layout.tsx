@@ -39,7 +39,15 @@ export default async function PreviewLayout({ children }: { children: React.Reac
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={`${jakarta.variable} ${kufi.variable}`}>
       <body className="bg-canvas text-ink antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <CurrencyProvider>{children}</CurrencyProvider>
+          <CurrencyProvider>
+            <header className="px-4 pt-4">
+              <div className="mx-auto flex max-w-[1180px] items-center justify-between rounded-full border border-[#E7E3DC] bg-white px-4 py-2">
+                <a href={`/${locale}`} className="text-sm font-semibold tracking-[0.16em]">TIVELA</a>
+                <a href={`/${locale}`} className="text-sm text-[#5C5852]">{locale === 'en' ? 'Site' : locale === 'ar' ? 'الموقع' : 'Site'}</a>
+              </div>
+            </header>
+            {children}
+          </CurrencyProvider>
         </NextIntlClientProvider>
       </body>
     </html>

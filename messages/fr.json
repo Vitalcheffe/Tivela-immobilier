@@ -95,7 +95,7 @@
   },
   "collection": {
     "title": "Explorer les biens",
-    "subtitle": "Carte et liste synchronisées — Maroc et Dubaï.",
+    "subtitle": "Carte et liste synchronisées — Maroc et Émirats Arabes Unis.",
     "search": "Recherche",
     "filter_intent": "Projet",
     "intent_sale": "Acheter",
@@ -154,7 +154,7 @@
   },
   "market": {
     "title": "Guides marché & quartiers",
-    "subtitle": "Prix, rendements et lecture locale — Maroc et Dubaï.",
+    "subtitle": "Prix, rendements et lecture locale — Maroc et Émirats Arabes Unis.",
     "indicators": "Indicateurs",
     "neighborhoods": "Quartiers",
     "hood_price": "Prix moyen",
@@ -218,7 +218,7 @@
   "footer": {
     "tagline": "Marketplace immobilière Maroc ↔ Dubaï.",
     "rights": "Tous droits réservés.",
-    "disclaimer": "Biens présentés à titre de démonstration lorsque la base n’est pas branchée. Prix, rendements et échéanciers non contractuels. Aucun identifiant légal n’est publié tant qu’il n’est pas fourni.",
+    "disclaimer": "Les biens publiés viennent du catalogue en ligne. Prix, rendements et échéanciers non contractuels. Aucun identifiant légal n’est publié tant qu’il n’est pas fourni.",
     "nav": "Navigation",
     "cities": "Marchés"
   },

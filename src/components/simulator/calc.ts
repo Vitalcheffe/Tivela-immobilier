@@ -2,7 +2,7 @@ import { FALLBACK_RATES } from '@/lib/constants';
 import type { CurrencyCode, RateTable } from '@/lib/types';
 
 export type SimulatorLocale = 'fr' | 'en' | 'ar';
-export type MoroccoCurrency = 'MAD' | 'EUR';
+export type MoroccoCurrency = 'MAD' | 'EUR' | 'AED';
 export type SimulatorTab = 'notaire' | 'credit' | 'uae';
 export type UaeEmirate = 'dubai' | 'abudhabi' | 'rak';
 

@@ -29,7 +29,7 @@ export default async function PreviewPage({
       <div className="min-h-screen grid place-items-center px-6">
         <div className="max-w-md text-center">
           <p className="text-5xl font-bold text-line mb-4">403</p>
-          <p className="text-lg">Lien de démonstration invalide ou expiré.</p>
+          <p className="text-lg">Lien de démonstration invalide ou expiré. · Invalid or expired preview link. · رابط العرض غير صالح أو منتهٍ.</p>
         </div>
       </div>
     );

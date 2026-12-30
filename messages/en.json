@@ -95,7 +95,7 @@
   },
   "collection": {
     "title": "Explore homes",
-    "subtitle": "Synchronized map and list — Morocco and Dubai.",
+    "subtitle": "Synchronized map and list — Morocco and the United Arab Emirates.",
     "search": "Search",
     "filter_intent": "Intent",
     "intent_sale": "Buy",
@@ -154,7 +154,7 @@
   },
   "market": {
     "title": "Market & neighborhood guides",
-    "subtitle": "Prices, yields and local reading — Morocco and Dubai.",
+    "subtitle": "Prices, yields and local reading — Morocco and the United Arab Emirates.",
     "indicators": "Indicators",
     "neighborhoods": "Neighborhoods",
     "hood_price": "Average price",
@@ -218,7 +218,7 @@
   "footer": {
     "tagline": "Real estate marketplace Morocco ↔ Dubai.",
     "rights": "All rights reserved.",
-    "disclaimer": "Listings are demonstration data when the database is not connected. Prices, yields and schedules are non-contractual. No legal identifiers are published unless supplied.",
+    "disclaimer": "Published listings come from the live catalogue. Prices, yields and schedules are non-contractual. No legal identifiers are published unless supplied.",
     "nav": "Navigation",
     "cities": "Markets"
   },
