@@ -1,21 +1,30 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
-import { getProperties } from '@/lib/data';
+import {
+  getMarketZoneBySlug,
+  getMarketZones,
+  getProperties,
+  nearbyZonesOf,
+  toZoneMedian,
+  zoneCityNameOf,
+  zoneNameOf,
+  zonePathOf
+} from '@/lib/data';
 import { buildMetadata, breadcrumbJsonLd, faqJsonLd, realEstateAgentJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
-import { MARKET_ZONES, getMarketZone, getNearbyZones, zoneCityName, zoneName, zonePath } from '@/data/zones';
 import { getIpaiAnchor, getNationalIpai } from '@/data/ipai-anchors';
 import { formatNumber } from '@/lib/currency';
 import { MarketZoneExperience } from './MarketZoneExperience';
 import { ZoneExploreLinks } from './ZoneExploreLinks';
 import { buildZoneDatasetJsonLd, zoneFaqs, zoneNetYield } from './zone-jsonld';
 
-const LOCALES = ['fr', 'en', 'ar'] as const;
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return LOCALES.flatMap((locale) => MARKET_ZONES.map((z) => ({ locale, city: z.city, zone: z.slug })));
+export async function generateStaticParams() {
+  const zones = await getMarketZones();
+  return ['fr', 'en', 'ar'].flatMap((locale) => zones.map((z) => ({ locale, city: z.city, zone: z.slug })));
 }
 
 export async function generateMetadata({
@@ -24,11 +33,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string; city: string; zone: string }>;
 }): Promise<Metadata> {
   const { locale, city, zone } = await params;
-  const z = getMarketZone(city, zone);
-  if (!z) return {};
+  const row = await getMarketZoneBySlug(zone);
+  if (!row || row.city !== city) return {};
+  const z = toZoneMedian(row);
   const loc = locale as Locale;
-  const name = zoneName(z, loc);
-  const cityName = zoneCityName(z, loc);
+  const name = zoneNameOf(z, loc);
+  const cityName = zoneCityNameOf(z, loc);
   const unit = z.currency === 'MAD' ? 'MAD/m²' : 'AED/m²';
   const title =
     loc === 'en'
@@ -38,16 +48,9 @@ export async function generateMetadata({
         : `Prix & rendement ${name} — ${cityName} | Tivela`;
   const description =
     loc === 'en'
-      ? `${name}, ${cityName}: median ${formatNumber(z.medianPricePerSqm, 'en')} ${unit}, P25–P75 range, gross and net yield. Tivela market guide for Morocco and the United Arab Emirates.`
-      : loc === 'ar'
-        ? `${name}، ${cityName}: الوسيط ${z.medianPricePerSqm} ${unit}، نطاق الربيع، العائد الإجمالي والصافي. دليل سوق Tivela للمغرب والإمارات.`
-        : `${name}, ${cityName} : médiane ${formatNumber(z.medianPricePerSqm, 'fr')} ${unit}, fourchette P25–P75, rendement brut et net. Guide marché Tivela Maroc & Émirats Arabes Unis.`;
-  return buildMetadata({
-    title,
-    description: description.slice(0, 160),
-    path: zonePath(z),
-    locale: loc
-  });
+      ? `${name}, ${cityName}: median ${formatNumber(z.medianPricePerSqm, 'en')} ${unit}.`
+      : `${name}, ${cityName} : médiane ${formatNumber(z.medianPricePerSqm, 'fr')} ${unit}.`;
+  return buildMetadata({ title, description: description.slice(0, 160), path: zonePathOf(z), locale: loc });
 }
 
 export default async function MarketZonePage({
@@ -58,13 +61,14 @@ export default async function MarketZonePage({
   const { locale, city, zone } = await params;
   setRequestLocale(locale as Locale);
   const loc = locale as Locale;
-  const z = getMarketZone(city, zone);
-  if (!z) notFound();
-
-  const name = zoneName(z, loc);
-  const cityName = zoneCityName(z, loc);
+  const row = await getMarketZoneBySlug(zone);
+  if (!row || row.city !== city) notFound();
+  const z = toZoneMedian(row);
+  const all = await getMarketZones();
+  const name = zoneNameOf(z, loc);
+  const cityName = zoneCityNameOf(z, loc);
   const unit = z.currency === 'MAD' ? 'MAD/m²' : 'AED/m²';
-  const nearby = getNearbyZones(z);
+  const nearby = nearbyZonesOf(row, all).map(toZoneMedian);
   const props = (await getProperties()).filter((p) => p.neighborhood_slug === z.slug);
   const ipai = z.country === 'MA' ? getIpaiAnchor(z.city) : null;
   const national = getNationalIpai();
@@ -72,7 +76,6 @@ export default async function MarketZonePage({
   const holding = z.country === 'MA' ? 18 : 16;
   const netYield = zoneNetYield(z);
   const faqs = zoneFaqs(loc, z, netYield);
-
   const p25 = z.p25PricePerSqm;
   const p75 = z.p75PricePerSqm;
   const span = Math.max(1, p75 - p25);
@@ -89,7 +92,7 @@ export default async function MarketZonePage({
             { name: 'Tivela', url: `/${locale}` },
             { name: marketTitle, url: `/${locale}/marche` },
             { name: cityName, url: `/${locale}/marche` },
-            { name, url: `/${locale}${zonePath(z)}` }
+            { name, url: `/${locale}${zonePathOf(z)}` }
           ]),
           buildZoneDatasetJsonLd(loc, z, netYield),
           faqJsonLd(faqs)
@@ -132,9 +135,9 @@ export default async function MarketZonePage({
         faqs={faqs}
         nearby={nearby.map((n) => ({
           slug: n.slug,
-          href: zonePath(n),
-          cityName: zoneCityName(n, loc),
-          name: zoneName(n, loc),
+          href: zonePathOf(n),
+          cityName: zoneCityNameOf(n, loc),
+          name: zoneNameOf(n, loc),
           median: n.medianPricePerSqm,
           currency: n.currency
         }))}

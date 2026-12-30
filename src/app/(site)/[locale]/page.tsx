@@ -20,12 +20,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getProperties()
   ]);
   const carousel = (featured.length >= 3 ? featured : all).slice(0, 8);
-  const sample = loc === 'ar'
-    ? 'كتالوج تجريبي — بيانات نموذجية موسومة بوضوح.'
-    : loc === 'en'
-      ? 'Demo catalog — sample data, clearly labeled.'
-      : 'Catalogue de démonstration — données d’exemple clairement identifiées.';
-
   return (
     <>
       <JsonLd data={realEstateAgentJsonLd()} />

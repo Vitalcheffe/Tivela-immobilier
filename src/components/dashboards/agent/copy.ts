@@ -183,12 +183,14 @@ const FR: AgentCopy = {
 
 const EN: AgentCopy = {
   ...FR,
+  nbaEyebrow: 'Next action',
   metaTitle: 'Independent agent workspace — Tivela Immobilier',
   metaDescription:
     'Tivela agent workspace: real-mandate radar Morocco ↔ UAE, split up to 88% net, matching on your real leads and trilingual WhatsApp scripts.',
   landingEyebrow: 'For independent agents',
   landingTitle: 'Your closing day, already',
   landingAccent: 'mapped',
+  landingLead: 'Three morning actions, a real-mandate radar, and a desk that stays empty until your own pipeline exists.',
   landingCta: 'Open the agent workspace',
   landingPreview: 'Try the live radar',
   previewEyebrow: 'Example — interactive preview',
@@ -238,7 +240,29 @@ const EN: AgentCopy = {
   emptyMatchCta: 'Pitch a mandate',
   openWorkspace: 'Open the full workspace',
   createAccount: 'Create agent access',
-  signInCta: 'Create my access'
+  signInCta: 'Create my access',
+  workspaceEyebrow: 'Agent workspace',
+  nbaEmpty: 'No real data yet. Capture a lead or pitch a mandate and the next action will appear here.',
+  radarTitle: 'Mandate radar',
+  matchTitle: 'Lead matching',
+  previewTitle: 'Desk preview',
+  masked: 'Contact masked',
+  whatsapp: 'WhatsApp',
+  pitchCommission: 'Commission %',
+  pitchPlan: 'Marketing plan',
+  price: 'Price',
+  rate: 'Rate',
+  score: 'Score',
+  cobroker: 'Co-broker',
+  keepAgency: 'Agency share',
+  keepTivela: 'Tivela share',
+  monthlyNet: 'Monthly net',
+  monthlyHint: 'Indicative.',
+  splitLead: 'Your split on a real mandate.',
+  splitHint: 'Indicative.',
+  corridorTitle: 'Corridor',
+  corridorLead: 'Morocco and the UAE.',
+  faqTitle: 'FAQ'
 };
 
 const AR: AgentCopy = {

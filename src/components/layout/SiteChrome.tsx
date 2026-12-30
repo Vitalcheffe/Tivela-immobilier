@@ -14,7 +14,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     <>
       <ScrollProgressBar tone="obsidian" />
       <Header />
-      <main className={`min-h-screen ${home ? '' : 'pt-24 md:pt-28'}`}>{children}</main>
+      <main className={`min-h-screen pb-28 ${home ? '' : 'pt-24 md:pt-28'}`}>{children}</main>
       <Footer />
     </>
   );

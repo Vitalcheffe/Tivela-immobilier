@@ -2,7 +2,7 @@
 
 import { AnimatedCounter, FadeRise } from '@/components/motion';
 import { MagneticLink } from '@/components/agencies/MagneticLink';
-import type { AgencyLocale } from '@/data/agencies';
+import type { AgencyLocale } from '@/components/agencies/agency-locale';
 
 const COPY = {
   fr: {
@@ -54,12 +54,10 @@ const COPY = {
 
 export function AgencyDirectoryHero({
   locale,
-  profileCount,
-  avgClosingDays
+  profileCount
 }: {
   locale: AgencyLocale;
   profileCount: number;
-  avgClosingDays: number;
 }) {
   const t = COPY[locale];
   const numberLocale = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
@@ -72,7 +70,7 @@ export function AgencyDirectoryHero({
             <span className="pill-lilac">{t.pill}</span>
             <h1 className={`mt-5 max-w-4xl font-display text-[clamp(2.2rem,5vw,4.2rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
               {t.before}{' '}
-              <em className="font-editorial text-cobalt">{t.accent}</em>
+              <em className="font-editorial">{t.accent}</em>
               {t.after ? ` ${t.after}` : null}
             </h1>
             <p className="mt-5 max-w-2xl text-[15px] leading-7 text-muted">{t.subtitle}</p>
@@ -81,12 +79,6 @@ export function AgencyDirectoryHero({
               <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold">
                 <AnimatedCounter value={profileCount} locale={numberLocale} />
                 <span className="font-medium text-muted">{t.profiles}</span>
-              </span>
-              <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold">
-                <AnimatedCounter value={avgClosingDays} locale={numberLocale} />
-                <span className="font-medium text-muted">
-                  {t.days} · {t.closing}
-                </span>
               </span>
               <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold">
                 {t.morocco}

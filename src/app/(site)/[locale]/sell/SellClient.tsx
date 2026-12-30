@@ -4,11 +4,35 @@ import { useState } from 'react';
 import { useLocale } from 'next-intl';
 import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
 
+const CITIES = [
+  ['casablanca', 'Casablanca', 'الدار البيضاء'],
+  ['rabat', 'Rabat', 'الرباط'],
+  ['marrakech', 'Marrakech', 'مراكش'],
+  ['tanger', 'Tanger', 'طنجة'],
+  ['agadir', 'Agadir', 'أكادير'],
+  ['dubai', 'Dubai', 'دبي'],
+  ['abu-dhabi', 'Abu Dhabi', 'أبوظبي'],
+  ['ras-al-khaimah', 'Ras Al Khaimah', 'رأس الخيمة'],
+  ['sharjah', 'Sharjah', 'الشارقة']
+] as const;
+
 export function SellClient() {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const [step, setStep] = useState(1);
   const [done, setDone] = useState(false);
-  const [form, setForm] = useState({ city: 'casablanca', type: 'villa', beds: '4', area: '280', price: '8500000', photo: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    city: 'casablanca',
+    type: 'villa',
+    beds: '4',
+    area: '280',
+    price: '',
+    photo: '',
+    name: '',
+    phone: '',
+    email: ''
+  });
   const loc = locale === 'en' || locale === 'ar' ? locale : 'fr';
 
   const copy = {
@@ -16,79 +40,110 @@ export function SellClient() {
       pill: 'Vendeur',
       title: 'Publier votre',
       accent: 'bien',
-      sub: 'Trois étapes. Le mandat devient visible pour les agents, qui peuvent envoyer une proposition.',
+      sub: 'Trois étapes. Le mandat part au desk Tivela, qui le rend visible aux agents.',
       continue: 'Continuer',
-      publish: 'Publier le mandat',
-      done: 'Mandat publié en démonstration.',
-      doneSub: 'Ouvrez l’espace agent pour voir le mandat et envoyer une proposition.',
-      mandates: 'Voir les mandats',
-      photoNote: 'En démonstration, une photo éditoriale est associée si aucun lien n’est fourni. Aucune image générée.',
+      publish: 'Envoyer le mandat',
+      done: 'Mandat envoyé.',
+      doneSub: 'Le desk Tivela a reçu votre bien. Un conseiller vous recontacte.',
+      mandates: 'Ouvrir l’espace propriétaire',
+      photoNote: 'Ajoutez un lien vers une photo réelle du bien. Aucune image générée.',
       beds: 'Chambres',
       area: 'Surface m²',
-      photo: 'Lien photo réelle (optionnel en démo)',
+      photo: 'Lien photo réelle',
       price: 'Prix cible',
+      name: 'Nom',
+      phone: 'WhatsApp / téléphone',
+      email: 'Email',
       sideTitle: 'Un mandat clair, des agents qui proposent.',
-      sideText: 'Photographie réelle, prix dans la devise active, et un workspace pour suivre les visites Casa ↔ Dubaï.',
-      express: 'Vendre en express'
+      sideText: 'Photographie réelle, prix dans la devise active, et un workspace pour suivre les visites.',
+      express: 'Vendre en express',
+      fail: 'Le mandat n’a pas pu être envoyé. Réessayez.'
     },
     en: {
       pill: 'Seller',
       title: 'List your',
       accent: 'property',
-      sub: 'Three steps. The mandate becomes visible to agents, who can send a representation pitch.',
+      sub: 'Three steps. The mandate goes to the Tivela desk, which makes it visible to agents.',
       continue: 'Continue',
-      publish: 'Publish mandate',
-      done: 'Demo mandate published.',
-      doneSub: 'Open the agent workspace to see the mandate and send a pitch.',
-      mandates: 'View mandates',
-      photoNote: 'In demo mode, an editorial photo is attached if no link is provided. No generated images.',
+      publish: 'Send mandate',
+      done: 'Mandate sent.',
+      doneSub: 'The Tivela desk received your property. An advisor will contact you.',
+      mandates: 'Open the owner workspace',
+      photoNote: 'Add a link to a real photo of the property. No generated images.',
       beds: 'Bedrooms',
       area: 'Area m²',
-      photo: 'Real photo link (optional in demo)',
+      photo: 'Real photo link',
       price: 'Target price',
+      name: 'Name',
+      phone: 'WhatsApp / phone',
+      email: 'Email',
       sideTitle: 'A clear mandate, agents who pitch.',
-      sideText: 'Real photography, prices in the active currency, and a workspace to track Casa ↔ Dubai viewings.',
-      express: 'Sell express'
+      sideText: 'Real photography, prices in the active currency, and a workspace to track viewings.',
+      express: 'Sell express',
+      fail: 'The mandate could not be sent. Try again.'
     },
     ar: {
       pill: 'بائع',
       title: 'انشر',
       accent: 'عقارك',
-      sub: 'ثلاث خطوات. يصبح التفويض ظاهراً للوكلاء الذين يمكنهم إرسال عرض تمثيل.',
+      sub: 'ثلاث خطوات. يصل التفويض إلى مكتب تيڤيلا ليظهر للوكلاء.',
       continue: 'متابعة',
-      publish: 'نشر التفويض',
-      done: 'تم نشر تفويض تجريبي.',
-      doneSub: 'افتح مساحة الوكيل لرؤية التفويض وإرسال عرض.',
-      mandates: 'عرض التفويضات',
-      photoNote: 'في الوضع التجريبي تُرفق صورة تحريرية إذا لم يُقدَّم رابط. لا صور مولَّدة.',
+      publish: 'إرسال التفويض',
+      done: 'تم إرسال التفويض.',
+      doneSub: 'استلم مكتب تيڤيلا عقارك. سيتواصل معك مستشار.',
+      mandates: 'فتح مساحة المالك',
+      photoNote: 'أضف رابطاً لصورة حقيقية للعقار. لا صور مولَّدة.',
       beds: 'غرف',
       area: 'المساحة م²',
-      photo: 'رابط صورة حقيقية (اختياري في العرض)',
+      photo: 'رابط صورة حقيقية',
       price: 'السعر المستهدف',
+      name: 'الاسم',
+      phone: 'واتساب / هاتف',
+      email: 'البريد',
       sideTitle: 'تفويض واضح، ووكلاء يقترحون.',
-      sideText: 'تصوير حقيقي، أسعار بالعملة النشطة، ومساحة لمتابعة الزيارات بين الدار البيضاء ودبي.',
-      express: 'بيع سريع'
+      sideText: 'تصوير حقيقي، أسعار بالعملة النشطة، ومساحة لمتابعة الزيارات.',
+      express: 'بيع سريع',
+      fail: 'تعذّر إرسال التفويض. أعد المحاولة.'
     }
   }[loc];
 
-  function publish() {
-    const raw = window.localStorage.getItem('tivela-mandates');
-    const list = raw ? JSON.parse(raw) as unknown[] : [];
-    list.unshift({ ...form, id: `M-${Date.now()}`, status: 'open' });
-    window.localStorage.setItem('tivela-mandates', JSON.stringify(list));
-    setDone(true);
+  async function publish() {
+    setBusy(true);
+    setError('');
+    const interest = ['Mandat vendeur', form.city, form.type, `${form.beds} ch`, `${form.area} m2`, form.price, form.photo]
+      .filter(Boolean)
+      .join(' · ');
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name,
+          phone: form.phone,
+          email: form.email || null,
+          interest,
+          source: 'web'
+        })
+      });
+      if (!res.ok) {
+        setError(copy.fail);
+        return;
+      }
+      setDone(true);
+    } catch {
+      setError(copy.fail);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 py-10 md:px-8">
-      <div className="mb-10">
-        <SmartEstimateWidget locale={loc} />
-      </div>
       <div className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="overflow-hidden rounded-[32px] bg-[linear-gradient(180deg,#dbeafe_0%,#f3e8ff_100%)] p-6 shadow-card">
+        <div className="overflow-hidden rounded-[32px] border border-[#E7E3DC] bg-white p-6 shadow-card">
           <span className="pill-peach">{copy.pill}</span>
           <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight md:text-5xl">
-            {copy.title} <em className="font-editorial text-cobalt">{copy.accent}</em>
+            {copy.title} <em className="font-editorial">{copy.accent}</em>
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted">{copy.sub}</p>
           <div className="relative mt-8 overflow-hidden rounded-[28px]">
@@ -101,6 +156,9 @@ export function SellClient() {
         </div>
 
         <div>
+          <div className="mb-6">
+            <SmartEstimateWidget locale={loc} />
+          </div>
           <div className="flex gap-2 text-xs">
             {[1, 2, 3].map((n) => <span key={n} className={`rounded-full px-3 py-1 ${step === n ? 'bg-ink text-white' : 'bg-white'}`}>{n}</span>)}
           </div>
@@ -112,14 +170,20 @@ export function SellClient() {
               <a href={`/${loc}/workspace/proprietaire`} className="btn-primary mt-4">{copy.mandates}</a>
             </div>
           ) : (
-            <form className="mt-6 space-y-4 rounded-[28px] bg-white p-6 shadow-card" onSubmit={(e) => { e.preventDefault(); if (step < 3) setStep(step + 1); else publish(); }}>
+            <form
+              className="mt-6 space-y-4 rounded-[28px] bg-white p-6 shadow-card"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (step < 3) setStep(step + 1);
+                else void publish();
+              }}
+            >
               {step === 1 ? (
                 <>
                   <select className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
-                    <option value="casablanca">Casablanca</option>
-                    <option value="marrakech">Marrakech</option>
-                    <option value="tanger">Tanger</option>
-                    <option value="dubai">Dubai</option>
+                    {CITIES.map(([slug, en, ar]) => (
+                      <option key={slug} value={slug}>{loc === 'ar' ? ar : en}</option>
+                    ))}
                   </select>
                   <select className="input" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
                     <option value="villa">Villa</option>
@@ -137,9 +201,15 @@ export function SellClient() {
                 </>
               ) : null}
               {step === 3 ? (
-                <input className="input" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder={copy.price} />
+                <>
+                  <input className="input" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder={copy.price} />
+                  <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={copy.name} required />
+                  <input className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={copy.phone} required />
+                  <input className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder={copy.email} />
+                </>
               ) : null}
-              <button type="submit" className="btn-primary">{step < 3 ? copy.continue : copy.publish}</button>
+              {error ? <p className="text-sm text-red-700">{error}</p> : null}
+              <button type="submit" className="btn-primary" disabled={busy}>{step < 3 ? copy.continue : copy.publish}</button>
             </form>
           )}
         </div>

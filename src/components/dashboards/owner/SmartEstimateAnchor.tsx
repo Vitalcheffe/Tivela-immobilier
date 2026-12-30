@@ -1,14 +1,15 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { EstimateCondition, EstimatePropertyType } from '@/lib/smart-estimate';
 import { ownerCopy } from './copy';
 import { formatMoney, formatPct, type DashLocale } from './locale';
 import {
-  OWNER_CITIES,
+  ownerCities,
   quoteStrategies,
   recommendedStrategy,
   runOwnerEstimate,
+  setOwnerZones,
   zonesForOwnerCity,
   type OwnerEstimateInput,
   type SaleStrategy
@@ -34,8 +35,28 @@ export function SmartEstimateAnchor({
   compact?: boolean;
 }) {
   const copy = ownerCopy(locale);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    fetch('/api/market-zones')
+      .then((res) => res.json())
+      .then((payload: { zones?: import('@/lib/data').ZoneMedian[] }) => {
+        setOwnerZones(payload.zones ?? []);
+        setReady(true);
+      })
+      .catch(() => setReady(true));
+  }, []);
   const zones = zonesForOwnerCity(value.city);
-  const estimate = useMemo(() => runOwnerEstimate(value), [value]);
+  const estimate = useMemo(() => {
+    if (!ready) return null;
+    try {
+      return runOwnerEstimate(value);
+    } catch {
+      return null;
+    }
+  }, [ready, value]);
+  if (!estimate) {
+    return <p className="text-sm text-muted">{locale === 'en' ? 'No market zone is published yet.' : locale === 'ar' ? 'لا منطقة سوق منشورة بعد.' : 'Aucune zone de marché n’est encore publiée.'}</p>;
+  }
   const quotes = quoteStrategies(estimate);
   const recommended = recommendedStrategy(estimate);
   const active = quotes.find((q) => q.id === strategy) ?? quotes[1];
@@ -68,7 +89,7 @@ export function SmartEstimateAnchor({
         <label className="block">
           <span className="mb-1.5 block text-xs font-semibold text-[#736E66]">{copy.city}</span>
           <select className="input" value={value.city} onChange={(e) => patch({ city: e.target.value })}>
-            {OWNER_CITIES.map((city) => (
+            {ownerCities().map((city) => (
               <option key={city.slug} value={city.slug}>
                 {city.label[locale]}
               </option>

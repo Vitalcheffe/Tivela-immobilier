@@ -8,8 +8,6 @@ import type { DashLocale } from './locale';
 import {
   DEFAULT_ESTIMATE,
   NOTARY_DOCS,
-  recommendedStrategy,
-  runOwnerEstimate,
   type NotaryDocId,
   type OwnerEstimateInput,
   type OwnerStep,
@@ -35,7 +33,7 @@ export function OwnerWorkspace({ locale }: { locale: DashLocale }) {
   const pitchesLoad = useOwnerPitches();
   const [step, setStep] = useState<OwnerStep>(1);
   const [estimateInput, setEstimateInput] = useState<OwnerEstimateInput>(DEFAULT_ESTIMATE);
-  const [strategy, setStrategy] = useState<SaleStrategy>(() => recommendedStrategy(runOwnerEstimate(DEFAULT_ESTIMATE)));
+  const [strategy, setStrategy] = useState<SaleStrategy>('optimal');
   const [decisions, setDecisions] = useState<Record<string, PitchDecision>>({});
   const [docs, setDocs] = useState<Record<NotaryDocId, boolean>>(EMPTY_DOCS);
 

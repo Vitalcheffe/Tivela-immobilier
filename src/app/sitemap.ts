@@ -1,8 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
 import { getProperties } from '@/lib/data';
-import { developments } from '@/data/developments';
-import { MARKET_ZONES, zonePath } from '@/data/zones';
+import { getDeveloperProjects, getMarketZones, zonePathOf } from '@/lib/data';
 import { GUIDE_SLUGS, guidePath } from '@/data/guides';
 import { absoluteUrl, languageAlternates, localePath } from '@/lib/seo';
 
@@ -34,8 +33,9 @@ const PERSONA_PROSPECTION_PAGES = [
 const INTELLIGENCE_HUBS = ['/memo', '/off-market', '/guides'] as const;
 
 /** Chemins marché indexables : 56 zones Maroc + Dubaï. */
-export function marketSitemapPaths(): string[] {
-  return MARKET_ZONES.map((zone) => zonePath(zone));
+export async function marketSitemapPaths(): Promise<string[]> {
+  const zones = await getMarketZones();
+  return zones.map((zone) => zonePathOf(zone));
 }
 
 /** Six dossiers éditoriaux `/guides/[slug]`. */
@@ -59,7 +59,7 @@ function sitemapEntry(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const properties = await getProperties();
+  const [properties, projects, marketPaths] = await Promise.all([getProperties(), getDeveloperProjects(), marketSitemapPaths()]);
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
@@ -83,11 +83,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entries.push(...sitemapEntry(`/collection/${property.slug}`, now, 0.7, 'weekly'));
   }
 
-  for (const development of developments) {
-    entries.push(...sitemapEntry(`/programmes/${development.slug}`, now, 0.7, 'weekly'));
+  for (const project of projects) {
+    entries.push(...sitemapEntry(`/programmes/${project.slug}`, now, 0.7, 'weekly'));
   }
 
-  for (const path of marketSitemapPaths()) {
+  for (const path of marketPaths) {
     entries.push(...sitemapEntry(path, now, 0.6, 'monthly'));
   }
 

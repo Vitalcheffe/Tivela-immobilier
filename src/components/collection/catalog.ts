@@ -1,6 +1,3 @@
-import { agencies } from '@/data/agencies';
-import { moroccoZones } from '@/data/morocco-zones';
-import { uaeZones } from '@/data/uae-zones';
 import { FALLBACK_RATES } from '@/lib/constants';
 import { convert } from '@/lib/currency';
 import { listingIntentOf, pricePerSqm } from '@/lib/property';
@@ -116,40 +113,16 @@ const FEATURED_CITIES: { slug: string; country: MarketCode; label: Record<Collec
   { slug: 'sharjah', country: 'AE', label: { fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' } }
 ];
 
-export const ZONES: ZoneRef[] = [
-  ...moroccoZones.map((z) => ({
-    slug: z.slug,
-    city: z.city,
-    country: 'MA' as const,
-    name: z.name,
-    cityLabel: z.cityLabel,
-    medianPricePerSqm: z.medianPricePerSqm,
-    currency: z.currency,
-    grossYieldPct: z.grossYieldPct,
-    lat: z.lat,
-    lng: z.lng
-  })),
-  ...uaeZones.map((z) => ({
-    slug: z.slug,
-    city: z.city,
-    country: 'AE' as const,
-    name: z.name,
-    cityLabel: z.cityLabel,
-    medianPricePerSqm: z.medianPricePerSqm,
-    currency: z.currency,
-    grossYieldPct: z.grossYieldPct,
-    lat: z.lat,
-    lng: z.lng
-  }))
-];
+export let ZONES: ZoneRef[] = [];
 
-const ZONE_BY_SLUG = new Map(ZONES.map((z) => [z.slug, z]));
+let ZONE_BY_SLUG = new Map<string, ZoneRef>();
 
-const VERIFIED_SLUGS = new Set(
-  agencies
-    .filter((agency) => agency.badges.includes('verified'))
-    .flatMap((agency) => agency.portfolio.map((item) => item.collectionSlug).filter((slug): slug is string => Boolean(slug)))
-);
+const VERIFIED_SLUGS = new Set<string>();
+
+export function bindCatalogZones(zones: ZoneRef[]) {
+  ZONES = zones;
+  ZONE_BY_SLUG = new Map(zones.map((zone) => [zone.slug, zone]));
+}
 
 export function countryOfCity(city: string): MarketCode {
   return MA_CITIES.has(city) ? 'MA' : 'AE';

@@ -225,7 +225,7 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
       'Real geographic maps of Morocco and the United Arab Emirates. Median, net yield, emirate fees and a synchronized comparator — no world map.',
     disclaimer: 'Indicative figures, not contractual. They are neither a valuation nor an offer.',
     explorerEyebrow: 'Regional explorer',
-    explorerTitle: 'Morocco & UAE hubs',
+    explorerTitle: 'Published zones',
     explorerLead: 'Switch hubs, tap a zone: the inspector, cards and comparator stay in sync.',
     hubMorocco: 'Morocco',
     hubUae: 'United Arab Emirates',

@@ -37,7 +37,7 @@ export function Header() {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-4">
       <div className="pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-3">
-        <div className="hidden items-center gap-1 rounded-full glass px-2 py-1.5 md:flex">
+        <div className="flex items-center gap-1 rounded-full glass px-2 py-1.5">
           {(['fr', 'en', 'ar'] as const).map((l) => (
             <button
               key={l}
@@ -81,7 +81,7 @@ export function Header() {
           </div>
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="flex items-center gap-2">
           <select
             value={code}
             onChange={(e) => setCode(e.target.value as CurrencyCode)}

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { QuickSellerFunnel } from '@/components/sell/QuickSellerFunnel';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { asAgencyLocale } from '@/data/agencies';
+import { asAgencyLocale } from '@/components/agencies/agency-locale';
 import { routing, type Locale } from '@/i18n/routing';
 import { breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 

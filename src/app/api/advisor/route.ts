@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { getMarketZones, toZoneMedian } from '@/lib/data';
+import { setAdvisorZones } from './catalog';
 import { z } from 'zod';
 import type { AdvisorResponse } from '@/components/advisor/types';
 import { buildCloserBrief, runDeterministicAdvisor, whatsappCloserUrl } from './engine';
@@ -55,6 +57,7 @@ export async function POST(req: Request) {
   }
 
   try {
+    setAdvisorZones((await getMarketZones()).map(toZoneMedian));
     const grounded = runDeterministicAdvisor(messages, locale, context);
     const llmReply = await enhanceAdvisorReply({
       locale,

@@ -2,8 +2,6 @@ import { convert } from '@/lib/currency';
 import { FALLBACK_RATES } from '@/lib/constants';
 import { listingIntentOf, pricePerSqm } from '@/lib/property';
 import type { CurrencyCode, Property, RateTable } from '@/lib/types';
-import { getMoroccoZone, moroccoZones, type MoroccoZoneAggregate } from '@/data/morocco-zones';
-import { getUaeZone, UAE_TRANSFER_FEE, type UaeEmirate, type UaeZoneAggregate } from '@/data/uae-zones';
 
 export const GOLDEN_VISA_AED = 2_000_000;
 export const MOROCCO_ALL_IN_RATE = 0.066;
@@ -16,6 +14,8 @@ export const UAE_HOLDING_PCT = 16;
 const P10_Z = 1.2815515655446004;
 const P25_Z = 0.6744897501960817;
 const TAIL_RATIO = P10_Z / P25_Z;
+
+type UaeEmirate = 'dubai' | 'abu-dhabi' | 'ras-al-khaimah' | 'sharjah';
 
 export type DossierCurrency = 'MAD' | 'AED' | 'EUR';
 export type PropertyLocale = 'fr' | 'en' | 'ar';
@@ -90,68 +90,14 @@ function percentiles(median: number, p25: number, p75: number): { p10: number; p
   };
 }
 
-function fromMorocco(zone: MoroccoZoneAggregate): ZoneBand {
-  const { p10, p90 } = percentiles(zone.medianPricePerSqm, zone.p25PricePerSqm, zone.p75PricePerSqm);
-  return {
-    slug: zone.slug,
-    city: zone.city,
-    country: 'MA',
-    currency: 'MAD',
-    name: zone.name,
-    cityLabel: zone.cityLabel,
-    medianPricePerSqm: zone.medianPricePerSqm,
-    p25PricePerSqm: zone.p25PricePerSqm,
-    p75PricePerSqm: zone.p75PricePerSqm,
-    p10PricePerSqm: p10,
-    p90PricePerSqm: p90,
-    grossYieldPct: zone.grossYieldPct,
-    sampleCount: zone.sampleCount,
-    lat: zone.lat,
-    lng: zone.lng
-  };
-}
-
-function fromUae(zone: UaeZoneAggregate): ZoneBand {
-  const { p10, p90 } = percentiles(zone.medianPricePerSqm, zone.p25PricePerSqm, zone.p75PricePerSqm);
-  return {
-    slug: zone.slug,
-    city: zone.city,
-    country: 'AE',
-    currency: 'AED',
-    name: zone.name,
-    cityLabel: zone.cityLabel,
-    medianPricePerSqm: zone.medianPricePerSqm,
-    p25PricePerSqm: zone.p25PricePerSqm,
-    p75PricePerSqm: zone.p75PricePerSqm,
-    p10PricePerSqm: p10,
-    p90PricePerSqm: p90,
-    grossYieldPct: zone.grossYieldPct,
-    sampleCount: zone.sampleCount,
-    lat: zone.lat,
-    lng: zone.lng,
-    emirate: zone.emirate,
-    transferFeeRate: zone.transferFeeRate
-  };
-}
-
 export function countryOfProperty(property: Property): 'MA' | 'AE' {
   return property.currency === 'AED' || ['dubai', 'abu-dhabi', 'ras-al-khaimah', 'sharjah'].includes(property.city)
     ? 'AE'
     : 'MA';
 }
 
-export function resolveZoneBand(property: Property): ZoneBand | null {
-  const country = countryOfProperty(property);
-  if (country === 'MA') {
-    const exact = getMoroccoZone(property.city, property.neighborhood_slug);
-    if (exact) return fromMorocco(exact);
-    const bySlug = moroccoZones.find((z) => z.slug === property.neighborhood_slug);
-    if (bySlug) return fromMorocco(bySlug);
-    const cityFallback = moroccoZones.find((z) => z.city === property.city);
-    return cityFallback ? fromMorocco(cityFallback) : null;
-  }
-  const uae = getUaeZone(property.neighborhood_slug);
-  return uae ? fromUae(uae) : null;
+export function resolveZoneBand(_property: Property): ZoneBand | null {
+  return null;
 }
 
 export function isDiscreetListing(property: Property): boolean {
@@ -234,7 +180,7 @@ export function acquisitionBreakdown(
 
   const emirate = emirateOf(property, zone);
   const priceAed = convert(property.base_price, property.currency, 'AED', rates);
-  const transferRate = zone?.transferFeeRate ?? UAE_TRANSFER_FEE[emirate];
+  const transferRate = zone?.transferFeeRate ?? (emirate === 'dubai' ? 0.04 : 0.02);
   const transfer = priceAed * transferRate;
   const admin = emirate === 'dubai'
     ? (priceAed < 500_000 ? DUBAI_TRUSTEE_UNDER_500K_AED : DUBAI_TRUSTEE_AED)

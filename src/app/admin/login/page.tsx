@@ -42,7 +42,7 @@ function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="card w-full max-w-md p-8 space-y-4">
       <div className="flex items-center gap-2">
-        <span className="w-8 h-8 rounded-lg bg-brand text-white grid place-items-center font-bold text-sm">T</span>
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-[#111111] text-xs font-semibold text-white">TV</span>
         <h1 className="text-xl font-bold">Tivela Admin</h1>
       </div>
       <p className="text-sm text-muted">Authenticated access only. Leads and conversations stay private.</p>
@@ -58,7 +58,8 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <div className="min-h-screen grid place-items-center px-4 bg-surface">
+    <div className="min-h-screen grid place-items-center px-4 bg-[#FAF9F6]">
+      <a href="/fr" className="absolute start-6 top-6 text-sm font-semibold">Tivela · Site</a>
       <Suspense fallback={<div className="text-sm text-muted">Loading…</div>}>
         <LoginForm />
       </Suspense>

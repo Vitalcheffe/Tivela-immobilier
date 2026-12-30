@@ -27,7 +27,7 @@ export function AdminNav() {
       <div className="max-w-[1400px] mx-auto px-5 md:px-8 h-14 flex items-center justify-between">
         <div className="flex items-center gap-6">
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="w-7 h-7 rounded-md bg-brand text-white grid place-items-center text-xs font-bold">T</span>
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-[#111111] text-[10px] font-semibold text-white">TV</span>
             <span className="font-bold">Tivela Admin</span>
           </Link>
           <nav className="hidden sm:flex items-center gap-1">
@@ -43,7 +43,7 @@ export function AdminNav() {
           </nav>
         </div>
         <div className="flex items-center gap-3">
-          <Link href="/" className="text-sm text-muted hover:text-brand">Site</Link>
+          <Link href="/fr" className="text-sm text-muted hover:text-brand">Site</Link>
           <button type="button" onClick={logout} className="text-sm text-muted hover:text-ink inline-flex items-center gap-1">
             <LogOut size={14} /> Logout
           </button>

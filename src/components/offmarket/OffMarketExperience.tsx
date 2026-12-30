@@ -20,7 +20,7 @@ import { readVaultSession, unlockDossier, writeVaultSession, type VaultSession }
 
 const CURRENCIES: OffMarketCurrency[] = ['MAD', 'AED', 'EUR'];
 
-export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
+export function OffMarketExperience({ locale, catalog = OFF_MARKET_DOSSIERS }: { locale: OffMarketLocale; catalog?: OffMarketDossier[] }) {
   const copy = offMarketCopy(locale);
   const { rates } = useCurrency();
   const [hub, setHub] = useState<HubFilter>('all');
@@ -35,11 +35,11 @@ export function OffMarketExperience({ locale }: { locale: OffMarketLocale }) {
   }, []);
 
   const dossiers = useMemo(() => {
-    return OFF_MARKET_DOSSIERS.filter((dossier) => {
+    return catalog.filter((dossier) => {
       if (hub !== 'all' && dossier.hub !== hub) return false;
       return matchesTicket(dossier, ticket, rates);
     });
-  }, [hub, ticket, rates]);
+  }, [catalog, hub, ticket, rates]);
 
   function isUnlocked(id: string) {
     return Boolean(session?.unlockedIds.includes(id));

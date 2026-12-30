@@ -132,7 +132,7 @@ export function RealEstateSimulator({
           </div>
           {tab !== 'uae' ? (
             <div className="inline-flex rounded-full border border-line bg-white p-1">
-              {(['MAD', 'EUR'] as const).map((code) => (
+              {(['MAD', 'EUR', 'AED'] as const).map((code) => (
                 <button
                   key={code}
                   type="button"
@@ -163,14 +163,14 @@ export function RealEstateSimulator({
                   <p className="text-sm text-muted">{copy.notaireLead}</p>
                   <PriceField
                     label={copy.price}
-                    value={fx === 'MAD' ? notaryPriceMad : convertAmount(notaryPriceMad, 'MAD', 'EUR', rates)}
+                    value={fx === 'MAD' ? notaryPriceMad : convertAmount(notaryPriceMad, 'MAD', fx, rates)}
                     display={moneyMa(notaryPriceMad)}
-                    min={fx === 'MAD' ? 200_000 : convertAmount(200_000, 'MAD', 'EUR', rates)}
-                    max={fx === 'MAD' ? 20_000_000 : convertAmount(20_000_000, 'MAD', 'EUR', rates)}
+                    min={fx === 'MAD' ? 200_000 : convertAmount(200_000, 'MAD', fx, rates)}
+                    max={fx === 'MAD' ? 20_000_000 : convertAmount(20_000_000, 'MAD', fx, rates)}
                     step={fx === 'MAD' ? 10_000 : 1_000}
                     onChange={(value) =>
                       setNotaryPriceMad(
-                        fx === 'MAD' ? value : convertAmount(value, 'EUR', 'MAD', rates)
+                        fx === 'MAD' ? value : convertAmount(value, fx, 'MAD', rates)
                       )
                     }
                   />
@@ -211,14 +211,14 @@ export function RealEstateSimulator({
                   <p className="text-sm text-muted">{copy.creditLead}</p>
                   <PriceField
                     label={copy.price}
-                    value={fx === 'MAD' ? creditPriceMad : convertAmount(creditPriceMad, 'MAD', 'EUR', rates)}
+                    value={fx === 'MAD' ? creditPriceMad : convertAmount(creditPriceMad, 'MAD', fx, rates)}
                     display={moneyMa(creditPriceMad)}
-                    min={fx === 'MAD' ? 200_000 : convertAmount(200_000, 'MAD', 'EUR', rates)}
-                    max={fx === 'MAD' ? 20_000_000 : convertAmount(20_000_000, 'MAD', 'EUR', rates)}
+                    min={fx === 'MAD' ? 200_000 : convertAmount(200_000, 'MAD', fx, rates)}
+                    max={fx === 'MAD' ? 20_000_000 : convertAmount(20_000_000, 'MAD', fx, rates)}
                     step={fx === 'MAD' ? 10_000 : 1_000}
                     onChange={(value) =>
                       setCreditPriceMad(
-                        fx === 'MAD' ? value : convertAmount(value, 'EUR', 'MAD', rates)
+                        fx === 'MAD' ? value : convertAmount(value, fx, 'MAD', rates)
                       )
                     }
                   />

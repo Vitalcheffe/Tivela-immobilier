@@ -1,4 +1,4 @@
-import type { DevLocale, PaymentPlanId, PriceBand } from '@/data/developments';
+import type { DevLocale, PaymentPlanId, PriceBand } from '@/lib/dev-locale';
 
 export const HUB_COPY = {
   fr: {

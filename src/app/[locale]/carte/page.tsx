@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { CarteExperience } from '@/components/map/CarteExperience';
+import { getMarketZones } from '@/lib/data';
+import { mapZoneFromMarket } from '@/components/map/zones';
 import { COPY } from '@/components/map/copy';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { buildMetadata, localePath } from '@/lib/seo';
@@ -35,6 +37,7 @@ export default async function CartePage({
   const loc = (routing.locales.includes(locale as Locale) ? locale : 'fr') as CarteLocale;
   setRequestLocale(loc);
   const copy = COPY[loc];
+  const zones = (await getMarketZones()).map(mapZoneFromMarket);
 
   return (
     <>
@@ -60,6 +63,7 @@ export default async function CartePage({
       />
       <CarteExperience
         locale={loc}
+        zones={zones}
         initialA={query.a}
         initialB={query.b}
         initialBudget={query.budget}

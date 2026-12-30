@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { DevelopmentsHub } from '@/components/developments/DevelopmentsHub';
 import { HUB_COPY } from '@/components/developments/copy';
+import { asDevLocale } from '@/lib/dev-locale';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { asDevLocale, developments, loc } from '@/data/developments';
+import { getDeveloperProjects } from '@/lib/data';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
@@ -18,8 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: HUB_COPY[locKey].metaTitle,
     description: HUB_COPY[locKey].metaDescription,
     path: '/programmes',
-    locale: locKey as Locale,
-    ogImage: developments[0]?.gallery[0]?.src
+    locale: locKey as Locale
   });
 }
 
@@ -28,28 +28,27 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
   const locKey = asDevLocale(locale);
   setRequestLocale(locale);
   const t = HUB_COPY[locKey];
-
-  const itemList = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: t.metaTitle,
-    numberOfItems: developments.length,
-    itemListElement: developments.map((development, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      url: absoluteUrl(localePath(locKey, `/programmes/${development.slug}`)),
-      name: loc(locKey, development.name)
-    }))
-  };
+  const projects = await getDeveloperProjects();
 
   return (
     <>
       <JsonLd
         data={[
-          itemList,
+          {
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: t.metaTitle,
+            numberOfItems: projects.length,
+            itemListElement: projects.map((project, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              url: absoluteUrl(localePath(locKey, `/programmes/${project.slug}`)),
+              name: project.title
+            }))
+          },
           breadcrumbJsonLd([
             { name: 'Tivela', url: localePath(locKey) },
-            { name: locKey === 'ar' ? 'المشاريع' : locKey === 'en' ? 'Programmes' : 'Programmes', url: localePath(locKey, '/programmes') }
+            { name: locKey === 'ar' ? 'المشاريع' : 'Programmes', url: localePath(locKey, '/programmes') }
           ])
         ]}
       />
@@ -61,7 +60,7 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
         </div>
       </div>
       <div className="mx-auto max-w-site px-4 py-10 md:px-6">
-        <DevelopmentsHub locale={locKey} />
+        <DevelopmentsHub locale={locKey} projects={projects} />
       </div>
     </>
   );

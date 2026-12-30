@@ -27,7 +27,7 @@ function asProjectRows(payload: unknown): Record<string, unknown>[] | null {
 }
 
 export function useDeveloperPrograms(): ProjectLoad {
-  const [state, setState] = useState<ProjectLoad>({ programs: DEVELOPER_PROGRAMS, source: 'demo', loading: true });
+  const [state, setState] = useState<ProjectLoad>({ programs: [], source: 'api', loading: true });
 
   useEffect(() => {
     let cancelled = false;
@@ -35,15 +35,7 @@ export function useDeveloperPrograms(): ProjectLoad {
       if (cancelled) return;
       const rows = asProjectRows(payload);
       const mapped = rows?.map(mapApiProject).filter((p): p is DeveloperProgram => Boolean(p)) ?? [];
-      if (mapped.length) {
-        const merged = [...mapped];
-        for (const demo of DEVELOPER_PROGRAMS) {
-          if (!merged.some((p) => p.slug === demo.slug)) merged.push(demo);
-        }
-        setState({ programs: merged, source: 'api', loading: false });
-      } else {
-        setState({ programs: DEVELOPER_PROGRAMS, source: 'demo', loading: false });
-      }
+      setState({ programs: mapped, source: 'api', loading: false });
     });
     return () => {
       cancelled = true;

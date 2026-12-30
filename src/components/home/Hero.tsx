@@ -2,11 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { motion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
-import { CITIES } from '@/lib/constants';
-import { useCurrency } from '@/components/providers/CurrencyProvider';
 import type { Neighborhood } from '@/lib/types';
 
 const COPY = {
@@ -66,17 +63,21 @@ const COPY = {
   }
 };
 
-export function Hero({ neighborhoods }: { neighborhoods: Pick<Neighborhood, 'slug' | 'city' | 'name_fr' | 'name_en' | 'name_ar'>[] }) {
+export function Hero({ neighborhoods }: { neighborhoods: Neighborhood[] }) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const router = useRouter();
-  const { fmt } = useCurrency();
   const t = COPY[locale];
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const cities = CITIES.map((c) => ({ slug: c.slug, label: c[locale], city: c.slug, hood: '' }));
+    const cities = Array.from(new Map(neighborhoods.map((n) => [n.city, n])).values()).map((n) => ({
+      slug: n.city,
+      label: locale === 'ar' ? n.city_label_ar : locale === 'en' ? n.city_label_en : n.city_label_fr,
+      city: n.city,
+      hood: ''
+    }));
     const hoods = neighborhoods.map((n) => ({
       slug: n.slug,
       label: locale === 'ar' ? n.name_ar : locale === 'en' ? n.name_en : n.name_fr,
@@ -159,52 +160,11 @@ export function Hero({ neighborhoods }: { neighborhoods: Pick<Neighborhood, 'slu
         </form>
       </div>
 
-      <motion.aside
-        className="glass absolute start-4 top-[42%] hidden w-[248px] rounded-[28px] p-4 text-start lg:block xl:start-10"
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t.occupancy}</p>
-        <div className="mt-3 flex items-center gap-3">
-          <svg viewBox="0 0 72 72" className="h-[72px] w-[72px] shrink-0">
-            <circle cx="36" cy="36" r="26" fill="none" stroke="#F3E8FF" strokeWidth="8" />
-            <circle cx="36" cy="36" r="26" fill="none" stroke="#F9A8D4" strokeWidth="8" strokeDasharray="120 163" strokeLinecap="round" transform="rotate(-90 36 36)" />
-            <circle cx="36" cy="36" r="26" fill="none" stroke="#7DD3FC" strokeWidth="8" strokeDasharray="42 163" strokeDashoffset="-120" strokeLinecap="round" transform="rotate(-90 36 36)" />
-            <text x="36" y="40" textAnchor="middle" fontSize="14" fontWeight="700" fill="#121216">74%</text>
-          </svg>
-          <ul className="min-w-0 space-y-1.5 text-[11px] leading-4 text-ink/70">
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-full bg-pink-300" />62% {t.occupancy}</li>
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-full bg-sky-300" />23% {t.yield}</li>
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-full bg-violet-200" />15% {t.pipeline}</li>
-          </ul>
-        </div>
-        <p className="mt-2 text-[10px] text-muted">{t.indicative}</p>
-      </motion.aside>
-
-      <motion.aside
-        className="glass absolute end-4 top-[38%] hidden w-[236px] rounded-[28px] p-4 text-start lg:block xl:end-10"
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 7.2, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-full bg-ink text-xs font-semibold text-white">TV</div>
-          <div>
-            <p className="text-sm font-semibold">{t.desk}</p>
-            <p className="text-[11px] text-muted">{t.deskMeta}</p>
-          </div>
-        </div>
-        <p className="mt-3 text-[11px] text-muted">{t.volume}</p>
-        <p className="text-lg font-semibold tabular-nums">{fmt(2450000, 'AED', { compact: false })}</p>
-        <div className="mt-3 flex h-10 items-end gap-1">
-          {[40, 62, 48, 80, 55, 70, 44].map((h, i) => (
-            <span key={i} className="flex-1 rounded-full bg-cobalt" style={{ height: `${h}%`, opacity: 0.45 + h / 180 }} />
-          ))}
-        </div>
-        <div className="mt-3 flex justify-between text-[11px] text-muted">
-          <span>{t.closed}</span>
-          <span>{t.projected}</span>
-        </div>
-      </motion.aside>
+      <aside className="glass absolute start-4 top-[42%] hidden w-[248px] rounded-[28px] p-4 text-start lg:block xl:start-10">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t.desk}</p>
+        <p className="mt-2 text-sm font-semibold">{t.deskMeta}</p>
+        <p className="mt-2 text-xs leading-5 text-muted">{t.indicative}</p>
+      </aside>
     </section>
   );
 }

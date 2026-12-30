@@ -6,10 +6,8 @@ import { getNeighborhoodBySlug, getProperty } from '@/lib/data';
 import { buildMetadata, residenceJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
-import { properties as seedProperties } from '@/lib/data/seed/properties';
-
 export function generateStaticParams() {
-  return ['fr', 'en', 'ar'].flatMap((locale) => seedProperties.map((p) => ({ locale, slug: p.slug })));
+  return ['fr', 'en', 'ar'].map((locale) => ({ locale, slug: '_' }));
 }
 
 export async function generateMetadata({
