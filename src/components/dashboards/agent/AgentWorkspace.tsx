@@ -28,6 +28,7 @@ import {
   type ScriptLang
 } from './model';
 import { CurrencyToggle, DeskShell, Eyebrow, Field, Panel, Pill, inputClass } from './ui';
+import { LeadPipeline } from './LeadPipeline';
 
 type Section = 'today' | 'radar' | 'split' | 'match';
 type PitchState = 'idle' | 'sending' | 'sent' | 'error' | 'exists' | 'unauthorized';
@@ -166,6 +167,8 @@ export function AgentWorkspace({
         <p className="mb-4 rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-xs text-[#736E66]">
           {authState === 'authenticated' ? copy.connectedBanner : copy.signedOutBanner}
         </p>
+
+        <LeadPipeline locale={locale} />
 
         <div className="mb-4 flex flex-wrap gap-2">
           {nav.map((item) => (
