@@ -14,7 +14,6 @@ import { formatNumber } from '@/lib/currency';
 import { BrochureLeadForm } from '@/components/developments/BrochureLeadForm';
 import { PaymentPlanCalculator } from '@/components/developments/PaymentPlanCalculator';
 import { DETAIL_COPY, planLabel } from '@/components/developments/copy';
-import { SampleBanner } from '@/components/ui/SampleBanner';
 
 export function DevelopmentDetail({ locale, development }: { locale: DevLocale; development: Development }) {
   const t = DETAIL_COPY[locale];
@@ -25,7 +24,6 @@ export function DevelopmentDetail({ locale, development }: { locale: DevLocale; 
 
   return (
     <>
-      <SampleBanner show label={t.demo} />
       <div className="border-b border-line bg-surface">
         <div className="mx-auto max-w-site px-4 py-8 md:px-6 md:py-12">
           <Link href={`/${locale}/programmes`} className="text-sm text-muted hover:text-ink">

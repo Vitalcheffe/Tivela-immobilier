@@ -3,7 +3,6 @@ import { setRequestLocale } from 'next-intl/server';
 import { DevelopmentsHub } from '@/components/developments/DevelopmentsHub';
 import { HUB_COPY } from '@/components/developments/copy';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { SampleBanner } from '@/components/ui/SampleBanner';
 import { asDevLocale, developments, loc } from '@/data/developments';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
@@ -54,7 +53,6 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
           ])
         ]}
       />
-      <SampleBanner show label={t.demo} />
       <div className="border-b border-line bg-surface">
         <div className="mx-auto max-w-site px-4 py-12 md:px-6 md:py-16">
           <p className="eyebrow">{t.eyebrow}</p>
