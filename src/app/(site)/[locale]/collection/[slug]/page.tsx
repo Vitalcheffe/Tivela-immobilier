@@ -2,14 +2,15 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ListingExperience } from '@/components/property/ListingExperience';
-import { getNeighborhoodBySlug, getProperty } from '@/lib/data';
+import { getMarketZones, getNeighborhoodBySlug, getProperty, toZoneMedian } from '@/lib/data';
 import { buildMetadata, residenceJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
-import { properties as seedProperties } from '@/lib/data/seed/properties';
+export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return ['fr', 'en', 'ar'].flatMap((locale) => seedProperties.map((p) => ({ locale, slug: p.slug })));
+  // Public catalogue is live-only. Seed slugs such as anfa-celeste must 404, not prerender.
+  return [];
 }
 
 export async function generateMetadata({
@@ -46,6 +47,7 @@ export default async function PropertyPage({
   const title = loc === 'ar' ? p.title_ar : loc === 'en' ? p.title_en : p.title_fr;
   const description = loc === 'ar' ? p.description_ar : loc === 'en' ? p.description_en : p.description_fr;
   const hood = await getNeighborhoodBySlug(p.neighborhood_slug);
+  const zones = (await getMarketZones()).map(toZoneMedian);
   const images = p.gallery.filter((g) => g.src).map((g) => ({
     src: g.src as string,
     alt: loc === 'ar' ? g.alt_ar : loc === 'en' ? g.alt_en : g.alt_fr
@@ -65,6 +67,7 @@ export default async function PropertyPage({
       />
       <ListingExperience
         property={p}
+        zones={zones}
         title={title}
         description={description}
         images={images.length ? images : [{ src: '/media/editorial/villa-pool-white.jpg', alt: title }]}

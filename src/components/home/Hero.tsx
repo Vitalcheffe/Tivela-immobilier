@@ -2,121 +2,138 @@
 
 import { useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { CITIES } from '@/lib/constants';
-import { useCurrency } from '@/components/providers/CurrencyProvider';
 import type { Neighborhood } from '@/lib/types';
+import type { ZoneMedian } from '@/lib/data';
+import { useMarket } from '@/components/providers/MarketProvider';
+import { zoneNameOf, zonePathOf } from '@/lib/data';
+import { formatNumber } from '@/lib/currency';
+import { parseNaturalQuery } from '@/components/search/parse-query';
+import { writePrefs } from '@/components/layout/prefs';
 
 const COPY = {
   fr: {
-    before: "Découvrez l'immobilier à fort",
-    accent: 'rendement',
-    after: '',
-    subtitle: 'Villas, penthouses et off-plan entre Casablanca et Dubaï — photographiés, chiffrés, prêts à visiter.',
-    explore: 'Explorer la collection',
-    sell: 'Déposer un bien',
-    search: 'Ville, quartier ou programme',
-    occupancy: 'Occupation',
-    yield: 'Rendement',
-    pipeline: 'Pipeline',
-    indicative: 'Lecture indicative',
-    closed: 'Closé',
-    projected: 'Projeté',
-    desk: 'Desk Tivela',
-    deskMeta: 'Maroc ↔ EAU',
-    volume: 'Volume actif'
+    line: "Investissez dans l'immobilier",
+    accent: "d'exception",
+    explore: 'Voir le marché',
+    search: 'villa à Marrakech 5M',
+    yield: 'Rendement moyen'
   },
   en: {
-    before: 'Discover high-growth',
-    accent: 'property investments',
-    after: '',
-    subtitle: 'Villas, penthouses and off-plan homes between Casablanca and Dubai — photographed, priced, ready to visit.',
-    explore: 'Explore the collection',
-    sell: 'List a property',
-    search: 'City, neighborhood or program',
-    occupancy: 'Occupancy',
-    yield: 'Yield',
-    pipeline: 'Pipeline',
-    indicative: 'Indicative reading',
-    closed: 'Closed',
-    projected: 'Projected',
-    desk: 'Tivela desk',
-    deskMeta: 'Morocco ↔ UAE',
-    volume: 'Active volume'
+    line: 'Invest in exceptional',
+    accent: 'real estate',
+    explore: 'See the market',
+    search: 'villa in Marrakech 5M',
+    yield: 'Average yield'
   },
   ar: {
-    before: 'اكتشف عقارات عالية',
-    accent: 'العائد',
-    after: '',
-    subtitle: 'فلل وبنتهاوس ومشاريع على الخارطة بين الدار البيضاء ودبي — مصوّرة ومسعّرة وجاهزة للزيارة.',
-    explore: 'استكشف المجموعة',
-    sell: 'انشر عقاراً',
-    search: 'مدينة أو حي أو برنامج',
-    occupancy: 'الإشغال',
-    yield: 'العائد',
-    pipeline: 'المسار',
-    indicative: 'قراءة إرشادية',
-    closed: 'مغلق',
-    projected: 'متوقع',
-    desk: 'مكتب Tivela',
-    deskMeta: 'المغرب ↔ الإمارات',
-    volume: 'الحجم النشط'
+    line: 'استثمر في عقار',
+    accent: 'استثنائي',
+    explore: 'عرض السوق',
+    search: 'فيلا في مراكش 5 ملايين',
+    yield: 'متوسط العائد'
   }
 };
 
-export function Hero({ neighborhoods }: { neighborhoods: Pick<Neighborhood, 'slug' | 'city' | 'name_fr' | 'name_en' | 'name_ar'>[] }) {
+function averageYield(zones: ZoneMedian[]): number | null {
+  if (zones.length === 0) return null;
+  return zones.reduce((sum, zone) => sum + zone.grossYieldPct, 0) / zones.length;
+}
+
+export function Hero({
+  neighborhoods,
+  zones
+}: {
+  neighborhoods: Pick<Neighborhood, 'slug' | 'city' | 'name_fr' | 'name_en' | 'name_ar'>[];
+  zones: ZoneMedian[];
+}) {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const router = useRouter();
-  const { fmt } = useCurrency();
+  const { market } = useMarket();
+  const reduced = useReducedMotion();
   const t = COPY[locale];
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
 
+  const marketZones = useMemo(
+    () => (market === 'compare' ? zones : zones.filter((z) => z.country === market)),
+    [zones, market]
+  );
+  const yieldAvg = averageYield(marketZones);
+  const topZones = useMemo(
+    () => [...marketZones].sort((a, b) => b.medianPricePerSqm - a.medianPricePerSqm).slice(0, 5),
+    [marketZones]
+  );
+  const maxMedian = topZones[0]?.medianPricePerSqm ?? 1;
+  const gauge = yieldAvg ? Math.min(100, Math.round((yieldAvg / 8) * 100)) : 0;
+
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const cities = CITIES.map((c) => ({ slug: c.slug, label: c[locale], city: c.slug, hood: '' }));
+    const cities = CITIES.filter((c) => market === 'compare' || c.country === market).map((c) => ({
+      slug: c.slug,
+      label: c[locale],
+      href: `/marche/${c.slug}`
+    }));
+    const zoneHits = marketZones.map((z) => ({
+      slug: z.slug,
+      label: `${zoneNameOf(z, locale)} · ${z.cityLabel[locale]}`,
+      href: zonePathOf(z)
+    }));
     const hoods = neighborhoods.map((n) => ({
       slug: n.slug,
       label: locale === 'ar' ? n.name_ar : locale === 'en' ? n.name_en : n.name_fr,
-      city: n.city,
-      hood: n.slug
+      href: `/collection?city=${n.city}&hood=${n.slug}`
     }));
-    const all = [...cities, ...hoods];
+    const all = [...cities, ...zoneHits, ...hoods];
     if (!q) return all.slice(0, 7);
     return all.filter((s) => s.label.toLowerCase().includes(q) || s.slug.includes(q)).slice(0, 7);
-  }, [query, neighborhoods, locale]);
+  }, [query, neighborhoods, locale, market, marketZones]);
 
-  function go(city?: string, hood?: string) {
-    const params = new URLSearchParams();
-    if (city) params.set('city', city);
-    if (hood) params.set('hood', hood);
-    if (query && !city) params.set('q', query);
-    router.push(`/collection?${params.toString()}`);
+  function go(href?: string) {
+    if (href) {
+      router.push(href);
+      return;
+    }
+    const parsed = parseNaturalQuery(query);
+    writePrefs({
+      budget: parsed.budget ?? null,
+      currency: parsed.currency ?? undefined,
+      intent: parsed.intent ?? null,
+      hub: parsed.hub ?? (market === 'compare' ? 'compare' : market)
+    });
+    router.push(parsed.collectionHref);
   }
 
+  const marketLabel =
+    market === 'AE'
+      ? locale === 'ar' ? 'الإمارات' : locale === 'en' ? 'UAE' : 'Émirats'
+      : market === 'compare'
+        ? locale === 'ar' ? 'الممر' : locale === 'en' ? 'Corridor' : 'Corridor'
+        : locale === 'ar' ? 'المغرب' : locale === 'en' ? 'Morocco' : 'Maroc';
+
   return (
-    <section className="relative min-h-[100svh] overflow-hidden bg-[#4d97d4]">
+    <section className="relative min-h-[100svh] overflow-hidden bg-[#5b9fd9]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/media/editorial/villa-pool-modern.jpg"
         alt=""
-        className="absolute inset-0 h-full w-full object-cover object-[center_42%]"
+        className="absolute inset-x-0 bottom-0 h-[58%] w-full object-cover object-[center_42%] md:h-[64%]"
       />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(45,110,176,0.28)_0%,rgba(45,110,176,0.08)_28%,transparent_48%,transparent_72%,rgba(245,245,247,0.55)_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-canvas via-canvas/70 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-[46%] bg-[linear-gradient(180deg,#4e97d4_0%,#6aade0_58%,#7eb6ea_100%)]" />
+      <div className="absolute inset-x-0 top-[40%] h-28 bg-gradient-to-b from-[#7eb6ea] to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#EEF1F5] to-transparent" />
 
-      <div className="relative mx-auto flex min-h-[100svh] max-w-[1180px] flex-col items-center px-4 pb-20 pt-28 text-center md:px-8 md:pt-32">
-        <h1 className={`max-w-4xl font-display text-[clamp(2.4rem,6.4vw,5.15rem)] font-semibold tracking-tight text-white drop-shadow-[0_10px_30px_rgba(12,32,64,0.35)] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.02]'}`}>
-          {t.before}{' '}
-          <em className="font-editorial text-white">{t.accent}</em>
-          {t.after ? ` ${t.after}` : null}
+      <div className="relative mx-auto flex min-h-[100svh] max-w-[1180px] flex-col items-center px-4 pb-28 pt-28 text-center md:px-8 md:pt-32">
+        <h1 className={`max-w-5xl font-display text-[clamp(2.15rem,5.4vw,4.4rem)] font-medium tracking-tight text-white drop-shadow-[0_8px_24px_rgba(20,60,110,0.28)] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
+          <span className="block md:whitespace-nowrap">{t.line}</span>
+          <em className="mt-1 block font-editorial font-normal text-white">{t.accent}</em>
         </h1>
-        <p className="mx-auto mt-4 max-w-xl rounded-full bg-[#0b1c33]/35 px-4 py-2 text-sm font-medium leading-6 text-white shadow-[0_8px_24px_rgba(8,24,48,0.18)] backdrop-blur-md md:text-base">{t.subtitle}</p>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/collection" className="btn-primary !px-6">{t.explore}</Link>
-          <Link href="/sell" className="rounded-full bg-white/90 px-5 py-3 text-sm font-semibold text-ink shadow-search backdrop-blur">{t.sell}</Link>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/match" className="btn-primary !px-6">{locale === 'en' ? 'Tivela Match' : 'Tivela Match'}</Link>
+          <Link href="/marche" className="rounded-full bg-white/90 px-5 py-3 text-sm font-semibold text-ink shadow-search">{t.explore}</Link>
         </div>
 
         <form
@@ -126,7 +143,7 @@ export function Hero({ neighborhoods }: { neighborhoods: Pick<Neighborhood, 'slu
             go();
           }}
         >
-          <Search size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-muted" />
+          <Search size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-ink/50" />
           <input
             value={query}
             onChange={(e) => {
@@ -135,19 +152,19 @@ export function Hero({ neighborhoods }: { neighborhoods: Pick<Neighborhood, 'slu
             }}
             onFocus={() => setOpen(true)}
             placeholder={t.search}
-            className="input !rounded-full !border-white/70 !bg-white/80 !ps-11 !py-3.5 shadow-search backdrop-blur"
+            className="w-full rounded-full border border-white bg-white px-4 py-3.5 ps-11 text-sm text-ink shadow-search placeholder:text-[#5F6672]"
           />
           {open && suggestions.length > 0 ? (
             <ul className="absolute z-20 mt-2 max-h-72 w-full overflow-auto rounded-[24px] bg-white p-2 text-start shadow-lift">
               {suggestions.map((s) => (
-                <li key={`${s.city}-${s.slug}`}>
+                <li key={`${s.slug}-${s.href}`}>
                   <button
                     type="button"
                     className="w-full rounded-2xl px-4 py-2.5 text-start text-sm hover:bg-canvas"
                     onClick={() => {
                       setQuery(s.label);
                       setOpen(false);
-                      go(s.city, s.hood || undefined);
+                      go(s.href);
                     }}
                   >
                     {s.label}
@@ -160,50 +177,64 @@ export function Hero({ neighborhoods }: { neighborhoods: Pick<Neighborhood, 'slu
       </div>
 
       <motion.aside
-        className="glass absolute start-4 top-[42%] hidden w-[248px] rounded-[28px] p-4 text-start lg:block xl:start-10"
-        animate={{ y: [0, -8, 0] }}
+        className="glass absolute start-4 top-[42%] hidden w-[200px] rounded-[28px] p-4 text-start lg:block xl:start-8"
+        animate={reduced ? undefined : { y: [0, -8, 0] }}
         transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t.occupancy}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t.yield}</p>
         <div className="mt-3 flex items-center gap-3">
-          <svg viewBox="0 0 72 72" className="h-[72px] w-[72px] shrink-0">
-            <circle cx="36" cy="36" r="26" fill="none" stroke="#F3E8FF" strokeWidth="8" />
-            <circle cx="36" cy="36" r="26" fill="none" stroke="#F9A8D4" strokeWidth="8" strokeDasharray="120 163" strokeLinecap="round" transform="rotate(-90 36 36)" />
-            <circle cx="36" cy="36" r="26" fill="none" stroke="#7DD3FC" strokeWidth="8" strokeDasharray="42 163" strokeDashoffset="-120" strokeLinecap="round" transform="rotate(-90 36 36)" />
-            <text x="36" y="40" textAnchor="middle" fontSize="14" fontWeight="700" fill="#121216">74%</text>
+          <svg viewBox="0 0 72 72" className="h-[72px] w-[72px] shrink-0" aria-hidden="true">
+            <circle cx="36" cy="36" r="26" fill="none" stroke="#E7ECFF" strokeWidth="8" />
+            <circle
+              cx="36"
+              cy="36"
+              r="26"
+              fill="none"
+              stroke="#2F55FF"
+              strokeWidth="8"
+              strokeDasharray={`${(gauge / 100) * 163} 163`}
+              strokeLinecap="round"
+              transform="rotate(-90 36 36)"
+            />
+            <text x="36" y="40" textAnchor="middle" fontSize="13" fontWeight="700" fill="#111114">
+              {yieldAvg ? `${yieldAvg.toFixed(1)}%` : '—'}
+            </text>
           </svg>
-          <ul className="min-w-0 space-y-1.5 text-[11px] leading-4 text-ink/70">
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-full bg-pink-300" />62% {t.occupancy}</li>
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-full bg-sky-300" />23% {t.yield}</li>
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-full bg-violet-200" />15% {t.pipeline}</li>
-          </ul>
+          <p className="text-xs text-muted">{marketLabel}</p>
         </div>
-        <p className="mt-2 text-[10px] text-muted">{t.indicative}</p>
       </motion.aside>
 
       <motion.aside
-        className="glass absolute end-4 top-[38%] hidden w-[236px] rounded-[28px] p-4 text-start lg:block xl:end-10"
-        animate={{ y: [0, 10, 0] }}
+        className="glass absolute end-4 top-[36%] hidden w-[236px] rounded-[28px] p-4 text-start lg:block xl:end-8"
+        animate={reduced ? undefined : { y: [0, 10, 0] }}
         transition={{ duration: 7.2, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-full bg-ink text-xs font-semibold text-white">TV</div>
-          <div>
-            <p className="text-sm font-semibold">{t.desk}</p>
-            <p className="text-[11px] text-muted">{t.deskMeta}</p>
-          </div>
-        </div>
-        <p className="mt-3 text-[11px] text-muted">{t.volume}</p>
-        <p className="text-lg font-semibold tabular-nums">{fmt(2450000, 'AED', { compact: false })}</p>
-        <div className="mt-3 flex h-10 items-end gap-1">
-          {[40, 62, 48, 80, 55, 70, 44].map((h, i) => (
-            <span key={i} className="flex-1 rounded-full bg-cobalt" style={{ height: `${h}%`, opacity: 0.45 + h / 180 }} />
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+          {locale === 'ar' ? 'أعلى المتوسطات' : locale === 'en' ? 'Highest medians' : 'Médianes les plus hautes'}
+        </p>
+        <div className="mt-3 flex h-20 items-end gap-1.5">
+          {topZones.map((zone, index) => (
+            <div key={zone.slug} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+              <span
+                title={zoneNameOf(zone, locale)}
+                className={`w-full rounded-full ${index === 0 ? 'bg-cobalt' : 'bg-cobalt/35'}`}
+                style={{ height: `${Math.max(22, (zone.medianPricePerSqm / maxMedian) * 56)}px` }}
+              />
+              <span className="w-full truncate text-center text-[9px] font-semibold text-muted">
+                {zoneNameOf(zone, locale).split(' ')[0]}
+              </span>
+            </div>
           ))}
         </div>
-        <div className="mt-3 flex justify-between text-[11px] text-muted">
-          <span>{t.closed}</span>
-          <span>{t.projected}</span>
-        </div>
+        {topZones[0] ? (
+          <Link href={zonePathOf(topZones[0])} className="mt-3 block">
+            <p className="text-sm font-semibold">{zoneNameOf(topZones[0], locale)}</p>
+            <p className="text-lg font-semibold tabular-nums" dir="ltr">
+              {formatNumber(topZones[0].medianPricePerSqm, locale)}{' '}
+              <span className="text-xs font-medium text-muted">{topZones[0].currency}/m²</span>
+            </p>
+          </Link>
+        ) : null}
       </motion.aside>
     </section>
   );

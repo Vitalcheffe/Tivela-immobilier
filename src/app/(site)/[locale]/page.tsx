@@ -5,7 +5,22 @@ import { InsightsSplit } from '@/components/home/InsightsSplit';
 import { FeaturedCarousel } from '@/components/home/FeaturedCarousel';
 import { DreamHouse } from '@/components/home/DreamHouse';
 import { BentoGrid } from '@/components/home/BentoGrid';
-import { getFeaturedProperties, getNeighborhoods, getProperties } from '@/lib/data';
+import { CorridorCompare } from '@/components/home/CorridorCompare';
+import { BudgetBuy } from '@/components/home/BudgetBuy';
+import { IntentStrip } from '@/components/home/IntentStrip';
+import { MreJourney } from '@/components/home/MreJourney';
+import { EmiratesStrip } from '@/components/home/EmiratesStrip';
+import { CinematicStory } from '@/components/home/CinematicStory';
+import { MarketIntelligence } from '@/components/home/MarketIntelligence';
+import { InvestmentExplorer } from '@/components/home/InvestmentExplorer';
+import {
+  getFeaturedProperties,
+  getMarketSnapshots,
+  getMarketZones,
+  getNeighborhoods,
+  getProperties,
+  toZoneMedian
+} from '@/lib/data';
 import { realEstateAgentJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
@@ -13,28 +28,35 @@ import type { Locale } from '@/i18n/routing';
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  const loc = locale as 'fr' | 'en' | 'ar';
-  const [featured, neighborhoods, all] = await Promise.all([
+  const [featured, neighborhoods, all, snapshots, marketZones] = await Promise.all([
     getFeaturedProperties(),
     getNeighborhoods(),
-    getProperties()
+    getProperties(),
+    getMarketSnapshots(),
+    getMarketZones()
   ]);
+  const zones = marketZones.map(toZoneMedian);
   const carousel = (featured.length >= 3 ? featured : all).slice(0, 8);
-  const sample = loc === 'ar'
-    ? 'كتالوج تجريبي — بيانات نموذجية موسومة بوضوح.'
-    : loc === 'en'
-      ? 'Demo catalog — sample data, clearly labeled.'
-      : 'Catalogue de démonstration — données d’exemple clairement identifiées.';
+  const zoneCount = zones.length;
+  const hubCount = new Set(zones.map((zone) => zone.country)).size;
 
   return (
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
-      <Hero neighborhoods={neighborhoods} />
+      <Hero neighborhoods={neighborhoods} zones={zones} />
+      <CinematicStory zones={zones} />
+      <IntentStrip />
+      <CorridorCompare zones={zones} />
+      <EmiratesStrip />
+      <InvestmentExplorer zones={zones} />
+      <MarketIntelligence zones={zones} />
+      <BudgetBuy zones={zones} />
       <PersonaStrip />
-      <InsightsSplit />
-      <FeaturedCarousel properties={carousel} />
+      <InsightsSplit snapshots={snapshots} zones={zones} />
+      <FeaturedCarousel properties={carousel} zones={zones} />
+      <MreJourney />
       <DreamHouse />
-      <BentoGrid />
+      <BentoGrid featured={all} zoneCount={zoneCount} hubCount={hubCount} />
     </>
   );
 }

@@ -134,9 +134,7 @@ export function PricingPlans() {
       </div>
 
       <section className="rounded-card border border-line bg-surface p-6 md:p-8">
-        <p className="eyebrow">{copy.addonsEyebrow}</p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight">{copy.addonsTitle}</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{copy.addonsLead}</p>
+        <h2 className="text-3xl font-semibold tracking-tight">{copy.addonsTitle}</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {ADDON_PLANS.map((plan) => {
             const planCopy = copy.plans[plan.id];
@@ -166,9 +164,7 @@ export function PricingPlans() {
       </section>
 
       <section className="rounded-card border border-line p-6 md:p-8">
-        <p className="eyebrow">{copy.roiEyebrow}</p>
-        <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight">{copy.roiTitle}</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{copy.roiLead}</p>
+        <h2 className="max-w-3xl text-3xl font-semibold tracking-tight">{copy.roiTitle}</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-5">
             <label className="block">
@@ -211,8 +207,7 @@ export function PricingPlans() {
       </section>
 
       <section>
-        <p className="eyebrow">{copy.faqEyebrow}</p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight">{copy.faqTitle}</h2>
+        <h2 className="text-3xl font-semibold tracking-tight">{copy.faqTitle}</h2>
         <div className="mt-8 divide-y divide-line border-y border-line">
           {copy.faq.map((item) => (
             <details key={item.q} className="group py-5">

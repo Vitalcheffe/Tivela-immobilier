@@ -12,6 +12,7 @@
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { previewDemoProperties, previewDemos } from '@/data/preview-demos';
+import { fileMarketZoneRows } from '@/lib/file-market-zones';
 import type {
   AiConversation,
   DeveloperProject,
@@ -132,41 +133,29 @@ export async function getMarketSnapshots(): Promise<MarketSnapshot[]> {
 
 export async function getMarketZones(): Promise<MarketZone[]> {
   const supabase = getSupabase();
-  if (!supabase) return [];
-  const { data, error } = await supabase
-    .from('market_zones')
-    .select('*')
-    .eq('is_active', true)
-    .order('country', { ascending: true })
-    .order('city', { ascending: true });
-  if (error || !data) return [];
-  return data as MarketZone[];
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('market_zones')
+      .select('*')
+      .eq('is_active', true)
+      .order('country', { ascending: true })
+      .order('city', { ascending: true });
+    if (!error && data && data.length > 0) return data as MarketZone[];
+  }
+  // Live table empty or unreachable: keep the 62 sourced corridor URLs alive.
+  return fileMarketZoneRows();
 }
 
 export async function getMarketZoneBySlug(slug: string): Promise<MarketZone | null> {
-  const supabase = getSupabase();
-  if (!supabase) return null;
-  const { data, error } = await supabase
-    .from('market_zones')
-    .select('*')
-    .eq('slug', slug)
-    .eq('is_active', true)
-    .maybeSingle();
-  if (error || !data) return null;
-  return data as MarketZone;
+  const all = await getMarketZones();
+  return all.find((zone) => zone.slug === slug) ?? null;
 }
 
 export async function getMarketZonesByCity(city: string): Promise<MarketZone[]> {
-  const supabase = getSupabase();
-  if (!supabase) return [];
-  const { data, error } = await supabase
-    .from('market_zones')
-    .select('*')
-    .eq('city', city)
-    .eq('is_active', true)
-    .order('median_price_per_sqm', { ascending: false });
-  if (error || !data) return [];
-  return data as MarketZone[];
+  const all = await getMarketZones();
+  return all
+    .filter((zone) => zone.city === city)
+    .sort((a, b) => b.median_price_per_sqm - a.median_price_per_sqm);
 }
 
 /* ------------------------------------------------------------------ */
@@ -278,3 +267,120 @@ export async function getPreviewDemos(): Promise<TrojanDemo[]> {
 }
 
 export { previewDemos as trojanDemos };
+
+/* ------------------------------------------------------------------ */
+/* Zones de marché — projections applicatives pures (runtime).         */
+/* Les composants consomment cette vue typée ; la table `market_zones` */
+/* reste la seule source des médianes au runtime.                      */
+/* ------------------------------------------------------------------ */
+
+export type ZoneMedianCountry = 'MA' | 'AE';
+export type ZoneMedianCurrency = 'MAD' | 'AED';
+export type ZoneMedianAssetClass = 'apartment' | 'villa' | 'mixed' | 'land';
+export type ZoneMedianConfidence = 'high' | 'medium' | 'low';
+export type ZoneMedianEmirate = 'dubai' | 'abu-dhabi' | 'ras-al-khaimah' | 'sharjah';
+
+export interface LocalizedZoneText {
+  fr: string;
+  en: string;
+  ar: string;
+}
+
+/** Vue applicative d'une ligne `market_zones` — champs null coalescés. */
+export interface ZoneMedian {
+  slug: string;
+  city: string;
+  cityLabel: LocalizedZoneText;
+  country: ZoneMedianCountry;
+  emirate: ZoneMedianEmirate | null;
+  emirateLabel: LocalizedZoneText | null;
+  name: LocalizedZoneText;
+  currency: ZoneMedianCurrency;
+  assetClass: ZoneMedianAssetClass;
+  medianPricePerSqm: number;
+  p25PricePerSqm: number;
+  p75PricePerSqm: number;
+  grossYieldPct: number;
+  sampleCount: number;
+  confidence: ZoneMedianConfidence;
+  yoyDeltaPct: number;
+  transferFeeRate: number | null;
+  lat: number;
+  lng: number;
+  nearbySlugs: string[];
+  description: LocalizedZoneText;
+  source: string | null;
+}
+
+const ZONE_ASSET_CLASSES: ZoneMedianAssetClass[] = ['apartment', 'villa', 'mixed', 'land'];
+const ZONE_CONFIDENCES: ZoneMedianConfidence[] = ['high', 'medium', 'low'];
+
+/** Projection pure : ligne DB → vue applicative. Champs absents dégradés, jamais inventés. */
+export function toZoneMedian(z: MarketZone): ZoneMedian {
+  const median = z.median_price_per_sqm;
+  const country: ZoneMedianCountry = z.country === 'AE' ? 'AE' : 'MA';
+  const currency: ZoneMedianCurrency = z.currency === 'AED' ? 'AED' : 'MAD';
+  const assetClass = ZONE_ASSET_CLASSES.includes(z.asset_class as ZoneMedianAssetClass)
+    ? (z.asset_class as ZoneMedianAssetClass)
+    : 'mixed';
+  const confidence = ZONE_CONFIDENCES.includes(z.confidence as ZoneMedianConfidence)
+    ? (z.confidence as ZoneMedianConfidence)
+    : 'medium';
+  const emirateLabel =
+    z.emirate_label_fr && z.emirate_label_en && z.emirate_label_ar
+      ? { fr: z.emirate_label_fr, en: z.emirate_label_en, ar: z.emirate_label_ar }
+      : null;
+  return {
+    slug: z.slug,
+    city: z.city,
+    cityLabel: {
+      fr: z.city_label_fr ?? z.city,
+      en: z.city_label_en ?? z.city,
+      ar: z.city_label_ar ?? z.city
+    },
+    country,
+    emirate: (z.emirate as ZoneMedianEmirate | null) ?? null,
+    emirateLabel,
+    name: { fr: z.name_fr, en: z.name_en, ar: z.name_ar },
+    currency,
+    assetClass,
+    medianPricePerSqm: median,
+    p25PricePerSqm: z.p25_price_per_sqm ?? median,
+    p75PricePerSqm: z.p75_price_per_sqm ?? median,
+    grossYieldPct: z.gross_yield_pct ?? 0,
+    sampleCount: z.sample_count ?? 0,
+    confidence,
+    yoyDeltaPct: z.yoy_delta_pct ?? 0,
+    transferFeeRate: z.transfer_fee_rate,
+    lat: z.lat,
+    lng: z.lng,
+    nearbySlugs: z.nearby_slugs ?? [],
+    description: {
+      fr: z.description_fr ?? '',
+      en: z.description_en ?? '',
+      ar: z.description_ar ?? ''
+    },
+    source: z.source
+  };
+}
+
+export function zoneNameOf(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar'): string {
+  return zone.name[locale];
+}
+
+export function zoneCityNameOf(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar'): string {
+  return zone.cityLabel[locale];
+}
+
+export function zonePathOf(zone: { city: string; slug: string }): string {
+  return `/marche/${zone.city}/${zone.slug}`;
+}
+
+/** Zones voisines : résolution des nearby_slugs contre le référentiel complet. */
+export function nearbyZonesOf(zone: MarketZone, all: MarketZone[]): MarketZone[] {
+  const nearby = (zone.nearby_slugs ?? [])
+    .map((slug) => all.find((z) => z.slug === slug && z.city === zone.city) ?? all.find((z) => z.slug === slug))
+    .filter((z): z is MarketZone => Boolean(z));
+  if (nearby.length > 0) return nearby;
+  return all.filter((z) => z.city === zone.city && z.slug !== zone.slug).slice(0, 4);
+}
