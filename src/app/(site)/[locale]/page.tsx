@@ -1,5 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import { Hero } from '@/components/home/Hero';
+import { PersonaStrip } from '@/components/home/PersonaStrip';
 import { InsightsSplit } from '@/components/home/InsightsSplit';
 import { FeaturedCarousel } from '@/components/home/FeaturedCarousel';
 import { DreamHouse } from '@/components/home/DreamHouse';
@@ -30,6 +31,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
       <Hero neighborhoods={neighborhoods} />
+      <PersonaStrip />
       <SampleBanner show={isSampleCatalog()} label={sample} />
       <InsightsSplit />
       <FeaturedCarousel properties={carousel} />
