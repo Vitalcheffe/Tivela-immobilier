@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getPreviewDemo, getProperty } from '@/lib/data';
+import { getDemoProperty, getPreviewDemo } from '@/lib/data';
 import { PreviewExperience } from './PreviewExperience';
 
 export const dynamic = 'force-dynamic';
@@ -35,7 +35,7 @@ export default async function PreviewPage({
     );
   }
 
-  const property = await getProperty(demo.property_slug);
+  const property = await getDemoProperty(demo.property_slug);
   if (!property) notFound();
 
   return <PreviewExperience demo={demo} property={property} token={token} />;

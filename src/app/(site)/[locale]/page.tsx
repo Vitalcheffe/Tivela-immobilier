@@ -5,8 +5,7 @@ import { InsightsSplit } from '@/components/home/InsightsSplit';
 import { FeaturedCarousel } from '@/components/home/FeaturedCarousel';
 import { DreamHouse } from '@/components/home/DreamHouse';
 import { BentoGrid } from '@/components/home/BentoGrid';
-import { getFeaturedProperties, getNeighborhoods, getProperties, isSampleCatalog } from '@/lib/data';
-import { SampleBanner } from '@/components/ui/SampleBanner';
+import { getFeaturedProperties, getNeighborhoods, getProperties } from '@/lib/data';
 import { realEstateAgentJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
@@ -32,7 +31,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <JsonLd data={realEstateAgentJsonLd()} />
       <Hero neighborhoods={neighborhoods} />
       <PersonaStrip />
-      <SampleBanner show={isSampleCatalog()} label={sample} />
       <InsightsSplit />
       <FeaturedCarousel properties={carousel} />
       <DreamHouse />

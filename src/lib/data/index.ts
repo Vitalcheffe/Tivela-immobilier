@@ -1,10 +1,17 @@
+/**
+ * Tivela — Couche d'accès aux données de production.
+ *
+ * Règle d'or : ZÉRO donnée de démo ne franchit cette frontière.
+ * - Requêtes Supabase uniquement ; les lignes is_demo = true sont exclues de
+ *   toutes les requêtes publiques (elles ne servent qu'aux salles de démo
+ *   explicitement token-gated, via getDemoProperty).
+ * - Aucun fallback vers des fichiers de seed côté runtime : si la base est vide,
+ *   les pages affichent leurs états vides guidés. Le seeding est un outil
+ *   opérateur (scripts/seed.ts), jamais un comportement applicatif.
+ */
+
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { developers } from './seed/developers';
-import { neighborhoods } from './seed/neighborhoods';
-import { properties as seedProperties } from './seed/properties';
-import { marketSnapshots } from './seed/market';
-import { demoConversations, demoLeads } from './seed/leads';
-import { trojanDemos } from './seed/previews';
+import { previewDemoProperties, previewDemos } from '@/data/preview-demos';
 import type { AiConversation, Lead, MarketSnapshot, Neighborhood, Property, TrojanDemo } from '../types';
 
 export function isSupabaseConfigured(): boolean {
@@ -26,17 +33,21 @@ export function getSupabaseAdmin(): SupabaseClient | null {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
-export function isSampleCatalog(): boolean {
-  return !isSupabaseConfigured();
-}
+/* ------------------------------------------------------------------ */
+/* Biens — catalogue public : lignes réelles uniquement.              */
+/* ------------------------------------------------------------------ */
 
 export async function getProperties(): Promise<Property[]> {
   const supabase = getSupabase();
-  if (supabase) {
-    const { data, error } = await supabase.from('properties').select('*').order('featured', { ascending: false });
-    if (!error && data && data.length > 0) return data as Property[];
-  }
-  return seedProperties;
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('properties')
+    .select('*')
+    .eq('is_demo', false)
+    .order('featured', { ascending: false })
+    .order('created_at', { ascending: false });
+  if (error || !data) return [];
+  return data as Property[];
 }
 
 export async function getFeaturedProperties(): Promise<Property[]> {
@@ -46,20 +57,45 @@ export async function getFeaturedProperties(): Promise<Property[]> {
 
 export async function getProperty(slug: string): Promise<Property | null> {
   const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('properties')
+    .select('*')
+    .eq('slug', slug)
+    .eq('is_demo', false)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as Property;
+}
+
+/**
+ * Bien de démonstration — réservé aux salles de démo privées (token-gated,
+ * noindex) construites sur un bien is_demo. Jamais exposé sur les pages publiques.
+ */
+export async function getDemoProperty(slug: string): Promise<Property | null> {
+  const supabase = getSupabase();
   if (supabase) {
-    const { data, error } = await supabase.from('properties').select('*').eq('slug', slug).maybeSingle();
+    const { data, error } = await supabase
+      .from('properties')
+      .select('*')
+      .eq('slug', slug)
+      .eq('is_demo', true)
+      .maybeSingle();
     if (!error && data) return data as Property;
   }
-  return seedProperties.find((p) => p.slug === slug) ?? null;
+  return previewDemoProperties.find((p) => p.slug === slug) ?? null;
 }
+
+/* ------------------------------------------------------------------ */
+/* Zones de marché — données de référence éditoriales (estimations).   */
+/* ------------------------------------------------------------------ */
 
 export async function getNeighborhoods(): Promise<Neighborhood[]> {
   const supabase = getSupabase();
-  if (supabase) {
-    const { data, error } = await supabase.from('neighborhoods').select('*');
-    if (!error && data && data.length > 0) return data as Neighborhood[];
-  }
-  return neighborhoods;
+  if (!supabase) return [];
+  const { data, error } = await supabase.from('neighborhoods').select('*');
+  if (error || !data || data.length === 0) return [];
+  return data as Neighborhood[];
 }
 
 export async function getNeighborhood(city: string, slug: string): Promise<Neighborhood | null> {
@@ -74,31 +110,41 @@ export async function getNeighborhoodBySlug(slug: string): Promise<Neighborhood 
 
 export async function getMarketSnapshots(): Promise<MarketSnapshot[]> {
   const supabase = getSupabase();
-  if (supabase) {
-    const { data, error } = await supabase.from('market_snapshots').select('*');
-    if (!error && data && data.length > 0) return data as MarketSnapshot[];
-  }
-  return marketSnapshots;
+  if (!supabase) return [];
+  const { data, error } = await supabase.from('market_snapshots').select('*');
+  if (error || !data) return [];
+  return data as MarketSnapshot[];
 }
+
+/* ------------------------------------------------------------------ */
+/* Admin / opérateur — données réelles uniquement.                    */
+/* ------------------------------------------------------------------ */
 
 /** Admin-only: service role so RLS cannot hide real leads from authenticated operators. */
 export async function getAdminLeads(): Promise<{ leads: Lead[]; sample: boolean }> {
   const admin = getSupabaseAdmin();
-  if (admin) {
-    const { data, error } = await admin.from('leads').select('*').order('lead_score', { ascending: false });
-    if (!error && data) return { leads: data as Lead[], sample: false };
-  }
-  return { leads: demoLeads, sample: true };
+  if (!admin) return { leads: [], sample: false };
+  const { data, error } = await admin.from('leads').select('*').order('lead_score', { ascending: false });
+  if (error || !data) return { leads: [], sample: false };
+  return { leads: data as Lead[], sample: false };
 }
 
 export async function getAdminConversations(): Promise<{ conversations: AiConversation[]; sample: boolean }> {
   const admin = getSupabaseAdmin();
-  if (admin) {
-    const { data, error } = await admin.from('ai_conversations').select('*').order('created_at', { ascending: false });
-    if (!error && data) return { conversations: data as AiConversation[], sample: false };
-  }
-  return { conversations: demoConversations, sample: true };
+  if (!admin) return { conversations: [], sample: false };
+  const { data, error } = await admin
+    .from('ai_conversations')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error || !data) return { conversations: [], sample: false };
+  return { conversations: data as AiConversation[], sample: false };
 }
+
+/* ------------------------------------------------------------------ */
+/* Salles de démo Trojan — artefacts de vente intentionnels.          */
+/* Contenu assumé « démo », token-gated, noindex, jamais               */
+/* mélangé au catalogue public.                                        */
+/* ------------------------------------------------------------------ */
 
 export async function getPreviewDemo(slug: string): Promise<TrojanDemo | null> {
   const admin = getSupabaseAdmin();
@@ -106,7 +152,7 @@ export async function getPreviewDemo(slug: string): Promise<TrojanDemo | null> {
     const { data, error } = await admin.from('trojan_demos').select('*').eq('slug', slug).maybeSingle();
     if (!error && data) return data as TrojanDemo;
   }
-  return trojanDemos.find((d) => d.slug === slug) ?? null;
+  return previewDemos.find((d) => d.slug === slug) ?? null;
 }
 
 export async function getPreviewDemos(): Promise<TrojanDemo[]> {
@@ -115,7 +161,7 @@ export async function getPreviewDemos(): Promise<TrojanDemo[]> {
     const { data, error } = await admin.from('trojan_demos').select('*');
     if (!error && data && data.length > 0) return data as TrojanDemo[];
   }
-  return trojanDemos;
+  return previewDemos;
 }
 
-export { developers, neighborhoods, seedProperties as properties, marketSnapshots, demoLeads, demoConversations, trojanDemos };
+export { previewDemos as trojanDemos };

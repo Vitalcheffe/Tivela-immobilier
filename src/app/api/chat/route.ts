@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { runConcierge } from '@/lib/chat-engine';
 import { saveLead } from '@/lib/leads';
-import { getPreviewDemo, getProperty } from '@/lib/data';
+import { getDemoProperty, getPreviewDemo, getProperty } from '@/lib/data';
 
 export const runtime = 'nodejs';
 
@@ -30,6 +30,7 @@ export async function POST(req: Request) {
   }
 
   let propertySlug = parsed.data.propertySlug;
+  let isPreviewDemo = false;
 
   if (parsed.data.previewSlug) {
     const demo = await getPreviewDemo(parsed.data.previewSlug);
@@ -37,9 +38,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'invalid_preview' }, { status: 403 });
     }
     propertySlug = demo.property_slug;
-  }
-
-  if (propertySlug) {
+    isPreviewDemo = true;
+    const demoProperty = await getDemoProperty(propertySlug);
+    if (!demoProperty) return NextResponse.json({ error: 'unknown_property' }, { status: 404 });
+  } else if (propertySlug) {
     const property = await getProperty(propertySlug);
     if (!property) return NextResponse.json({ error: 'unknown_property' }, { status: 404 });
   }

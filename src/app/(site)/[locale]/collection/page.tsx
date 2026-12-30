@@ -3,10 +3,9 @@ import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CollectionView } from '@/components/collection/CollectionView';
 import { COLLECTION_COPY, type CollectionLocale } from '@/components/collection/copy';
-import { getNeighborhoods, getProperties, isSampleCatalog } from '@/lib/data';
+import { getNeighborhoods, getProperties } from '@/lib/data';
 import { buildMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { SampleBanner } from '@/components/ui/SampleBanner';
 import type { Locale } from '@/i18n/routing';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -47,7 +46,6 @@ export default async function CollectionPage({ params }: { params: Promise<{ loc
           ])
         ]}
       />
-      <SampleBanner show={isSampleCatalog()} label={tCommon('sampleBanner')} />
       <Suspense fallback={<div className="px-4 py-16 text-sm text-[#5C5852]">…</div>}>
         <CollectionView properties={properties} neighborhoods={hoods} />
       </Suspense>
