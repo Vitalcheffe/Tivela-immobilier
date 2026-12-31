@@ -61,10 +61,28 @@ export async function sendLeadAlert(lead: LeadAlert): Promise<{ emailed: boolean
 
   if (recipients.size === 0) return { emailed: false };
 
-  const result = await sendMail({
-    to: [...recipients],
-    subject: `Lead ${lead.score}/100 — ${lead.source} — ${lead.name || lead.phone || 'prospect'}`,
-    text: leadLines(lead).join('\n')
-  });
-  return { emailed: result.sent };
+  // L'admin (boîte de notification) et l'agence / l'agent affecté n'ouvrent pas le même écran.
+  const subject = `Lead ${lead.score}/100 — ${lead.source} — ${lead.name || lead.phone || 'prospect'}`;
+  const body = leadLines(lead).join('\n');
+  const assignees = [...recipients].filter((email) => email !== adminTo);
+  let emailed = false;
+  if (adminTo) {
+    const result = await sendMail({
+      to: adminTo,
+      subject,
+      text: `${body}\n\nhttps://tivela.ma/admin/leads\n\nRépondez sous 24 h pour respecter le SLA.`,
+      ctaLabel: 'Voir le lead'
+    });
+    emailed = emailed || result.sent;
+  }
+  if (assignees.length > 0) {
+    const result = await sendMail({
+      to: assignees,
+      subject,
+      text: `${body}\n\nhttps://tivela.ma/fr/workspace/agence\n\nRépondez sous 24 h pour respecter le SLA.`,
+      ctaLabel: 'Voir le lead'
+    });
+    emailed = emailed || result.sent;
+  }
+  return { emailed };
 }

@@ -1,7 +1,10 @@
 /**
  * E-mails transactionnels via Resend.
  * Sans RESEND_API_KEY, chaque envoi est un no-op : l'appelant continue.
+ * Chaque texte brut est automatiquement habillé en HTML responsive (voir email-template.ts).
  */
+
+import { emailHtml } from './email-template';
 
 export interface MailAttachment {
   filename: string;
@@ -13,6 +16,10 @@ export interface MailMessage {
   to: string | string[];
   subject: string;
   text: string;
+  html?: string;
+  locale?: 'fr' | 'en' | 'ar';
+  /** Libellé du bouton lorsque le texte contient une URL seule sur une ligne. */
+  ctaLabel?: string;
   attachments?: MailAttachment[];
 }
 
@@ -32,6 +39,7 @@ const defaultTransport: MailTransport = async (message, apiKey, from) => {
       to: message.to,
       subject: message.subject,
       text: message.text,
+      html: message.html,
       attachments: message.attachments?.map((file) => ({
         filename: file.filename,
         content: file.content,
@@ -67,7 +75,8 @@ export async function sendMail(message: MailMessage): Promise<MailResult> {
     return { sent: false, skipped: true };
   }
   try {
-    const ok = await transport({ ...message, to: recipients }, apiKey, mailFromAddress());
+    const html = message.html ?? emailHtml({ subject: message.subject, text: message.text, locale: message.locale, ctaLabel: message.ctaLabel });
+    const ok = await transport({ ...message, to: recipients, html }, apiKey, mailFromAddress());
     return { sent: ok, skipped: false };
   } catch (error) {
     console.error('[mail] Resend error', error);
