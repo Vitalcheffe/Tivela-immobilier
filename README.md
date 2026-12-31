@@ -48,7 +48,7 @@ Voir `.env.example`.
 
 ## Supabase
 
-Les migrations `0001` à `0031` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. La prochaine migration libre est `0028`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
+Les migrations `0001` à `0031` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. La prochaine migration libre est `0032`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
 
 1. `0001_schema.sql` — catalogue, leads, conversations
 2. `0002_rls_admin.sql` — RLS catalogue
@@ -74,6 +74,8 @@ Les migrations `0001` à `0031` sont appliquées en production, ainsi que `20261
 22. `0024`–`0027` — assistant IA, WhatsApp, visites, textes d’annonce, recommandations. Canal WhatsApp : `docs/whatsapp.md`.
 23. `0030_qa_security_hardening.sql` — vue publique en `security_invoker`, tables internes fermées à anon et authenticated
 24. `0031_catalog_import_mime.sql` — CSV et Excel acceptés dans le bucket `listing-media`
+25. `0028_security_hardening.sql` — extension `vector` déplacée dans `extensions`, privilèges TRUNCATE/TRIGGER/REFERENCES retirés à anon et authenticated
+26. `0029_market_intel_plausibility.sql` — la vue `market_intel_public` ne publie que des prix plausibles appuyés sur au moins 5 annonces
 
 Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 
@@ -99,6 +101,13 @@ Les grandes agences et les promoteurs sont ouverts par le staff depuis `/admin/a
 
 `amine@tivela.ma` est super admin. Le super admin invite un collaborateur et lui donne soit les droits super admin, soit un rôle construit avec des permissions : `listings.manage`, `agencies.verify`, `leads.manage`, `users.manage`, `analytics.view`, `billing.manage`, `content.manage`, `staff.manage`, `audit.view`. Chaque écriture admin est journalisée dans `admin_audit_log`.
 
+## Pages marché
+
+- `/marche` : vue d'ensemble, indicateurs, zones par ville.
+- `/marche/{ville}` (casablanca, marrakech, rabat, tanger, agadir, dubai) : médianes au m² de tous les quartiers d'une ville, FAQ et `Place` en JSON-LD ; indexable seulement avec des données réelles.
+- `/marche/{ville}/{quartier}` : guide de quartier, indexable seulement à partir de 20 points de données.
+- L'assistant IA dispose d'un outil `getMarketPrices` : il cite les médianes Tivela en les présentant comme des estimations.
+
 ## Sécurité
 
 - `/admin/*` et `/api/admin/*` exigent une session staff et la permission de la route.
@@ -111,8 +120,10 @@ Les grandes agences et les promoteurs sont ouverts par le staff depuis `/admin/a
 `RESEND_API_KEY` et `NOTIFY_EMAIL` sont définis en production. Le SMTP Resend est actif dans Supabase Auth. Sans clé, bienvenue, alerte lead et invitation restent un no-op. Avec la clé :
 
 - bienvenue après confirmation d’e-mail
-- nouveau lead vers `NOTIFY_EMAIL`, puis vers l’agence ou l’agent affecté
+- nouveau lead vers `NOTIFY_EMAIL` (bouton vers `/admin/leads`), puis vers l’agence ou l’agent affecté (bouton vers son espace)
 - invitation agence, promoteur ou staff
+
+Chaque e-mail est envoyé en texte brut et en HTML responsive (carte blanche sur fond ivoire, bouton encre) produit par `src/lib/email-template.ts` : une URL seule sur une ligne devient un bouton, les URL dans un paragraphe deviennent des liens.
 
 ## Données
 

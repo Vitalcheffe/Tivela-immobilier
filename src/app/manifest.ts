@@ -16,6 +16,12 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: 'fr',
     dir: 'ltr',
     categories: ['business', 'lifestyle'],
+    shortcuts: [
+      { name: 'Rechercher', short_name: 'Rechercher', url: '/fr/collection', icons: [{ src: '/pwa-icon?size=192', sizes: '192x192' }] },
+      { name: 'Programmes neufs', short_name: 'Neuf', url: '/fr/programmes', icons: [{ src: '/pwa-icon?size=192', sizes: '192x192' }] },
+      { name: 'Carte & prix', short_name: 'Carte', url: '/fr/carte', icons: [{ src: '/pwa-icon?size=192', sizes: '192x192' }] },
+      { name: 'Favoris', short_name: 'Favoris', url: '/fr/favoris', icons: [{ src: '/pwa-icon?size=192', sizes: '192x192' }] }
+    ],
     icons: [
       { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
       { src: '/pwa-icon?size=192', sizes: '192x192', type: 'image/png', purpose: 'any' },

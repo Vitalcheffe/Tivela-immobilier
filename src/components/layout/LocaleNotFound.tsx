@@ -4,9 +4,9 @@ import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 
 const COPY = {
-  fr: { title: 'Cette adresse n’existe pas — ou pas encore.', lead: 'Le chemin existe, pas cette page.', cta: 'Retour à l’accueil' },
-  en: { title: 'This address does not exist — or not yet.', lead: 'The path exists. This page does not.', cta: 'Back to home' },
-  ar: { title: 'هذا العنوان غير موجود — أو ليس بعد.', lead: 'المسار موجود، وهذه الصفحة ليست كذلك.', cta: 'العودة إلى الرئيسية' }
+  fr: { title: 'Cette adresse n’existe pas — ou pas encore.', lead: 'Le chemin existe, pas cette page.', cta: 'Retour à l’accueil', search: 'Rechercher un bien ou créer une alerte' },
+  en: { title: 'This address does not exist — or not yet.', lead: 'The path exists. This page does not.', cta: 'Back to home', search: 'Search a home or create an alert' },
+  ar: { title: 'هذا العنوان غير موجود — أو ليس بعد.', lead: 'المسار موجود، وهذه الصفحة ليست كذلك.', cta: 'العودة إلى الرئيسية', search: 'ابحث عن عقار أو أنشئ تنبيهًا' }
 } as const;
 
 export function LocaleNotFound() {
@@ -19,7 +19,10 @@ export function LocaleNotFound() {
         <p className="mt-4 font-display text-6xl tracking-tight">404</p>
         <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight md:text-3xl">{t.title}</h1>
         <p className="mt-3 text-sm leading-relaxed text-[#5C5852]">{t.lead}</p>
-        <Link href="/" className="btn-primary mt-8">{t.cta}</Link>
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <Link href="/" className="btn-primary">{t.cta}</Link>
+          <Link href="/collection" className="btn-secondary">{t.search}</Link>
+        </div>
       </div>
     </div>
   );
