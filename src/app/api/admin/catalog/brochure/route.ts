@@ -5,7 +5,7 @@ import { writeAdminAudit } from '@/lib/admin-audit';
 import { startBrochureJob } from '@/lib/catalog/http';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 export async function POST(req: Request) {
   const actor = await requireAdminActor('listings.manage');

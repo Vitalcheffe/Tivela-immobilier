@@ -4,7 +4,7 @@ import { readJsonBody } from '@/lib/rbac-auth';
 import { requireCatalogActor, startBrochureJob } from '@/lib/catalog/http';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const Schema = z.object({ path: z.string().min(8).max(240) });
 

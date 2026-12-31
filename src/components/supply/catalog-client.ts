@@ -16,10 +16,15 @@ export async function uploadCatalogFile(file: File, kind: 'brochure' | 'import',
     : await authedFetch(signPath, { method: 'POST', body: JSON.stringify({ kind, filename: file.name, bytes: file.size }) });
   if (!signRes?.ok) throw new Error('sign_failed');
   const signed = await signRes.json();
+  const fallbackType = kind === 'brochure'
+    ? 'application/pdf'
+    : file.name.toLowerCase().endsWith('.xlsx')
+      ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      : 'text/csv';
   const put = await fetch(signed.signedUrl, {
     method: 'PUT',
     headers: {
-      'Content-Type': file.type || 'application/octet-stream',
+      'Content-Type': file.type || fallbackType,
       'x-upsert': 'false'
     },
     body: file

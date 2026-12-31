@@ -45,13 +45,23 @@ export async function enqueueJob(
   return data as CatalogJob;
 }
 
+const STALE_LOCK_MS = 3 * 60_000;
+
 export async function claimJobs(admin: SupabaseClient, worker: string, limit: number): Promise<CatalogJob[]> {
-  const now = new Date().toISOString();
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const staleBefore = new Date(now.getTime() - STALE_LOCK_MS).toISOString();
+  await admin
+    .from('catalog_jobs')
+    .update({ status: 'queued', locked_at: null, locked_by: null, error: 'stale_lock_reclaimed' })
+    .eq('status', 'running')
+    .lt('locked_at', staleBefore);
+
   const { data, error } = await admin
     .from('catalog_jobs')
     .select('*')
     .in('status', ['queued', 'failed'])
-    .lte('run_after', now)
+    .lte('run_after', nowIso)
     .order('created_at', { ascending: true })
     .limit(limit);
   if (error || !data) return [];
@@ -62,7 +72,7 @@ export async function claimJobs(admin: SupabaseClient, worker: string, limit: nu
     const nextAttempts = row.attempts + 1;
     const updated = await admin
       .from('catalog_jobs')
-      .update({ status: 'running', locked_at: now, locked_by: worker, attempts: nextAttempts, error: null })
+      .update({ status: 'running', locked_at: nowIso, locked_by: worker, attempts: nextAttempts, error: null })
       .eq('id', row.id)
       .in('status', ['queued', 'failed'])
       .select('*')
