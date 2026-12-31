@@ -173,10 +173,10 @@ export function CollectionView({
           <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-6">
             <p className="text-sm text-[#5C5852]">{copy.emptyCatalog}</p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link href="/sell" className="rounded-full bg-[#111111] px-4 py-2.5 text-sm font-semibold text-white">
+              <Link href="/sell" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">
                 {locale === 'en' ? 'List a property' : locale === 'ar' ? 'انشر عقاراً' : 'Publier un bien'}
               </Link>
-              <button type="button" onClick={() => setDrawerOpen(true)} className="rounded-full border border-[#E7E3DC] px-4 py-2.5 text-sm font-semibold">
+              <button type="button" onClick={() => setDrawerOpen(true)} className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] px-4 text-sm font-semibold">
                 {copy.emptyCta}
               </button>
               <Link href="/programmes" className="rounded-full border border-[#E7E3DC] px-4 py-2.5 text-sm font-semibold">

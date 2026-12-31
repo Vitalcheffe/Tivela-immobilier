@@ -112,47 +112,47 @@ export function Footer() {
           <div>
             <p className="text-sm font-semibold">{copy.products}</p>
             <ul className="mt-4 space-y-2 text-sm text-muted">
-              <li><Link href="/collection" className="hover:text-ink">{nav('explore')}</Link></li>
-              <li><Link href="/programmes" className="hover:text-ink">{nav('programmes')}</Link></li>
-              <li><Link href="/carte" className="hover:text-ink">{nav('mapPrices')}</Link></li>
-              <li><Link href="/simulateur" className="hover:text-ink">{nav('simulator')}</Link></li>
-              <li><Link href="/estimation" className="hover:text-ink">{locale === 'en' ? 'Estimate' : locale === 'ar' ? 'تقدير' : 'Estimation'}</Link></li>
-              <li><Link href="/match" className="hover:text-ink">Match</Link></li>
-              <li><Link href="/marche/comparer" className="hover:text-ink">{locale === 'en' ? 'Compare zones' : locale === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}</Link></li>
-              <li><Link href="/investir" className="hover:text-ink">{locale === 'en' ? 'Investor calculator' : locale === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur'}</Link></li>
-              <li><Link href="/rapport-marche" className="hover:text-ink">{locale === 'en' ? 'Monthly report' : locale === 'ar' ? 'التقرير الشهري' : 'Rapport mensuel'}</Link></li>
-              <li><Link href="/vendre-express" className="hover:text-ink">{nav('sellExpress')}</Link></li>
-              <li><Link href="/tarifs" className="hover:text-ink">{nav('pricing')}</Link></li>
-              <li><Link href="/workspace" className="hover:text-ink">{copy.workspace}</Link></li>
-              <li><Link href="/studio" className="hover:text-ink">{copy.studio}</Link></li>
+              <li><Link href="/collection" className="inline-flex min-h-11 items-center hover:text-ink">{nav('explore')}</Link></li>
+              <li><Link href="/programmes" className="inline-flex min-h-11 items-center hover:text-ink">{nav('programmes')}</Link></li>
+              <li><Link href="/carte" className="inline-flex min-h-11 items-center hover:text-ink">{nav('mapPrices')}</Link></li>
+              <li><Link href="/simulateur" className="inline-flex min-h-11 items-center hover:text-ink">{nav('simulator')}</Link></li>
+              <li><Link href="/estimation" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Estimate' : locale === 'ar' ? 'تقدير' : 'Estimation'}</Link></li>
+              <li><Link href="/match" className="inline-flex min-h-11 items-center hover:text-ink">Match</Link></li>
+              <li><Link href="/marche/comparer" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Compare zones' : locale === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}</Link></li>
+              <li><Link href="/investir" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Investor calculator' : locale === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur'}</Link></li>
+              <li><Link href="/rapport-marche" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Monthly report' : locale === 'ar' ? 'التقرير الشهري' : 'Rapport mensuel'}</Link></li>
+              <li><Link href="/vendre-express" className="inline-flex min-h-11 items-center hover:text-ink">{nav('sellExpress')}</Link></li>
+              <li><Link href="/tarifs" className="inline-flex min-h-11 items-center hover:text-ink">{nav('pricing')}</Link></li>
+              <li><Link href="/workspace" className="inline-flex min-h-11 items-center hover:text-ink">{copy.workspace}</Link></li>
+              <li><Link href="/studio" className="inline-flex min-h-11 items-center hover:text-ink">{copy.studio}</Link></li>
             </ul>
           </div>
           <div>
             <p className="text-sm font-semibold">{copy.customers}</p>
             <ul className="mt-4 space-y-2 text-sm text-muted">
-              <li><Link href="/collection" className="hover:text-ink">{copy.buyers}</Link></li>
-              <li><Link href="/sell" className="hover:text-ink">{copy.sellers}</Link></li>
-              <li><Link href="/workspace?role=agent" className="hover:text-ink">{copy.agents}</Link></li>
-              <li><Link href="/agences" className="hover:text-ink">{nav('agencies')}</Link></li>
+              <li><Link href="/collection" className="inline-flex min-h-11 items-center hover:text-ink">{copy.buyers}</Link></li>
+              <li><Link href="/sell" className="inline-flex min-h-11 items-center hover:text-ink">{copy.sellers}</Link></li>
+              <li><Link href="/workspace?role=agent" className="inline-flex min-h-11 items-center hover:text-ink">{copy.agents}</Link></li>
+              <li><Link href="/agences" className="inline-flex min-h-11 items-center hover:text-ink">{nav('agencies')}</Link></li>
             </ul>
           </div>
           <div>
             <p className="text-sm font-semibold">{copy.company}</p>
             <ul className="mt-4 space-y-2 text-sm text-muted">
-              <li><Link href="/marche" className="hover:text-ink">{copy.market}</Link></li>
-              <li><Link href="/guides" className="hover:text-ink">{copy.guides}</Link></li>
-              <li><Link href="/memo" className="hover:text-ink">{copy.memo}</Link></li>
-              <li><Link href="/off-market" className="hover:text-ink">{copy.offMarket}</Link></li>
-              <li><Link href="/carte" className="hover:text-ink">{nav('mapPrices')}</Link></li>
-              <li><Link href="/contact" className="hover:text-ink">{copy.contact}</Link></li>
-              <li><Link href="/a-propos" className="hover:text-ink">{locale === 'en' ? 'About' : locale === 'ar' ? 'عن تيڤيلا' : 'À propos'}</Link></li>
-              <li><Link href="/processus-achat" className="hover:text-ink">{locale === 'en' ? 'Buying process' : locale === 'ar' ? 'مسار الشراء' : 'Processus d’achat'}</Link></li>
-              <li><Link href="/profils/mre" className="hover:text-ink">MRE</Link></li>
-              <li><Link href="/profils/investisseur-etranger" className="hover:text-ink">{locale === 'en' ? 'Foreign buyers' : locale === 'ar' ? 'مشترون أجانب' : 'Investisseurs étrangers'}</Link></li>
-              <li><Link href="/mentions-legales" className="hover:text-ink">{locale === 'en' ? 'Legal notice' : locale === 'ar' ? 'إشارات قانونية' : 'Mentions légales'}</Link></li>
-              <li><Link href="/confidentialite" className="hover:text-ink">{locale === 'en' ? 'Privacy' : locale === 'ar' ? 'الخصوصية' : 'Confidentialité'}</Link></li>
+              <li><Link href="/marche" className="inline-flex min-h-11 items-center hover:text-ink">{copy.market}</Link></li>
+              <li><Link href="/guides" className="inline-flex min-h-11 items-center hover:text-ink">{copy.guides}</Link></li>
+              <li><Link href="/memo" className="inline-flex min-h-11 items-center hover:text-ink">{copy.memo}</Link></li>
+              <li><Link href="/off-market" className="inline-flex min-h-11 items-center hover:text-ink">{copy.offMarket}</Link></li>
+              <li><Link href="/carte" className="inline-flex min-h-11 items-center hover:text-ink">{nav('mapPrices')}</Link></li>
+              <li><Link href="/contact" className="inline-flex min-h-11 items-center hover:text-ink">{copy.contact}</Link></li>
+              <li><Link href="/a-propos" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'About' : locale === 'ar' ? 'عن تيڤيلا' : 'À propos'}</Link></li>
+              <li><Link href="/processus-achat" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Buying process' : locale === 'ar' ? 'مسار الشراء' : 'Processus d’achat'}</Link></li>
+              <li><Link href="/profils/mre" className="inline-flex min-h-11 items-center hover:text-ink">MRE</Link></li>
+              <li><Link href="/profils/investisseur-etranger" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Foreign buyers' : locale === 'ar' ? 'مشترون أجانب' : 'Investisseurs étrangers'}</Link></li>
+              <li><Link href="/mentions-legales" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Legal notice' : locale === 'ar' ? 'إشارات قانونية' : 'Mentions légales'}</Link></li>
+              <li><Link href="/confidentialite" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Privacy' : locale === 'ar' ? 'الخصوصية' : 'Confidentialité'}</Link></li>
               {SITE.contactEmail ? (
-                <li><a href={`mailto:${SITE.contactEmail}`} className="hover:text-ink">{SITE.contactEmail}</a></li>
+                <li><a href={`mailto:${SITE.contactEmail}`} className="inline-flex min-h-11 items-center hover:text-ink">{SITE.contactEmail}</a></li>
               ) : null}
             </ul>
           </div>

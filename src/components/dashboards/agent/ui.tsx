@@ -69,4 +69,4 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 }
 
 export const inputClass =
-  'w-full rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-sm text-[#111111] outline-none focus:border-[#111111]';
+  'w-full min-h-11 rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-base text-[#111111] outline-none focus:border-[#111111] md:text-sm';

@@ -10,6 +10,7 @@ export function ReportSubscribeForm({ locale }: { locale: Locale }) {
   const label = locale === 'en' ? 'Email for the monthly report' : locale === 'ar' ? 'البريد لتقرير السوق الشهري' : 'E-mail pour le rapport mensuel';
   const cta = locale === 'en' ? 'Subscribe' : locale === 'ar' ? 'اشترك' : 'S’abonner';
   const ok = locale === 'en' ? 'Subscription saved.' : locale === 'ar' ? 'تم حفظ الاشتراك.' : 'Abonnement enregistré.';
+  const placeholder = locale === 'en' ? 'Your email' : locale === 'ar' ? 'بريدك الإلكتروني' : 'Votre e-mail';
   const error = locale === 'en' ? 'Subscription unavailable.' : locale === 'ar' ? 'الاشتراك غير متاح.' : 'Abonnement indisponible.';
 
   return (
@@ -32,10 +33,10 @@ export function ReportSubscribeForm({ locale }: { locale: Locale }) {
         required
         value={email}
         onChange={(event) => setEmail(event.target.value)}
-        placeholder={label}
-        className="w-full rounded-full border border-[#E7E3DC] px-4 py-2.5"
+        placeholder={placeholder}
+        className="w-full min-h-11 rounded-full border border-[#E7E3DC] px-4 py-2.5 text-base outline-none focus:border-[#111111]"
       />
-      <button type="submit" className="rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white">
+      <button type="submit" className="min-h-11 rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white">
         {cta}
       </button>
       {status === 'ok' ? <p className="text-sm">{ok}</p> : null}

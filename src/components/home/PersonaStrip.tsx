@@ -105,7 +105,7 @@ export function PersonaStrip() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setRole(id)}
-                className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition ${
                   active ? 'bg-ink text-white' : 'border border-[#E5E1D8] bg-white text-[#111111] hover:border-[#111111]'
                 }`}
               >

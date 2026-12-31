@@ -218,7 +218,7 @@ export function AgentWorkspace({
 
         {section === 'today' && (
           <>
-          <TodayVisits locale={locale} />
+          <TodayVisits locale={locale} preview={preview} />
           <Panel className="mb-4">
             <h2 className="font-display text-2xl font-semibold">
               {copy.routineTitle.split(' ')[0]} <em className="font-editorial">{copy.routineTitle.split(' ').slice(1).join(' ')}</em>

@@ -39,12 +39,13 @@ function mapsRouteUrl(points: { lat: number; lng: number }[]): string | null {
   return `https://www.google.com/maps/dir/?api=1&destination=${destination.lat},${destination.lng}&waypoints=${waypoints}`;
 }
 
-export function TodayVisits({ locale }: { locale: DashLocale | string }) {
+export function TodayVisits({ locale, preview = false }: { locale: DashLocale | string; preview?: boolean }) {
   const dashLocale: DashLocale = locale === 'ar' ? 'ar' : locale === 'en' ? 'en' : 'fr';
   const copy = agentCopy(dashLocale);
   const [bookings, setBookings] = useState<BookingRow[]>([]);
 
   useEffect(() => {
+    if (preview) return;
     let alive = true;
     (async () => {
       const res = await authedFetch('/api/workspace/visits');
