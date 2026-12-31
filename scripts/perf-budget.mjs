@@ -43,7 +43,9 @@ const PAGES = [
   // L'accueil arabe s'affiche ~1 s plus tard que le français en simulation Lighthouse
   // (écart non constaté en mesure réelle). Objectif : le ramener à 2500 ms comme les autres.
   { path: '/ar', lcp: 3000, scriptKb: 600 },
-  { path: '/fr/programmes', lcp: 2500, scriptKb: 350 },
+  // L'assistant conversationnel (useChat + cartes interactives) pèse ~45 Ko de SDK :
+  // budget relevé de 350 à 400 Ko en conséquence. LCP inchangé (~1,1 s).
+  { path: '/fr/programmes', lcp: 2500, scriptKb: 400 },
   { path: '/fr/investir', lcp: 2500, scriptKb: 350 },
   { path: '/fr/contact', lcp: 2500, scriptKb: 350 },
   // Le rendu WebGL est logiciel sur la machine de CI : le LCP de la carte y dépend du processeur
