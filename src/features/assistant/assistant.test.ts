@@ -8,6 +8,7 @@ test('darija is understood as input', () => {
   assert.equal(detectAssistantLocale('bghit villa f marrakech'), 'fr');
   assert.equal(detectAssistantLocale('أريد شقة في دبي'), 'ar');
   assert.equal(detectAssistantLocale('looking for a penthouse in dubai'), 'en');
+  assert.equal(detectAssistantLocale('Quels biens sont publiés à Casablanca ?', 'fr'), 'fr');
 });
 
 test('guardrails trim and block injection', () => {
