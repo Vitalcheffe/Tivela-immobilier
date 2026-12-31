@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { DeveloperLanding } from '@/components/dashboards/developer/DeveloperLanding';
+import { PartnerLeadForm } from '@/components/partner/PartnerLeadForm';
 import { developerCopy } from '@/components/dashboards/developer/copy';
 import { asDashLocale } from '@/components/dashboards/developer/locale';
 import { JsonLd } from '@/components/ui/JsonLd';
@@ -42,6 +43,7 @@ export default async function DeveloperLandingPage({ params }: { params: Promise
         ]}
       />
       <DeveloperLanding locale={loc} />
+      <PartnerLeadForm locale={loc} role="developer" />
     </>
   );
 }

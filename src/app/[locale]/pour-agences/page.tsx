@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { AgencyLanding } from '@/components/dashboards/agency/AgencyLanding';
+import { PartnerLeadForm } from '@/components/partner/PartnerLeadForm';
 import { agencyCopy } from '@/components/dashboards/agency/copy';
 import { asDashLocale } from '@/components/dashboards/agency/locale';
 import { JsonLd } from '@/components/ui/JsonLd';
@@ -41,6 +42,7 @@ export default async function PourAgencesPage({ params }: { params: Promise<{ lo
         ]}
       />
       <AgencyLanding locale={loc} />
+      <PartnerLeadForm locale={loc} role="agency" />
     </>
   );
 }
