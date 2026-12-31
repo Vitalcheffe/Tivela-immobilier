@@ -3,7 +3,20 @@ export interface AggregateHint {
   pricePerSqm: number | null;
 }
 
-export function parseAggregateHints(html: string): AggregateHint {
+/* Fourchettes de prix de vente au m² plausibles par devise. En dehors, la valeur lue sur une
+   page est un artefact (loyer, autre unité, mauvais bloc) : on ne la stocke pas. */
+export const PLAUSIBLE_PRICE_PER_SQM: Record<string, [number, number]> = {
+  MAD: [3000, 60000],
+  AED: [5000, 80000]
+};
+
+export function isPlausiblePricePerSqm(value: number | null | undefined, currency: string): value is number {
+  if (value == null) return false;
+  const range = PLAUSIBLE_PRICE_PER_SQM[currency] ?? [100, 1_000_000];
+  return value >= range[0] && value <= range[1];
+}
+
+export function parseAggregateHints(html: string, currency = 'MAD'): AggregateHint {
   const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ');
   const volumeMatch = text.match(/(\d[\d\s]{1,8})\s*(?:annonces|biens|properties|listings|نتائج)/i);
   const priceMatch = text.match(/(\d[\d\s]{2,8})\s*(?:dh|mad|aed)\s*\/\s*(?:m²|m2|sqm)(?![a-z])/i);
@@ -11,7 +24,7 @@ export function parseAggregateHints(html: string): AggregateHint {
   const pricePerSqm = priceMatch ? Number(priceMatch[1].replace(/\s/g, '')) : null;
   return {
     listingVolume: listingVolume && listingVolume > 0 && listingVolume < 1_000_000 ? listingVolume : null,
-    pricePerSqm: pricePerSqm && pricePerSqm > 100 && pricePerSqm < 1_000_000 ? pricePerSqm : null
+    pricePerSqm: isPlausiblePricePerSqm(pricePerSqm, currency) ? pricePerSqm : null
   };
 }
 

@@ -32,3 +32,13 @@ test('market prices answer by city or zone and flag missing data', async () => {
   assert.equal(marketPricesFor(zones, intel, { city: 'paris' }, 'fr').empty, true);
   assert.ok(MARKET_PRICES_DISCLAIMER.toLowerCase().includes('estimations'));
 });
+
+test('market intel parser keeps only plausible sale prices per square metre', async () => {
+  const { parseAggregateHints } = await import('@/lib/market-intel/parse-aggregates.ts');
+  const page = (price: string) => `<p>248 annonces</p><span>Median ${price}</span>`;
+  assert.equal(parseAggregateHints(page('833 dh / m²'), 'MAD').pricePerSqm, null);
+  assert.equal(parseAggregateHints(page('19 500 dh/m²'), 'MAD').pricePerSqm, 19500);
+  assert.equal(parseAggregateHints(page('2 300 aed / m2'), 'AED').pricePerSqm, null);
+  assert.equal(parseAggregateHints(page('21 400 AED / sqm'), 'AED').pricePerSqm, 21400);
+  assert.equal(parseAggregateHints(page('19 500 dh / m²'), 'MAD').listingVolume, 248);
+});

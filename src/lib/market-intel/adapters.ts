@@ -87,7 +87,7 @@ export async function runAdapter(adapter: IntelAdapter): Promise<AdapterResult> 
         events.push({ level: 'warn', message: `${adapter.id} ${target.path} HTTP ${page.status}` });
         continue;
       }
-      const hints = parseAggregateHints(page.text);
+      const hints = parseAggregateHints(page.text, target.currency);
       aggregates.push({
         city: target.city,
         country: target.country,

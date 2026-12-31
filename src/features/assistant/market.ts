@@ -1,5 +1,6 @@
 import type { ZoneMedian } from '@/lib/data';
 import type { PublicIntelRow } from '@/lib/market-intel/public';
+import { isPlausiblePricePerSqm } from '@/lib/market-intel/parse-aggregates';
 import type { AssistantLocale } from './language';
 
 export interface MarketPriceQuery {
@@ -56,6 +57,8 @@ export function marketPricesFor(
 
   const publicAggregates = intel
     .filter((row) => row.price_per_sqm_median != null)
+    // Un agrégat public ne vaut que s'il repose sur assez d'annonces et reste dans une fourchette plausible.
+    .filter((row) => (row.sample_count ?? 0) >= 5 && isPlausiblePricePerSqm(row.price_per_sqm_median, row.currency))
     .filter((row) => inCountry(row.country))
     .filter((row) => !query.city || same(row.city, query.city))
     .slice(0, 6)
