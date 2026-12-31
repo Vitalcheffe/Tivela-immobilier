@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation';
 import type { ZoneMedian } from '@/lib/data';
 import { zoneNameOf, zonePathOf } from '@/lib/data';
 import { formatNumber, formatPercent } from '@/lib/currency';
-import { bandMethodLabel, zoneSourceLabel } from '@/lib/market/provenance';
+import { bandMethodLabel, observationWindowLabel, zoneSourceLabel } from '@/lib/market/provenance';
 import { ARGUMENT_COPY, type ArgumentLocale } from './copy';
 import { ModuleFrame } from './ModuleFrame';
 import { defaultMoroccoZone } from './zone-defaults';
@@ -87,24 +87,38 @@ export function EvidencePanel({
         <p className="font-semibold text-ink">{t.source}</p>
         <p className="mt-1">{zoneSourceLabel({
           source: zone.source,
+          updated_at: zone.updatedAt,
+          observation_start: zone.observationStart,
+          observation_end: zone.observationEnd,
           median_price_per_sqm: zone.medianPricePerSqm,
           p25_price_per_sqm: zone.p25PricePerSqm,
           p75_price_per_sqm: zone.p75PricePerSqm,
           country: zone.country,
-          sample_count: zone.sampleCount
+          sample_count: zone.sampleCount,
+          band_method: zone.bandMethod
+        }, locale)}</p>
+        <p className="mt-2">{observationWindowLabel({
+          source: zone.source,
+          updated_at: zone.updatedAt,
+          observation_start: zone.observationStart,
+          observation_end: zone.observationEnd,
+          median_price_per_sqm: zone.medianPricePerSqm,
+          country: zone.country
         }, locale)}</p>
         {bandMethodLabel({
           source: zone.source,
           median_price_per_sqm: zone.medianPricePerSqm,
           p25_price_per_sqm: zone.p25PricePerSqm,
           p75_price_per_sqm: zone.p75PricePerSqm,
-          country: zone.country
+          country: zone.country,
+          band_method: zone.bandMethod
         }, locale) ? <p className="mt-2">{bandMethodLabel({
           source: zone.source,
           median_price_per_sqm: zone.medianPricePerSqm,
           p25_price_per_sqm: zone.p25PricePerSqm,
           p75_price_per_sqm: zone.p75PricePerSqm,
-          country: zone.country
+          country: zone.country,
+          band_method: zone.bandMethod
         }, locale)}</p> : null}
       </div>
       <Link href={zonePathOf(zone)} className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">

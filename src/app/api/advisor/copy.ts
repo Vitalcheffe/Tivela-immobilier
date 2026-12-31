@@ -18,7 +18,7 @@ export const ADVISOR_COPY = {
     disclaimer: 'Chiffres indicatifs, non contractuels. Médianes de marché Tivela, pas un avis de valeur réglementé.',
     links: {
       zone: 'Fiche quartier',
-      carte: 'Carte Maroc ↔ Dubaï',
+      carte: 'Carte Maroc ↔ Émirats arabes unis',
       sell: 'Vendre en express',
       agencies: 'Annuaire des agences',
       tarifs: 'Formules Tivela',
@@ -58,7 +58,7 @@ export const ADVISOR_COPY = {
     disclaimer: 'Indicative figures, not contractual. Tivela market medians, not a regulated appraisal.',
     links: {
       zone: 'District page',
-      carte: 'Morocco ↔ Dubai map',
+      carte: 'Morocco ↔ United Arab Emirates map',
       sell: 'Express sale',
       agencies: 'Agency directory',
       tarifs: 'Tivela plans',
@@ -97,7 +97,7 @@ export const ADVISOR_COPY = {
     disclaimer: 'أرقام إرشادية وغير تعاقدية. متوسطات سوق Tivela وليست تقييماً نظامياً.',
     links: {
       zone: 'صفحة الحي',
-      carte: 'خريطة المغرب ↔ دبي',
+      carte: 'خريطة المغرب ↔ الإمارات العربية المتحدة',
       sell: 'بيع سريع',
       agencies: 'دليل الوكالات',
       tarifs: 'باقات Tivela',

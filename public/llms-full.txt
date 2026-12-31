@@ -8,7 +8,7 @@
 - Nom court : Tivela
 - URL : https://tivela.ma
 - Activité : marketplace immobilière search-first et studio de commercialisation augmenté à l’IA
-- Corridor : Maroc ↔ Dubaï
+- Corridor : Maroc ↔ Émirats arabes unis
 - Langues : FR (défaut), EN, AR (RTL)
 - Devises : MAD, AED, EUR, USD
 - Contact public : uniquement les coordonnées configurées sur le site ; aucune adresse légale n’est inventée ici

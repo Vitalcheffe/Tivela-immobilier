@@ -1,6 +1,6 @@
 # Tivela — hiérarchie des arguments
 
-Document de travail, 31 décembre 2026. Base : `origin/main` (`9363f22`) et le site public `https://tivela.ma`.
+Document de travail, 31 décembre 2026. Base : `origin/main` après la relecture live, et le site public `https://tivela.ma`. La relecture classe les arguments qui peuvent battre un portail : preuve de zone, coût total, parcours MRE, comparaison des deux pays, stock honnête. Ces arguments ouvrent l’accueil. Le catalogue vide ne mène plus le premier clic.
 
 Règle : un argument n’entre dans l’interface que s’il est démontrable avec une fonction qui existe et des chiffres réels. Les médianes de zone sont indicatives. Les frais citent une source officielle. Aucun volume, témoignage, logo ou prix inventé.
 
@@ -53,12 +53,12 @@ Notes d’impact sur 100, pour l’utilisateur prioritaire concerné. « Retenu 
 Relecture du 31 décembre 2026 : le catalogue, les programmes et les agences sont vides. Le héros ne doit plus envoyer vers « Voir les programmes ». Il montre le Maroc et les Émirats, une recherche, et le budget. Le corridor se dit **Maroc ↔ Émirats arabes unis**. Dubaï reste une ville où des médianes sont publiées.
 
 1. **Médianes de zone avec échantillon, pas un faux stock.** 56 zones. La preuve passe avant le discours. Si la source de ligne est générique, on le dit. L’IPAI mesure un mouvement, pas un niveau en dirhams.
-2. **Le budget devient une surface.** Un même budget, une zone marocaine et une zone émiratie publiée, une surface avant frais.
+2. **Le budget devient une surface.** Un même budget, une zone marocaine et une zone émiratie publiée, une surface avant frais. Chaque carte porte la source de la ligne et la date ou la fenêtre d’observation publiée.
 3. **Le coût réel, ligne par ligne.** Enregistrement, conservation foncière, titre, avec les sources officielles déjà citées par le simulateur.
 4. **Le parcours depuis l’étranger.** Budget, preuve, coût, comparaison, Match, contact. Aucun délai promis.
 5. **Le Match dit pourquoi.** Surface, rendement publié, type de zone, échantillon.
 
-Arguments suivants, hors premier écran : rendement après impôt sur `/investir`, carte 3D, guides titre et fraude, crédit MRE, Golden Visa daté, FR/EN/AR, catalogue vide dit honnêtement.
+Arguments suivants, hors premier écran, dans l’ordre de la relecture : l’IPAI mesure un mouvement, pas un niveau en dirhams ; le rendement après impôt sur `/investir` ; la carte 3D des deux pays ; les guides titre et fraude avant tout acompte ; le crédit MRE et la piste du dirham convertible ; le Golden Visa daté, sans promesse ; FR/EN/AR ; le catalogue vide dit honnêtement.
 
 ## Arguments secondaires
 
