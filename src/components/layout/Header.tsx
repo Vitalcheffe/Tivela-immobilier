@@ -131,7 +131,7 @@ export function Header() {
             <select
               value={code}
               onChange={(e) => setCode(e.target.value as CurrencyCode)}
-              className="input !min-h-11 !w-auto !rounded-full !py-1.5 !ps-3 text-base font-semibold glass !bg-white md:text-xs"
+              className="input !min-h-11 !w-auto !rounded-full !py-1.5 !ps-3 text-base font-semibold glass !bg-white md:text-sm"
               aria-label={t('currency')}
             >
               {CURRENCIES.map((c) => (
