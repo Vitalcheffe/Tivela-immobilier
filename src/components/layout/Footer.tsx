@@ -173,7 +173,10 @@ export function Footer() {
           </ul>
         </nav>
         <div className="mt-10 flex flex-col justify-between gap-3 border-t border-line pt-5 text-xs text-muted sm:flex-row">
-          <p>© {new Date().getFullYear()} Tivela Immobilier — {t('rights')}</p>
+          {/* L'année dépend du fuseau : le serveur peut être au 31/12 quand le
+              client est déjà à l'année suivante — divergence assumée, d'où
+              suppressHydrationWarning (cas d'usage prévu pour les dates). */}
+          <p suppressHydrationWarning>© {new Date().getFullYear()} Tivela Immobilier — {t('rights')}</p>
           <p>FR · EN · العربية · MAD / AED / EUR / USD</p>
         </div>
       </div>
