@@ -20,6 +20,7 @@
     "test": "tsx --test src/lib/search/parse-query.test.ts src/lib/market/compare-currency.test.ts src/lib/programmes.test.ts src/lib/data/dev-catalog.test.ts src/lib/rate-limit.test.ts src/lib/whatsapp-signature.test.ts src/lib/lead-scope.test.ts src/lib/signup-role.test.ts src/lib/auth-access.test.ts src/lib/rbac-routes.test.ts src/lib/admin-permissions.test.ts src/lib/mail.test.ts src/lib/listing-workflow.test.ts src/lib/seo-hubs.test.ts src/lib/legacy-redirects.test.ts src/lib/lead-pipeline.test.ts src/lib/analytics.test.ts src/lib/billing.test.ts src/lib/payments.test.ts src/lib/estimate-comps.test.ts src/lib/simulator-capacity.test.ts src/lib/catalog/csv.test.ts src/features/assistant/assistant.test.ts src/features/visits/ics.test.ts src/features/recommendations/rank.test.ts src/features/messaging/flag.test.ts src/features/scoring/band.test.ts src/lib/contact.test.ts src/lib/onboarding.test.ts src/features/offplan-immersive/immersive.test.ts src/features/invest/invest.test.ts"
   },
   "dependencies": {
+    "@ai-sdk/react": "^3.0.359",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.47.10",
     "ai": "^6.0.356",
@@ -32,8 +33,8 @@
     "maplibre-gl": "^6.23.1",
     "next": "^15.5.31",
     "next-intl": "^3.26.3",
-    "react": "19.0.0",
-    "react-dom": "19.0.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
     "unpdf": "^3.1.1",
     "zod": "^3.25.76"
   },
