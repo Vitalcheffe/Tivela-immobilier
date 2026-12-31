@@ -7,6 +7,7 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { SendHorizontal, X } from 'lucide-react';
 import { asAdvisorLocale, uiCopy } from './copy';
+import { getWorkspaceAccessToken } from '@/lib/workspace-api';
 import { MarkdownText } from '@/features/assistant/markdown';
 import { assistantUICopy } from '@/features/assistant/ui/copy';
 import {
@@ -102,16 +103,36 @@ export function TivelaAdvisor() {
   const locale = asAdvisorLocale(useLocale());
   const copy = uiCopy(locale);
   const pathname = usePathname();
-  const hidden = pathname.includes('/workspace') || pathname.startsWith('/admin');
+  const inWorkspace = pathname.includes('/workspace');
+  const hidden = pathname.startsWith('/admin');
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
+  // Copilote : dans un workspace, le chat emmène le rôle et le token de
+  // session — le serveur injecte le contexte réel du compte.
+  const workspaceRole = inWorkspace ? pathname.split('/')[3] : undefined;
+  const roleMap: Record<string, string> = {
+    acheteur: 'buyer',
+    proprietaire: 'seller',
+    agent: 'agent',
+    agence: 'agency_owner',
+    promoteur: 'developer'
+  };
+
   const { messages, sendMessage, status, error, setMessages } = useChat<TivelaUIMessage>({
     transport: new DefaultChatTransport({
       api: '/api/assistant',
-      body: () => ({ locale })
+      headers: async (): Promise<Record<string, string>> => {
+        if (!inWorkspace) return {};
+        const token = await getWorkspaceAccessToken();
+        return token ? { Authorization: `Bearer ${token}` } : {};
+      },
+      body: () => ({
+        locale,
+        ...(inWorkspace && workspaceRole && roleMap[workspaceRole] ? { workspaceRole: roleMap[workspaceRole] } : {})
+      })
     }),
     onError: () => undefined
   });
@@ -170,7 +191,10 @@ export function TivelaAdvisor() {
 
   return (
     <div dir={dir}>
-      <ConciergeFab title={copy.pill} onOpen={() => setOpen(true)} />
+      <ConciergeFab
+        title={inWorkspace ? (locale === 'ar' ? 'المساعد' : locale === 'en' ? 'Copilot' : 'Copilote') : copy.pill}
+        onOpen={() => setOpen(true)}
+      />
       <ConciergeDrawer
         dir={dir}
         copy={copy}

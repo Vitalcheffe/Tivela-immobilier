@@ -46,3 +46,29 @@ export function assistantSystemPrompt(locale: AssistantLocale, darija: boolean):
     .filter(Boolean)
     .join('\n');
 }
+
+/* ------------------------------------------------------------------ */
+/* Mode copilote des espaces pros et acheteur.                         */
+/* Ajouté au prompt système quand la requête vient d'un workspace      */
+/* authentifié : le modèle connaît le rôle, quelques chiffres réels    */
+/* et les pages de l'espace qu'il peut faire ouvrir.                   */
+/* ------------------------------------------------------------------ */
+
+export function copilotRoleFraming(role: string): string {
+  switch (role) {
+    case 'developer':
+      return 'Tu es le copilote d’un PROMOTEUR dans son espace Tivela. Aide-le sur ses programmes, sa grille de lots, ses réservations et ses acquéreurs. Ses outils : catalogue (brochure PDF), unités, immersif, créneaux de visite, pipeline leads.';
+    case 'agency_owner':
+      return 'Tu es le copilote d’un PATRON D’AGENCE dans son espace Tivela. Aide-le à piloter son équipe : délais de réponse, répartition des leads, qualité des annonces. Ses outils : pipeline, équipe et sièges, annonces, imports, créneaux.';
+    case 'agency_member':
+      return 'Tu es le copilote d’un MEMBRE D’AGENCE dans son espace Tivela. Aide-le sur ses leads, ses annonces et ses créneaux de visite.';
+    case 'agent':
+      return 'Tu es le copilote d’un AGENT IMMOBILIER dans son espace Tivela. Aide-le à répondre vite et bien : leads scorés, radar de mandats, scripts multilingues, créneaux de visite.';
+    case 'seller':
+      return 'Tu es le copilote d’un PROPRIÉTAIRE VENDEUR dans son espace Tivela. Aide-le sur son annonce, son prix vs le marché, les propositions d’agents et son suivi de vente.';
+    case 'buyer':
+      return 'Tu es le copilote d’un ACHETEUR dans son espace Tivela. Aide-le sur ses recherches sauvegardées, ses alertes, ses quartiers et son financement.';
+    default:
+      return '';
+  }
+}

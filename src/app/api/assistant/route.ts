@@ -11,6 +11,9 @@ import { sessionHash } from '@/lib/analytics';
 import { gatewayAvailable } from '@/features/assistant/model';
 import { INJECTION_REFUSAL, looksLikeInjection, sanitizeUserText } from '@/features/assistant/guardrails';
 import { lastUserText, runAssistantText, streamAssistant, streamAssistantUI } from '@/features/assistant/run';
+import { copilotCounts } from '@/features/assistant/run';
+import { copilotRoleFraming } from '@/features/assistant/prompt';
+import { resolveActor } from '@/lib/rbac-auth';
 import { logAssistantEvent } from '@/features/assistant/log';
 import type { AssistantLocale } from '@/features/assistant/language';
 import type { TivelaUIMessage } from '@/features/assistant/actions';
@@ -135,6 +138,21 @@ function compactUIMessage(message: TivelaUIMessage): { role: string; content: st
   return { role: message.role, content: chunks.join('\n').slice(0, 6000) };
 }
 
+/**
+ * Contexte copilote : vide pour le site public ; pour un workspace
+ * authentifié, le rôle + quelques chiffres réels du compte.
+ */
+async function buildCopilotContext(req: Request, body: unknown): Promise<string> {
+  const workspaceRole = (body as { workspaceRole?: unknown })?.workspaceRole;
+  if (typeof workspaceRole !== 'string' || !workspaceRole) return '';
+  const actor = await resolveActor(req).catch(() => null);
+  if (!actor || actor.mode !== 'live') return '';
+  const framing = copilotRoleFraming(actor.role);
+  if (!framing) return '';
+  const counts = await copilotCounts({ userId: actor.userId, role: actor.role, agencyId: actor.agencyId });
+  return ['## MODE COPILOTE', framing, counts, 'Oriente vers les sections de son espace plutôt que vers les pages publiques quand c’est plus utile.'].filter(Boolean).join('\n');
+}
+
 export async function POST(req: Request) {
   if (await rateLimitedDurable(`assistant:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
@@ -169,8 +187,12 @@ export async function POST(req: Request) {
       return textOnlyStream(fallback.reply);
     }
 
+    // Mode copilote : requête authentifiée depuis un workspace — le modèle
+    // reçoit le rôle et quelques chiffres réels du compte.
+    const copilotSystem = await buildCopilotContext(req, body);
+
     try {
-      const result = await streamAssistantUI(messages, ctx);
+      const result = await streamAssistantUI(messages, ctx, copilotSystem);
       await logAssistantEvent({ channel: 'web', sessionKey, locale, event: 'stream_start' });
       return result.toUIMessageStreamResponse({
         onError: (error) => {
