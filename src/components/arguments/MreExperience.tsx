@@ -50,7 +50,6 @@ export function MreExperience({ locale, zones }: { locale: ArgumentLocale; zones
           <h1 className="mt-4 max-w-3xl font-display text-[clamp(2.2rem,5vw,4.4rem)] font-semibold tracking-tight">
             {t.title} <em className="font-editorial">{t.accent}</em>
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-muted md:text-base">{t.lead}</p>
           <Link href="/simulateur?tab=cout" className="btn-primary mt-8">{t.cta}</Link>
         </div>
       </header>

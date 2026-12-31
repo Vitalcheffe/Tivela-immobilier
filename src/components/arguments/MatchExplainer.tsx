@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import type { ZoneMedian } from '@/lib/data';
 import { zoneNameOf, zonePathOf } from '@/lib/data';
 import { formatNumber, formatPercent } from '@/lib/currency';
+import { AnimatedFigure } from './AnimatedFigure';
 import { areaForBudget } from '@/lib/market/compare-currency';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { ARGUMENT_COPY, type ArgumentLocale } from './copy';
@@ -58,7 +59,7 @@ export function MatchExplainer({
   const body = zones.length === 0 ? (
     <p className="rounded-[28px] border border-line bg-white p-6 text-sm text-muted">{t.emptyZones}</p>
   ) : (
-    <div className="rounded-[32px] border border-white/70 bg-white/85 p-5 shadow-glass backdrop-blur md:p-8">
+    <div className="rounded-[32px] border border-line bg-white p-5 shadow-card md:p-8">
       <div className="flex flex-wrap gap-2">
         {(['invest', 'live'] as const).map((item) => (
           <button
@@ -82,7 +83,9 @@ export function MatchExplainer({
           onChange={(event) => setBudget(Number(event.target.value))}
           className="mt-3 w-full accent-[#3B5BFF]"
         />
-        <span className="mt-2 block font-semibold tabular-nums">{formatNumber(budget, locale)} {code}</span>
+        <span className="mt-2 block font-display text-3xl font-semibold tracking-tight">
+          <AnimatedFigure value={budget} locale={locale} /> {code}
+        </span>
       </label>
       <div className="mt-6 grid gap-3 md:grid-cols-3">
         {ranked.map((item, index) => (
@@ -90,7 +93,9 @@ export function MatchExplainer({
             <p className="text-xs font-semibold text-cobalt">0{index + 1}</p>
             <h3 className="mt-2 font-semibold">{zoneNameOf(item.zone, locale)}</h3>
             <p className="mt-1 text-sm text-muted">{item.zone.cityLabel[locale]}</p>
-            <p className="mt-3 font-display text-3xl tabular-nums">{item.score}</p>
+            <p className="mt-3 font-display text-5xl font-semibold tracking-tight">
+              <AnimatedFigure value={item.score} locale={locale} />
+            </p>
             <ul className="mt-3 space-y-1 text-sm text-muted">
               {item.reasons.map((reason) => <li key={reason}>{reason}</li>)}
             </ul>
@@ -106,7 +111,7 @@ export function MatchExplainer({
 
   if (compact) return body;
   return (
-    <ModuleFrame id="match" eyebrow={t.matchEyebrow} title={t.matchTitle} accent={t.matchAccent} lead={t.matchLead}>
+    <ModuleFrame id="match" eyebrow={t.matchEyebrow} title={t.matchTitle} accent={t.matchAccent}>
       {body}
     </ModuleFrame>
   );

@@ -18,14 +18,14 @@ export function RemotePurchaseJourney({
   const current = steps[active] ?? steps[0];
 
   const body = (
-    <div className="rounded-[32px] border border-white/70 bg-white/85 p-5 shadow-glass backdrop-blur md:p-8">
-      <ol className="grid gap-2 md:grid-cols-7">
+    <div className="rounded-[32px] border border-line bg-white p-4 shadow-card md:p-8">
+      <ol className="flex gap-2 overflow-x-auto pb-1 md:grid md:grid-cols-7 md:overflow-visible">
         {steps.map((step, index) => (
           <li key={step.title}>
             <button
               type="button"
               onClick={() => setActive(index)}
-              className={`flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 text-start text-sm font-semibold md:min-h-[7.5rem] md:flex-col md:items-start md:justify-between md:py-3 ${
+              className={`flex min-h-11 w-[11.5rem] shrink-0 items-center gap-2 rounded-2xl px-3 text-start text-sm font-semibold md:min-h-[7.5rem] md:w-full md:flex-col md:items-start md:justify-between md:py-3 ${
                 index === active ? 'bg-ink text-white' : 'border border-line bg-[#FAF9F6] text-ink'
               }`}
             >
@@ -47,7 +47,7 @@ export function RemotePurchaseJourney({
 
   if (compact) return body;
   return (
-    <ModuleFrame id="etranger" eyebrow={t.journeyEyebrow} title={t.journeyTitle} accent={t.journeyAccent} lead={t.journeyLead}>
+    <ModuleFrame id="etranger" eyebrow={t.journeyEyebrow} title={t.journeyTitle} accent={t.journeyAccent}>
       {body}
     </ModuleFrame>
   );

@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import type { ZoneMedian } from '@/lib/data';
 import { zoneNameOf, zonePathOf } from '@/lib/data';
-import { formatNumber, formatPercent } from '@/lib/currency';
+import { formatPercent } from '@/lib/currency';
+import { AnimatedFigure } from './AnimatedFigure';
 import { bandMethodLabel, observationWindowLabel, zoneSourceLabel } from '@/lib/market/provenance';
 import { ARGUMENT_COPY, type ArgumentLocale } from './copy';
 import { ModuleFrame } from './ModuleFrame';
@@ -39,7 +40,7 @@ export function EvidencePanel({
   const body = !zone ? (
     <p className="rounded-[28px] border border-line bg-white p-6 text-sm text-muted">{t.emptyZones}</p>
   ) : (
-    <div className="rounded-[32px] border border-white/70 bg-white/85 p-5 shadow-glass backdrop-blur md:p-8">
+    <div className="rounded-[32px] border border-line bg-white p-5 shadow-card md:p-8">
       <label className="block max-w-md">
         <span className="text-xs font-semibold text-muted">{t.zone}</span>
         <select className="input mt-2" value={zone.slug} onChange={(event) => setSlug(event.target.value)}>
@@ -53,22 +54,21 @@ export function EvidencePanel({
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{t.median}</p>
-          <p className="mt-2 font-display text-5xl tabular-nums tracking-tight md:text-6xl">
-            {formatNumber(Math.round(zone.medianPricePerSqm), locale)}
-            <span className="ms-2 text-lg text-muted">{zone.currency}/m²</span>
+          <p className="mt-2 font-display text-[clamp(3.2rem,10vw,5.4rem)] font-semibold leading-none tracking-tight">
+            <AnimatedFigure value={Math.round(zone.medianPricePerSqm)} locale={locale} />
+            <span className="ms-2 align-top text-xl text-muted">{zone.currency}/m²</span>
           </p>
-          <p className="mt-2 text-sm text-muted">{t.indicative}</p>
           <div className="relative mt-8 h-3 rounded-full bg-[#FAF9F6]">
             <div className="absolute inset-y-0 rounded-full bg-cobalt/25" style={{ left: `${span.left}%`, width: `${Math.max(span.width, 4)}%` }} />
             <div className="absolute top-1/2 h-5 w-1.5 -translate-y-1/2 rounded-full bg-cobalt" style={{ left: `${span.median}%` }} />
           </div>
           <div className="mt-3 flex justify-between text-xs text-muted">
-            <span>{t.p25} {formatNumber(Math.round(zone.p25PricePerSqm), locale)}</span>
-            <span>{t.p75} {formatNumber(Math.round(zone.p75PricePerSqm), locale)}</span>
+            <span>{t.p25} <AnimatedFigure value={Math.round(zone.p25PricePerSqm)} locale={locale} /></span>
+            <span>{t.p75} <AnimatedFigure value={Math.round(zone.p75PricePerSqm)} locale={locale} /></span>
           </div>
         </div>
         <dl className="grid grid-cols-2 gap-3">
-          <Stat label={t.sample} value={formatNumber(zone.sampleCount, locale)} />
+          <Stat label={t.sample} value={String(zone.sampleCount)} />
           <Stat
             label={t.confidence}
             value={
@@ -83,9 +83,9 @@ export function EvidencePanel({
           <Stat label={t.yoy} value={formatPercent(zone.yoyDeltaPct, locale)} />
         </dl>
       </div>
-      <div className="mt-6 rounded-[24px] bg-[#FAF9F6] p-4 text-sm leading-6 text-muted">
-        <p className="font-semibold text-ink">{t.source}</p>
-        <p className="mt-1">{zoneSourceLabel({
+      <details className="mt-6 rounded-[24px] bg-[#FAF9F6] p-4 text-sm leading-6 text-muted">
+        <summary className="cursor-pointer font-semibold text-ink">{t.source}</summary>
+        <p className="mt-2">{zoneSourceLabel({
           source: zone.source,
           updated_at: zone.updatedAt,
           observation_start: zone.observationStart,
@@ -120,7 +120,7 @@ export function EvidencePanel({
           country: zone.country,
           band_method: zone.bandMethod
         }, locale)}</p> : null}
-      </div>
+      </details>
       <Link href={zonePathOf(zone)} className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
         {t.openZone}
       </Link>
@@ -129,7 +129,7 @@ export function EvidencePanel({
 
   if (compact) return body;
   return (
-    <ModuleFrame id="preuve" eyebrow={t.evidenceEyebrow} title={t.evidenceTitle} accent={t.evidenceAccent} lead={t.evidenceLead}>
+    <ModuleFrame id="preuve" eyebrow={t.evidenceEyebrow} title={t.evidenceTitle} accent={t.evidenceAccent}>
       {body}
     </ModuleFrame>
   );
