@@ -48,7 +48,7 @@ Voir `.env.example`.
 
 ## Supabase
 
-Les migrations `0001` à `0031` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. La prochaine migration libre est `0032`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
+Les migrations `0001` à `0032` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. La prochaine migration libre est `0033`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
 
 1. `0001_schema.sql` — catalogue, leads, conversations
 2. `0002_rls_admin.sql` — RLS catalogue
@@ -76,6 +76,7 @@ Les migrations `0001` à `0031` sont appliquées en production, ainsi que `20261
 24. `0031_catalog_import_mime.sql` — CSV et Excel acceptés dans le bucket `listing-media`
 25. `0028_security_hardening.sql` — extension `vector` déplacée dans `extensions`, privilèges TRUNCATE/TRIGGER/REFERENCES retirés à anon et authenticated
 26. `0029_market_intel_plausibility.sql` — la vue `market_intel_public` ne publie que des prix plausibles appuyés sur au moins 5 annonces
+27. `0032_onboarding_progress.sql` — progression d'onboarding par compte (5 étapes par rôle, RLS par utilisateur)
 
 Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 
