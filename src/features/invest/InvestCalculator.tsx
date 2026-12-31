@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { INVEST_COPY, type InvestLocale } from './copy';
 import { computeInvestment, DEFAULT_INVEST, type InvestInput } from './calculator';
-import { TAX_SOURCES } from './tax';
+import { taxSources } from './tax';
 
 function money(value: number, locale: InvestLocale, currency: string) {
   const intl = locale === 'ar' ? 'ar-MA-u-nu-latn' : locale === 'en' ? 'en-GB' : 'fr-MA';
@@ -132,9 +132,9 @@ export function InvestCalculator({
         </dl>
         <p className="mt-5 text-xs leading-5 text-[#5C5852]">{copy.disclaimer}</p>
         <ul className="mt-3 space-y-1 text-[11px] leading-5 text-[#5C5852]">
-          <li>{TAX_SOURCES.moroccoIr}</li>
-          <li>{TAX_SOURCES.moroccoHabitation}</li>
-          <li>{TAX_SOURCES.dubaiHousing}</li>
+          <li>{taxSources(locale).moroccoIr}</li>
+          <li>{taxSources(locale).moroccoHabitation}</li>
+          <li>{taxSources(locale).dubaiHousing}</li>
         </ul>
       </aside>
     </div>

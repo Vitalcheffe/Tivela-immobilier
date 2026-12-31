@@ -42,15 +42,17 @@ export default async function CityBuyPage({ params }: { params: Promise<{ locale
   const stats = cityMedian(zones);
   const faqs = [
     {
-      q: loc === 'en' ? `What is the median price in ${label}?` : `Quel est le prix médian à ${label} ?`,
+      q: loc === 'en' ? `What is the median price in ${label}?` : loc === 'ar' ? `ما السعر الوسيط في ${label}؟` : `Quel est le prix médian à ${label} ?`,
       a:
         loc === 'en'
           ? `Across ${zones.length} published zones, the average of medians is ${stats?.price ?? '—'} ${stats?.currency ?? ''} per m². Figures are indicative.`
-          : `Sur ${zones.length} zones publiées, la moyenne des médianes est de ${stats?.price ?? '—'} ${stats?.currency ?? ''} par m². Chiffres indicatifs.`
+          : loc === 'ar'
+            ? `عبر ${zones.length} مناطق منشورة، يبلغ متوسط الوسيطات ${stats?.price ?? '—'} ${stats?.currency ?? ''} للمتر المربع. أرقام استرشادية.`
+            : `Sur ${zones.length} zones publiées, la moyenne des médianes est de ${stats?.price ?? '—'} ${stats?.currency ?? ''} par m². Chiffres indicatifs.`
     },
     {
-      q: loc === 'en' ? 'Are these prices contractual?' : 'Ces prix sont-ils contractuels ?',
-      a: loc === 'en' ? 'No. They are market readings, not an offer or a valuation.' : 'Non. Ce sont des lectures de marché, pas une offre ni une expertise.'
+      q: loc === 'en' ? 'Are these prices contractual?' : loc === 'ar' ? 'هل هذه الأسعار ملزمة تعاقديًا؟' : 'Ces prix sont-ils contractuels ?',
+      a: loc === 'en' ? 'No. They are market readings, not an offer or a valuation.' : loc === 'ar' ? 'لا. هي قراءات سوق، وليست عرضًا ولا تقييمًا عقاريًا.' : 'Non. Ce sont des lectures de marché, pas une offre ni une expertise.'
     }
   ];
 
@@ -79,7 +81,9 @@ export default async function CityBuyPage({ params }: { params: Promise<{ locale
         lead={
           loc === 'en'
             ? `${label} is covered by ${zones.length} published zones. Compare price per m² and gross yield, then open a neighbourhood guide.`
-            : `${label} est couverte par ${zones.length} zones publiées. Comparez le prix au m² et le rendement brut, puis ouvrez un guide de quartier.`
+            : loc === 'ar'
+              ? `يغطي ${label} عدد ${zones.length} من المناطق المنشورة. قارن سعر المتر المربع والعائد الإجمالي ثم افتح دليل الحي.`
+              : `${label} est couverte par ${zones.length} zones publiées. Comparez le prix au m² et le rendement brut, puis ouvrez un guide de quartier.`
         }
         zones={zones}
         faqs={faqs}

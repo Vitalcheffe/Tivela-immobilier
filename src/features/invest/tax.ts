@@ -19,6 +19,30 @@ export const TAX_SOURCES = {
     'ICP, Golden Residency : un ou plusieurs biens aux EAU d’une valeur totale d’au moins 2 000 000 AED. https://icp.gov.ae/en/services/uae-residency-system-guide/uae-golden-residency/'
 } as const;
 
+const TAX_SOURCES_EN = {
+  moroccoIr:
+    'DGI, income tax: property gains 20 % with a minimum of 3 % of the sale price; rental income at the progressive scale, or a flat 20 % option. https://tax.gov.ma/wps/portal/DGI/Vos-impots-procedures/Impots-sur-le-revenu',
+  moroccoHabitation:
+    'DGI, housing tax (law 47-06): scale on the rental value, 75 % relief for the main home, including a home kept in Morocco by an MRE. https://tax.gov.ma/wps/portal/DGI/Vos-impots-procedures/Taxe-d_habitation',
+  dubaiHousing:
+    'u.ae portal: in Dubai, a 5 % housing fee on the annual rent, collected through DEWA. https://u.ae/en/information-and-services/moving-to-the-uae/leasing-a-property-in-the-uae'
+} as const;
+
+const TAX_SOURCES_AR = {
+  moroccoIr:
+    'المديرية العامة للضرائب، ضريبة الدخل: أرباح عقارية 20 % بحد أدنى 3 % من سعر البيع؛ دخول كراء حسب السلم التصاعدي أو بسعر ثابت 20 %. https://tax.gov.ma/wps/portal/DGI/Vos-impots-procedures/Impots-sur-le-revenu',
+  moroccoHabitation:
+    'المديرية العامة للضرائب، ضريبة السكنى (القانون 47-06): سلم على القيمة الكرائية، تخفيض 75 % للسكنى الرئيسية بما فيها مسكن يحتفظ به المغربي المقيم بالخارج. https://tax.gov.ma/wps/portal/DGI/Vos-impots-procedures/Taxe-d_habitation',
+  dubaiHousing:
+    'بوابة u.ae: في دبي رسوم سكنى 5 % من الكراء السنوي تُحصَّل عبر ديوا. https://u.ae/en/information-and-services/moving-to-the-uae/leasing-a-property-in-the-uae'
+} as const;
+
+export function taxSources(locale: 'fr' | 'en' | 'ar') {
+  if (locale === 'en') return TAX_SOURCES_EN;
+  if (locale === 'ar') return TAX_SOURCES_AR;
+  return TAX_SOURCES;
+}
+
 /** Barème IR DGI en vigueur (tranches publiées sur tax.gov.ma). */
 export function moroccoProgressiveIr(taxable: number): number {
   const income = Math.max(0, taxable);

@@ -381,7 +381,19 @@ const EN: AgencyCopy = {
   roiResponse: 'Response',
   planElite: 'Elite',
   planPro: 'Pro',
-  workspaceEyebrow: 'Agency workspace'
+  workspaceEyebrow: 'Agency workspace',
+  corridor: [
+    { step: '01', title: 'Verified mandates', body: 'Files from /vendre-express arrive with their real waiting time and the number of pitches already received.' },
+    { step: '02', title: 'Structured pitch', body: 'Commission %, exclusivity and marketing plan. The seller compares proposals, not brochures.' },
+    { step: '03', title: 'Weighted pipeline', body: 'Displayed volume = Σ (budget × stage probability). Nothing is a vanity metric.' },
+    { step: '04', title: 'Seats and team', body: 'Invite your collaborators up to your plan limit. At saturation, the workspace opens /tarifs instead of blocking you.' },
+    { step: '05', title: 'Guided closing', body: 'Pre-filled WhatsApp, contacts hidden until the mandate is locked, then the notary / DLD handover.' }
+  ],
+  faq: [
+    { q: 'Are seller contacts visible right away?', a: 'No. Until the mandate is locked, the phone number stays hidden and WhatsApp is sent without a number. That is the anti-bypass lock.' },
+    { q: 'Does the workspace show sample data?', a: 'Never. Each section reads only your real rows (seats, mandates, leads, proposals). Without a session or without data, you see a guided empty state with the next action — never an invented row.' },
+    { q: 'Is the pipeline volume the raw stock?', a: 'No. It is the weighted volume: budget × stage probability, converted into the chosen currency. Only your real leads are counted.' }
+  ],
 };
 
 const AR: AgencyCopy = {
@@ -478,7 +490,43 @@ const AR: AgencyCopy = {
   hours: 'س',
   openWorkspace: 'فتح المساحة الكاملة',
   createAccount: 'إنشاء دخول وكالة',
-  signInCta: 'إنشاء دخولي'
+  signInCta: 'إنشاء دخولي',
+  corridorTitle: 'من وصول البائع إلى التوقيع لدى الموثق',
+  corridorLead: 'خمس محطات. لا طريق مسدود. كل شاشة تخبرك بما يجب فعله تاليًا، ولماذا الرقم المعروض صحيح.',
+  corridor: [
+    { step: '01', title: 'تفويض موثّق', body: 'تصل ملفات /vendre-express مع مدة الانتظار الحقيقية وعدد العروض المستلمة سابقًا.' },
+    { step: '02', title: 'عرض منظم', body: 'نسبة العمولة، التفرد، وخطة التسويق. البائع يقارن العروض لا المطويات.' },
+    { step: '03', title: 'خط موزون', body: 'الحجم المعروض = مجموع (الميزانية × احتمال المرحلة). لا مكان هنا لمقاييس الشكل.' },
+    { step: '04', title: 'المقاعد والفريق', body: 'ادعُ زملاءك حتى سقف خطتك. عند بلوغ السقف يفتح فضاء العمل صفحة /tarifs بدل أن يحجبك.' },
+    { step: '05', title: 'إغلاق موجّه', body: 'رسالة واتساب جاهزة، وجهات اتصال مخفية ما دام التفويض غير مثبّت، ثم المرور إلى الموثق أو دائرة الأراضي والأملاك.' }
+  ],
+  faqTitle: 'أسئلة الوكالات',
+  faq: [
+    { q: 'هل تظهر جهات اتصال البائعين فورًا؟', a: 'لا. ما دام التفويض غير مثبّت يبقى رقم الهاتف مخفيًا وتُرسل رسالة واتساب بدون رقم. هذا هو القفل الذي يمنع تجاوز المنصة.' },
+    { q: 'هل يعرض فضاء العمل بيانات تجريبية؟', a: 'أبدًا. كل قسم يقرأ سطورك الحقيقية فقط (المقاعد، التفويضات، الطلبات، العروض). بدون جلسة أو بدون بيانات ترى حالة فارغة موجّهة مع الخطوة التالية — وليس سطرًا مختلقًا أبدًا.' },
+    { q: 'هل حجم الخط هو المخزون الخام؟', a: 'لا. إنه الحجم الموزون: الميزانية × احتمال المرحلة، محوّلًا إلى العملة المختارة. لا تُحتسب إلا طلباتك الحقيقية.' }
+  ],
+  calcTitle: 'حاسبة المقاعد',
+  calcLead: 'وكالة Pro = 5 مقاعد. Elite = 15. تُقارن التكلفة الشهرية بعمولة موزونة واحدة.',
+  calcSeats: 'المقاعد النشطة',
+  calcDeals: 'صفقات / شهر',
+  calcTicket: 'متوسط الصفقة (درهم)',
+  calcCommission: 'متوسط العمولة',
+  calcRevenue: 'العمولة الإجمالية الشهرية',
+  calcCost: 'اشتراك تيڤيلا',
+  calcNet: 'الصافي بعد الاشتراك',
+  calcPlan: 'الخطة الموصى بها',
+  calcHint: 'الصيغة: الصفقات × حجم الصفقة × العمولة. يُحوَّل الاشتراك من سعر الخطة بالدرهم.',
+  planPro: 'وكالة Pro · 5 مقاعد',
+  planElite: 'وكالة Elite · 15 مقاعد',
+  roiTitle: 'محاكي مدة الاستجابة',
+  roiLead: 'على تيڤيلا، 34 % من التفويضات المعروضة خلال أقل من 4 ساعات تُوقَّع. يعزل المحاكي أثر مدة الاستجابة، ولا يعد بوعد تجاري.',
+  roiResponse: 'متوسط مدة استجابتك الحالية (ساعات)',
+  roiHours: 'الساعات المسترجعة / أسبوع',
+  roiRate: 'معدل التوقيع الممثل',
+  roiClose: 'تفويضات موقّعة / معروضة اليوم',
+  roiExtra: 'تفويضات إضافية مقدّرة / شهر',
+  roiHint: 'عند مدة ≤ 4 ساعات، المعدل المستهدف 34 %. بعدها ينقص المعدل 2,5 نقطة كل ساعة، بحد أدنى 12 %. تقارن التفويضات الإضافية هذا المعدل بالهدف 34 %.',
 };
 
 const TABLE: Record<DashLocale, AgencyCopy> = { fr: FR, en: EN, ar: AR };

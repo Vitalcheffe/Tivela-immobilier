@@ -26,7 +26,7 @@ export async function generateMetadata({
   const zones = zonesForType(zonesForCity(await getMarketZones(), city), type);
   const label = TYPE_LABEL[type][loc];
   return buildMetadata({
-    title: loc === 'en' ? `${label} in ${city} | Tivela` : `${label} ${city} | Tivela`,
+    title: loc === 'en' ? `${label} in ${city} | Tivela` : loc === 'ar' ? `${label} في ${city} | تيڤيلا` : `${label} ${city} | Tivela`,
     description:
       loc === 'en'
         ? `Published ${label} zones in ${city}, with median price per m² and gross yield.`
@@ -62,20 +62,24 @@ export default async function TypeCityPage({
       <HubPage
         locale={loc}
         eyebrow={city}
-        title={loc === 'en' ? `${label} in ${city}` : `${label} à ${city}`}
+        title={loc === 'en' ? `${label} in ${city}` : loc === 'ar' ? `${label} في ${city}` : `${label} à ${city}`}
         lead={
           loc === 'en'
             ? `${zones.length} published zones match this property type. Medians are indicative.`
-            : `${zones.length} zones publiées correspondent à ce type de bien. Les médianes sont indicatives.`
+            : loc === 'ar'
+              ? `${zones.length} من المناطق المنشورة تناسب هذا النوع من العقارات. الوسيطات استرشادية.`
+              : `${zones.length} zones publiées correspondent à ce type de bien. Les médianes sont indicatives.`
         }
         zones={zones}
         faqs={[
           {
-            q: loc === 'en' ? 'Why is a zone missing?' : 'Pourquoi une zone manque-t-elle ?',
+            q: loc === 'en' ? 'Why is a zone missing?' : loc === 'ar' ? 'لماذا تفتقد منطقة ما؟' : 'Pourquoi une zone manque-t-elle ?',
             a:
               loc === 'en'
                 ? 'A type page only lists zones whose published asset class matches. Empty combinations are not indexed.'
-                : 'Une page type ne liste que les zones dont la classe publiée correspond. Les combinaisons vides ne sont pas indexées.'
+                : loc === 'ar'
+                  ? 'لا تعرض صفحة النوع إلا المناطق التي تناسب فئتها العقارية المنشورة. التركيبات الفارغة غير مفهرسة.'
+                  : 'Une page type ne liste que les zones dont la classe publiée correspond. Les combinaisons vides ne sont pas indexées.'
           }
         ]}
         links={[

@@ -262,7 +262,18 @@ const EN: AgentCopy = {
   splitHint: 'Indicative.',
   corridorTitle: 'Corridor',
   corridorLead: 'Morocco and the UAE.',
-  faqTitle: 'FAQ'
+  faqTitle: 'FAQ',
+  corridor: [
+    { step: '01', title: 'Daily routine', body: 'Pitch, follow-up, visit. Three cards generated from your real rows — never an empty CRM.' },
+    { step: '02', title: 'Mandate radar', body: 'Real mandates from seller_mandates, filtered by city. No sample cards.' },
+    { step: '03', title: 'Personal split', body: 'Gross commission, 12 % Tivela retention, optional co-broker. Compared with the 45 % of a traditional agency.' },
+    { step: '04', title: 'Guided matching', body: 'Your real leads, scored, FR / EN / AR script, contact hidden until the mandate is locked.' }
+  ],
+  faq: [
+    { q: 'Why 88 % and not 90 % by default?', a: 'The independent agent plan retains 12 % for the platform. The slider goes up to 90 % if your commercial agreement provides for it. The formula stays: price × commission × keep × (1 − co-broker).' },
+    { q: 'Does the radar invent mandates?', a: 'No. The radar shows only real mandates from seller_mandates. Without a session or without a mandate, you see a guided empty state — never a sample card.' },
+    { q: 'Can I message a buyer before the mandate?', a: 'WhatsApp opens with the script, without a number. The phone stays hidden until the mandate is locked.' }
+  ],
 };
 
 const AR: AgentCopy = {
@@ -323,7 +334,37 @@ const AR: AgentCopy = {
   emptyMatchCta: 'قدّموا عرض وكالة',
   openWorkspace: 'فتح المساحة الكاملة',
   createAccount: 'إنشاء دخول وكيل',
-  signInCta: 'إنشاء دخولي'
+  signInCta: 'إنشاء دخولي',
+  corridorTitle: 'من التفويض المفتوح إلى الزيارة المؤكدة',
+  corridorLead: 'مسار الوكيل في أربع محطات. لكل محطة مخرج واحد: الخطوة التالية.',
+  corridor: [
+    { step: '01', title: 'روتين اليوم', body: 'عرض، متابعة، زيارة. ثلاث بطاقات مولّدة من سطورك الحقيقية — وليست إدارة عملاء فارغة.' },
+    { step: '02', title: 'رادار التفويضات', body: 'تفويضات حقيقية من seller_mandates، مصفّاة حسب المدينة. لا بطاقات تجريبية.' },
+    { step: '03', title: 'الحصة الشخصية', body: 'العمولة الإجمالية، اقتطاع تيڤيلا 12 %، ووسيط مشارك عند الاقتضاء. مقارنة بـ 45 % في وكالة تقليدية.' },
+    { step: '04', title: 'مطابقة موجّهة', body: 'طلباتك الحقيقية، مرتبة بالنقاط، بنص FR / EN / AR، وجهة اتصال مخفية ما دام التفويض غير مثبّت.' }
+  ],
+  faqTitle: 'أسئلة الوكلاء',
+  faq: [
+    { q: 'لماذا 88 % وليس 90 % افتراضيًا؟', a: 'تحتفظ خطة الوكيل المستقل بـ 12 % للمنصة. يرتفع المؤشر حتى 90 % إذا نصّ اتفاقك التجاري على ذلك. تبقى الصيغة: السعر × العمولة × الحصة × (1 − الوسيط المشارك).' },
+    { q: 'هل يختلق الرادار تفويضات؟', a: 'لا. لا يعرض الرادار إلا التفويضات الحقيقية من seller_mandates. بدون جلسة أو بدون تفويض ترى حالة فارغة موجّهة — وليس بطاقة تجريبية أبدًا.' },
+    { q: 'هل يمكنني مراسلة مشترٍ قبل التفويض؟', a: 'يُفتح واتساب مع النص الجاهز، بدون رقم. يبقى الهاتف مخفيًا ما دام التفويض غير مثبّت.' }
+  ],
+  previewTitle: 'لوحة الوكيل، قابلة للتجربة قبل التسجيل',
+  splitTitle: 'الحصة الشخصية',
+  splitLead: 'العمولة الإجمالية، اقتطاع المنصة، الوسيط المشارك. قارن مع نظام الوكالة التقليدية.',
+  price: 'سعر البيع',
+  rate: 'العمولة',
+  gross: 'العمولة الإجمالية',
+  keepTivela: 'الحصة المحتفظ بها (تيڤيلا)',
+  keepAgency: 'الحصة المحتفظ بها (الوكالة)',
+  cobroker: 'حصة الوسيط المشارك',
+  tivelaNet: 'صافي تيڤيلا',
+  traditionalNet: 'صافي الوكالة التقليدية',
+  uplift: 'الفارق لصالح تيڤيلا',
+  splitHint: 'الصيغة: السعر × العمولة × الحصة المحتفظ بها × (1 − الوسيط المشارك).',
+  monthlyNet: 'الصافي الشهري المقدّر',
+  monthlyHint: 'الصافي الشهري = عدد الإغلاقات × صافي تيڤيلا على حجم الصفقة المدخل (فرضية عمل، وليس معطى).',
+  nbaEmpty: 'لا توجد بيانات حقيقية بعد. نبني مسار العميل: اعرض تفويضًا أو التقط طلبًا — وستظهر الخطوة التالية هنا.',
 };
 
 const TABLE: Record<DashLocale, AgentCopy> = { fr: FR, en: EN, ar: AR };
