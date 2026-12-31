@@ -97,7 +97,7 @@ Arguments suivants, hors premier écran, dans l’ordre de la relecture : l’IP
 
 Titres courts, un fait, un verbe. Pas de slogan de rendement garanti. En arabe, phrases natives, pas un calque du français.
 
-- FR héros : « Votre budget, lu des deux côtés. »
+- FR héros : « Votre budget, lu des deux côtés. » Sans paragraphe d’aide, sans mention du catalogue vide.
 - EN : « Your budget, read on both shores. »
 - AR : « ميزانيتك، مقروءة على الضفتين. »
 - Corridor : « Maroc ↔ Émirats arabes unis », jamais « Casablanca ↔ Dubaï » comme nom du marché.

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { formatNumber } from '@/lib/currency';
+import { AnimatedFigure } from './AnimatedFigure';
 import { GOLDEN_VISA_AED } from '@/components/simulator/calc';
 import { RECEIPT_SOURCES } from '@/lib/arguments/receipt';
 import { ARGUMENT_COPY, type ArgumentLocale } from './copy';
@@ -21,7 +21,7 @@ export function GoldenVisaMeter({
   const gap = Math.max(0, GOLDEN_VISA_AED - value);
 
   const body = (
-    <div className="rounded-[32px] border border-white/70 bg-white/85 p-5 shadow-glass backdrop-blur md:p-8">
+    <div className="rounded-[32px] border border-line bg-white p-5 shadow-card md:p-8">
       <label className="block">
         <span className="text-xs font-semibold text-muted">{t.visaValue}</span>
         <input
@@ -33,13 +33,19 @@ export function GoldenVisaMeter({
           onChange={(event) => setValue(Number(event.target.value))}
           className="mt-3 w-full accent-[#1F7A4D]"
         />
-        <span className="mt-2 block font-display text-4xl tabular-nums">{formatNumber(value, locale)} AED</span>
+        <span className="mt-2 block font-display text-4xl font-semibold tracking-tight">
+          <AnimatedFigure value={value} locale={locale} /> AED
+        </span>
       </label>
       <div className="mt-6 h-4 overflow-hidden rounded-full bg-[#FAF9F6]">
         <div className="h-full rounded-full bg-[#1F7A4D] transition-[width] duration-500" style={{ width: `${progress * 100}%` }} />
       </div>
       <p className="mt-4 text-sm text-muted">
-        {gap > 0 ? `${t.visaGap} · ${formatNumber(gap, locale)} AED` : t.visaReached}
+        {gap > 0 ? (
+          <>
+            {t.visaGap} · <AnimatedFigure value={gap} locale={locale} /> AED
+          </>
+        ) : t.visaReached}
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <a href={RECEIPT_SOURCES.goldenVisa} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold">
@@ -52,7 +58,7 @@ export function GoldenVisaMeter({
 
   if (compact) return body;
   return (
-    <ModuleFrame id="visa" eyebrow={t.visaEyebrow} title={t.visaTitle} accent={t.visaAccent} lead={t.visaLead}>
+    <ModuleFrame id="visa" eyebrow={t.visaEyebrow} title={t.visaTitle} accent={t.visaAccent}>
       {body}
     </ModuleFrame>
   );

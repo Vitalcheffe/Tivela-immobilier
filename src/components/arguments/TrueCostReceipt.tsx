@@ -1,9 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { formatNumber } from '@/lib/currency';
 import { dubaiReceipt, moroccoReceipt, RECEIPT_SOURCES } from '@/lib/arguments/receipt';
 import { ARGUMENT_COPY, type ArgumentLocale } from './copy';
+import { AnimatedFigure } from './AnimatedFigure';
 import { ModuleFrame } from './ModuleFrame';
 
 const LINE_LABEL: Record<string, keyof (typeof ARGUMENT_COPY)['fr']> = {
@@ -66,20 +66,17 @@ export function TrueCostReceipt({
         total={ae.total}
         accent="bg-[#E24B7A]"
       />
-      <div className="lg:col-span-2">
-        <p className="text-sm font-semibold">{t.sources}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <a href={RECEIPT_SOURCES.moroccoRegistration} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-3 text-xs font-semibold">{t.sourceDgi}</a>
-          <a href={RECEIPT_SOURCES.moroccoLandRegistry} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-3 text-xs font-semibold">{t.sourceAncfcc}</a>
-          <a href={RECEIPT_SOURCES.dubaiTransfer} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-3 text-xs font-semibold">{t.sourceDld}</a>
-        </div>
+      <div className="flex flex-wrap gap-2 lg:col-span-2">
+        <a href={RECEIPT_SOURCES.moroccoRegistration} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-3 text-xs font-semibold">{t.sourceDgi}</a>
+        <a href={RECEIPT_SOURCES.moroccoLandRegistry} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-3 text-xs font-semibold">{t.sourceAncfcc}</a>
+        <a href={RECEIPT_SOURCES.dubaiTransfer} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-3 text-xs font-semibold">{t.sourceDld}</a>
       </div>
     </div>
   );
 
   if (compact) return body;
   return (
-    <ModuleFrame id="cout" eyebrow={t.costEyebrow} title={t.costTitle} accent={t.costAccent} lead={t.costLead}>
+    <ModuleFrame id="cout" eyebrow={t.costEyebrow} title={t.costTitle} accent={t.costAccent}>
       {body}
     </ModuleFrame>
   );
@@ -116,12 +113,16 @@ function ReceiptCard({
 }) {
   const t = ARGUMENT_COPY[locale];
   return (
-    <article className="overflow-hidden rounded-[32px] border border-white/70 bg-white shadow-glass">
+    <article className="overflow-hidden rounded-[32px] border border-line bg-white shadow-card">
       <div className={`h-1.5 ${accent}`} />
-      <div className="p-5 md:p-7">
+      <div className="p-4 pb-6 md:p-7">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{title}</p>
         <label className="mt-4 block">
-          <span className="text-xs font-semibold text-muted">{priceLabel}</span>
+          <span className="sr-only">{priceLabel}</span>
+          <p className="font-display text-[clamp(2rem,6vw,3.2rem)] font-semibold tracking-tight">
+            <AnimatedFigure value={price} locale={locale} />
+            <span className="ms-2 text-lg text-muted">{currency}</span>
+          </p>
           <input
             type="range"
             min={min}
@@ -129,28 +130,34 @@ function ReceiptCard({
             step={step}
             value={price}
             onChange={(event) => onPrice(Number(event.target.value))}
-            className="mt-3 w-full accent-[#111111]"
+            className="mt-4 w-full accent-[#111111]"
+            aria-label={priceLabel}
           />
-          <span className="mt-2 block font-display text-3xl tabular-nums">{formatNumber(price, locale)} {currency}</span>
         </label>
-        <ol className="mt-6 space-y-3 border-t border-dashed border-line pt-5">
+        <ol className="mt-5 space-y-2 border-t border-dashed border-line pt-4">
           {lines.map((line) => (
-            <li key={line.id} className="flex items-baseline justify-between gap-4 text-sm">
-              <span className="text-muted">
+            <li key={line.id} className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="min-w-0 text-muted">
                 {t[LINE_LABEL[line.id]]}
                 {line.official ? '' : ' *'}
               </span>
-              <span className="tabular-nums font-semibold">{formatNumber(Math.round(line.amount), locale)} {currency}</span>
+              <span className="shrink-0 whitespace-nowrap font-semibold">
+                <AnimatedFigure value={Math.round(line.amount)} locale={locale} /> {currency}
+              </span>
             </li>
           ))}
         </ol>
-        <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4 text-sm">
+        <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-line pt-3 text-sm">
           <span>{t.fees}</span>
-          <span className="tabular-nums font-semibold">{formatNumber(Math.round(fees), locale)} {currency}</span>
+          <span className="shrink-0 whitespace-nowrap font-semibold">
+            <AnimatedFigure value={Math.round(fees)} locale={locale} /> {currency}
+          </span>
         </div>
-        <div className="mt-2 flex items-baseline justify-between">
+        <div className="mt-3 flex items-end justify-between gap-3 pb-2">
           <span className="font-semibold">{t.total}</span>
-          <span className="font-display text-2xl tabular-nums">{formatNumber(Math.round(total), locale)} {currency}</span>
+          <span className="shrink-0 whitespace-nowrap font-display text-[clamp(1.45rem,4vw,2.2rem)] font-semibold tracking-tight">
+            <AnimatedFigure value={Math.round(total)} locale={locale} /> {currency}
+          </span>
         </div>
       </div>
     </article>
