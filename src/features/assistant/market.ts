@@ -1,0 +1,80 @@
+import type { ZoneMedian } from '@/lib/data';
+import type { PublicIntelRow } from '@/lib/market-intel/public';
+import type { AssistantLocale } from './language';
+
+export interface MarketPriceQuery {
+  city?: string;
+  zone?: string;
+  country?: 'MA' | 'AE';
+}
+
+export const MARKET_PRICES_DISCLAIMER =
+  'Estimations Tivela au m² (médianes de quartier et agrégats publics), pas des annonces ni des offres.';
+
+const norm = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ')
+    .trim();
+
+const same = (a: string, b: string) => {
+  const x = norm(a);
+  const y = norm(b);
+  return x === y || (x.length >= 3 && (x.includes(y) || y.includes(x)));
+};
+
+/** Sélectionne les estimations de marché qui répondent à une question de prix. */
+export function marketPricesFor(
+  zones: ZoneMedian[],
+  intel: PublicIntelRow[],
+  query: MarketPriceQuery,
+  locale: AssistantLocale
+) {
+  const inCountry = (country: string) => (query.country ? country === query.country : true);
+  const cityMatches = (city: string, label: string) => !query.city || same(city, query.city) || same(label, query.city);
+
+  const zoneRows = zones
+    .filter((z) => inCountry(z.country))
+    .filter((z) => cityMatches(z.city, z.cityLabel[locale]))
+    .filter((z) => !query.zone || same(z.name[locale], query.zone) || same(z.slug, query.zone))
+    .sort((a, b) => b.medianPricePerSqm - a.medianPricePerSqm)
+    .slice(0, 8)
+    .map((z) => ({
+      zone: z.name[locale],
+      city: z.cityLabel[locale],
+      country: z.country,
+      currency: z.currency,
+      medianPricePerSqm: Math.round(z.medianPricePerSqm),
+      rangePerSqm: z.p25PricePerSqm > 0 && z.p75PricePerSqm > 0 ? [Math.round(z.p25PricePerSqm), Math.round(z.p75PricePerSqm)] : null,
+      grossYieldPct: z.grossYieldPct > 0 ? z.grossYieldPct : null,
+      yoyDeltaPct: z.yoyDeltaPct || null,
+      sampleCount: z.sampleCount,
+      confidence: z.confidence
+    }));
+
+  const publicAggregates = intel
+    .filter((row) => row.price_per_sqm_median != null)
+    .filter((row) => inCountry(row.country))
+    .filter((row) => !query.city || same(row.city, query.city))
+    .slice(0, 6)
+    .map((row) => ({
+      city: row.city,
+      zone: row.zone,
+      propertyType: row.property_type,
+      currency: row.currency,
+      medianPricePerSqm: Math.round(row.price_per_sqm_median as number),
+      sampleCount: row.sample_count ?? 0,
+      trendPct: row.trend_pct,
+      period: row.period,
+      collectedAt: row.collected_at?.slice(0, 10) ?? null
+    }));
+
+  return {
+    zones: zoneRows,
+    publicAggregates,
+    empty: zoneRows.length === 0 && publicAggregates.length === 0,
+    disclaimer: MARKET_PRICES_DISCLAIMER
+  };
+}

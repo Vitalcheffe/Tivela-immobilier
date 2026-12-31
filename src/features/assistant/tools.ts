@@ -1,6 +1,8 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import { getDeveloperProjects, getProperties } from '@/lib/data';
+import { getDeveloperProjects, getMarketZones, getProperties, toZoneMedian } from '@/lib/data';
+import { getMarketIntelRows } from '@/features/market-data/load';
+import { marketPricesFor } from './market';
 import { saveLead } from '@/lib/leads';
 import {
   computeBorrowingCapacity,
@@ -97,6 +99,20 @@ export function createAssistantTools(ctx: AssistantToolContext) {
             unitsAvailable: item.units_available
           }));
         return { count: rows.length, programmes: rows, empty: rows.length === 0 };
+      }
+    }),
+
+    getMarketPrices: tool({
+      description:
+        'Donne les prix au m² estimés Tivela par quartier (médiane, fourchette, rendement brut, échantillons) et les agrégats publics du marché. À utiliser pour toute question de prix, de rendement ou de quartier. Ce sont des estimations, pas des annonces.',
+      inputSchema: z.object({
+        city: z.string().max(40).optional(),
+        zone: z.string().max(60).optional(),
+        country: z.enum(['MA', 'AE']).optional()
+      }),
+      execute: async (input) => {
+        const [zoneRows, intel] = await Promise.all([getMarketZones().then((rows) => rows.map(toZoneMedian)), getMarketIntelRows()]);
+        return marketPricesFor(zoneRows, intel, input, ctx.locale);
       }
     }),
 
