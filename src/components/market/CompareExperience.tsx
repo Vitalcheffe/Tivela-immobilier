@@ -230,9 +230,9 @@ export function CompareExperience({
                 ) : null}
                 <p className="mt-3 text-sm">{pct(row.zone.grossYieldPct, locale)} · {locale === 'en' ? 'gross yield' : locale === 'ar' ? 'عائد إجمالي' : 'rendement brut'}</p>
                 <div className="mt-4 flex flex-wrap gap-3 text-sm">
-                  <Link href={zonePathOf(row.zone)} className="underline">{locale === 'en' ? 'Zone report' : locale === 'ar' ? 'تقرير المنطقة' : 'Rapport de zone'}</Link>
-                  <Link href={`/carte?hub=${row.zone.country}&zone=${row.zone.slug}`} className="underline">{locale === 'en' ? 'Map' : locale === 'ar' ? 'الخريطة' : 'Carte'}</Link>
-                  <Link href={`/simulateur?tab=cout&zone=${row.zone.slug}`} className="underline">{locale === 'en' ? 'True cost' : locale === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
+                  <Link href={zonePathOf(row.zone)} className="inline-flex min-h-11 items-center underline">{locale === 'en' ? 'Zone report' : locale === 'ar' ? 'تقرير المنطقة' : 'Rapport de zone'}</Link>
+                  <Link href={`/carte?hub=${row.zone.country}&zone=${row.zone.slug}`} className="inline-flex min-h-11 items-center underline">{locale === 'en' ? 'Map' : locale === 'ar' ? 'الخريطة' : 'Carte'}</Link>
+                  <Link href={`/simulateur?tab=cout&zone=${row.zone.slug}`} className="inline-flex min-h-11 items-center underline">{locale === 'en' ? 'True cost' : locale === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
                 </div>
               </article>
             ))}

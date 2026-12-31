@@ -425,26 +425,26 @@ function EmptyCatalog({ copy }: { copy: ReturnType<typeof buyerCopy> }) {
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder={copy.emptyName}
-              className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm"
+              className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-base md:text-sm"
             />
             <input
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
               placeholder={copy.emptyPhone}
-              className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm"
+              className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-base md:text-sm"
             />
             <textarea
               value={project}
               onChange={(event) => setProject(event.target.value)}
               placeholder={copy.emptyProject}
               rows={4}
-              className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm"
+              className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-base md:text-sm"
             />
           </div>
           <button
             type="button"
             onClick={sendBrief}
-            className="mt-4 rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#111111] px-5 text-sm font-semibold text-white"
           >
             {copy.emptyCta}
           </button>
@@ -919,11 +919,11 @@ function VisitStep({
               ))}
             </div>
             <div className="mt-4 grid gap-3">
-              <input value={visitName} onChange={(event) => onName(event.target.value)} placeholder={copy.visitName} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm" />
-              <input value={visitPhone} onChange={(event) => onPhone(event.target.value)} placeholder={copy.visitPhone} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm" />
-              <input value={visitWhen} onChange={(event) => onWhen(event.target.value)} placeholder={copy.visitWhen} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-sm" />
+              <input value={visitName} onChange={(event) => onName(event.target.value)} placeholder={copy.visitName} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-base md:text-sm" />
+              <input value={visitPhone} onChange={(event) => onPhone(event.target.value)} placeholder={copy.visitPhone} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-base md:text-sm" />
+              <input value={visitWhen} onChange={(event) => onWhen(event.target.value)} placeholder={copy.visitWhen} className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-3 text-base md:text-sm" />
             </div>
-            <button type="button" onClick={onVisit} className="mt-4 rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white">
+            <button type="button" onClick={onVisit} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#111111] px-5 text-sm font-semibold text-white">
               {copy.requestVisit}
             </button>
             {visitMsg ? <p className="mt-3 text-sm text-[#736E66]">{visitMsg}</p> : null}
