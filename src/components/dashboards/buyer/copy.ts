@@ -129,6 +129,32 @@ export interface BuyerCopy {
     photo: string;
   }[];
   redirecting: string;
+  wizardTitle: string;
+  wizardLead: string;
+  wizardStepWhere: string;
+  wizardStepWhat: string;
+  wizardStepHowMuch: string;
+  wizardCity: string;
+  wizardZones: string;
+  wizardZonesHint: string;
+  wizardUsage: string;
+  wizardUsageReside: string;
+  wizardUsageInvest: string;
+  wizardType: string;
+  wizardBudgetMode: string;
+  wizardBudgetTotal: string;
+  wizardBudgetMonthly: string;
+  wizardMonthly: string;
+  wizardDown: string;
+  wizardBudgetPlaceholder: string;
+  wizardSkip: string;
+  wizardNext: string;
+  wizardDone: string;
+  wizardVoici: string;
+  wizardVoiciLead: string;
+  wizardAlertOn: string;
+  wizardMedian: string;
+  wizardEnter: string;
 }
 
 const FR: BuyerCopy = {
@@ -316,7 +342,33 @@ const FR: BuyerCopy = {
       photo: '/media/editorial/villa-white-pool.jpg'
     }
   ],
-  redirecting: 'Ouverture de votre espace…'
+  redirecting: 'Ouverture de votre espace…',
+  wizardTitle: '3 questions, 30 secondes',
+  wizardLead: 'Votre espace se règle sur vous : vos quartiers, votre projet, votre budget. Tout est skippable.',
+  wizardStepWhere: 'Où',
+  wizardStepWhat: 'Quoi',
+  wizardStepHowMuch: 'Combien',
+  wizardCity: 'Votre ville',
+  wizardZones: 'Vos quartiers',
+  wizardZonesHint: 'Médiane au m² — sélectionnez ce qui vous intéresse.',
+  wizardUsage: 'Votre projet',
+  wizardUsageReside: 'Y résider',
+  wizardUsageInvest: 'Investir',
+  wizardType: 'Type de bien',
+  wizardBudgetMode: 'Votre budget',
+  wizardBudgetTotal: 'Budget total',
+  wizardBudgetMonthly: 'Mensualité + apport',
+  wizardMonthly: 'Mensualité visée',
+  wizardDown: 'Apport disponible',
+  wizardBudgetPlaceholder: 'ex. 1 500 000',
+  wizardSkip: 'Passer',
+  wizardNext: 'Continuer',
+  wizardDone: 'Voir mon espace',
+  wizardVoici: 'Voici votre espace',
+  wizardVoiciLead: 'Déjà actif grâce à vos réponses :',
+  wizardAlertOn: 'Alerte activée — vous serez prévenu dès qu’un bien correspond.',
+  wizardMedian: 'Médiane au m²',
+  wizardEnter: 'Entrer dans mon espace'
 };
 
 const EN: BuyerCopy = {
@@ -502,7 +554,33 @@ const EN: BuyerCopy = {
       photo: '/media/editorial/villa-white-pool.jpg'
     }
   ],
-  redirecting: 'Opening your workspace…'
+  redirecting: 'Opening your workspace…',
+  wizardTitle: '3 questions, 30 seconds',
+  wizardLead: 'Your workspace tunes itself to you: your neighbourhoods, your project, your budget. Everything is skippable.',
+  wizardStepWhere: 'Where',
+  wizardStepWhat: 'What',
+  wizardStepHowMuch: 'How much',
+  wizardCity: 'Your city',
+  wizardZones: 'Your neighbourhoods',
+  wizardZonesHint: 'Median per sqm — pick the ones you like.',
+  wizardUsage: 'Your project',
+  wizardUsageReside: 'Live in it',
+  wizardUsageInvest: 'Invest',
+  wizardType: 'Property type',
+  wizardBudgetMode: 'Your budget',
+  wizardBudgetTotal: 'Total budget',
+  wizardBudgetMonthly: 'Monthly + down payment',
+  wizardMonthly: 'Target monthly payment',
+  wizardDown: 'Down payment',
+  wizardBudgetPlaceholder: 'e.g. 1,500,000',
+  wizardSkip: 'Skip',
+  wizardNext: 'Continue',
+  wizardDone: 'See my workspace',
+  wizardVoici: 'Here is your workspace',
+  wizardVoiciLead: 'Already live thanks to your answers:',
+  wizardAlertOn: 'Alert active — you’ll be first to know when a matching home is published.',
+  wizardMedian: 'Median per sqm',
+  wizardEnter: 'Enter my workspace'
 };
 
 const AR: BuyerCopy = {
@@ -686,7 +764,33 @@ const AR: BuyerCopy = {
       photo: '/media/editorial/villa-white-pool.jpg'
     }
   ],
-  redirecting: 'جارٍ فتح مساحتكم…'
+  redirecting: 'جارٍ فتح مساحتكم…',
+  wizardTitle: '3 أسئلة، 30 ثانية',
+  wizardLead: 'تتضبط مساحتك وفقك: أحياؤك، مشروعك، ميزانيتك. وكل شيء قابل للتخطي.',
+  wizardStepWhere: 'أين',
+  wizardStepWhat: 'ماذا',
+  wizardStepHowMuch: 'كم',
+  wizardCity: 'مدينتك',
+  wizardZones: 'أحياؤك',
+  wizardZonesHint: 'الوسيط للمتر المربع — اختر ما يهمك.',
+  wizardUsage: 'مشروعك',
+  wizardUsageReside: 'للسكن',
+  wizardUsageInvest: 'للاستثمار',
+  wizardType: 'نوع العقار',
+  wizardBudgetMode: 'ميزانيتك',
+  wizardBudgetTotal: 'الميزانية الإجمالية',
+  wizardBudgetMonthly: 'قسط + دفعة أولى',
+  wizardMonthly: 'القسط الشهري المستهدف',
+  wizardDown: 'الدفعة الأولى المتوفرة',
+  wizardBudgetPlaceholder: 'مثال: 1,500,000',
+  wizardSkip: 'تخطٍ',
+  wizardNext: 'متابعة',
+  wizardDone: 'شاهد مساحتي',
+  wizardVoici: 'هذه مساحتك',
+  wizardVoiciLead: 'مفعّلة بالفعل بفضل إجاباتك:',
+  wizardAlertOn: 'التنبيه مفعّل — ستكون أول من يعلم عند نشر عقار مطابق.',
+  wizardMedian: 'الوسيط للمتر المربع',
+  wizardEnter: 'الدخول إلى مساحتي'
 };
 
 const TABLE: Record<BuyerLocale, BuyerCopy> = { fr: FR, en: EN, ar: AR };

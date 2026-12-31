@@ -9,6 +9,7 @@ import { buyerCopy } from './copy';
 import { BuyerZoneDesk } from './BuyerZoneDesk';
 import { SavedSearchDesk } from '@/components/supply/SavedSearchDesk';
 import { OnboardingChecklist } from '@/components/dashboards/shared/OnboardingChecklist';
+import { ActivationWizard } from './ActivationWizard';
 import { authedFetch } from '@/lib/workspace-api';
 import { convertAmount } from '@/components/simulator/calc';
 import type { ZoneMedian } from '@/lib/data';
@@ -75,6 +76,26 @@ export function BuyerWorkspace({
       }
     } catch {
       /* stockage indisponible : la shortlist repart vide */
+    }
+  }, []);
+
+  // Critères du wizard d'activation : l'espace s'ouvre déjà réglé sur
+  // les réponses (ville, projet, budget) données en plein écran.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem('tivela-buyer-criteria');
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as Partial<BuyerCriteria>;
+      setCriteria((prev) => ({
+        ...prev,
+        intent: parsed.intent ?? prev.intent,
+        hubs: Array.isArray(parsed.hubs) && parsed.hubs.length > 0 ? parsed.hubs : prev.hubs,
+        budgetMax: typeof parsed.budgetMax === 'number' && parsed.budgetMax > 0 ? parsed.budgetMax : prev.budgetMax,
+        budgetCurrency: parsed.budgetCurrency ?? prev.budgetCurrency,
+        typology: parsed.typology ?? prev.typology
+      }));
+    } catch {
+      /* stockage indisponible : critères par défaut */
     }
   }, []);
 
@@ -187,6 +208,7 @@ export function BuyerWorkspace({
 
         {!preview ? <SavedSearchDesk locale={locale} /> : null}
         {!preview ? <div className="mb-6"><OnboardingChecklist locale={locale} /></div> : null}
+        {!preview ? <ActivationWizard locale={locale} zones={zones} /> : null}
         {!preview ? (
           <div className="mb-6 flex flex-wrap gap-2">
             <Link href="/simulateur?tab=credit" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
