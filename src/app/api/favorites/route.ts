@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
   const actor = await resolveActor(req);
-  if (!actor) return jsonError('unauthorized', 401);
+  if (!actor) return NextResponse.json({ ok: true, favorites: [] });
   const admin = getSupabaseAdmin();
   if (!admin) return jsonError('store_unavailable', 503);
   const { data, error } = await admin
