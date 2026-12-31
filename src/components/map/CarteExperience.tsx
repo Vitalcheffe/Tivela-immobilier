@@ -182,6 +182,8 @@ export function CarteExperience({
   const [carouselOpen, setCarouselOpen] = useState(true);
   const [accordion, setAccordion] = useState('place');
   const carouselRef = useRef<HTMLDivElement>(null);
+  const carouselBoxRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; snap: SheetSnap } | null>(null);
 
   useEffect(() => {
@@ -207,6 +209,29 @@ export function CarteExperience({
   useEffect(() => {
     document.body.classList.toggle('tivela-carte-sheet', compact && (sheetSnap !== 'closed' || filtersOpen));
   }, [compact, sheetSnap, filtersOpen]);
+
+  // La mention d'attribution de la carte reste au-dessus du carrousel, quelle que soit sa hauteur.
+  useEffect(() => {
+    const root = rootRef.current;
+    const box = carouselBoxRef.current;
+    if (!root || !box) return;
+    const update = () => {
+      if (box.getBoundingClientRect().height === 0) {
+        root.style.removeProperty('--carte-carousel-offset');
+        return;
+      }
+      const offset = root.getBoundingClientRect().bottom - box.getBoundingClientRect().top + 8;
+      root.style.setProperty('--carte-carousel-offset', `${Math.round(offset)}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(box);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [compact, carouselOpen, sheetSnap, filtersOpen]);
 
   const parsed = useMemo(() => {
     return parseSearchQuery(
@@ -680,7 +705,7 @@ export function CarteExperience({
   const sheetHeight = sheetSnap === 'full' ? '78dvh' : sheetSnap === 'mid' ? '42dvh' : '0px';
 
   return (
-    <div className="tivela-atlas relative h-[100dvh] overflow-hidden bg-[#d5e4ee] text-[#111111]" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+    <div ref={rootRef} className="tivela-atlas relative h-[100dvh] overflow-hidden bg-[#d5e4ee] text-[#111111]" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <h1 className="sr-only">
         {locale === 'en' ? 'Morocco and the Emirates' : locale === 'ar' ? 'المغرب والإمارات' : 'Le Maroc et les Émirats'}
       </h1>
@@ -811,7 +836,7 @@ export function CarteExperience({
         </div>
       ) : null}
 
-      <div className={`pointer-events-auto absolute inset-x-3 z-20 ${compact ? 'bottom-[8.4rem]' : 'bottom-4'} ${compact && sheetSnap !== 'closed' ? 'hidden' : ''}`}>
+      <div ref={carouselBoxRef} className={`pointer-events-auto absolute inset-x-3 z-20 ${compact ? 'bottom-[8.4rem]' : 'bottom-4'} ${compact && sheetSnap !== 'closed' ? 'hidden' : ''}`}>
         <div className="mb-2 flex items-center justify-between gap-2">
           <button
             type="button"

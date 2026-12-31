@@ -22,13 +22,20 @@
   border-radius: 10px 0 0 0;
 }
 
+/* --carte-carousel-offset est posé par CarteExperience : hauteur réelle du carrousel,
+   pour que l'attribution reste lisible au-dessus des cartes sur mobile. */
 .tivela-atlas .maplibregl-ctrl-bottom-right {
-  margin-bottom: 8.4rem;
+  margin-bottom: var(--carte-carousel-offset, 8.4rem);
   margin-inline-end: 0.55rem;
 }
 
 .tivela-atlas .maplibregl-ctrl-bottom-left {
-  margin-bottom: 8.4rem;
+  margin-bottom: var(--carte-carousel-offset, 8.4rem);
+}
+
+.tivela-atlas-fallback .leaflet-bottom.leaflet-right,
+.tivela-atlas-fallback .leaflet-bottom.leaflet-left {
+  margin-bottom: var(--carte-carousel-offset, 8.4rem);
 }
 
 .tivela-atlas .maplibregl-ctrl-group {
@@ -253,8 +260,10 @@ body.tivela-carte-page .concierge-fab {
 
 @media (max-width: 767px) {
   .tivela-atlas .maplibregl-ctrl-bottom-right,
-  .tivela-atlas .maplibregl-ctrl-bottom-left {
-    margin-bottom: 8.8rem;
+  .tivela-atlas .maplibregl-ctrl-bottom-left,
+  .tivela-atlas-fallback .leaflet-bottom.leaflet-right,
+  .tivela-atlas-fallback .leaflet-bottom.leaflet-left {
+    margin-bottom: var(--carte-carousel-offset, 8.8rem);
   }
 }
 
