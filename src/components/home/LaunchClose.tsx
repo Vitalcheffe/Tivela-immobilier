@@ -1,8 +1,10 @@
 'use client';
 
 import { useLocale } from 'next-intl';
+import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { Reveal } from '@/components/motion/Reveal';
+import { IVORY_BLUR } from '@/lib/blur';
 
 const COPY = {
   fr: {
@@ -55,8 +57,7 @@ export function LaunchClose() {
               </div>
             </div>
             <div className="relative min-h-[280px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/media/editorial/aerial-community.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <Image src="/media/editorial/aerial-community.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 50vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
             </div>
           </div>
         </Reveal>

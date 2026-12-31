@@ -1,47 +1,52 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Phone } from 'lucide-react';
 import { Price } from '@/components/ui/Price';
+import { SITE } from '@/lib/constants';
 import type { Property } from '@/lib/types';
 
-export function PropertyStickyBar({ property }: { property: Property }) {
+export function PropertyStickyBar({ property, title }: { property: Property; title: string }) {
   const t = useTranslations('property');
   const tCommon = useTranslations('common');
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      const show = window.scrollY > 420;
-      setVisible(show);
-      document.body.classList.toggle('has-sticky-bar', show);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      document.body.classList.remove('has-sticky-bar');
-    };
+    document.body.classList.add('has-sticky-bar');
+    return () => document.body.classList.remove('has-sticky-bar');
   }, []);
 
+  const waHref = SITE.whatsappPhone
+    ? `https://wa.me/${SITE.whatsappPhone}?text=${encodeURIComponent(`${t('whatsapp_prefill')} « ${title} »`)}`
+    : null;
+  const telHref = SITE.contactPhone ? `tel:${SITE.contactPhone}` : null;
+
   return (
-    <div className={`lg:hidden fixed bottom-0 inset-x-0 z-[60] transition-transform ${visible ? 'translate-y-0' : 'translate-y-full'}`} style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      <div className="bg-white border-t border-line shadow-lift">
-        <div className="flex items-center gap-3 px-4 py-3">
-          <div className="flex-1">
-            <span className="block text-[10px] uppercase tracking-wide text-muted">{tCommon('from')}</span>
-            <Price amount={property.base_price} from={property.currency} className="text-sm font-bold" />
-          </div>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent('tivela:open-concierge'))}
-            className="btn-primary !py-2.5"
-          >
+    <div
+      className="fixed inset-x-0 z-[60] border-t border-line bg-white md:hidden"
+      style={{ bottom: 'calc(5.35rem + env(safe-area-inset-bottom))' }}
+    >
+      <div className="flex items-center gap-2 px-3 py-2 pe-16">
+        <div className="min-w-0 flex-1">
+          <span className="block text-[10px] uppercase tracking-wide text-muted">{tCommon('from')}</span>
+          <Price amount={property.base_price} from={property.currency} className="text-sm font-bold" />
+        </div>
+        {telHref ? (
+          <a href={telHref} className="grid min-h-11 min-w-11 place-items-center rounded-full border border-[#E7E3DC]" aria-label={tCommon('from')}>
+            <Phone size={18} />
+          </a>
+        ) : null}
+        {waHref ? (
+          <a href={waHref} target="_blank" rel="noopener noreferrer" className="btn-primary !min-h-11 !px-3 !py-2.5 text-xs">
             <MessageCircle size={15} />
             {t('whatsapp_cta')}
-          </button>
-        </div>
+          </a>
+        ) : (
+          <a href="#contact" className="btn-primary !min-h-11 !px-3 !py-2.5 text-xs">
+            <MessageCircle size={15} />
+            {t('whatsapp_cta')}
+          </a>
+        )}
       </div>
     </div>
   );

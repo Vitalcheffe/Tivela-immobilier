@@ -85,16 +85,16 @@ export function BrochureLeadForm({ locale, projectSlug, projectTitle }: { locale
         </label>
         <label className="block">
           <span className="field-label">{t.whatsapp}</span>
-          <input name="whatsapp" required minLength={6} type="tel" className="input" autoComplete="tel" />
+          <input name="whatsapp" required minLength={6} type="tel" className="input" autoComplete="tel" inputMode="tel" />
         </label>
       </div>
       <label className="mt-3 block">
         <span className="field-label">{t.email}</span>
-        <input name="email" required type="email" className="input" autoComplete="email" />
+        <input name="email" required type="email" className="input" autoComplete="email" inputMode="email" />
       </label>
       <label className="mt-3 block">
         <span className="field-label">{t.budget}</span>
-        <input name="budget" required className="input" placeholder={t.budgetPlaceholder} />
+        <input name="budget" required className="input" placeholder={t.budgetPlaceholder} inputMode="numeric" />
       </label>
       {error ? <p className="mt-3 text-sm text-gold">{t.error}</p> : null}
       <button type="submit" disabled={busy} className="btn-primary mt-5 w-full disabled:opacity-50">

@@ -1,10 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { useReducedMotion } from 'framer-motion';
+import { IVORY_BLUR } from '@/lib/blur';
 
 function isHls(url: string): boolean {
   return /\.m3u8($|\?)/i.test(url);
+}
+
+function connectionIsWifi(): boolean {
+  const connection = (navigator as Navigator & { connection?: { type?: string; saveData?: boolean } }).connection;
+  if (!connection) return false;
+  if (connection.saveData) return false;
+  return connection.type === 'wifi';
 }
 
 export function CinematicVideo({
@@ -22,11 +31,31 @@ export function CinematicVideo({
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const playable = Boolean(src) && !reduce && !failed;
+  const [allowVideo, setAllowVideo] = useState(false);
+
+  useEffect(() => {
+    if (reduce) return;
+    const mobile = window.matchMedia('(max-width: 767px)').matches;
+    if (!mobile || connectionIsWifi()) {
+      setAllowVideo(true);
+      return;
+    }
+    const enable = () => setAllowVideo(true);
+    window.addEventListener('pointerdown', enable, { once: true, passive: true });
+    window.addEventListener('keydown', enable, { once: true });
+    window.addEventListener('scroll', enable, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', enable);
+      window.removeEventListener('keydown', enable);
+      window.removeEventListener('scroll', enable);
+    };
+  }, [reduce]);
+
+  const playable = Boolean(src) && !reduce && !failed && allowVideo;
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !src || reduce) return;
+    if (!video || !src || !playable) return;
 
     let hls: { destroy: () => void } | null = null;
     let cancelled = false;
@@ -62,12 +91,11 @@ export function CinematicVideo({
       cancelled = true;
       hls?.destroy();
     };
-  }, [src, reduce]);
+  }, [src, playable]);
 
   return (
     <div className={`absolute inset-0 overflow-hidden bg-[#111111] ${className}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <Image src={poster} alt="" fill priority quality={50} sizes="(max-width: 768px) 100vw, 100vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
       {playable ? (
         <video
           ref={videoRef}
@@ -77,7 +105,7 @@ export function CinematicVideo({
           loop
           playsInline
           autoPlay
-          preload="metadata"
+          preload="none"
           onCanPlay={() => setReady(true)}
           onError={() => setFailed(true)}
         />

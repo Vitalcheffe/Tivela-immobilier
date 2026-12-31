@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
+import { IVORY_BLUR } from '@/lib/blur';
 import { StudioScene, ConciergeScene, OffPlanScene } from '@/components/illustrations/Scenes';
 import { buildMetadata, realEstateAgentJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
@@ -43,8 +45,9 @@ export default async function StudioPage({ params }: { params: Promise<{ locale:
               <Link href="/contact" className="btn-secondary">{t('s3_cta')}</Link>
             </div>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/editorial/villa-pool-modern.jpg" alt="" className="h-72 w-full rounded-[28px] object-cover" />
+          <div className="relative h-72 w-full overflow-hidden rounded-[28px]">
+            <Image src="/media/editorial/villa-pool-modern.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 50vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
+          </div>
         </div>
       </header>
 

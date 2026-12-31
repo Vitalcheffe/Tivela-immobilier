@@ -33,7 +33,7 @@ export function CollectionFilters({
   };
 
   function chip(active: boolean) {
-    return `rounded-full border px-3 py-1.5 text-[12px] font-semibold tracking-tight transition ${
+    return `inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 text-[12px] font-semibold tracking-tight transition ${
       active ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#E7E3DC] bg-white text-[#111111] hover:border-[#111111]'
     }`;
   }
@@ -78,7 +78,8 @@ export function CollectionFilters({
             min={0}
             value={filters.minPrice || ''}
             onChange={(event) => onChange({ minPrice: Number(event.target.value) || 0 })}
-            className="w-full rounded-full border border-[#E7E3DC] bg-white px-4 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111]"
+            className="min-h-11 w-full rounded-full border border-[#E7E3DC] bg-white px-4 py-2.5 text-base text-[#111111] outline-none focus:border-[#111111]"
+            inputMode="numeric"
           />
         </label>
         <label className="min-w-[120px] flex-1">
@@ -90,7 +91,8 @@ export function CollectionFilters({
             min={0}
             value={filters.maxPrice || ''}
             onChange={(event) => onChange({ maxPrice: Number(event.target.value) || 0 })}
-            className="w-full rounded-full border border-[#E7E3DC] bg-white px-4 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111]"
+            className="min-h-11 w-full rounded-full border border-[#E7E3DC] bg-white px-4 py-2.5 text-base text-[#111111] outline-none focus:border-[#111111]"
+            inputMode="numeric"
           />
         </label>
         <button type="button" onClick={() => onChange({ goldenVisa: !filters.goldenVisa })} className={`${chip(filters.goldenVisa)} max-w-full`}>

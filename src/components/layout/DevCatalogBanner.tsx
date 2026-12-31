@@ -12,7 +12,7 @@ export function DevCatalogBanner({ visible }: { visible: boolean }) {
         ? 'كتالوج تطوير محلي — عقارات تجريبية لا تظهر في الإنتاج.'
         : 'Catalogue de développement local — fiches d’exemple, jamais affichées en production.';
   return (
-    <div className="border-b border-[#E7E3DC] bg-[#111111] px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-white">
+    <div className="truncate border-b border-[#E7E3DC] bg-[#111111] px-4 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-white md:text-[11px]">
       {text}
     </div>
   );

@@ -81,15 +81,15 @@ export function PrivateVisitForm({
           <form onSubmit={onSubmit} className="space-y-3">
             <label className="block text-sm text-[#111111]">
               {copy.name}
-              <input name="name" required minLength={2} autoComplete="name" className="mt-1 w-full border border-[#E7E3DC] bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#111111]" />
+              <input name="name" required minLength={2} autoComplete="name" className="mt-1 min-h-11 w-full border border-[#E7E3DC] bg-[#FAF9F6] px-3 py-2 text-base outline-none focus:border-[#111111]" />
             </label>
             <label className="block text-sm text-[#111111]">
               {copy.email}
-              <input name="email" type="email" required autoComplete="email" className="mt-1 w-full border border-[#E7E3DC] bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#111111]" />
+              <input name="email" type="email" required autoComplete="email" inputMode="email" className="mt-1 min-h-11 w-full border border-[#E7E3DC] bg-[#FAF9F6] px-3 py-2 text-base outline-none focus:border-[#111111]" />
             </label>
             <label className="block text-sm text-[#111111]">
               {copy.phone}
-              <input name="phone" type="tel" autoComplete="tel" className="mt-1 w-full border border-[#E7E3DC] bg-[#FAF9F6] px-3 py-2 text-sm outline-none focus:border-[#111111]" />
+              <input name="phone" type="tel" autoComplete="tel" inputMode="tel" className="mt-1 min-h-11 w-full border border-[#E7E3DC] bg-[#FAF9F6] px-3 py-2 text-base outline-none focus:border-[#111111]" />
             </label>
             <fieldset>
               <legend className="text-sm text-[#111111]">{copy.visitMode}</legend>

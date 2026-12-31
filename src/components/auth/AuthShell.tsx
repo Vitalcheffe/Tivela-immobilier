@@ -47,7 +47,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
                   key={item}
                   type="button"
                   onClick={() => switchLocale(item)}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase ${item === locale ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
+                  className={`grid min-h-11 min-w-11 place-items-center rounded-full text-[11px] font-semibold uppercase ${item === locale ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
                 >
                   {item}
                 </button>

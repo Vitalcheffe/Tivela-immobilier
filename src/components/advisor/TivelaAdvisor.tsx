@@ -52,6 +52,12 @@ export function TivelaAdvisor() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  useEffect(() => {
+    const openAdvisor = () => setOpen(true);
+    window.addEventListener('tivela:open-concierge', openAdvisor);
+    return () => window.removeEventListener('tivela:open-concierge', openAdvisor);
+  }, []);
+
   async function ask(text: string, lead?: { name: string; whatsapp?: string; email?: string }) {
     const trimmed = text.trim();
     if ((!trimmed && !lead) || busy) return;
@@ -113,7 +119,7 @@ export function TivelaAdvisor() {
         aria-expanded={open}
         aria-controls="tivela-advisor-drawer"
         aria-label={copy.pill}
-        className="fixed z-[72] end-3 md:end-5 bottom-[max(1rem,calc(env(safe-area-inset-bottom)+1rem))] inline-flex items-center gap-2 rounded-full border border-[#E5E1D8] bg-[#111111] px-3 py-2.5 text-[12px] font-semibold tracking-[0.08em] text-[#FAF9F6] shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)] md:px-4"
+        className="concierge-fab fixed z-[72] end-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#E5E1D8] bg-[#111111] px-3 py-2.5 text-[12px] font-semibold tracking-[0.08em] text-[#FAF9F6] shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)] md:end-5 md:px-4"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-[#FAF9F6]" aria-hidden />
         <span className="hidden md:inline">{copy.pill}</span>

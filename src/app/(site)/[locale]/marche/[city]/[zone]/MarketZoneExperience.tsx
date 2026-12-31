@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+import { IVORY_BLUR } from '@/lib/blur';
 import { Link } from '@/i18n/navigation';
 import { PropertyCard } from '@/components/collection/PropertyCard';
 import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
@@ -245,8 +247,7 @@ export function MarketZoneExperience({
               </div>
             </div>
             <div className="relative min-h-[240px] self-stretch overflow-hidden lg:min-h-[420px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <Image src={heroImage} alt="" fill sizes="(max-width: 1024px) 100vw, 50vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
             </div>
           </div>

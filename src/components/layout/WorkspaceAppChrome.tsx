@@ -28,8 +28,8 @@ export function WorkspaceAppChrome({
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
-      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
+    <div className="min-h-screen overflow-x-clip bg-canvas text-ink">
+      <header className="pointer-events-none sticky top-0 z-40 px-3 md:px-6 md:pt-4" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
         <div className="pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-3">
           <div className="glass flex items-center gap-1 rounded-full px-2 py-1.5">
             {(['fr', 'en', 'ar'] as const).map((l) => (
@@ -37,7 +37,7 @@ export function WorkspaceAppChrome({
                 key={l}
                 type="button"
                 onClick={() => switchLocale(l)}
-                className={`rounded-full px-2 py-1 text-[11px] font-semibold uppercase ${l === locale ? 'bg-ink text-white' : 'text-ink/70'}`}
+                className={`grid min-h-11 min-w-11 place-items-center rounded-full text-[11px] font-semibold uppercase ${l === locale ? 'bg-ink text-white' : 'text-ink/70'}`}
               >
                 {l}
               </button>

@@ -85,7 +85,7 @@ export function PropertyCard({
         type="button"
         aria-label={saved ? 'Saved' : 'Save'}
         onClick={() => toggleFavorite(property.slug)}
-        className="absolute end-3 top-3 grid h-9 w-9 place-items-center rounded-full border border-[#E7E3DC] bg-white"
+        className="absolute end-3 top-3 grid min-h-11 min-w-11 place-items-center rounded-full border border-[#E7E3DC] bg-white"
       >
         <Heart size={16} className={saved ? 'fill-[#111111] text-[#111111]' : 'text-[#111111]'} />
       </button>
