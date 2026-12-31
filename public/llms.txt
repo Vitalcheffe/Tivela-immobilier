@@ -39,6 +39,11 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 - `/fr/studio` — Tivela Studio IA
 - `/fr/sell` — Publier un bien
 - `/fr/contact` — Contact
+- `/fr/a-propos` — À propos
+- `/fr/processus-achat` — Processus d’achat Maroc et Dubaï
+- `/fr/mentions-legales` — Mentions légales
+- `/fr/confidentialite` — Confidentialité
+- `/fr/favoris` — Favoris (noindex)
 - `/llms-full.txt` — Dossier factuel étendu
 - `/sitemap.xml` — Index des sitemaps (pages, annonces, programmes, zones, guides)
 - `/acheter` — Hubs ville construits sur les médianes de zones publiées

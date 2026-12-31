@@ -32,7 +32,11 @@ const INDEXABLE_STATIC_PAGES = [
   '/memo',
   '/off-market',
   '/guides',
-  '/brand'
+  '/brand',
+  '/a-propos',
+  '/mentions-legales',
+  '/confidentialite',
+  '/processus-achat'
 ] as const;
 
 function sitemapEntry(

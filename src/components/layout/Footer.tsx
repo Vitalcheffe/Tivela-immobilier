@@ -143,6 +143,12 @@ export function Footer() {
               <li><Link href="/off-market" className="hover:text-ink">{copy.offMarket}</Link></li>
               <li><Link href="/carte" className="hover:text-ink">{nav('mapPrices')}</Link></li>
               <li><Link href="/contact" className="hover:text-ink">{copy.contact}</Link></li>
+              <li><Link href="/a-propos" className="hover:text-ink">{locale === 'en' ? 'About' : locale === 'ar' ? 'عن تيڤيلا' : 'À propos'}</Link></li>
+              <li><Link href="/processus-achat" className="hover:text-ink">{locale === 'en' ? 'Buying process' : locale === 'ar' ? 'مسار الشراء' : 'Processus d’achat'}</Link></li>
+              <li><Link href="/profils/mre" className="hover:text-ink">MRE</Link></li>
+              <li><Link href="/profils/investisseur-etranger" className="hover:text-ink">{locale === 'en' ? 'Foreign buyers' : locale === 'ar' ? 'مشترون أجانب' : 'Investisseurs étrangers'}</Link></li>
+              <li><Link href="/mentions-legales" className="hover:text-ink">{locale === 'en' ? 'Legal notice' : locale === 'ar' ? 'إشارات قانونية' : 'Mentions légales'}</Link></li>
+              <li><Link href="/confidentialite" className="hover:text-ink">{locale === 'en' ? 'Privacy' : locale === 'ar' ? 'الخصوصية' : 'Confidentialité'}</Link></li>
               {SITE.contactEmail ? (
                 <li><a href={`mailto:${SITE.contactEmail}`} className="hover:text-ink">{SITE.contactEmail}</a></li>
               ) : null}
