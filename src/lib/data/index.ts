@@ -26,6 +26,7 @@ import type {
   TrojanDemo
 } from '../types';
 import { DEV_NEIGHBORHOODS, DEV_PROGRAMMES, DEV_PROPERTIES, isDevCatalogEnabled } from './dev-catalog';
+import { cachePublicData } from './public-cache';
 
 function withDevCatalog<T>(live: T[], sample: T[]): T[] {
   if (live.length > 0) return live;
@@ -157,7 +158,7 @@ export async function getMarketSnapshots(): Promise<MarketSnapshot[]> {
 /* Zones de marché — référentiel en base (agrégats anonymisés).        */
 /* ------------------------------------------------------------------ */
 
-export async function getMarketZones(): Promise<MarketZone[]> {
+async function fetchMarketZones(): Promise<MarketZone[]> {
   const supabase = getSupabase();
   if (!supabase) return [];
   const { data, error } = await supabase
@@ -168,6 +169,13 @@ export async function getMarketZones(): Promise<MarketZone[]> {
     .order('city', { ascending: true });
   if (error || !data) return [];
   return data as MarketZone[];
+}
+
+const loadMarketZones = cachePublicData('market-zones', fetchMarketZones);
+
+export async function getMarketZones(): Promise<MarketZone[]> {
+  if (!isSupabaseConfigured()) return [];
+  return loadMarketZones();
 }
 
 export async function getMarketZoneBySlug(slug: string): Promise<MarketZone | null> {

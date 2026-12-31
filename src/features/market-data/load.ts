@@ -1,10 +1,11 @@
-import { getSupabase, getSupabaseAdmin } from '@/lib/data';
+import { getSupabase, getSupabaseAdmin, isSupabaseConfigured } from '@/lib/data';
+import { cachePublicData } from '@/lib/data/public-cache';
 import type { PublicIntelRow } from '@/lib/market-intel/public';
 import { getPublicMarketIntel } from '@/lib/market-intel/public';
 import type { PriceSnapshotRow } from './heat';
 import type { ListingPriceCell } from './stats';
 
-export async function getListingPriceCells(): Promise<ListingPriceCell[]> {
+async function fetchListingPriceCells(): Promise<ListingPriceCell[]> {
   const supabase = getSupabase();
   if (!supabase) return [];
   const { data, error } = await supabase.from('listing_price_public').select('*');
@@ -20,7 +21,14 @@ export async function getListingPriceCells(): Promise<ListingPriceCell[]> {
   }));
 }
 
-export async function getPriceSnapshots(period?: string): Promise<PriceSnapshotRow[]> {
+const loadListingPriceCells = cachePublicData('listing-price-cells', fetchListingPriceCells);
+
+export async function getListingPriceCells(): Promise<ListingPriceCell[]> {
+  if (!isSupabaseConfigured()) return [];
+  return loadListingPriceCells();
+}
+
+async function fetchPriceSnapshots(period?: string): Promise<PriceSnapshotRow[]> {
   const supabase = getSupabase();
   if (!supabase) return [];
   let query = supabase.from('market_price_snapshots').select('*').order('period', { ascending: true });
@@ -30,8 +38,18 @@ export async function getPriceSnapshots(period?: string): Promise<PriceSnapshotR
   return data as PriceSnapshotRow[];
 }
 
+const loadPriceSnapshots = cachePublicData('price-snapshots', fetchPriceSnapshots);
+
+export async function getPriceSnapshots(period?: string): Promise<PriceSnapshotRow[]> {
+  if (!isSupabaseConfigured()) return [];
+  return loadPriceSnapshots(period);
+}
+
+const loadMarketIntelRows = cachePublicData('market-intel-rows', (city?: string) => getPublicMarketIntel(city));
+
 export async function getMarketIntelRows(city?: string): Promise<PublicIntelRow[]> {
-  return getPublicMarketIntel(city);
+  if (!isSupabaseConfigured()) return [];
+  return loadMarketIntelRows(city);
 }
 
 export async function upsertPriceSnapshots(rows: PriceSnapshotRow[]): Promise<number> {
