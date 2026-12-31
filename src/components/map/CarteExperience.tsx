@@ -22,9 +22,14 @@ import {
   type MarketId
 } from './atlas-geo';
 import type { HeatMetric } from './AtlasMap';
+import { heatValueForZone, type PriceSnapshotRow } from '@/features/market-data/heat';
+import type { HeatIntent, HeatType, ListingPriceCell } from '@/features/market-data/stats';
+import type { PublicIntelRow } from '@/lib/market-intel/public';
 import './atlas.css';
 
 type SortKey = 'price' | 'yield' | 'area';
+type SheetSnap = 'closed' | 'mid' | 'full';
+type PanelId = 'detail' | 'filters' | null;
 
 function median(values: number[]): number {
   if (!values.length) return 0;
@@ -39,6 +44,75 @@ function defaultBudget(code: string): number {
   return 3_000_000;
 }
 
+const PANEL_COPY = {
+  fr: {
+    detail: 'Zone',
+    filters: 'Filtres',
+    place: 'Pays et ville',
+    indicator: 'Indicateur',
+    sort: 'Tri',
+    budget: 'Budget',
+    display: 'Affichage',
+    sale: 'Vente',
+    rent: 'Location',
+    neuf: 'Neuf',
+    type: 'Type',
+    all: 'Tous',
+    apartment: 'Appartement',
+    villa: 'Villa',
+    period: 'Période',
+    latest: 'Dernière lecture',
+    carousel: 'Quartiers',
+    hideCarousel: 'Replier la liste',
+    showCarousel: 'Afficher la liste',
+    insufficient: 'Données insuffisantes pour ce filtre.'
+  },
+  en: {
+    detail: 'Zone',
+    filters: 'Filters',
+    place: 'Country and city',
+    indicator: 'Indicator',
+    sort: 'Sort',
+    budget: 'Budget',
+    display: 'Display',
+    sale: 'Sale',
+    rent: 'Rent',
+    neuf: 'New-build',
+    type: 'Type',
+    all: 'All',
+    apartment: 'Apartment',
+    villa: 'Villa',
+    period: 'Period',
+    latest: 'Latest reading',
+    carousel: 'Neighbourhoods',
+    hideCarousel: 'Collapse list',
+    showCarousel: 'Show list',
+    insufficient: 'Not enough data for this filter.'
+  },
+  ar: {
+    detail: 'المنطقة',
+    filters: 'عوامل التصفية',
+    place: 'البلد والمدينة',
+    indicator: 'المؤشر',
+    sort: 'الترتيب',
+    budget: 'الميزانية',
+    display: 'العرض',
+    sale: 'بيع',
+    rent: 'كراء',
+    neuf: 'جديد',
+    type: 'النوع',
+    all: 'الكل',
+    apartment: 'شقة',
+    villa: 'فيلا',
+    period: 'الفترة',
+    latest: 'آخر قراءة',
+    carousel: 'الأحياء',
+    hideCarousel: 'طي القائمة',
+    showCarousel: 'إظهار القائمة',
+    insufficient: 'البيانات غير كافية لهذا المرشح.'
+  }
+} as const;
+
 export function CarteExperience({
   locale,
   zones,
@@ -48,7 +122,11 @@ export function CarteExperience({
   initialA,
   initialB,
   initialBudget,
-  initialCurrency
+  initialCurrency,
+  listings = [],
+  intel = [],
+  snapshots = [],
+  periods = []
 }: {
   locale: Locale;
   zones: ZoneMedian[];
@@ -59,8 +137,13 @@ export function CarteExperience({
   initialB?: string;
   initialBudget?: string;
   initialCurrency?: string;
+  listings?: ListingPriceCell[];
+  intel?: PublicIntelRow[];
+  snapshots?: PriceSnapshotRow[];
+  periods?: string[];
 }) {
   const copy = ATLAS_COPY[locale];
+  const ui = PANEL_COPY[locale];
   const { code, rates } = useCurrency();
   const startZone = zones.find((zone) => zone.slug === (initialZone || initialA));
   const [hub, setHub] = useState<HubId>(() => {
@@ -74,6 +157,9 @@ export function CarteExperience({
   const [zoneA, setZoneA] = useState(initialA || startZone?.slug || '');
   const [zoneB, setZoneB] = useState(initialB || '');
   const [layer, setLayer] = useState<HeatMetric>('price');
+  const [intent, setIntent] = useState<HeatIntent>('sale');
+  const [heatType, setHeatType] = useState<HeatType>('all');
+  const [period, setPeriod] = useState('');
   const [sort, setSort] = useState<SortKey>('price');
   const [satellite, setSatellite] = useState(false);
   const [pitch3d, setPitch3d] = useState(true);
@@ -88,19 +174,39 @@ export function CarteExperience({
   const [webgl, setWebgl] = useState(true);
   const [cameraNonce, setCameraNonce] = useState(0);
   const [flyTo, setFlyTo] = useState<{ lng: number; lat: number; zoom?: number } | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [compact, setCompact] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<PanelId>(null);
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>('closed');
+  const [carouselOpen, setCarouselOpen] = useState(true);
+  const [accordion, setAccordion] = useState('place');
   const carouselRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ y: number; open: boolean } | null>(null);
+  const drag = useRef<{ y: number; snap: SheetSnap } | null>(null);
 
   useEffect(() => {
     setWebgl(hasWebGL());
-    const sync = () => setCompact(window.innerWidth < 768);
+    const sync = () => {
+      const nextCompact = window.innerWidth < 768;
+      setCompact(nextCompact);
+      if (nextCompact) {
+        setDetailOpen(false);
+        setFiltersOpen(false);
+      }
+    };
     sync();
     window.addEventListener('resize', sync);
-    return () => window.removeEventListener('resize', sync);
+    document.body.classList.add('tivela-carte-page');
+    return () => {
+      window.removeEventListener('resize', sync);
+      document.body.classList.remove('tivela-carte-page');
+      document.body.classList.remove('tivela-carte-sheet');
+    };
   }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle('tivela-carte-sheet', compact && (sheetSnap !== 'closed' || filtersOpen));
+  }, [compact, sheetSnap, filtersOpen]);
 
   const parsed = useMemo(() => {
     return parseSearchQuery(
@@ -142,24 +248,47 @@ export function CarteExperience({
 
   const selected = zones.find((zone) => zone.slug === selectedId) ?? visible[0] ?? null;
 
+  const heatCells = useMemo(() => {
+    const next: Record<string, ReturnType<typeof heatValueForZone>> = {};
+    for (const zone of visible) {
+      next[zone.slug] = heatValueForZone({
+        zone,
+        intent,
+        type: heatType,
+        listings,
+        intel,
+        snapshots,
+        period: period || null
+      });
+    }
+    return next;
+  }, [visible, intent, heatType, listings, intel, snapshots, period]);
+
   const values = useMemo(() => {
     const next: Record<string, number> = {};
     for (const zone of visible) {
-      next[zone.slug] =
-        layer === 'yield' ? zone.grossYieldPct : layer === 'area' ? areaForBudget(budget, code, zone, rates) : medianInCurrency(zone, code, rates);
+      if (layer === 'yield') next[zone.slug] = zone.grossYieldPct;
+      else if (layer === 'area') next[zone.slug] = areaForBudget(budget, code, zone, rates);
+      else {
+        const cell = heatCells[zone.slug];
+        next[zone.slug] = cell?.value != null ? convert(cell.value, zone.currency, code, rates) : 0;
+      }
     }
     return next;
-  }, [visible, layer, budget, code, rates]);
+  }, [visible, layer, budget, code, rates, heatCells]);
 
   const labels = useMemo(() => {
     const next: Record<string, string> = {};
     for (const zone of visible) {
       if (layer === 'yield') next[zone.slug] = zone.grossYieldPct > 0 ? formatMapPercent(zone.grossYieldPct, locale) : '—';
       else if (layer === 'area') next[zone.slug] = `${formatMapNumber(Math.round(areaForBudget(budget, code, zone, rates)), locale)} m²`;
-      else next[zone.slug] = formatMapNumber(Math.round(medianInCurrency(zone, code, rates)), locale);
+      else {
+        const cell = heatCells[zone.slug];
+        next[zone.slug] = cell?.value != null ? formatMapNumber(Math.round(convert(cell.value, zone.currency, code, rates)), locale) : '—';
+      }
     }
     return next;
-  }, [visible, layer, budget, code, rates, locale]);
+  }, [visible, layer, budget, code, rates, locale, heatCells]);
 
   const names = useMemo(() => {
     const next: Record<string, string> = {};
@@ -182,10 +311,13 @@ export function CarteExperience({
   }, [selected, zones, code, rates]);
 
   const padding = compact
-    ? { top: 128, bottom: sheetOpen ? 280 : 176, left: 18, right: 18 }
-    : place === 'all'
-      ? { top: 250, bottom: 210, left: 40, right: 40 }
-      : { top: 196, bottom: 176, left: 300, right: 300 };
+    ? { top: 118, bottom: sheetSnap === 'full' ? 320 : sheetSnap === 'mid' ? 220 : carouselOpen ? 168 : 96, left: 16, right: 16 }
+    : {
+        top: 108,
+        bottom: carouselOpen ? 148 : 72,
+        left: detailOpen ? 312 : 28,
+        right: filtersOpen ? 312 : 28
+      };
 
   const flyZone = useCallback((zone: ZoneMedian) => {
     setFlyTo({ lng: zone.lng, lat: zone.lat });
@@ -201,7 +333,13 @@ export function CarteExperience({
       if (hub !== 'compare') setHub(zone.country);
       setPlace(zone.country === 'AE' ? zone.emirate ?? zone.city : zone.city);
       flyZone(zone);
-      setSheetOpen(true);
+      if (window.innerWidth < 768) {
+        setMobilePanel('detail');
+        setSheetSnap('mid');
+        setFiltersOpen(false);
+      } else {
+        setDetailOpen(true);
+      }
       window.requestAnimationFrame(() => {
         document.getElementById(`atlas-card-${slug}`)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       });
@@ -230,6 +368,24 @@ export function CarteExperience({
     if (next === 'all') return;
     const first = zones.find((zone) => (market === 'AE' ? (zone.emirate ?? zone.city) === next : zone.city === next));
     if (first) setSelectedId(first.slug);
+  };
+
+  const applyPlaceValue = (value: string) => {
+    if (value === 'compare') {
+      switchHub('compare');
+      return;
+    }
+    const [nextHub, nextPlace] = value.split(':') as [HubId, string];
+    if (nextHub !== hub) {
+      setHub(nextHub);
+      setFlyTo(null);
+      setCameraNonce((n) => n + 1);
+    }
+    setPlace(nextPlace);
+    if (nextPlace !== 'all') {
+      const first = zones.find((zone) => zone.country === nextHub && (nextHub === 'AE' ? (zone.emirate ?? zone.city) === nextPlace : zone.city === nextPlace));
+      if (first) setSelectedId(first.slug);
+    }
   };
 
   useEffect(() => {
@@ -264,7 +420,9 @@ export function CarteExperience({
     window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
   }, [hub, place, selected?.slug, zoneA, zoneB, budget, code, layer]);
 
-  const places = hub === 'AE' ? UAE_EMIRATES : CITY_CAMERAS.filter((item) => item.market === 'MA' && zones.some((zone) => zone.city === item.id));
+  const moroccoPlaces = CITY_CAMERAS.filter((item) => item.market === 'MA' && zones.some((zone) => zone.city === item.id));
+  const uaePlaces = UAE_EMIRATES;
+  const placeValue = hub === 'compare' ? 'compare' : `${hub}:${place}`;
 
   function renderMap(target: MarketId, targetZones: ZoneMedian[]) {
     const targetValues: Record<string, number> = {};
@@ -320,104 +478,56 @@ export function CarteExperience({
   const legendMax = metricValues.length ? Math.max(...metricValues) : 1;
   const budgetMin = code === 'AED' ? 400_000 : code === 'EUR' || code === 'USD' ? 80_000 : 800_000;
   const budgetMax = code === 'AED' ? 8_000_000 : code === 'EUR' || code === 'USD' ? 2_000_000 : 20_000_000;
+  const insufficientHeat = layer === 'price' && visible.length > 0 && visible.every((zone) => heatCells[zone.slug]?.source === 'insufficient');
 
-  const controls = (
-    <div className="tivela-atlas-glass rounded-[22px] p-3">
-      <div className="flex flex-wrap gap-1">
-        {(['price', 'yield', 'area'] as HeatMetric[]).map((id) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setLayer(id)}
-            className={`min-h-9 rounded-full px-3 text-[11px] font-semibold ${layer === id ? (id === 'yield' ? 'bg-[#0f9d6e] text-white' : id === 'area' ? 'bg-[#1d6fd8] text-white' : 'bg-[#111111] text-white') : 'tivela-atlas-chip'}`}
-          >
-            {id === 'price' ? copy.price : id === 'yield' ? copy.yield : copy.area}
-          </button>
-        ))}
-      </div>
-      <div className="mt-2 flex flex-wrap gap-1">
-        {(['price', 'yield', 'area'] as SortKey[]).map((id) => (
-          <button
-            key={`sort-${id}`}
-            type="button"
-            onClick={() => setSort(id)}
-            className={`min-h-9 rounded-full px-3 text-[11px] font-semibold ${sort === id ? 'bg-[#111111] text-white' : 'tivela-atlas-chip'}`}
-          >
-            {copy.sort} · {id === 'price' ? copy.sortPrice : id === 'yield' ? copy.sortYield : copy.sortArea}
-          </button>
-        ))}
-      </div>
-      <label className="mt-3 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">
-        {copy.budget} ({code})
-        <input
-          type="range"
-          min={budgetMin}
-          max={budgetMax}
-          step={code === 'MAD' ? 50_000 : 25_000}
-          value={Math.min(budgetMax, Math.max(budgetMin, budget))}
-          onChange={(event) => setBudget(Number(event.target.value))}
-          className="mt-2 w-full accent-[#3B5BFF]"
-        />
-      </label>
-      <p className="mt-1 text-sm font-semibold tabular-nums" dir="ltr">
-        {formatMapNumber(budget, locale)} {code}
-      </p>
-      <div className="mt-2 flex flex-wrap gap-1">
-        <button type="button" onClick={() => setPitch3d((value) => !value)} className="tivela-atlas-chip min-h-9 rounded-full px-3 text-[11px] font-semibold">
-          {pitch3d ? copy.view3d : copy.view2d}
-        </button>
-        <button type="button" onClick={() => setSatellite((value) => !value)} className="tivela-atlas-chip min-h-9 rounded-full px-3 text-[11px] font-semibold">
-          {satellite ? copy.plan : copy.satellite}
-        </button>
-      </div>
-      {compact && hub !== 'compare' ? (
-        <div className="tivela-atlas-scroll mt-3 flex gap-1 overflow-x-auto">
-          <button type="button" onClick={() => switchPlace('all')} className={`tivela-atlas-chip min-h-9 shrink-0 rounded-full px-3 text-[11px] font-semibold ${place === 'all' ? 'is-on' : ''}`}>
-            {copy.wholeCountry}
-          </button>
-          {places.map((item) => (
-            <button
-              key={`sheet-${item.id}`}
-              type="button"
-              onClick={() => switchPlace(item.id)}
-              className={`tivela-atlas-chip min-h-9 shrink-0 rounded-full px-3 text-[11px] font-semibold ${place === item.id ? 'is-on' : ''}`}
-            >
-              {item.label[locale]}
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
+  function openDetail() {
+    if (compact) {
+      setMobilePanel('detail');
+      setSheetSnap((snap) => (snap === 'closed' ? 'mid' : snap));
+      setFiltersOpen(false);
+    } else {
+      setDetailOpen(true);
+    }
+  }
+
+  function openFilters() {
+    if (compact) {
+      setMobilePanel('filters');
+      setSheetSnap('closed');
+      setFiltersOpen(true);
+    } else {
+      setFiltersOpen((value) => !value);
+    }
+  }
 
   const detail = selected ? (
-    <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{selected.cityLabel[locale]}</p>
-      <h2 className="mt-1 font-display text-2xl font-semibold">{zoneNameOf(selected, locale)}</h2>
+    <div className="min-w-0">
+      <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{selected.cityLabel[locale]}</p>
+      <h2 className="mt-1 truncate font-display text-2xl font-semibold">{zoneNameOf(selected, locale)}</h2>
       <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-[16px] bg-white/80 p-3">
-          <dt className="text-[11px] text-[#5C5852]">{code}{copy.perSqm}</dt>
-          <dd className="mt-1 font-semibold tabular-nums text-[#1d6fd8]">{formatMapNumber(Math.round(selectedPrice), locale)}</dd>
+        <div className="min-w-0 rounded-[16px] bg-white/80 p-3">
+          <dt className="truncate text-[11px] text-[#5C5852]">{code}{copy.perSqm}</dt>
+          <dd className="mt-1 truncate font-semibold tabular-nums text-[#1d6fd8]">{formatMapNumber(Math.round(selectedPrice), locale)}</dd>
         </div>
-        <div className="rounded-[16px] bg-white/80 p-3">
-          <dt className="text-[11px] text-[#5C5852]">{copy.yield}</dt>
-          <dd className="mt-1 font-semibold tabular-nums text-[#0f9d6e]">{selected.grossYieldPct > 0 ? formatMapPercent(selected.grossYieldPct, locale) : '—'}</dd>
+        <div className="min-w-0 rounded-[16px] bg-white/80 p-3">
+          <dt className="truncate text-[11px] text-[#5C5852]">{copy.yield}</dt>
+          <dd className="mt-1 truncate font-semibold tabular-nums text-[#0f9d6e]">{selected.grossYieldPct > 0 ? formatMapPercent(selected.grossYieldPct, locale) : '—'}</dd>
         </div>
-        <div className="rounded-[16px] bg-white/80 p-3">
-          <dt className="text-[11px] text-[#5C5852]">{copy.cityMedian}</dt>
-          <dd className="mt-1 font-semibold tabular-nums">{formatMapNumber(Math.round(cityMedian), locale)}</dd>
+        <div className="min-w-0 rounded-[16px] bg-white/80 p-3">
+          <dt className="truncate text-[11px] text-[#5C5852]">{copy.cityMedian}</dt>
+          <dd className="mt-1 truncate font-semibold tabular-nums">{formatMapNumber(Math.round(cityMedian), locale)}</dd>
         </div>
-        <div className="rounded-[16px] bg-white/80 p-3">
-          <dt className="text-[11px] text-[#5C5852]">{copy.vsCity}</dt>
-          <dd className="mt-1 font-semibold tabular-nums">{formatSignedPercent(vsCity, locale)}</dd>
+        <div className="min-w-0 rounded-[16px] bg-white/80 p-3">
+          <dt className="truncate text-[11px] text-[#5C5852]">{copy.vsCity}</dt>
+          <dd className="mt-1 truncate font-semibold tabular-nums">{formatSignedPercent(vsCity, locale)}</dd>
         </div>
-        <div className="rounded-[16px] bg-white/80 p-3">
-          <dt className="text-[11px] text-[#5C5852]">{copy.area}</dt>
-          <dd className="mt-1 font-semibold tabular-nums">{formatMapNumber(Math.round(selectedArea), locale)} {copy.m2}</dd>
+        <div className="min-w-0 rounded-[16px] bg-white/80 p-3">
+          <dt className="truncate text-[11px] text-[#5C5852]">{copy.area}</dt>
+          <dd className="mt-1 truncate font-semibold tabular-nums">{formatMapNumber(Math.round(selectedArea), locale)} {copy.m2}</dd>
         </div>
-        <div className="rounded-[16px] bg-white/80 p-3">
-          <dt className="text-[11px] text-[#5C5852]">{copy.yoy}</dt>
-          <dd className="mt-1 font-semibold tabular-nums">{formatSignedPercent(selected.yoyDeltaPct, locale)}</dd>
+        <div className="min-w-0 rounded-[16px] bg-white/80 p-3">
+          <dt className="truncate text-[11px] text-[#5C5852]">{copy.yoy}</dt>
+          <dd className="mt-1 truncate font-semibold tabular-nums">{formatSignedPercent(selected.yoyDeltaPct, locale)}</dd>
         </div>
       </dl>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -425,8 +535,149 @@ export function CarteExperience({
         <Link href={`/marche/comparer?a=${selected.slug}${zoneB ? `&b=${zoneB}` : ''}`} className="tivela-atlas-chip rounded-full px-3 py-2 text-xs font-semibold">{copy.compareCta}</Link>
         <Link href={`/simulateur?tab=cout&zone=${selected.slug}`} className="tivela-atlas-chip rounded-full px-3 py-2 text-xs font-semibold">{copy.trueCost}</Link>
       </div>
+      <p className="mt-3 text-[11px] leading-4 text-[#5C5852]">{copy.indicative}</p>
     </div>
   ) : null;
+
+  const filters = (
+    <div className="tivela-atlas-accordion">
+      <AccordionSection id="place" title={ui.place} open={accordion === 'place'} onToggle={setAccordion}>
+        <label className="block text-sm">
+          <span className="sr-only">{ui.place}</span>
+          <select
+            value={placeValue}
+            onChange={(event) => applyPlaceValue(event.target.value)}
+            className="mt-1 w-full rounded-full border border-[#E7E3DC] bg-white px-3 py-2.5 text-sm"
+          >
+            <optgroup label={copy.morocco}>
+              <option value="MA:all">{copy.wholeCountry} · {copy.morocco}</option>
+              {moroccoPlaces.map((item) => (
+                <option key={item.id} value={`MA:${item.id}`}>{item.label[locale]}</option>
+              ))}
+            </optgroup>
+            <optgroup label={copy.uae}>
+              <option value="AE:all">{copy.wholeCountry} · {copy.uae}</option>
+              {uaePlaces.map((item) => (
+                <option key={item.id} value={`AE:${item.id}`}>{item.label[locale]}</option>
+              ))}
+            </optgroup>
+            <option value="compare">{copy.compare}</option>
+          </select>
+        </label>
+      </AccordionSection>
+
+      <AccordionSection id="indicator" title={ui.indicator} open={accordion === 'indicator'} onToggle={setAccordion}>
+        <div className="flex flex-wrap gap-1">
+          {(['price', 'yield', 'area'] as HeatMetric[]).map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setLayer(id)}
+              className={`min-h-9 rounded-full px-3 text-[11px] font-semibold ${layer === id ? 'bg-[#111111] text-white' : 'tivela-atlas-chip'}`}
+            >
+              {id === 'price' ? copy.price : id === 'yield' ? copy.yield : copy.area}
+            </button>
+          ))}
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1">
+          {([
+            ['sale', ui.sale],
+            ['rent', ui.rent],
+            ['off_plan', ui.neuf]
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setIntent(id)}
+              className={`min-h-9 rounded-full px-3 text-[11px] font-semibold ${intent === id ? 'bg-[#111111] text-white' : 'tivela-atlas-chip'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1">
+          {([
+            ['all', ui.all],
+            ['apartment', ui.apartment],
+            ['villa', ui.villa]
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setHeatType(id)}
+              className={`min-h-9 rounded-full px-3 text-[11px] font-semibold ${heatType === id ? 'bg-[#111111] text-white' : 'tivela-atlas-chip'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <label className="mt-3 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">
+          {ui.period}
+          <select value={period} onChange={(event) => setPeriod(event.target.value)} className="mt-2 w-full rounded-full border border-[#E7E3DC] bg-white px-3 py-2 text-sm">
+            <option value="">{ui.latest}</option>
+            {periods.map((item) => (
+              <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
+        </label>
+        {insufficientHeat ? <p className="mt-2 text-xs text-[#5C5852]">{ui.insufficient}</p> : null}
+      </AccordionSection>
+
+      <AccordionSection id="sort" title={ui.sort} open={accordion === 'sort'} onToggle={setAccordion}>
+        <div className="flex flex-wrap gap-1">
+          {(['price', 'yield', 'area'] as SortKey[]).map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSort(id)}
+              className={`min-h-9 rounded-full px-3 text-[11px] font-semibold ${sort === id ? 'bg-[#111111] text-white' : 'tivela-atlas-chip'}`}
+            >
+              {id === 'price' ? copy.sortPrice : id === 'yield' ? copy.sortYield : copy.sortArea}
+            </button>
+          ))}
+        </div>
+      </AccordionSection>
+
+      <AccordionSection id="budget" title={ui.budget} open={accordion === 'budget'} onToggle={setAccordion}>
+        <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">
+          {copy.budget} ({code})
+          <input
+            type="range"
+            min={budgetMin}
+            max={budgetMax}
+            step={code === 'MAD' ? 50_000 : 25_000}
+            value={Math.min(budgetMax, Math.max(budgetMin, budget))}
+            onChange={(event) => setBudget(Number(event.target.value))}
+            className="mt-2 w-full accent-[#3B5BFF]"
+          />
+        </label>
+        <p className="mt-1 text-sm font-semibold tabular-nums" dir="ltr">
+          {formatMapNumber(budget, locale)} {code}
+        </p>
+      </AccordionSection>
+
+      <AccordionSection id="display" title={ui.display} open={accordion === 'display'} onToggle={setAccordion}>
+        <div className="flex flex-wrap gap-1">
+          <button type="button" onClick={() => setPitch3d((value) => !value)} className="tivela-atlas-chip min-h-9 rounded-full px-3 text-[11px] font-semibold">
+            {pitch3d ? copy.view3d : copy.view2d}
+          </button>
+          <button type="button" onClick={() => setSatellite((value) => !value)} className="tivela-atlas-chip min-h-9 rounded-full px-3 text-[11px] font-semibold">
+            {satellite ? copy.plan : copy.satellite}
+          </button>
+        </div>
+        <div className="mt-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{copy.legend}</p>
+          <div className="mt-2 h-2 rounded-full" style={{ background: layer === 'yield' ? 'linear-gradient(90deg,#9ad7b8,#0f9d6e)' : layer === 'area' ? 'linear-gradient(90deg,#9ec4f0,#1d6fd8)' : 'linear-gradient(90deg,#9bb0f5,#3B5BFF)' }} />
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-[#5C5852]" dir="ltr">
+            <span>{layer === 'yield' ? formatMapPercent(legendMin, locale) : formatMapNumber(Math.round(legendMin), locale)}</span>
+            <span>{layer === 'yield' ? formatMapPercent(legendMax, locale) : formatMapNumber(Math.round(legendMax), locale)}</span>
+          </div>
+        </div>
+      </AccordionSection>
+    </div>
+  );
+
+  const sheetHeight = sheetSnap === 'full' ? '78dvh' : sheetSnap === 'mid' ? '42dvh' : '0px';
 
   return (
     <div className="tivela-atlas relative h-[100dvh] overflow-hidden bg-[#d5e4ee] text-[#111111]" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
@@ -434,7 +685,7 @@ export function CarteExperience({
         {locale === 'en' ? 'Morocco and the Emirates' : locale === 'ar' ? 'المغرب والإمارات' : 'Le Maroc et les Émirats'}
       </h1>
 
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 z-0">
         {hub === 'compare' ? (
           <div className="grid h-full grid-cols-1 md:grid-cols-2">
             <div className="relative min-h-[46vh] border-b border-white/50 md:border-b-0 md:border-e">{renderMap('MA', moroccoZones)}</div>
@@ -445,20 +696,11 @@ export function CarteExperience({
         )}
       </div>
 
-      <div className="pointer-events-none absolute inset-0 z-20">
-        <div className="pointer-events-auto absolute inset-x-3 top-[4.6rem] flex items-center gap-2 md:hidden">
-          <div className="tivela-atlas-glass flex shrink-0 rounded-full p-1">
-            {(['MA', 'AE'] as HubId[]).map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => switchHub(id)}
-                className={`tivela-atlas-chip min-h-10 rounded-full px-3 text-xs font-semibold ${hub === id ? 'is-on' : ''}`}
-              >
-                {id === 'MA' ? copy.morocco : copy.uae}
-              </button>
-            ))}
-          </div>
+      <div className="pointer-events-none absolute inset-x-0 top-[5.6rem] z-30 px-3 md:top-[5.6rem]">
+        <div className="pointer-events-auto mx-auto flex max-w-[1180px] items-center gap-2">
+          <button type="button" onClick={openDetail} className="tivela-atlas-chip min-h-11 shrink-0 rounded-full px-3 text-xs font-semibold">
+            {ui.detail}
+          </button>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -466,133 +708,123 @@ export function CarteExperience({
             className="tivela-atlas-search h-11 min-w-0 flex-1 rounded-full px-4 text-sm outline-none"
             aria-label={copy.search}
           />
-          <button type="button" onClick={() => setFiltersOpen((value) => !value)} className="tivela-atlas-chip min-h-11 shrink-0 rounded-full px-3 text-xs font-semibold">
-            {copy.filters}
+          <button type="button" onClick={openFilters} className="tivela-atlas-chip min-h-11 shrink-0 rounded-full px-3 text-xs font-semibold">
+            {ui.filters}
           </button>
         </div>
+      </div>
 
-        {filtersOpen ? (
-          <div className="pointer-events-auto absolute inset-x-3 top-[8.2rem] z-40 md:hidden">
-            {controls}
-          </div>
-        ) : null}
+      {emptyEmirate ? (
+        <div className="tivela-atlas-glass pointer-events-auto absolute start-1/2 top-36 z-30 w-[min(92%,360px)] -translate-x-1/2 rounded-[22px] p-4 text-sm">
+          <p>{copy.coverageBody}</p>
+          <Link href="/contact" className="mt-3 inline-flex min-h-10 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">
+            {copy.coverage}
+          </Link>
+        </div>
+      ) : null}
 
-        <div className="pointer-events-auto absolute start-3 top-[4.6rem] hidden max-w-[calc(100%-22rem)] flex-col gap-2 md:top-[5.4rem] md:flex">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="tivela-atlas-glass flex rounded-full p-1">
-              {(['MA', 'AE', 'compare'] as HubId[]).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => switchHub(id)}
-                  className={`tivela-atlas-chip min-h-10 rounded-full px-3 text-xs font-semibold ${hub === id ? 'is-on' : ''}`}
-                >
-                  {id === 'MA' ? copy.morocco : id === 'AE' ? copy.uae : copy.compare}
-                </button>
+      {hub === 'compare' ? (
+        <div className="tivela-atlas-glass pointer-events-auto absolute start-1/2 top-36 z-30 hidden w-[min(92%,420px)] -translate-x-1/2 rounded-[22px] p-3 md:block">
+          <div className="grid grid-cols-2 gap-2">
+            <select className="rounded-full bg-white px-3 py-2 text-xs" value={zoneA} onChange={(event) => { setZoneA(event.target.value); chooseZone(event.target.value); }}>
+              {zones.map((zone) => (
+                <option key={zone.slug} value={zone.slug}>{zoneNameOf(zone, locale)}</option>
               ))}
-            </div>
-            {hub !== 'compare' ? (
-              <button
-                type="button"
-                onClick={() => switchPlace('all')}
-                className={`tivela-atlas-chip min-h-10 rounded-full px-3 text-xs font-semibold ${place === 'all' ? 'is-on' : ''}`}
-              >
-                {copy.wholeCountry}
-              </button>
-            ) : null}
-          </div>
-          {hub !== 'compare' ? (
-            <div className="tivela-atlas-glass tivela-atlas-scroll flex max-w-[min(100vw-22rem,720px)] gap-1 overflow-x-auto rounded-full p-1">
-              {places.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => switchPlace(item.id)}
-                  className={`tivela-atlas-chip min-h-9 shrink-0 rounded-full px-3 text-[11px] font-semibold ${place === item.id ? 'is-on' : ''}`}
-                >
-                  {item.label[locale]}
-                </button>
+            </select>
+            <select className="rounded-full bg-white px-3 py-2 text-xs" value={zoneB} onChange={(event) => setZoneB(event.target.value)}>
+              <option value="">{copy.compareCta}</option>
+              {zones.map((zone) => (
+                <option key={`b-${zone.slug}`} value={zone.slug}>{zoneNameOf(zone, locale)}</option>
               ))}
-            </div>
-          ) : null}
-        </div>
-
-        <div className="pointer-events-auto absolute end-3 top-[4.6rem] z-30 hidden w-[min(100%-1.5rem,280px)] flex-col items-stretch gap-2 md:top-[5.4rem] md:flex">
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={copy.search}
-            className="tivela-atlas-search h-11 w-full rounded-full px-4 text-sm outline-none"
-            aria-label={copy.search}
-          />
-          {controls}
-        </div>
-
-        <div className="tivela-atlas-glass pointer-events-auto absolute end-3 hidden w-[188px] rounded-[20px] p-3 md:block" style={{ bottom: '11.4rem' }}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{copy.legend}</p>
-          <div className="mt-2 h-2 rounded-full" style={{ background: layer === 'yield' ? 'linear-gradient(90deg,#9ad7b8,#0f9d6e)' : layer === 'area' ? 'linear-gradient(90deg,#9ec4f0,#1d6fd8)' : 'linear-gradient(90deg,#9bb0f5,#3B5BFF)' }} />
-          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-[#5C5852]" dir="ltr">
-            <span>{layer === 'yield' ? formatMapPercent(legendMin, locale) : formatMapNumber(Math.round(legendMin), locale)}</span>
-            <span>{layer === 'yield' ? formatMapPercent(legendMax, locale) : formatMapNumber(Math.round(legendMax), locale)}</span>
+            </select>
           </div>
-          <p className="mt-2 text-[11px] leading-4 text-[#5C5852]">{copy.indicative}</p>
         </div>
+      ) : null}
 
-        {emptyEmirate ? (
-          <div className="tivela-atlas-glass pointer-events-auto absolute start-1/2 top-36 w-[min(92%,360px)] -translate-x-1/2 rounded-[22px] p-4 text-sm">
-            <p>{copy.coverageBody}</p>
-            <Link href="/contact" className="mt-3 inline-flex min-h-10 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">
-              {copy.coverage}
-            </Link>
-          </div>
-        ) : null}
+      <aside
+        className={`tivela-atlas-panel tivela-atlas-panel-start ${detailOpen && !compact ? 'is-open' : ''}`}
+        aria-hidden={!detailOpen || compact}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{ui.detail}</p>
+          <button type="button" className="tivela-atlas-chip rounded-full px-3 py-1 text-xs font-semibold" onClick={() => setDetailOpen(false)}>
+            {copy.close}
+          </button>
+        </div>
+        <div className="tivela-atlas-panel-body">{detail}</div>
+      </aside>
 
-        {selected && hub !== 'compare' ? (
-          <aside className="tivela-atlas-glass pointer-events-auto absolute start-3 hidden w-[280px] rounded-[24px] p-4 md:bottom-[9.6rem] md:block">
-            {detail}
-          </aside>
-        ) : null}
+      <aside
+        className={`tivela-atlas-panel tivela-atlas-panel-end ${filtersOpen && !compact ? 'is-open' : ''}`}
+        aria-hidden={!filtersOpen || compact}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{ui.filters}</p>
+          <button type="button" className="tivela-atlas-chip rounded-full px-3 py-1 text-xs font-semibold" onClick={() => setFiltersOpen(false)}>
+            {copy.close}
+          </button>
+        </div>
+        <div className="tivela-atlas-panel-body">{filters}</div>
+      </aside>
 
-        {hub === 'compare' ? (
-          <div className="tivela-atlas-glass pointer-events-auto absolute start-1/2 top-36 hidden w-[min(92%,420px)] -translate-x-1/2 rounded-[22px] p-3 md:block">
-            <div className="grid grid-cols-2 gap-2">
-              <select className="rounded-full bg-white px-3 py-2 text-xs" value={zoneA} onChange={(event) => { setZoneA(event.target.value); chooseZone(event.target.value); }}>
-                {zones.map((zone) => (
-                  <option key={zone.slug} value={zone.slug}>{zoneNameOf(zone, locale)}</option>
-                ))}
-              </select>
-              <select className="rounded-full bg-white px-3 py-2 text-xs" value={zoneB} onChange={(event) => setZoneB(event.target.value)}>
-                <option value="">{copy.compareCta}</option>
-                {zones.map((zone) => (
-                  <option key={`b-${zone.slug}`} value={zone.slug}>{zoneNameOf(zone, locale)}</option>
-                ))}
-              </select>
+      {compact && mobilePanel === 'filters' && filtersOpen ? (
+        <div className="tivela-atlas-sheet-mobile z-40">
+          <button type="button" className="absolute inset-0 bg-black/25" aria-label={copy.close} onClick={() => { setFiltersOpen(false); setMobilePanel(null); }} />
+          <div className="tivela-atlas-glass absolute inset-x-0 bottom-0 max-h-[78dvh] overflow-hidden rounded-t-[24px] p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <p className="font-semibold">{ui.filters}</p>
+              <button type="button" className="text-sm" onClick={() => { setFiltersOpen(false); setMobilePanel(null); }}>{copy.close}</button>
             </div>
+            <div className="max-h-[64dvh] overflow-y-auto pb-8">{filters}</div>
           </div>
-        ) : null}
+        </div>
+      ) : null}
 
-        <div className={`pointer-events-auto absolute inset-x-3 md:bottom-4 md:end-28 md:start-[19.5rem] ${compact ? (sheetOpen ? 'bottom-[4.8rem]' : 'bottom-[4.8rem]') : 'bottom-4'}`}>
-          {compact && sheetOpen && selected && hub !== 'compare' ? (
-            <div
-              className="tivela-atlas-glass tivela-atlas-sheet mb-2 max-h-[38vh] overflow-auto rounded-[24px] p-4"
-              onPointerDown={(event) => {
-                drag.current = { y: event.clientY, open: sheetOpen };
-              }}
-              onPointerUp={(event) => {
-                if (!drag.current) return;
-                const delta = event.clientY - drag.current.y;
-                if (delta > 40) setSheetOpen(false);
-                drag.current = null;
-              }}
-            >
-              <span className="mx-auto mb-2 block h-1.5 w-12 rounded-full bg-[#111111]/20" />
-              {detail}
-              <p className="mt-3 text-[11px] text-[#5C5852]">{copy.indicative}</p>
-            </div>
-          ) : null}
+      {compact && selected && hub !== 'compare' && !filtersOpen ? (
+        <div
+          className="tivela-atlas-glass pointer-events-auto absolute inset-x-0 z-40 overflow-hidden rounded-t-[24px] transition-[height] duration-300"
+          style={{ height: sheetSnap === 'closed' ? '3.4rem' : sheetHeight, bottom: 'calc(3.75rem + env(safe-area-inset-bottom))' }}
+        >
+          <button
+            type="button"
+            className="flex h-[3.4rem] w-full flex-col items-center justify-center"
+            onClick={() => {
+              setMobilePanel('detail');
+              setFiltersOpen(false);
+              setSheetSnap((snap) => (snap === 'closed' ? 'mid' : snap === 'mid' ? 'full' : 'closed'));
+            }}
+            onPointerDown={(event) => {
+              drag.current = { y: event.clientY, snap: sheetSnap };
+            }}
+            onPointerUp={(event) => {
+              if (!drag.current) return;
+              const delta = event.clientY - drag.current.y;
+              if (delta < -36) setSheetSnap(drag.current.snap === 'closed' ? 'mid' : 'full');
+              if (delta > 36) setSheetSnap(drag.current.snap === 'full' ? 'mid' : 'closed');
+              drag.current = null;
+            }}
+          >
+            <span className="h-1.5 w-12 rounded-full bg-[#111111]/20" />
+            <span className="mt-1 max-w-[80%] truncate text-xs font-semibold">{zoneNameOf(selected, locale)}</span>
+          </button>
+          {sheetSnap !== 'closed' ? <div className="h-[calc(100%-3.4rem)] overflow-y-auto px-4 pb-6">{detail}</div> : null}
+        </div>
+      ) : null}
+
+      <div className={`pointer-events-auto absolute inset-x-3 z-20 ${compact ? 'bottom-[8.4rem]' : 'bottom-4'} ${compact && sheetSnap !== 'closed' ? 'hidden' : ''}`}>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            className="tivela-atlas-chip rounded-full px-3 py-1.5 text-[11px] font-semibold"
+            onClick={() => setCarouselOpen((value) => !value)}
+          >
+            {carouselOpen ? ui.hideCarousel : ui.showCarousel}
+          </button>
+        </div>
+        {carouselOpen ? (
           <div
             ref={carouselRef}
-            className="tivela-atlas-scroll flex gap-3 overflow-x-auto pb-1 pe-16 md:pe-0"
+            className="tivela-atlas-scroll flex gap-3 overflow-x-auto pb-1 pe-4"
             tabIndex={0}
             onKeyDown={(event) => {
               if (event.key === 'ArrowRight') carouselRef.current?.scrollBy({ left: 220, behavior: 'smooth' });
@@ -607,20 +839,44 @@ export function CarteExperience({
                 onClick={() => chooseZone(zone.slug)}
                 className={`tivela-atlas-card shrink-0 ${selected?.slug === zone.slug ? 'is-active' : ''}`}
               >
-                <p className="text-[11px] text-[#5C5852]">{zone.cityLabel[locale]}</p>
-                <p className="mt-1 font-semibold leading-5">{zoneNameOf(zone, locale)}</p>
-                <p className="mt-2 text-sm font-semibold tabular-nums text-[#1d6fd8]" dir="ltr">
+                <p className="truncate text-[11px] text-[#5C5852]">{zone.cityLabel[locale]}</p>
+                <p className="mt-1 truncate font-semibold leading-5">{zoneNameOf(zone, locale)}</p>
+                <p className="mt-2 truncate text-sm font-semibold tabular-nums text-[#1d6fd8]" dir="ltr">
                   {formatMapNumber(Math.round(medianInCurrency(zone, code, rates)), locale)} {code}{copy.perSqm}
                 </p>
-                <p className="mt-1 text-[11px] tabular-nums text-[#0f9d6e]">
+                <p className="mt-1 truncate text-[11px] tabular-nums text-[#0f9d6e]">
                   {zone.grossYieldPct > 0 ? formatMapPercent(zone.grossYieldPct, locale) : '—'}
                 </p>
               </button>
             ))}
             {!visible.length && !emptyEmirate ? <p className="rounded-full bg-white/90 px-4 py-3 text-sm text-[#5C5852]">{copy.empty}</p> : null}
           </div>
-        </div>
+        ) : null}
       </div>
+    </div>
+  );
+}
+
+function AccordionSection({
+  id,
+  title,
+  open,
+  onToggle,
+  children
+}: {
+  id: string;
+  title: string;
+  open: boolean;
+  onToggle: (id: string) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-b border-[#E7E3DC] py-2">
+      <button type="button" className="flex w-full items-center justify-between py-1 text-start text-sm font-semibold" onClick={() => onToggle(open ? '' : id)}>
+        <span className="truncate">{title}</span>
+        <span aria-hidden>{open ? '–' : '+'}</span>
+      </button>
+      {open ? <div className="pb-2 pt-1">{children}</div> : null}
     </div>
   );
 }

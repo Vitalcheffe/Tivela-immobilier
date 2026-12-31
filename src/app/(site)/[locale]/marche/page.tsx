@@ -76,6 +76,9 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
           <Link href="/match" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">Match</Link>
           <Link href="/marche/comparer" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">{loc === 'en' ? 'Compare zones' : loc === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}</Link>
           <Link href="/simulateur?tab=cout" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">{loc === 'en' ? 'True cost' : loc === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
+          <Link href="/investir" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">{loc === 'en' ? 'Investor calculator' : loc === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur'}</Link>
+          <Link href="/golden-visa" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">Golden Visa</Link>
+          <Link href="/rapport-marche" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">{loc === 'en' ? 'Monthly report' : loc === 'ar' ? 'التقرير الشهري' : 'Rapport mensuel'}</Link>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {EMIRATES.map((emirate) => {

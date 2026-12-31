@@ -4,6 +4,7 @@ import { getAgencies, getDeveloperProjects, getMarketZones, getProperties, zoneP
 import { GUIDE_SLUGS, GUIDES, guidePath } from '@/data/guides';
 import { PILLAR_GUIDES } from '@/data/pillar-guides';
 import { HUB_CITIES, HUB_TYPES, hubIndexable, zonesForCity, zonesForType } from '@/lib/seo-hubs';
+import { zoneIndexable } from '@/features/quartiers/indexable';
 import { absoluteUrl, languageAlternates, localePath } from '@/lib/seo';
 
 const INDEXABLE_STATIC_PAGES = [
@@ -23,6 +24,9 @@ const INDEXABLE_STATIC_PAGES = [
   '/sell',
   '/match',
   '/marche/comparer',
+  '/investir',
+  '/golden-visa',
+  '/rapport-marche',
   '/acheter',
   '/pour-agences',
   '/pour-agents',
@@ -79,7 +83,7 @@ export default async function sitemap({ id }: { id: string }): Promise<MetadataR
 
   if (id === 'zones') {
     const zones = await getMarketZones();
-    const entries = zones.flatMap((zone) =>
+    const entries = zones.filter(zoneIndexable).flatMap((zone) =>
       sitemapEntry(zonePathOf(zone), zone.updated_at ? new Date(zone.updated_at) : now, 0.6, 'monthly')
     );
     for (const city of HUB_CITIES) {

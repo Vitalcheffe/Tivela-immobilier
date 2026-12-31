@@ -14,6 +14,7 @@ import { PropertyGallery } from '@/components/property/PropertyGallery';
 import { PropertyStickyBar } from '@/components/property/PropertyStickyBar';
 import { ShareListing } from '@/components/property/ShareListing';
 import { NearbyPois } from '@/components/property/NearbyPois';
+import { InvestCalculator } from '@/features/invest/InvestCalculator';
 import { PropertyCard } from '@/components/collection/PropertyCard';
 import { Link } from '@/i18n/navigation';
 import { propertyCopy } from './copy';
@@ -150,6 +151,25 @@ export function ListingExperience({
             <div className="py-10">
               <TransactionDossier property={property} locale={locale} />
             </div>
+
+            {intent !== 'rent' ? (
+              <section id="investir" className="py-8">
+                <h2 className="font-display text-3xl font-semibold">
+                  {locale === 'en' ? 'Investor calculator' : locale === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur'}
+                </h2>
+                <div className="mt-5">
+                  <InvestCalculator
+                    locale={locale}
+                    initial={{
+                      country: property.currency === 'AED' ? 'AE' : 'MA',
+                      price: property.base_price,
+                      surface: property.surface_max || property.surface_min || 120,
+                      monthlyRentLong: property.estimated_yield > 0 ? Math.round((property.base_price * property.estimated_yield) / 100 / 12) : 0
+                    }}
+                  />
+                </div>
+              </section>
+            ) : null}
 
             {intent !== 'rent' ? (
               <section id="estimate" className="py-4">

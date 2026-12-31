@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import {
+  getDeveloperProjects,
   getMarketZoneBySlug,
   getMarketZones,
   getProperties,
@@ -22,6 +23,10 @@ import { getPublicMarketIntel } from '@/lib/market-intel/public';
 import { PublicIntelStats } from '@/components/market/PublicIntelStats';
 import { ZoneBudgetCalculator } from '@/components/market/ZoneBudgetCalculator';
 import { buildZoneDatasetJsonLd, zoneFaqs } from './zone-jsonld';
+import { zoneIndexable } from '@/features/quartiers/indexable';
+import { QuartierEnrichment } from '@/features/quartiers/QuartierEnrichment';
+import { getQuartierPois } from '@/features/quartiers/poi';
+import { toOffPlanProgramme } from '@/lib/programmes';
 
 export const dynamicParams = true;
 
@@ -55,7 +60,13 @@ export async function generateMetadata({
       : loc === 'ar'
         ? `${name}، ${cityName}: وسيط استرشادي ${formatNumber(z.medianPricePerSqm, 'ar')} ${unit}.`
         : `${name}, ${cityName} : médiane indicative ${formatNumber(z.medianPricePerSqm, 'fr')} ${unit}.${z.country === 'MA' ? ' Sans annonces sources liées.' : ''}`;
-  return buildMetadata({ title, description: description.slice(0, 160), path: zonePathOf(z), locale: loc });
+  return buildMetadata({
+    title,
+    description: description.slice(0, 160),
+    path: zonePathOf(z),
+    locale: loc,
+    index: zoneIndexable(row)
+  });
 }
 
 export default async function MarketZonePage({
@@ -89,6 +100,10 @@ export default async function MarketZonePage({
   const defaultType = z.assetClass === 'land' ? 'terrain' : z.assetClass === 'villa' ? 'villa' : 'apartment';
   const marketTitle = loc === 'ar' ? 'السوق' : loc === 'en' ? 'Market' : 'Marché';
   const intel = await getPublicMarketIntel(z.city);
+  const programmes = (await getDeveloperProjects())
+    .map(toOffPlanProgramme)
+    .filter((programme) => programme.city === z.city && (programme.zone === z.slug || programme.zone == null));
+  const pois = await getQuartierPois(z.city, z.slug, z.lat, z.lng);
 
   return (
     <>
@@ -163,6 +178,17 @@ export default async function MarketZonePage({
         initialBudget={queryBudget}
       />
       <PublicIntelStats locale={loc} rows={intel} />
+      <QuartierEnrichment
+        locale={loc}
+        city={z.city}
+        zone={z.slug}
+        listings={props}
+        programmes={programmes.filter((programme) => programme.zone === z.slug)}
+        pois={pois}
+        sampleCount={z.sampleCount}
+        currency={z.currency}
+        median={z.medianPricePerSqm}
+      />
       <ZoneExploreLinks locale={loc} city={z.city} zone={z.slug} />
     </>
   );

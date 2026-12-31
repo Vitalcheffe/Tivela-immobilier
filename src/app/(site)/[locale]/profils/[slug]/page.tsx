@@ -110,7 +110,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
           { href: '/acheter', label: loc === 'en' ? 'City hubs' : 'Hubs ville' },
           { href: '/guides/frais-notaire-maroc-eviter-pieges', label: loc === 'en' ? 'Morocco fees' : 'Frais Maroc' },
           { href: '/guides/golden-visa-eau-2m-aed-dubai-abu-dhabi-rak', label: 'Golden Visa' },
-          { href: '/simulateur', label: loc === 'en' ? 'Simulator' : 'Simulateur' }
+          { href: '/simulateur', label: loc === 'en' ? 'Simulator' : 'Simulateur' },
+          { href: '/golden-visa', label: 'Golden Visa' },
+          { href: '/investir', label: loc === 'en' ? 'Investor calculator' : loc === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur' }
         ]}
       />
     </>

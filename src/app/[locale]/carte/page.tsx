@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { CarteExperience } from '@/components/map/CarteExperience';
 import { getMarketZones, toZoneMedian } from '@/lib/data';
+import { availablePeriods } from '@/features/market-data/heat';
+import { getListingPriceCells, getMarketIntelRows, getPriceSnapshots } from '@/features/market-data/load';
 import { COPY } from '@/components/map/copy';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { buildMetadata, localePath } from '@/lib/seo';
@@ -45,6 +47,8 @@ export default async function CartePage({
   setRequestLocale(loc);
   const copy = COPY[loc];
   const zones = (await getMarketZones()).map(toZoneMedian);
+  const [listings, intel, snapshots] = await Promise.all([getListingPriceCells(), getMarketIntelRows(), getPriceSnapshots()]);
+  const periods = availablePeriods(snapshots, intel);
 
   return (
     <>
@@ -78,6 +82,10 @@ export default async function CartePage({
         initialB={query.b}
         initialBudget={query.budget}
         initialCurrency={query.currency}
+        listings={listings}
+        intel={intel}
+        snapshots={snapshots}
+        periods={periods}
       />
     </>
   );

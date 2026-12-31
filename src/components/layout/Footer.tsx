@@ -119,6 +119,8 @@ export function Footer() {
               <li><Link href="/estimation" className="hover:text-ink">{locale === 'en' ? 'Estimate' : locale === 'ar' ? 'تقدير' : 'Estimation'}</Link></li>
               <li><Link href="/match" className="hover:text-ink">Match</Link></li>
               <li><Link href="/marche/comparer" className="hover:text-ink">{locale === 'en' ? 'Compare zones' : locale === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}</Link></li>
+              <li><Link href="/investir" className="hover:text-ink">{locale === 'en' ? 'Investor calculator' : locale === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur'}</Link></li>
+              <li><Link href="/rapport-marche" className="hover:text-ink">{locale === 'en' ? 'Monthly report' : locale === 'ar' ? 'التقرير الشهري' : 'Rapport mensuel'}</Link></li>
               <li><Link href="/vendre-express" className="hover:text-ink">{nav('sellExpress')}</Link></li>
               <li><Link href="/tarifs" className="hover:text-ink">{nav('pricing')}</Link></li>
               <li><Link href="/workspace" className="hover:text-ink">{copy.workspace}</Link></li>
