@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { authedFetch, getWorkspaceAccessToken } from '@/lib/workspace-api';
 import { ListingCopyReview } from '@/features/listings-copy/ListingCopyReview';
+import { LimitReachedCard } from './LimitReachedCard';
 
 interface ListingRow {
   id: string;
@@ -24,6 +25,7 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
   const [metrics, setMetrics] = useState<{ views: number; leads: number; conversion: number | null } | null>(null);
+  const [limitHit, setLimitHit] = useState<{ currentCount: number; limit: number } | null>(null);
 
   async function load() {
     const endpoint = mode === 'listing' ? '/api/workspace/listings' : '/api/workspace/programmes';
@@ -63,6 +65,12 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
         bedrooms: Number(form.get('bedrooms') || 0)
       })
     });
+    if (res?.status === 409) {
+      const body = (await res.json().catch(() => ({}))) as { currentCount?: number; limit?: number };
+      setLimitHit({ currentCount: body.currentCount ?? 0, limit: body.limit ?? 0 });
+      return;
+    }
+    setLimitHit(null);
     setMessage(res?.ok ? (fr ? 'Brouillon enregistré.' : 'Draft saved.') : fr ? 'Création impossible.' : 'Could not create.');
     await load();
   }
@@ -86,6 +94,12 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
         submit: false
       })
     });
+    if (res?.status === 409) {
+      const body = (await res.json().catch(() => ({}))) as { currentCount?: number; limit?: number };
+      setLimitHit({ currentCount: body.currentCount ?? 0, limit: body.limit ?? 0 });
+      return;
+    }
+    setLimitHit(null);
     setMessage(res?.ok ? (fr ? 'Programme enregistré en brouillon.' : 'Programme saved as draft.') : fr ? 'Création impossible.' : 'Could not create.');
     await load();
   }
@@ -115,6 +129,18 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
 
   return (
     <section className="mb-6 rounded-[28px] border border-[#E7E3DC] bg-white p-5">
+      {limitHit ? (
+        <div className="mb-4">
+          <LimitReachedCard
+            mode={mode}
+            locale={locale}
+            currentCount={limitHit.currentCount}
+            limit={limitHit.limit}
+            views30d={metrics ? metrics.views : null}
+            leads30d={metrics ? metrics.leads : null}
+          />
+        </div>
+      ) : null}
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">
         {mode === 'listing' ? (fr ? 'Mes annonces' : 'My listings') : fr ? 'Mes programmes' : 'My programmes'}
       </p>

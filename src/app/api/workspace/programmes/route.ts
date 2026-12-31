@@ -64,7 +64,14 @@ export async function POST(req: Request) {
     .eq('developer_user_id', actor.userId)
     .eq('is_demo', false);
   if (!withinLimit(counted.count ?? 0, plan.limits.programmeLimit)) {
-    return jsonError('programme_limit_reached', 409);
+    return NextResponse.json(
+      {
+        error: 'programme_limit_reached',
+        currentCount: counted.count ?? 0,
+        limit: plan.limits.programmeLimit
+      },
+      { status: 409 }
+    );
   }
   const slug = `${slugifyListing(parsed.data.title)}-${Date.now().toString(36)}`;
   const unitsTotal = parsed.data.units.length;

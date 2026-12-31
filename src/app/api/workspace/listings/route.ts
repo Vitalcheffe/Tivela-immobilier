@@ -59,7 +59,16 @@ export async function POST(req: Request) {
   else countQuery = countQuery.eq('owner_user_id', actor.userId);
   const counted = await countQuery;
   if (!withinLimit(counted.count ?? 0, plan.limits.listingLimit)) {
-    return jsonError('listing_limit_reached', 409);
+    // Le refus porte le contexte du plafond : le client peut afficher la
+    // valeur produite (annonces actives, vues, leads) avant de proposer l'offre.
+    return NextResponse.json(
+      {
+        error: 'listing_limit_reached',
+        currentCount: counted.count ?? 0,
+        limit: plan.limits.listingLimit
+      },
+      { status: 409 }
+    );
   }
   const slug = await uniquePropertySlug(admin, parsed.data.title);
   const id = `lst-${slug}`.slice(0, 80);
