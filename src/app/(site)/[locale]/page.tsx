@@ -1,10 +1,15 @@
 import { setRequestLocale } from 'next-intl/server';
+import dynamic from 'next/dynamic';
 import { Hero } from '@/components/home/Hero';
+import { HeroPoster } from '@/components/home/HeroPoster';
+import { HeroVideo } from '@/components/home/HeroVideo';
 import { PersonaStrip } from '@/components/home/PersonaStrip';
 import { InsightsSplit } from '@/components/home/InsightsSplit';
 import { FeaturedCarousel } from '@/components/home/FeaturedCarousel';
 import { OffPlanStrip } from '@/components/home/OffPlanStrip';
 import { LaunchClose } from '@/components/home/LaunchClose';
+const HomeMarketMap = dynamic(() => import('@/components/home/HomeMarketMap').then((mod) => mod.HomeMarketMap));
+import { HomeCitiesGuides } from '@/components/home/HomeCitiesGuides';
 import { getDeveloperProjects, getFeaturedProperties, getMarketZones, getNeighborhoods, getProperties, toZoneMedian, zoneNameOf } from '@/lib/data';
 import { toOffPlanProgramme } from '@/lib/programmes';
 import { realEstateAgentJsonLd } from '@/lib/seo';
@@ -22,7 +27,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getMarketZones(),
     getDeveloperProjects()
   ]);
-  const zones = marketZones.map(toZoneMedian).map((zone) => ({
+  const zoneMedians = marketZones.map(toZoneMedian);
+  const zones = zoneMedians.map((zone) => ({
     slug: zone.slug,
     city: zone.city,
     name: zoneNameOf(zone, loc),
@@ -35,7 +41,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
-      <Hero neighborhoods={neighborhoods} zones={zones} listingCount={all.length} programmeCount={programmes.length} />
+      <div className="relative">
+        <HeroPoster />
+        <HeroVideo />
+        <Hero neighborhoods={neighborhoods} zones={zones} listingCount={all.length} programmeCount={programmes.length} />
+      </div>
+      <HomeMarketMap zones={zoneMedians} />
+      <HomeCitiesGuides locale={loc} zones={zoneMedians} />
       <OffPlanStrip programmes={programmes} />
       <InsightsSplit zones={zones} />
       <FeaturedCarousel properties={carousel} />

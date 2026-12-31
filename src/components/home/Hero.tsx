@@ -6,7 +6,6 @@ import { Search } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { Neighborhood } from '@/lib/types';
 import { parseSearchQuery, searchToParams } from '@/lib/search/parse-query';
-import { CinematicVideo } from '@/components/media/CinematicVideo';
 import { formatNumber } from '@/lib/currency';
 
 export type HeroZone = {
@@ -54,9 +53,6 @@ const COPY = {
   }
 };
 
-const DEFAULT_VIDEO = process.env.NEXT_PUBLIC_HERO_VIDEO_URL || '/media/placeholder/hero-kenburns.mp4';
-const DEFAULT_POSTER = process.env.NEXT_PUBLIC_HERO_VIDEO_POSTER || '/media/editorial/dubai-aerial.webp';
-
 export function Hero({
   neighborhoods: _neighborhoods,
   zones = [],
@@ -98,19 +94,30 @@ export function Hero({
       .slice(0, 6);
   }, [query, zones, parsed]);
 
-  function go() {
-    if (query) {
-      router.push(`/collection?${searchToParams(parsed).toString()}`);
+  async function go() {
+    if (!query.trim()) {
+      router.push('/collection');
       return;
     }
-    router.push('/collection');
+    try {
+      const response = await fetch('/api/search/interpret', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: query })
+      });
+      if (response.ok) {
+        const body = (await response.json()) as { query?: string; offPlan?: boolean };
+        router.push(`${body.offPlan ? '/programmes' : '/collection'}${body.query ? `?${body.query}` : ''}`);
+        return;
+      }
+    } catch {
+      /* rule fallback below */
+    }
+    router.push(`/collection?${searchToParams(parsed).toString()}`);
   }
 
-  const usingPlaceholder = !process.env.NEXT_PUBLIC_HERO_VIDEO_URL;
-
   return (
-    <section className="relative min-h-[100svh] overflow-hidden bg-[#111111]">
-      <CinematicVideo src={DEFAULT_VIDEO} poster={DEFAULT_POSTER} label={usingPlaceholder ? t.videoNote : undefined} />
+    <section className="relative min-h-[100svh] overflow-hidden">
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.28)_0%,rgba(17,17,17,0.18)_40%,rgba(17,17,17,0.55)_100%)]" />
 
       <div className="relative mx-auto flex min-h-[100svh] max-w-[1180px] flex-col justify-end px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-28 md:px-8 md:pb-20 md:pt-32">
