@@ -142,8 +142,8 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
           void (mode === 'listing' ? createListing(form) : createProgramme(form));
         }}
       >
-        <input name="title" required minLength={4} placeholder={fr ? 'Titre' : 'Title'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
-        <select name="city" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" defaultValue="casablanca">
+        <input name="title" required minLength={4} placeholder={fr ? 'Titre' : 'Title'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+        <select name="city" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" defaultValue="casablanca">
           <option value="casablanca">Casablanca</option>
           <option value="marrakech">Marrakech</option>
           <option value="rabat">Rabat</option>
@@ -152,26 +152,26 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
           <option value="dubai">Dubai</option>
         </select>
         {mode === 'listing' ? (
-          <select name="category" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" defaultValue="villa">
+          <select name="category" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" defaultValue="villa">
             <option value="villa">Villa</option>
             <option value="penthouse">Penthouse</option>
             <option value="terrain">{fr ? 'Terrain' : 'Land'}</option>
             <option value="off_plan">Off-plan</option>
           </select>
         ) : (
-          <input name="plan" placeholder={fr ? 'Plan de paiement' : 'Payment plan'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+          <input name="plan" placeholder={fr ? 'Plan de paiement' : 'Payment plan'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
         )}
-        <select name="currency" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" defaultValue="MAD">
+        <select name="currency" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" defaultValue="MAD">
           <option value="MAD">MAD</option>
           <option value="AED">AED</option>
         </select>
-        <input name="price" type="number" required min={1} placeholder={fr ? 'Prix' : 'Price'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
-        <input name="surface" type="number" required min={1} placeholder="m²" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
-        <input name="bedrooms" type="number" min={0} placeholder={fr ? 'Chambres' : 'Bedrooms'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+        <input name="price" type="number" required min={1} placeholder={fr ? 'Prix' : 'Price'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+        <input name="surface" type="number" required min={1} placeholder="m²" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+        <input name="bedrooms" type="number" min={0} placeholder={fr ? 'Chambres' : 'Bedrooms'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
         {mode === 'programme' ? (
           <>
-            <input name="milestone" placeholder={fr ? 'Jalon' : 'Milestone'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
-            <input name="delivery" placeholder="T4 2027" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+            <input name="milestone" placeholder={fr ? 'Jalon' : 'Milestone'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+            <input name="delivery" placeholder="T4 2027" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
           </>
         ) : (
           <textarea name="description" required minLength={20} placeholder={fr ? 'Description' : 'Description'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm md:col-span-2" />

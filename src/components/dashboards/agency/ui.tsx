@@ -48,7 +48,7 @@ export function CurrencyToggle({
           key={code}
           type="button"
           onClick={() => onChange(code)}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold ${value === code ? 'bg-[#111111] text-white' : 'text-[#736E66]'}`}
+          className={`inline-flex min-h-11 items-center rounded-full px-4 text-xs font-semibold ${value === code ? 'bg-[#111111] text-white' : 'text-[#736E66]'}`}
         >
           {code}
         </button>

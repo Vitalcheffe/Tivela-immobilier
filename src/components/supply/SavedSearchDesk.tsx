@@ -43,18 +43,18 @@ export function SavedSearchDesk({ locale }: { locale: string }) {
           }).then(() => load());
         }}
       >
-        <select name="city" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" defaultValue="">
+        <select name="city" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" defaultValue="">
           <option value="">{fr ? 'Toutes les villes' : 'All cities'}</option>
           <option value="casablanca">Casablanca</option>
           <option value="marrakech">Marrakech</option>
           <option value="dubai">Dubai</option>
         </select>
-        <select name="category" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" defaultValue="">
+        <select name="category" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" defaultValue="">
           <option value="">{fr ? 'Tous les types' : 'All types'}</option>
           <option value="villa">Villa</option>
           <option value="penthouse">Penthouse</option>
         </select>
-        <input name="max_price" type="number" placeholder={fr ? 'Prix max' : 'Max price'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+        <input name="max_price" type="number" placeholder={fr ? 'Prix max' : 'Max price'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
         <input type="hidden" name="currency" value="MAD" />
         <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
           {fr ? 'Enregistrer' : 'Save'}

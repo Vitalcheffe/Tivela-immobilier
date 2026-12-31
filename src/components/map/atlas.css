@@ -38,6 +38,14 @@
   margin-bottom: var(--carte-carousel-offset, 8.4rem);
 }
 
+/* Cibles tactiles : les boutons de zoom et de boussole font au moins 44 px. */
+.tivela-atlas .maplibregl-ctrl-group button,
+.tivela-atlas-fallback .leaflet-control a {
+  width: 44px;
+  height: 44px;
+  line-height: 42px;
+}
+
 .tivela-atlas .maplibregl-ctrl-group {
   border: 0;
   border-radius: 16px;
