@@ -72,6 +72,9 @@ export async function saveLead(input: SaveLeadInput): Promise<{ saved: boolean; 
         assignedAgencyId: routed.assignedAgencyId,
         assignedUserId: routed.assignedUserId
       });
+      void import('@/features/scoring/enrich').then((mod) => mod.enrichLeadScore(data.id as string)).catch((err) => {
+        console.error('[lead-score]', err);
+      });
       return { saved: true, id: data.id as string };
     }
     console.error('[leads] insert error', error);

@@ -5,7 +5,7 @@ export type PropertyStatus = 'off_plan' | 'under_construction' | 'ready' | 'exce
 export type ListingIntent = 'sale' | 'rent' | 'off_plan';
 export type LeadProfile = 'resident' | 'mre' | 'gulf' | 'europe' | 'investor';
 export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'visit' | 'offer' | 'won' | 'lost' | 'closed';
-export type LeadSource = 'web' | 'whatsapp' | 'preview' | 'rdv' | 'concierge' | 'brochure' | 'billing_upgrade' | 'simulator' | 'estimate';
+export type LeadSource = 'web' | 'whatsapp' | 'preview' | 'rdv' | 'concierge' | 'brochure' | 'billing_upgrade' | 'simulator' | 'estimate' | 'assistant';
 export type ChatChannel = 'web' | 'whatsapp';
 
 export interface Developer {
@@ -125,6 +125,9 @@ export interface Lead {
   notes: string | null;
   assigned_agency_id?: string | null;
   assigned_user_id?: string | null;
+  score_band?: 'hot' | 'warm' | 'cold' | null;
+  score_reason?: string | null;
+  suggested_reply?: string | null;
 }
 
 export interface AiConversation {

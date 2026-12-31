@@ -68,11 +68,47 @@ export function TivelaAdvisor() {
     }
     setBusy(true);
     try {
+      const payloadMessages = (trimmed ? nextThread : thread).map(({ role, content }) => ({ role, content }));
+      if (!lead) {
+        const streamed = await fetch('/api/assistant', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: payloadMessages, locale, stream: true })
+        });
+        if (streamed.ok && streamed.body && streamed.headers.get('content-type')?.includes('text/plain')) {
+          setThread((prev) => [...prev, { role: 'assistant', content: '' }]);
+          const reader = streamed.body.getReader();
+          const decoder = new TextDecoder();
+          let reply = '';
+          while (true) {
+            const chunk = await reader.read();
+            if (chunk.done) break;
+            reply += decoder.decode(chunk.value, { stream: true });
+            const snapshot = reply;
+            setThread((prev) => {
+              const next = [...prev];
+              next[next.length - 1] = { role: 'assistant', content: snapshot };
+              return next;
+            });
+          }
+          if (reply.trim()) {
+            setOfferLead(true);
+            return;
+          }
+        } else if (streamed.ok) {
+          const data = (await streamed.json()) as { text?: string };
+          if (data.text) {
+            setThread((prev) => [...prev, { role: 'assistant', content: data.text as string }]);
+            setOfferLead(true);
+            return;
+          }
+        }
+      }
       const res = await fetch('/api/advisor', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          messages: (trimmed ? nextThread : thread).map(({ role, content }) => ({ role, content })),
+          messages: payloadMessages,
           locale,
           context: { route: pathname },
           lead
