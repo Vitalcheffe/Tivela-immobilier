@@ -13,6 +13,17 @@ export async function GET(req: Request) {
   }
   const admin = getSupabaseAdmin();
   if (!admin) return NextResponse.json({ error: 'store_unavailable' }, { status: 503 });
+  const started = await admin.from('cron_runs').insert({ job: 'market-intel', ok: null }).select('id').maybeSingle();
   const result = await collectMarketIntel(admin);
+  if (started.data?.id) {
+    await admin
+      .from('cron_runs')
+      .update({
+        finished_at: new Date().toISOString(),
+        ok: result.status !== 'failed',
+        detail: result
+      })
+      .eq('id', started.data.id);
+  }
   return NextResponse.json({ ok: true, ...result });
 }
