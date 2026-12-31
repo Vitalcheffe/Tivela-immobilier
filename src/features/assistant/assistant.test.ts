@@ -102,3 +102,19 @@ test('card actions feed the model context without re-doing work', async () => {
   assert.ok(prompt.includes('DÉJÀ enregistrée') && prompt.includes('Salma'), 'lead signalé comme fait');
   assert.equal(actionContextPrompt([]), '', 'aucune action → aucun contexte');
 });
+
+test('market prices fall back to the city when the asked zone does not exist', async () => {
+  const { marketPricesFor } = await import('./market.ts');
+  const zone = (slug: string, city: string, name: string, median: number) =>
+    ({ slug, city, cityLabel: { fr: city, en: city, ar: city }, country: 'MA', emirate: null, emirateLabel: null, name: { fr: name, en: name, ar: name }, currency: 'MAD', assetClass: 'mixed', medianPricePerSqm: median, p25PricePerSqm: median * 0.8, p75PricePerSqm: median * 1.2, grossYieldPct: 5.5, sampleCount: 42, confidence: 'medium', yoyDeltaPct: 1.2, transferFeeRate: null, lat: 0, lng: 0, nearbySlugs: [], description: { fr: '', en: '', ar: '' }, source: null }) as never;
+  const zones = [zone('anfa', 'casablanca', 'Casa Anfa', 24500), zone('californie', 'casablanca', 'Californie', 21300), zone('agdal', 'rabat', 'Agdal', 17900)];
+  // quartier inconnu → les zones de Casablanca répondent, pas un vide
+  const fallback = marketPricesFor(zones, [], { city: 'Casablanca', zone: 'Centre Ville' }, 'fr');
+  assert.equal(fallback.empty, false, 'repli sur la ville');
+  assert.equal(fallback.zones.length, 2);
+  // quartier réel (avec préfixe) → ciblé
+  const exact = marketPricesFor(zones, [], { city: 'Casablanca', zone: 'Anfa' }, 'fr');
+  assert.deepEqual(exact.zones.map((z) => z.zone), ['Casa Anfa']);
+  // ville inconnue → honnêtement vide
+  assert.equal(marketPricesFor(zones, [], { city: 'Tokyo' }, 'fr').empty, true);
+});

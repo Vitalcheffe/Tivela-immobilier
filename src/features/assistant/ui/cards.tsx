@@ -154,7 +154,7 @@ export function MarketPricesCard({ output, locale }: { output: { zones: MarketZo
     return (
       <div className={CARD}>
         <p className={EYEBROW}>{copy.market.title}</p>
-        <p className="mt-2 text-sm leading-relaxed">{copy.toolFailed}</p>
+        <p className="mt-2 text-sm leading-relaxed">{copy.market.empty}</p>
       </div>
     );
   }

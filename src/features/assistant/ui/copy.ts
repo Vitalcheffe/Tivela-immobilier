@@ -32,6 +32,7 @@ export interface AssistantUICopy {
     range: string;
     grossYield: string;
     samples: (count: number) => string;
+    empty: string;
     disclaimer: string;
     confidence: { high: string; medium: string; low: string };
   };
@@ -159,6 +160,7 @@ const FR: AssistantUICopy = {
     range: 'Fourchette',
     grossYield: 'Rendement brut',
     samples: (count) => `${count} échantillon${count > 1 ? 's' : ''}`,
+    empty: 'Aucune estimation publiée pour cette recherche. La page Marché liste les quartiers couverts.',
     disclaimer: 'Estimations Tivela au m², mises à jour chaque mois. Ce ne sont pas des annonces.',
     confidence: { high: 'Confiance élevée', medium: 'Confiance moyenne', low: 'Données limitées' }
   },
@@ -286,6 +288,7 @@ const EN: AssistantUICopy = {
     range: 'Range',
     grossYield: 'Gross yield',
     samples: (count) => `${count} sample${count > 1 ? 's' : ''}`,
+    empty: 'No published estimate for this search yet. The Market page lists covered neighbourhoods.',
     disclaimer: 'Tivela per-sqm estimates, updated monthly. Not listings.',
     confidence: { high: 'High confidence', medium: 'Medium confidence', low: 'Limited data' }
   },
@@ -413,6 +416,7 @@ const AR: AssistantUICopy = {
     range: 'النطاق',
     grossYield: 'العائد الإجمالي',
     samples: (count) => `${count} عينة`,
+    empty: 'لا تقدير منشور لهذا البحث بعد. صفحة السوق تعرض الأحياء المشمولة.',
     disclaimer: 'تقديرات تيفيلا للمتر المربع، تُحدَّث شهريًا. ليست إعلانات.',
     confidence: { high: 'ثقة عالية', medium: 'ثقة متوسطة', low: 'بيانات محدودة' }
   },

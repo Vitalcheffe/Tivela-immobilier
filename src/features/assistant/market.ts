@@ -49,10 +49,16 @@ export function marketPricesFor(
   const inCountry = (country: string) => (query.country ? country === query.country : true);
   const cityMatches = (city: string, label: string) => !query.city || same(city, query.city) || same(label, query.city);
 
-  const zoneRows = zones
-    .filter((z) => inCountry(z.country))
-    .filter((z) => cityMatches(z.city, z.cityLabel[locale]))
-    .filter((z) => !query.zone || same(z.name[locale], query.zone) || same(z.slug, query.zone))
+  // Filtre par zone demandée ; si aucune zone ne correspond (quartier mal
+  // orthographié, inexistant), on retombe sur les zones de la ville plutôt
+  // que de répondre vide — la question porte quand même sur cette ville.
+  const byCity = zones.filter((z) => inCountry(z.country)).filter((z) => cityMatches(z.city, z.cityLabel[locale]));
+  const byZone = query.zone
+    ? byCity.filter((z) => same(z.name[locale], query.zone) || same(z.slug, query.zone) || same(z.name.fr, query.zone) || same(z.name.en, query.zone) || same(z.name.ar, query.zone))
+    : [];
+  const source = !query.zone ? byCity : byZone.length > 0 ? byZone : byCity;
+
+  const zoneRows = source
     .sort((a, b) => b.medianPricePerSqm - a.medianPricePerSqm)
     .slice(0, 8)
     .map((z) => ({
