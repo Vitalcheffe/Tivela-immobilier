@@ -28,7 +28,10 @@ function median(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  const raw = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  // Arrondi à 1 décimale : valeur stable et prête à afficher (évite le bruit
+  // flottant type 5.9999998 quand les timestamps réels tombent pile).
+  return Math.round(raw * 10) / 10;
 }
 
 /** Agrège les leads d'une agence en statistiques par agent assigné. */

@@ -143,15 +143,6 @@ export const TEAM_ROLE_LABELS: Record<TeamSeatRole, LocalizedText> = {
   assistant: { fr: 'Assistant', en: 'Assistant', ar: 'مساعد' }
 };
 
-const buyer = (
-  name: string,
-  initials: string,
-  city: string,
-  profile: LocalizedText,
-  phoneMasked: string,
-  phoneFull: string
-): DealParty => ({ name, initials, city, profile, phoneMasked, phoneFull });
-
 export const DEMO_DEALS: WorkspaceDeal[] = [];
 export const DEMO_PITCHES: WorkspacePitch[] = [];
 export const DEMO_TEAM: TeamMember[] = [];

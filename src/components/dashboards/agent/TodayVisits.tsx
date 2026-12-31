@@ -56,7 +56,7 @@ export function TodayVisits({ locale, preview = false }: { locale: DashLocale | 
     return () => {
       alive = false;
     };
-  }, []);
+  }, [preview]);
 
   const todays = useMemo(
     () => bookings.filter((booking) => booking.status === 'confirmed' && isToday(booking.starts_at)),

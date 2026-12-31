@@ -53,10 +53,13 @@ export function marketPricesFor(
   // orthographié, inexistant), on retombe sur les zones de la ville plutôt
   // que de répondre vide — la question porte quand même sur cette ville.
   const byCity = zones.filter((z) => inCountry(z.country)).filter((z) => cityMatches(z.city, z.cityLabel[locale]));
-  const byZone = query.zone
-    ? byCity.filter((z) => same(z.name[locale], query.zone) || same(z.slug, query.zone) || same(z.name.fr, query.zone) || same(z.name.en, query.zone) || same(z.name.ar, query.zone))
+  // `query.zone` est optionnel : on le capture dans une constante non nulle
+  // pour que TypeScript le rétrécisse aussi à l'intérieur des callbacks.
+  const zoneQuery = query.zone?.trim() ?? '';
+  const byZone = zoneQuery
+    ? byCity.filter((z) => same(z.name[locale], zoneQuery) || same(z.slug, zoneQuery) || same(z.name.fr, zoneQuery) || same(z.name.en, zoneQuery) || same(z.name.ar, zoneQuery))
     : [];
-  const source = !query.zone ? byCity : byZone.length > 0 ? byZone : byCity;
+  const source = !zoneQuery ? byCity : byZone.length > 0 ? byZone : byCity;
 
   const zoneRows = source
     .sort((a, b) => b.medianPricePerSqm - a.medianPricePerSqm)

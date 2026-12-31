@@ -3,7 +3,7 @@ import { runConcierge } from '@/lib/chat-engine';
 import { getSupabaseAdmin } from '@/lib/data';
 import { leadScopeForActor } from '@/lib/lead-scope';
 import { ASSISTANT_MODEL, gatewayAvailable } from './model';
-import { assistantSystemPrompt, copilotRoleFraming } from './prompt';
+import { assistantSystemPrompt } from './prompt';
 import { createAssistantTools, type AssistantToolContext } from './tools';
 import { detectAssistantLocale, isDarijaInput, type AssistantLocale } from './language';
 import { INJECTION_REFUSAL, looksLikeInjection, sanitizeUserText } from './guardrails';

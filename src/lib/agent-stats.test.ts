@@ -3,11 +3,15 @@ import { test } from 'node:test';
 import { computeAgentStats, type AgentStatLead } from './agent-stats.ts';
 
 const H = 3_600_000;
+// Base de temps unique : garantit des deltas exacts (4 h, 8 h → médiane 6 h)
+// quel que soit le moment où l'horloge avance entre les appels.
+const NOW = Date.now();
+const ago = (hours: number) => new Date(NOW - hours * H).toISOString();
 
 function lead(overrides: Partial<AgentStatLead> & { assigned_user_id: string }): AgentStatLead {
   return {
     status: 'new',
-    created_at: new Date(Date.now() - 48 * H).toISOString(),
+    created_at: ago(48),
     first_touched_at: null,
     ...overrides
   };
@@ -15,8 +19,8 @@ function lead(overrides: Partial<AgentStatLead> & { assigned_user_id: string }):
 
 test('per-agent stats aggregate load, responsiveness and conversion', () => {
   const stats = computeAgentStats([
-    lead({ assigned_user_id: 'a', status: 'contacted', first_touched_at: new Date(Date.now() - 44 * H).toISOString() }),
-    lead({ assigned_user_id: 'a', status: 'won', first_touched_at: new Date(Date.now() - 40 * H).toISOString() }),
+    lead({ assigned_user_id: 'a', status: 'contacted', first_touched_at: ago(44) }),
+    lead({ assigned_user_id: 'a', status: 'won', first_touched_at: ago(40) }),
     lead({ assigned_user_id: 'a', status: 'won' }),
     lead({ assigned_user_id: 'a', status: 'lost' }),
     lead({ assigned_user_id: 'b', status: 'new' })
