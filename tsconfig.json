@@ -38,6 +38,11 @@
     "src/lib/payments.test.ts",
     "src/lib/estimate-comps.test.ts",
     "src/lib/simulator-capacity.test.ts",
-    "src/lib/catalog/csv.test.ts"
+    "src/lib/catalog/csv.test.ts",
+    "src/features/assistant/assistant.test.ts",
+    "src/features/visits/ics.test.ts",
+    "src/features/recommendations/rank.test.ts",
+    "src/features/messaging/flag.test.ts",
+    "src/features/scoring/band.test.ts"
   ]
 }

@@ -65,6 +65,7 @@ Les migrations `0001` à `0015` sont appliquées en production, ainsi que `20261
 14. `0013_ops_realtime_billing.sql` — pipeline, notifications, analytics, plans, Realtime
 15. `0014_purge_demo_rows.sql` — suppression des lignes `is_demo`
 16. `0015_catalog_supply_engine.sql` — jobs catalogue, import, flux CRM, veille marché agrégée
+17. `0024`–`0027` — assistant IA, WhatsApp, visites, textes d’annonce, recommandations. Canal WhatsApp : `docs/whatsapp.md`.
 
 Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 

@@ -16,6 +16,9 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import { routing, type Locale } from '@/i18n/routing';
 
 const PersonaStrip = dynamic(() => import('@/components/home/PersonaStrip').then((mod) => mod.PersonaStrip));
+const HomeRecommendations = dynamic(() =>
+  import('@/features/recommendations/HomeRecommendations').then((mod) => mod.HomeRecommendations)
+);
 
 export const revalidate = 600;
 
@@ -58,6 +61,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <OffPlanStrip programmes={programmes} />
       <InsightsSplit zones={zones} />
       <FeaturedCarousel properties={carousel} />
+      <HomeRecommendations locale={loc} />
       <PersonaStrip />
       <LaunchClose />
     </>
