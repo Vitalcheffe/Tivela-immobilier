@@ -730,7 +730,7 @@ export function CarteExperience({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={copy.search}
-            className="tivela-atlas-search h-11 min-w-0 flex-1 rounded-full px-4 text-sm outline-none"
+            className="tivela-atlas-search h-11 min-w-0 flex-1 rounded-full px-4 text-base outline-none md:text-sm"
             aria-label={copy.search}
           />
           <button type="button" onClick={openFilters} className="tivela-atlas-chip min-h-11 shrink-0 rounded-full px-3 text-xs font-semibold">

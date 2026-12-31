@@ -66,7 +66,7 @@ export function ZoneBudgetCalculator({
           </label>
         </div>
         <div className="mt-5 flex flex-wrap gap-3 text-sm">
-          <Link href={`/marche/comparer?a=${slug}`} className="rounded-full bg-[#111111] px-4 py-2 font-semibold text-white">{locale === 'en' ? 'Compare' : locale === 'ar' ? 'قارن' : 'Comparer'}</Link>
+          <Link href={`/marche/comparer?a=${slug}`} className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 font-semibold text-white">{locale === 'en' ? 'Compare' : locale === 'ar' ? 'قارن' : 'Comparer'}</Link>
           <Link href={`/simulateur?tab=cout&zone=${slug}`} className="rounded-full border border-[#E7E3DC] px-4 py-2 font-semibold">{locale === 'en' ? 'True cost' : locale === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
           <Link href="/match" className="rounded-full border border-[#E7E3DC] px-4 py-2 font-semibold">Match</Link>
         </div>

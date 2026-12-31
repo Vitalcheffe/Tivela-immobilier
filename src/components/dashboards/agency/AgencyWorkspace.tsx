@@ -255,7 +255,7 @@ export function AgencyWorkspace({
         </p>
 
         <LeadKanban locale={locale} />
-        <VisitSlotsDesk locale={locale} />
+        <VisitSlotsDesk locale={locale} preview={variant === 'preview'} />
 
         <div className="mb-4 flex flex-wrap gap-2">
           {nav.map((item) => (

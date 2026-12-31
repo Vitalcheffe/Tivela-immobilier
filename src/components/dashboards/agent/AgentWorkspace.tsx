@@ -175,7 +175,7 @@ export function AgentWorkspace({
         {!preview ? <SupplyDesk locale={locale} mode="listing" /> : null}
         {!preview ? <KpiBoard locale={locale} /> : null}
         <LeadKanban locale={locale} />
-        <VisitSlotsDesk locale={locale} />
+        <VisitSlotsDesk locale={locale} preview={variant === 'preview'} />
         {!preview ? <BillingPanel locale={locale} /> : null}
 
         <div className="mb-4 flex flex-wrap gap-2">

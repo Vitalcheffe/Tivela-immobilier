@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { authedFetch } from '@/lib/workspace-api';
 
-export function VisitSlotsDesk({ locale }: { locale: string }) {
+export function VisitSlotsDesk({ locale, preview = false }: { locale: string; preview?: boolean }) {
   const fr = locale !== 'en' && locale !== 'ar';
   const [slots, setSlots] = useState<Array<{ id: string; starts_at: string; ends_at: string }>>([]);
   const [bookings, setBookings] = useState<Array<{ id: string; starts_at: string; visitor_name: string | null; listing_slug: string | null }>>([]);
@@ -16,9 +16,10 @@ export function VisitSlotsDesk({ locale }: { locale: string }) {
     setBookings(body.bookings ?? []);
   }
 
+  // Dans l'aperçu public des espaces (pages partenaires), rien n'est chargé ni envoyé.
   useEffect(() => {
-    void load();
-  }, []);
+    if (!preview) void load();
+  }, [preview]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,9 +41,9 @@ export function VisitSlotsDesk({ locale }: { locale: string }) {
       <p className="mt-1 text-sm text-[#736E66]">
         {fr ? 'Publiez uniquement vos disponibilités réelles. L’assistant ne propose que ces créneaux.' : 'Publish only real availability. The assistant offers these slots only.'}
       </p>
-      <form onSubmit={(event) => void onSubmit(event)} className="mt-4 grid gap-2 md:grid-cols-3">
-        <input name="start" type="datetime-local" required className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
-        <input name="end" type="datetime-local" required className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+      <form onSubmit={(event) => void onSubmit(event)} aria-hidden={preview} className="mt-4 grid gap-2 md:grid-cols-3">
+        <input name="start" type="datetime-local" required className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+        <input name="end" type="datetime-local" required className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
         <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
           {fr ? 'Ajouter' : 'Add'}
         </button>

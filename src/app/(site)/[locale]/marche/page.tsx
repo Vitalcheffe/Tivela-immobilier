@@ -74,20 +74,20 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
 
       <section className="mx-auto max-w-[1180px] px-4 pt-8 md:px-8">
         <div className="flex flex-wrap gap-2">
-          <Link href="/match" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">Match</Link>
-          <Link href="/marche/comparer" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">{loc === 'en' ? 'Compare zones' : loc === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}</Link>
-          <Link href="/simulateur?tab=cout" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">{loc === 'en' ? 'True cost' : loc === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
-          <Link href="/investir" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">{loc === 'en' ? 'Investor calculator' : loc === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur'}</Link>
-          <Link href="/golden-visa" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">Golden Visa</Link>
-          <Link href="/rapport-marche" className="rounded-full border border-[#E7E3DC] bg-white px-3 py-1.5 text-sm font-semibold">{loc === 'en' ? 'Monthly report' : loc === 'ar' ? 'التقرير الشهري' : 'Rapport mensuel'}</Link>
+          <Link href="/match" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">Match</Link>
+          <Link href="/marche/comparer" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">{loc === 'en' ? 'Compare zones' : loc === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}</Link>
+          <Link href="/simulateur?tab=cout" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">{loc === 'en' ? 'True cost' : loc === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
+          <Link href="/investir" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">{loc === 'en' ? 'Investor calculator' : loc === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur'}</Link>
+          <Link href="/golden-visa" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">Golden Visa</Link>
+          <Link href="/rapport-marche" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">{loc === 'en' ? 'Monthly report' : loc === 'ar' ? 'التقرير الشهري' : 'Rapport mensuel'}</Link>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {EMIRATES.map((emirate) => {
             const covered = zones.some((zone) => zone.city === emirate.id);
             return covered ? (
-              <span key={emirate.id} className="rounded-full bg-white px-3 py-1.5 text-sm">{emirate[loc]}</span>
+              <span key={emirate.id} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm">{emirate[loc]}</span>
             ) : (
-              <Link key={emirate.id} href="/contact" className="rounded-full border border-[#E7E3DC] px-3 py-1.5 text-sm">
+              <Link key={emirate.id} href="/contact" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] px-4 text-sm">
                 {emirate[loc]} · {loc === 'en' ? 'Request coverage' : loc === 'ar' ? 'طلب التغطية' : 'Demander la couverture'}
               </Link>
             );

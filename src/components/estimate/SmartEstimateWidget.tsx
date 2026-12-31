@@ -334,7 +334,7 @@ export function SmartEstimateWidget({
             key={item.key}
             type="button"
             onClick={() => item.set(!item.on)}
-            className={`rounded-lg border px-3 py-2 text-sm ${item.on ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink'}`}
+            className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-sm ${item.on ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink'}`}
           >
             {item.label}
           </button>

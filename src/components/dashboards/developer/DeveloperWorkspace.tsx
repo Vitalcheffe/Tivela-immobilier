@@ -160,7 +160,7 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
           <SupplyDesk locale={locale} mode="programme" />
           <KpiBoard locale={locale} />
           <LeadKanban locale={locale} />
-          <VisitSlotsDesk locale={locale} />
+          <VisitSlotsDesk locale={locale} preview={false} />
           <BillingPanel locale={locale} />
         </div>
 

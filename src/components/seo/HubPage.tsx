@@ -66,7 +66,7 @@ export function HubPage({
       </ul>
       <nav className="mt-8 flex flex-wrap gap-2">
         {links.map((link) => (
-          <Link key={link.href} href={link.href} className="rounded-full border border-[#E7E3DC] px-3 py-1.5 text-xs font-semibold">
+          <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] px-4 text-xs font-semibold">
             {link.label}
           </Link>
         ))}
