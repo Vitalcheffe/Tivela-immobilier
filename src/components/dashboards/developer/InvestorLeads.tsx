@@ -33,6 +33,12 @@ export function InvestorLeads({
         {copy.formula}: {copy.scoreFormula}
       </p>
 
+      {rows.length === 0 ? (
+        <p className="mt-5 rounded-2xl border border-dashed border-[#D8D3C8] bg-[#FAF9F6] px-4 py-5 text-sm leading-relaxed text-[#736E66]">
+          {copy.leadsEmpty}
+        </p>
+      ) : null}
+
       <ul className="mt-5 divide-y divide-[#E7E3DC]">
         {rows.map(({ lead, score, fit, intent }) => {
           const wa = whatsappHref(

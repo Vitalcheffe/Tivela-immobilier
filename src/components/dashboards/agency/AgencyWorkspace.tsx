@@ -7,6 +7,7 @@ import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
 import { VisitSlotsDesk } from '@/features/visits/VisitSlotsDesk';
 import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
 import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
+import { OnboardingChecklist } from '@/components/dashboards/shared/OnboardingChecklist';
 import { Link } from '@/i18n/navigation';
 import { AGENCE_PRO_MONTHLY_MAD, getPlan } from '@/lib/pricing';
 import {
@@ -253,6 +254,8 @@ export function AgencyWorkspace({
         <p className="mb-4 rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-xs text-[#736E66]">
           {authState === 'authenticated' ? copy.connectedBanner : copy.signedOutBanner}
         </p>
+
+        {!preview ? <div className="mb-6"><OnboardingChecklist locale={locale} /></div> : null}
 
         <LeadKanban locale={locale} />
         <VisitSlotsDesk locale={locale} preview={variant === 'preview'} />

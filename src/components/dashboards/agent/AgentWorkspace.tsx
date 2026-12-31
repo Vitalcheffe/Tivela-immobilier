@@ -32,6 +32,7 @@ import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
 import { VisitSlotsDesk } from '@/features/visits/VisitSlotsDesk';
 import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
 import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
+import { OnboardingChecklist } from '@/components/dashboards/shared/OnboardingChecklist';
 import { SupplyDesk } from '@/components/supply/SupplyDesk';
 
 type Section = 'today' | 'radar' | 'split' | 'match';
@@ -177,6 +178,7 @@ export function AgentWorkspace({
         <LeadKanban locale={locale} />
         <VisitSlotsDesk locale={locale} preview={variant === 'preview'} />
         {!preview ? <BillingPanel locale={locale} /> : null}
+        {!preview ? <div className="my-6"><OnboardingChecklist locale={locale} /></div> : null}
 
         <div className="mb-4 flex flex-wrap gap-2">
           {nav.map((item) => (

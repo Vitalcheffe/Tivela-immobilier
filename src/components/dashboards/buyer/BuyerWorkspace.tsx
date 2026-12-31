@@ -8,6 +8,7 @@ import { WorkspaceAppChrome } from '@/components/layout/WorkspaceAppChrome';
 import { buyerCopy } from './copy';
 import { BuyerZoneDesk } from './BuyerZoneDesk';
 import { SavedSearchDesk } from '@/components/supply/SavedSearchDesk';
+import { OnboardingChecklist } from '@/components/dashboards/shared/OnboardingChecklist';
 import type { ZoneMedian } from '@/lib/data';
 import {
   DEFAULT_CRITERIA,
@@ -156,6 +157,7 @@ export function BuyerWorkspace({
         ) : null}
 
         {!preview ? <SavedSearchDesk locale={locale} /> : null}
+        {!preview ? <div className="mb-6"><OnboardingChecklist locale={locale} /></div> : null}
         {!preview ? (
           <div className="mb-6 flex flex-wrap gap-2">
             <Link href="/simulateur?tab=credit" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">

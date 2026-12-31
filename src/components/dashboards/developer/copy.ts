@@ -64,6 +64,8 @@ export const DEVELOPER_COPY = {
     brokersTitle: 'Maisons Maroc + Émirats autorisées à vendre',
     brokersLead:
       'Activez une agence vérifiée, fixez la commission co-broker entre 3 et 5 %, et lisez qui convertit vraiment.',
+    brokersEmpty:
+      'Aucun courtier partenaire n’est encore relié à votre compte. Quand votre programme est publié, les courtiers partenaires vérifiés de Tivela peuvent le diffuser — vous gardez la main sur la commission. Vos leads directs arrivent, eux, dans le pipeline ci-dessus.',
     commission: 'Commission co-broker',
     enabled: 'Autorisée',
     disabled: 'Hors pool',
@@ -77,6 +79,8 @@ export const DEVELOPER_COPY = {
     leadsEyebrow: 'Leads VIP',
     leadsTitle: 'Brochure et simulateur, scorés',
     leadsLead: 'Chaque ligne a téléchargé la brochure ou lancé /simulateur. Le score combine adéquation budget et intention Golden Visa / MRE.',
+    leadsEmpty:
+      'Aucun lead investisseur pour ce programme pour l’instant. Chaque demande venue de la brochure, du minisite ou du simulateur apparaîtra ici, scorée sur le budget, l’intention et l’éligibilité Golden Visa. En attendant, tous vos leads sont dans le pipeline ci-dessus.',
     score: 'Score',
     budgetFit: 'Adéquation budget',
     intent: 'Intention',
@@ -190,6 +194,8 @@ export const DEVELOPER_COPY = {
     brokersEyebrow: 'Affiliation pool',
     brokersTitle: 'Morocco + UAE houses allowed to sell',
     brokersLead: 'Enable a verified agency, set the co-broker commission between 3 and 5%, and read who actually converts.',
+    brokersEmpty:
+      'No partner broker is linked to your account yet. Once your programme is published, Tivela’s verified partner brokers can distribute it — you keep control of the commission. Your direct leads already arrive in the pipeline above.',
     commission: 'Co-broker commission',
     enabled: 'Enabled',
     disabled: 'Outside pool',
@@ -203,6 +209,8 @@ export const DEVELOPER_COPY = {
     leadsEyebrow: 'VIP leads',
     leadsTitle: 'Brochure and simulator, scored',
     leadsLead: 'Each row downloaded the brochure or ran /simulateur. Score combines budget fit and Golden Visa / MRE intent.',
+    leadsEmpty:
+      'No investor lead for this programme yet. Every enquiry from the brochure, the minisite or the simulator will appear here, scored on budget, intent and Golden Visa eligibility. Meanwhile, all your leads live in the pipeline above.',
     score: 'Score',
     budgetFit: 'Budget fit',
     intent: 'Intent',
@@ -316,6 +324,8 @@ export const DEVELOPER_COPY = {
     brokersEyebrow: 'مجمع الانتساب',
     brokersTitle: 'دور المغرب والإمارات المخوّلة بالبيع',
     brokersLead: 'فعّل وكالة موثّقة، حدّد عمولة الوسيط بين 3 و5٪، واقرأ من يحوّل فعلاً.',
+    brokersEmpty:
+      'لا وسيط شريك مرتبط بحسابك بعد. متى نُشر مشروعك، يمكن للوسطاء الشركاء الموثوقين في تيفيلا توزيعه — تبقى العمولة بيدك. أما عملاؤك المباشرون فيصلون إلى خط العمل أعلاه.',
     commission: 'عمولة الوسيط المشارك',
     enabled: 'مخوّلة',
     disabled: 'خارج المجمع',
@@ -329,6 +339,8 @@ export const DEVELOPER_COPY = {
     leadsEyebrow: 'عملاء كبار',
     leadsTitle: 'الكتيّب والمحاكي، بتقييم',
     leadsLead: 'كل صف حمّل الكتيّب أو شغّل /simulateur. الدرجة تجمع ملاءمة الميزانية ونية التأشيرة الذهبية أو مغاربة العالم.',
+    leadsEmpty:
+      'لا عميل مستثمر لهذا المشروع بعد. كل طلب من الكتيّب أو الموقع المصغّر أو المحاكي سيظهر هنا مع تقييم للميزانية والنية وأهلية التأشيرة الذهبية. في الانتظار، كل عملائك في خط العمل أعلاه.',
     score: 'الدرجة',
     budgetFit: 'ملاءمة الميزانية',
     intent: 'النية',

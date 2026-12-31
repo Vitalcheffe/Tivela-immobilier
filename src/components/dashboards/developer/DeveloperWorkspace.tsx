@@ -25,6 +25,7 @@ import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
 import { VisitSlotsDesk } from '@/features/visits/VisitSlotsDesk';
 import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
 import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
+import { OnboardingChecklist } from '@/components/dashboards/shared/OnboardingChecklist';
 import { DeveloperImmersiveDesk } from '@/features/offplan-immersive/DeveloperImmersiveDesk';
 
 type Station = 1 | 2 | 3 | 4;
@@ -97,6 +98,9 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
             {copy.workspaceTitle} <em className="font-editorial">{copy.workspaceAccent}</em>
           </h1>
           <div className="mt-8">
+            <OnboardingChecklist locale={locale} />
+          </div>
+          <div className="mt-6">
             <Suspense fallback={null}>
               <CatalogDesk locale={locale} />
             </Suspense>
@@ -154,6 +158,10 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
         </div>
 
         <div className="mt-8">
+          <OnboardingChecklist locale={locale} />
+        </div>
+
+        <div className="mt-6">
           <Suspense fallback={null}>
             <CatalogDesk locale={locale} />
           </Suspense>

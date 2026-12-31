@@ -27,6 +27,12 @@ export function BrokerPool({
         {copy.formula}: {copy.conversionFormula}
       </p>
 
+      {seats.length === 0 ? (
+        <p className="mt-5 rounded-2xl border border-dashed border-[#D8D3C8] bg-[#FAF9F6] px-4 py-5 text-sm leading-relaxed text-[#736E66]">
+          {copy.brokersEmpty}
+        </p>
+      ) : null}
+
       <div className="mt-5 grid gap-3 md:grid-cols-2">
         {seats.map((seat) => {
           return (

@@ -25,6 +25,7 @@ import { SupplyDesk } from '@/components/supply/SupplyDesk';
 import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
 import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
 import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
+import { OnboardingChecklist } from '@/components/dashboards/shared/OnboardingChecklist';
 
 const EMPTY_DOCS: Record<NotaryDocId, boolean> = {
   titre: false,
@@ -103,6 +104,7 @@ export function OwnerWorkspace({ locale }: { locale: DashLocale }) {
           <KpiBoard locale={locale} />
           <LeadKanban locale={locale} />
           <BillingPanel locale={locale} />
+          <div className="my-6"><OnboardingChecklist locale={locale} /></div>
           <OwnerLaunchPanel locale={locale} />
         </div>
 
