@@ -22,6 +22,7 @@ import { UnitMatrix } from './UnitMatrix';
 import { SupplyDesk } from '@/components/supply/SupplyDesk';
 import { CatalogDesk } from '@/components/supply/CatalogDesk';
 import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
+import { VisitSlotsDesk } from '@/features/visits/VisitSlotsDesk';
 import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
 import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
 
@@ -158,6 +159,7 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
           <SupplyDesk locale={locale} mode="programme" />
           <KpiBoard locale={locale} />
           <LeadKanban locale={locale} />
+          <VisitSlotsDesk locale={locale} />
           <BillingPanel locale={locale} />
         </div>
 

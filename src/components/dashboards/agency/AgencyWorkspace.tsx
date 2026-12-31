@@ -4,6 +4,7 @@ import { Suspense, useMemo, useState } from 'react';
 import { SupplyDesk } from '@/components/supply/SupplyDesk';
 import { CatalogDesk } from '@/components/supply/CatalogDesk';
 import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
+import { VisitSlotsDesk } from '@/features/visits/VisitSlotsDesk';
 import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
 import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
 import { Link } from '@/i18n/navigation';
@@ -254,6 +255,7 @@ export function AgencyWorkspace({
         </p>
 
         <LeadKanban locale={locale} />
+        <VisitSlotsDesk locale={locale} />
 
         <div className="mb-4 flex flex-wrap gap-2">
           {nav.map((item) => (

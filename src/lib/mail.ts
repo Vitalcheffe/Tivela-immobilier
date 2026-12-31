@@ -3,10 +3,17 @@
  * Sans RESEND_API_KEY, chaque envoi est un no-op : l'appelant continue.
  */
 
+export interface MailAttachment {
+  filename: string;
+  content: string;
+  contentType?: string;
+}
+
 export interface MailMessage {
   to: string | string[];
   subject: string;
   text: string;
+  attachments?: MailAttachment[];
 }
 
 export interface MailResult {
@@ -24,7 +31,12 @@ const defaultTransport: MailTransport = async (message, apiKey, from) => {
       from,
       to: message.to,
       subject: message.subject,
-      text: message.text
+      text: message.text,
+      attachments: message.attachments?.map((file) => ({
+        filename: file.filename,
+        content: file.content,
+        content_type: file.contentType
+      }))
     })
   });
   if (!res.ok) console.error('[mail] Resend status', res.status);
