@@ -109,7 +109,7 @@ export function OnboardingChecklist({ locale, preview = false }: { locale: Local
                   disabled={preview}
                   aria-pressed={isDone}
                   aria-label={`${isDone ? copy.done : copy.todo} — ${step.label[lang]}`}
-                  className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border text-xs font-bold transition-colors ${
+                  className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg border text-xs font-bold transition-colors ${
                     isDone ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#D8D3C8] bg-white text-transparent hover:border-[#111111]'
                   }`}
                 >
