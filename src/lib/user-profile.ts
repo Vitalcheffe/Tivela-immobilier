@@ -153,7 +153,13 @@ export async function ensureUserProfile(admin: SupabaseClient, user: User): Prom
 
   const welcomeSent = user.app_metadata?.tivela_welcome_sent === true;
   if (user.email_confirmed_at && email && !welcomeSent && status === 'active') {
-    const welcome = await sendWelcomeEmail({ to: email, name: metaString(user, 'full_name') });
+    const metaLocale = metaString(user, 'locale');
+    const welcome = await sendWelcomeEmail({
+      to: email,
+      name: metaString(user, 'full_name'),
+      role,
+      locale: metaLocale === 'ar' || metaLocale === 'en' ? metaLocale : 'fr'
+    });
     if (welcome.sent) {
       const { error: welcomeError } = await admin.auth.admin.updateUserById(user.id, {
         app_metadata: { ...user.app_metadata, tivela_role: role, tivela_welcome_sent: true }
