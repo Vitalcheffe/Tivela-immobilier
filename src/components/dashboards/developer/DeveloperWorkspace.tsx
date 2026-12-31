@@ -25,6 +25,7 @@ import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
 import { VisitSlotsDesk } from '@/features/visits/VisitSlotsDesk';
 import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
 import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
+import { DeveloperImmersiveDesk } from '@/features/offplan-immersive/DeveloperImmersiveDesk';
 
 type Station = 1 | 2 | 3 | 4;
 
@@ -211,6 +212,12 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
           <div id="dev-matrix">
             <UnitMatrix locale={locale} program={program} units={units} currency={currency} onStatus={setStatus} />
           </div>
+          {load.raw.find((row) => row.slug === program.slug || row.id === programId)?.id ? (
+            <DeveloperImmersiveDesk
+              locale={locale}
+              projectId={load.raw.find((row) => row.slug === program.slug || row.id === programId)?.id ?? ''}
+            />
+          ) : null}
           <div id="dev-brokers">
             <BrokerPool
               locale={locale}

@@ -71,7 +71,10 @@ export default async function sitemap({ id }: { id: string }): Promise<MetadataR
 
   if (id === 'programmes') {
     const projects = await getDeveloperProjects();
-    return projects.flatMap((project) => sitemapEntry(`/programmes/${project.slug}`, now, 0.7, 'weekly'));
+    return projects.flatMap((project) => [
+      ...sitemapEntry(`/programmes/${project.slug}`, now, 0.7, 'weekly'),
+      ...sitemapEntry(`/p/${project.slug}`, now, 0.6, 'weekly')
+    ]);
   }
 
   if (id === 'zones') {

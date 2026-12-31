@@ -258,7 +258,11 @@ export interface DeveloperProject {
   progress_pct?: number | null;
   brochure_url?: string | null;
   hero_video_url?: string | null;
+  hero_video_poster?: string | null;
   currency?: CurrencyCode | null;
+  brand_accent?: string | null;
+  brand_logo_url?: string | null;
+  minisite_enabled?: boolean | null;
 }
 
 /**

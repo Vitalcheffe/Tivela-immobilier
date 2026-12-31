@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { DevelopmentDetail } from '@/components/developments/DevelopmentDetail';
+import { ImmersiveProgramme } from '@/features/offplan-immersive/ImmersiveProgramme';
 import { DETAIL_COPY } from '@/components/developments/copy';
 import { asDevLocale } from '@/lib/dev-locale';
 import { JsonLd } from '@/components/ui/JsonLd';
@@ -101,6 +102,7 @@ export default async function ProgrammeDetailPage({
         ]}
       />
       <DevelopmentDetail locale={locKey} programme={programme} />
+      <ImmersiveProgramme locale={locKey} slug={slug} />
     </>
   );
 }

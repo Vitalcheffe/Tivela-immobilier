@@ -25,6 +25,7 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 - `/fr` — Accueil
 - `/fr/collection` — Catalogue (`?q=` recherche)
 - `/fr/programmes` — Hub off-plan / programmes
+- `/fr/p/{slug}` — Mini-site programme (plans interactifs, visites, chantier) lorsque le programme est publié
 - `/fr/simulateur` — Simulateur notaire Maroc, crédit MRE, Golden Visa EAU
 - `/fr/estimation` — Estimation indicative à partir des agrégats de zone et des annonces Tivela
 - `/fr/carte` — Carte des zones publiées au Maroc et à Dubaï

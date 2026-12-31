@@ -6,6 +6,7 @@ import type { BrochureExtraction } from './brochure-schema';
 import { geocodeAddress } from './geocode';
 import { CITY_GPS, MAX_BROCHURE_BYTES, normalizeCity, publicMediaUrl } from './limits';
 import { extractPdfContent } from './pdf-extract';
+import { prefillImmersiveFromBrochure } from '@/features/offplan-immersive/pdf-prefill';
 
 function paymentPlanOf(extraction: BrochureExtraction) {
   return extraction.payment_plan.map((step) => ({
@@ -127,6 +128,19 @@ export async function processBrochureJob(
     .select('id, slug, publication_state')
     .single();
   if (error || !data) throw new Error(error?.message || 'insert_failed');
+
+  try {
+    await prefillImmersiveFromBrochure(admin, {
+      projectId: data.id,
+      units,
+      currency,
+      country,
+      gallery,
+      brochurePath: path
+    });
+  } catch (prefillError) {
+    console.error('[brochure] immersive prefill', prefillError);
+  }
 
   return {
     programme_id: data.id,

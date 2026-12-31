@@ -43,6 +43,8 @@
     "src/features/visits/ics.test.ts",
     "src/features/recommendations/rank.test.ts",
     "src/features/messaging/flag.test.ts",
-    "src/features/scoring/band.test.ts"
+    "src/features/scoring/band.test.ts",
+    "src/lib/contact.test.ts",
+    "src/features/offplan-immersive/immersive.test.ts"
   ]
 }
