@@ -286,7 +286,7 @@ function defaultPadding(): MapPadding {
   return { top: 156, bottom: 156, left: 292, right: 292 };
 }
 
-function collide(map: MapLibreMap, markers: { marker: Marker; priority: number }[]) {
+function collide(map: MapLibreMap, markers: { marker: Marker; priority: number; pinned?: boolean }[]) {
   const placed: { x: number; y: number; w: number; h: number }[] = [];
   const ranked = [...markers].sort((a, b) => b.priority - a.priority);
   for (const item of ranked) {
@@ -304,7 +304,8 @@ function collide(map: MapLibreMap, markers: { marker: Marker; priority: number }
     const hit = placed.some(
       (other) => box.x < other.x + other.w + 8 && box.x + box.w + 8 > other.x && box.y < other.y + other.h + 8 && box.y + box.h + 8 > other.y
     );
-    if (hit && item.priority < 1000) {
+    // Seule la pastille de la zone sélectionnée reste affichée même si elle chevauche.
+    if (hit && !item.pinned) {
       el.style.visibility = 'hidden';
       el.style.pointerEvents = 'none';
     } else {
@@ -354,7 +355,7 @@ export function AtlasMap({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const markersRef = useRef<{ marker: Marker; priority: number }[]>([]);
+  const markersRef = useRef<{ marker: Marker; priority: number; pinned?: boolean }[]>([]);
   const readyRef = useRef(false);
   const selectRef = useRef(onSelect);
   const placeRef = useRef(onPlaceRequest);
@@ -424,7 +425,7 @@ export function AtlasMap({
           selectRef.current(group[0].slug);
         });
         const marker = new Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map);
-        markersRef.current.push({ marker, priority: group.some((zone) => zone.slug === nextSelected) ? 100 : group.length });
+        markersRef.current.push({ marker, priority: group.some((zone) => zone.slug === nextSelected) ? 100 : group.length, pinned: group.some((zone) => zone.slug === nextSelected) });
       });
     } else {
       nextZones.forEach((zone) => {
@@ -440,7 +441,8 @@ export function AtlasMap({
         el.style.zIndex = active ? '6' : '2';
         markersRef.current.push({
           marker,
-          priority: active ? 1000 : nextValues[zone.slug] ?? 0
+          priority: nextValues[zone.slug] ?? 0,
+          pinned: active
         });
       });
     }
