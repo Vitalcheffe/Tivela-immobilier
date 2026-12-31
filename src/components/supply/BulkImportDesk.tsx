@@ -5,6 +5,7 @@ import { catalogFetch, uploadCatalogFile } from './catalog-client';
 
 export function BulkImportDesk({ locale }: { locale: string }) {
   const fr = locale !== 'en' && locale !== 'ar';
+  const ar = locale === 'ar';
   const [message, setMessage] = useState('');
   const [feeds, setFeeds] = useState<Array<{ id: string; name: string; url: string; last_status: string | null }>>([]);
   const [feedName, setFeedName] = useState('');
@@ -22,7 +23,7 @@ export function BulkImportDesk({ locale }: { locale: string }) {
   }, []);
 
   async function onFile(file: File) {
-    setMessage(fr ? 'Import en cours…' : 'Importing…');
+    setMessage(fr ? 'Import en cours…' : ar ? 'جارٍ الاستيراد…' : 'Importing…');
     try {
       const path = await uploadCatalogFile(file, 'import');
       const res = await catalogFetch('/api/workspace/catalog/import', {
@@ -30,7 +31,7 @@ export function BulkImportDesk({ locale }: { locale: string }) {
         body: JSON.stringify({ path, filename: file.name, apply: true })
       });
       const body = res ? await res.json() : null;
-      setMessage(res?.ok ? (fr ? 'Import lancé. Les lignes valides deviennent des brouillons.' : 'Import started.') : body?.error || 'import_failed');
+      setMessage(res?.ok ? (fr ? 'Import lancé. Les lignes valides deviennent des brouillons.' : ar ? 'بدأ الاستيراد. الصفوف الصحيحة تصبح مسودات.' : 'Import started.') : body?.error || 'import_failed');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'import_failed');
     }
@@ -41,14 +42,14 @@ export function BulkImportDesk({ locale }: { locale: string }) {
       method: 'POST',
       body: JSON.stringify({ name: feedName, url: feedUrl, format: 'auto' })
     });
-    setMessage(res?.ok ? (fr ? 'Flux enregistré.' : 'Feed saved.') : fr ? 'Flux refusé.' : 'Feed rejected.');
+    setMessage(res?.ok ? (fr ? 'Flux enregistré.' : ar ? 'تم حفظ التغذية.' : 'Feed saved.') : fr ? 'Flux refusé.' : ar ? 'رُفضت التغذية.' : 'Feed rejected.');
     await loadFeeds();
   }
 
   return (
     <section className="mb-6 rounded-[28px] border border-[#E7E3DC] bg-white p-5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{fr ? 'Import en masse' : 'Bulk import'}</p>
-      <h2 className="mt-2 font-display text-2xl tracking-tight">{fr ? 'CSV, Excel ou flux CRM' : 'CSV, Excel or CRM feed'}</h2>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">{fr ? 'Import en masse' : ar ? 'استيراد جماعي' : 'Bulk import'}</p>
+      <h2 className="mt-2 font-display text-2xl tracking-tight">{fr ? 'CSV, Excel ou flux CRM' : ar ? 'CSV أو Excel أو تغذية CRM' : 'CSV, Excel or CRM feed'}</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
@@ -69,7 +70,7 @@ export function BulkImportDesk({ locale }: { locale: string }) {
           Template Excel
         </button>
         <label className="rounded-full bg-[#111111] px-3 py-1.5 text-sm font-semibold text-white">
-          {fr ? 'Importer un fichier' : 'Import a file'}
+          {fr ? 'Importer un fichier' : ar ? 'استيراد ملف' : 'Import a file'}
           <input
             type="file"
             accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -83,10 +84,10 @@ export function BulkImportDesk({ locale }: { locale: string }) {
         </label>
       </div>
       <div className="mt-4 grid gap-2 md:grid-cols-[1fr_2fr_auto]">
-        <input className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" placeholder={fr ? 'Nom du flux' : 'Feed name'} value={feedName} onChange={(e) => setFeedName(e.target.value)} />
+        <input className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" placeholder={fr ? 'Nom du flux' : ar ? 'اسم التغذية' : 'Feed name'} value={feedName} onChange={(e) => setFeedName(e.target.value)} />
         <input className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" placeholder="https://crm.example/feed.xml" value={feedUrl} onChange={(e) => setFeedUrl(e.target.value)} />
         <button type="button" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold" onClick={() => void addFeed()}>
-          {fr ? 'Ajouter le flux' : 'Add feed'}
+          {fr ? 'Ajouter le flux' : ar ? 'إضافة التغذية' : 'Add feed'}
         </button>
       </div>
       {message ? <p className="mt-3 text-sm">{message}</p> : null}

@@ -5,6 +5,7 @@ import { authedFetch } from '@/lib/workspace-api';
 
 export function SavedSearchDesk({ locale }: { locale: string }) {
   const fr = locale !== 'en' && locale !== 'ar';
+  const ar = locale === 'ar';
   const [searches, setSearches] = useState<Array<{ id: string; city: string | null; category: string | null; max_price: number | null }>>([]);
   const [pending, setPending] = useState(false);
 
@@ -22,11 +23,11 @@ export function SavedSearchDesk({ locale }: { locale: string }) {
 
   return (
     <section className="mb-6 rounded-[28px] border border-[#E7E3DC] bg-white p-5">
-      <h2 className="font-display text-2xl tracking-tight">{fr ? 'Recherches enregistrées' : 'Saved searches'}</h2>
+      <h2 className="font-display text-2xl tracking-tight">{fr ? 'Recherches enregistrées' : ar ? 'عمليات البحث المحفوظة' : 'Saved searches'}</h2>
       <p className="mt-1 text-sm text-[#736E66]">
-        {fr ? 'Un e-mail part quand une annonce publiée correspond.' : 'An email is sent when a published listing matches.'}
+        {fr ? 'Un e-mail part quand une annonce publiée correspond.' : ar ? 'يُرسل بريد إلكتروني عند نشر إعلان مطابق.' : 'An email is sent when a published listing matches.'}
       </p>
-      {pending ? <p className="mt-2 text-sm text-[#736E66]">{fr ? 'Migration 0012 requise.' : 'Migration 0012 required.'}</p> : null}
+      {pending ? <p className="mt-2 text-sm text-[#736E66]">{fr ? 'Migration 0012 requise.' : ar ? 'يلزم الترحيل 0012.' : 'Migration 0012 required.'}</p> : null}
       <form
         className="mt-4 grid gap-2 md:grid-cols-4"
         onSubmit={(event) => {
@@ -44,20 +45,20 @@ export function SavedSearchDesk({ locale }: { locale: string }) {
         }}
       >
         <select name="city" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" defaultValue="">
-          <option value="">{fr ? 'Toutes les villes' : 'All cities'}</option>
+          <option value="">{fr ? 'Toutes les villes' : ar ? 'جميع المدن' : 'All cities'}</option>
           <option value="casablanca">Casablanca</option>
           <option value="marrakech">Marrakech</option>
           <option value="dubai">Dubai</option>
         </select>
         <select name="category" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" defaultValue="">
-          <option value="">{fr ? 'Tous les types' : 'All types'}</option>
+          <option value="">{fr ? 'Tous les types' : ar ? 'جميع الأنواع' : 'All types'}</option>
           <option value="villa">Villa</option>
           <option value="penthouse">Penthouse</option>
         </select>
-        <input name="max_price" type="number" placeholder={fr ? 'Prix max' : 'Max price'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+        <input name="max_price" type="number" placeholder={fr ? 'Prix max' : ar ? 'السعر الأقصى' : 'Max price'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
         <input type="hidden" name="currency" value="MAD" />
         <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">
-          {fr ? 'Enregistrer' : 'Save'}
+          {fr ? 'Enregistrer' : ar ? 'حفظ' : 'Save'}
         </button>
       </form>
       <ul className="mt-3 space-y-1 text-sm text-[#736E66]">

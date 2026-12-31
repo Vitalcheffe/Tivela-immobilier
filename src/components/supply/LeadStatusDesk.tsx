@@ -14,6 +14,7 @@ interface LeadRow {
 
 export function LeadStatusDesk({ locale }: { locale: string }) {
   const fr = locale !== 'en' && locale !== 'ar';
+  const ar = locale === 'ar';
   const [leads, setLeads] = useState<LeadRow[]>([]);
 
   async function load() {
@@ -36,9 +37,9 @@ export function LeadStatusDesk({ locale }: { locale: string }) {
 
   return (
     <section className="mb-6 rounded-[28px] border border-[#E7E3DC] bg-white p-5">
-      <h2 className="font-display text-2xl tracking-tight">{fr ? 'Pipeline des leads' : 'Lead pipeline'}</h2>
+      <h2 className="font-display text-2xl tracking-tight">{fr ? 'Pipeline des leads' : ar ? 'مسار العملاء المحتملين' : 'Lead pipeline'}</h2>
       <p className="mt-1 text-sm text-[#736E66]">
-        {fr ? 'Un lead non traité depuis 24 h déclenche un rappel e-mail.' : 'A lead untouched for 24 hours triggers an email reminder.'}
+        {fr ? 'Un lead non traité depuis 24 h déclenche un rappel e-mail.' : ar ? 'العميل المحتمل دون متابعة لمدة 24 ساعة يستدعي تذكيرًا بالبريد.' : 'A lead untouched for 24 hours triggers an email reminder.'}
       </p>
       <ul className="mt-4 space-y-2">
         {leads.map((lead) => (

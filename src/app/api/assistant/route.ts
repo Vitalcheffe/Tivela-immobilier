@@ -13,6 +13,7 @@ import { INJECTION_REFUSAL, looksLikeInjection, sanitizeUserText } from '@/featu
 import { lastUserText, runAssistantText, streamAssistant, streamAssistantUI } from '@/features/assistant/run';
 import { copilotCounts } from '@/features/assistant/run';
 import { copilotRoleFraming } from '@/features/assistant/prompt';
+import { onboardingStepsForRole } from '@/lib/onboarding';
 import { resolveActor } from '@/lib/rbac-auth';
 import { logAssistantEvent } from '@/features/assistant/log';
 import type { AssistantLocale } from '@/features/assistant/language';
@@ -150,7 +151,18 @@ async function buildCopilotContext(req: Request, body: unknown): Promise<string>
   const framing = copilotRoleFraming(actor.role);
   if (!framing) return '';
   const counts = await copilotCounts({ userId: actor.userId, role: actor.role, agencyId: actor.agencyId });
-  return ['## MODE COPILOTE', framing, counts, 'Oriente vers les sections de son espace plutôt que vers les pages publiques quand c’est plus utile.'].filter(Boolean).join('\n');
+  // Étapes d'activation réelles du rôle, dans la langue de la conversation :
+  // le copilote doit guider l'activation (checklist de l'espace), jamais
+  // refuser ces questions comme du paramétrage de compte.
+  const bodyLocale = (body as { locale?: unknown })?.locale;
+  const onboardingLocale = bodyLocale === 'en' || bodyLocale === 'ar' ? bodyLocale : 'fr';
+  const steps = onboardingStepsForRole(actor.role)
+    .map((step) => `- ${step.label[onboardingLocale]}`)
+    .join('\n');
+  const activation = steps
+    ? `S'il demande comment activer ou prendre en main son espace, guide-le avec ses étapes d'activation (affichées en haut de son espace) :\n${steps}`
+    : '';
+  return ['## MODE COPILOTE', framing, counts, activation, 'Oriente vers les sections de son espace plutôt que vers les pages publiques quand c’est plus utile.'].filter(Boolean).join('\n');
 }
 
 export async function POST(req: Request) {

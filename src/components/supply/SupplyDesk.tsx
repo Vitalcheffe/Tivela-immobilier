@@ -21,6 +21,7 @@ interface ListingRow {
 
 export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' | 'programme' }) {
   const fr = locale !== 'en' && locale !== 'ar';
+  const ar = locale === 'ar';
   const [rows, setRows] = useState<ListingRow[]>([]);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
@@ -71,7 +72,7 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
       return;
     }
     setLimitHit(null);
-    setMessage(res?.ok ? (fr ? 'Brouillon enregistré.' : 'Draft saved.') : fr ? 'Création impossible.' : 'Could not create.');
+    setMessage(res?.ok ? (fr ? 'Brouillon enregistré.' : ar ? 'تم حفظ المسودة.' : 'Draft saved.') : fr ? 'Création impossible.' : ar ? 'تعذّر الإنشاء.' : 'Could not create.');
     await load();
   }
 
@@ -100,7 +101,7 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
       return;
     }
     setLimitHit(null);
-    setMessage(res?.ok ? (fr ? 'Programme enregistré en brouillon.' : 'Programme saved as draft.') : fr ? 'Création impossible.' : 'Could not create.');
+    setMessage(res?.ok ? (fr ? 'Programme enregistré en brouillon.' : ar ? 'تم حفظ المشروع كمسودة.' : 'Programme saved as draft.') : fr ? 'Création impossible.' : ar ? 'تعذّر الإنشاء.' : 'Could not create.');
     await load();
   }
 
@@ -108,7 +109,7 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
     const url = mode === 'listing' ? `/api/workspace/listings/${id}` : `/api/workspace/programmes/${id}`;
     const res = await authedFetch(url, { method: 'PATCH', body: JSON.stringify(mode === 'listing' ? { submit: true } : {}) });
     const body = res ? await res.json() : null;
-    setMessage(body?.listing_state || body?.publication_state || (fr ? 'Soumission impossible.' : 'Submit failed.'));
+    setMessage(body?.listing_state || body?.publication_state || (fr ? 'Soumission impossible.' : ar ? 'تعذّر الإرسال.' : 'Submit failed.'));
     await load();
   }
 
@@ -123,7 +124,7 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       body: data
     });
-    setMessage(res.ok ? (fr ? 'Média ajouté.' : 'Media added.') : fr ? 'Média refusé.' : 'Media rejected.');
+    setMessage(res.ok ? (fr ? 'Média ajouté.' : ar ? 'تمت إضافة الوسائط.' : 'Media added.') : fr ? 'Média refusé.' : ar ? 'رُفضت الوسائط.' : 'Media rejected.');
     await load();
   }
 
@@ -142,10 +143,10 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
         </div>
       ) : null}
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#736E66]">
-        {mode === 'listing' ? (fr ? 'Mes annonces' : 'My listings') : fr ? 'Mes programmes' : 'My programmes'}
+        {mode === 'listing' ? (fr ? 'Mes annonces' : ar ? 'إعلاناتي' : 'My listings') : fr ? 'Mes programmes' : ar ? 'مشاريعي' : 'My programmes'}
       </p>
       <h2 className="mt-2 font-display text-2xl tracking-tight">
-        {fr ? 'Publier une offre réelle' : 'Publish a real offer'}
+        {fr ? 'Publier une offre réelle' : ar ? 'انشر عرضًا حقيقيًا' : 'Publish a real offer'}
       </h2>
       <p className="mt-2 text-sm text-[#736E66]">
         {fr
@@ -154,12 +155,12 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
       </p>
       {metrics ? (
         <p className="mt-3 text-sm tabular-nums">
-          {fr ? 'Vues' : 'Views'} {metrics.views} · Leads {metrics.leads} · {fr ? 'Conversion' : 'Conversion'}{' '}
+          {fr ? 'Vues' : ar ? 'مشاهدات' : 'Views'} {metrics.views} · Leads {metrics.leads} · {fr ? 'Conversion' : ar ? 'تحويل' : 'Conversion'}{' '}
           {metrics.conversion == null ? '—' : `${metrics.conversion} %`}
           <span className="text-[#736E66]"> · leads / vues</span>
         </p>
       ) : null}
-      {pending ? <p className="mt-3 text-sm text-[#736E66]">{fr ? 'Migration 0011 requise.' : 'Migration 0011 required.'}</p> : null}
+      {pending ? <p className="mt-3 text-sm text-[#736E66]">{fr ? 'Migration 0011 requise.' : ar ? 'يلزم الترحيل 0011.' : 'Migration 0011 required.'}</p> : null}
       <form
         className="mt-4 grid gap-3 md:grid-cols-2"
         onSubmit={(event) => {
@@ -168,7 +169,7 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
           void (mode === 'listing' ? createListing(form) : createProgramme(form));
         }}
       >
-        <input name="title" required minLength={4} placeholder={fr ? 'Titre' : 'Title'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+        <input name="title" required minLength={4} placeholder={fr ? 'Titre' : ar ? 'العنوان' : 'Title'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
         <select name="city" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" defaultValue="casablanca">
           <option value="casablanca">Casablanca</option>
           <option value="marrakech">Marrakech</option>
@@ -181,29 +182,29 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
           <select name="category" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" defaultValue="villa">
             <option value="villa">Villa</option>
             <option value="penthouse">Penthouse</option>
-            <option value="terrain">{fr ? 'Terrain' : 'Land'}</option>
+            <option value="terrain">{fr ? 'Terrain' : ar ? 'أرض' : 'Land'}</option>
             <option value="off_plan">Off-plan</option>
           </select>
         ) : (
-          <input name="plan" placeholder={fr ? 'Plan de paiement' : 'Payment plan'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+          <input name="plan" placeholder={fr ? 'Plan de paiement' : ar ? 'خطة الدفع' : 'Payment plan'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
         )}
         <select name="currency" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" defaultValue="MAD">
           <option value="MAD">MAD</option>
           <option value="AED">AED</option>
         </select>
-        <input name="price" type="number" required min={1} placeholder={fr ? 'Prix' : 'Price'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+        <input name="price" type="number" required min={1} placeholder={fr ? 'Prix' : ar ? 'السعر' : 'Price'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
         <input name="surface" type="number" required min={1} placeholder="m²" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
-        <input name="bedrooms" type="number" min={0} placeholder={fr ? 'Chambres' : 'Bedrooms'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+        <input name="bedrooms" type="number" min={0} placeholder={fr ? 'Chambres' : ar ? 'غرف النوم' : 'Bedrooms'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
         {mode === 'programme' ? (
           <>
-            <input name="milestone" placeholder={fr ? 'Jalon' : 'Milestone'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
+            <input name="milestone" placeholder={fr ? 'Jalon' : ar ? 'مرحلة' : 'Milestone'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
             <input name="delivery" placeholder="T4 2027" className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
           </>
         ) : (
-          <textarea name="description" required minLength={20} placeholder={fr ? 'Description' : 'Description'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm md:col-span-2" />
+          <textarea name="description" required minLength={20} placeholder={fr ? 'Description' : ar ? 'الوصف' : 'Description'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm md:col-span-2" />
         )}
         <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white md:col-span-2">
-          {fr ? 'Enregistrer le brouillon' : 'Save draft'}
+          {fr ? 'Enregistrer le brouillon' : ar ? 'حفظ المسودة' : 'Save draft'}
         </button>
       </form>
       {message ? <p className="mt-3 text-sm">{message}</p> : null}
@@ -234,11 +235,11 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
             <div className="mt-2 flex flex-wrap gap-2">
               {row.listing_state !== 'published' ? (
                 <button type="button" className="rounded-full bg-[#111111] px-3 py-1 text-xs font-semibold text-white" onClick={() => void submit(row.id)}>
-                  {fr ? 'Soumettre' : 'Submit'}
+                  {fr ? 'Soumettre' : ar ? 'إرسال' : 'Submit'}
                 </button>
               ) : null}
               <label className="rounded-full border border-[#E7E3DC] px-3 py-1 text-xs font-semibold">
-                {fr ? 'Photo' : 'Photo'}
+                {fr ? 'Photo' : ar ? 'صورة' : 'Photo'}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
