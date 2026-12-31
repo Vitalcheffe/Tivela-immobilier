@@ -28,7 +28,7 @@ export async function GET(req: Request) {
 
   let query = admin
     .from('properties')
-    .select('id, slug, title_fr, city, category, base_price, currency, listing_state, rejection_reason, gallery, view_count, updated_at')
+    .select('id, slug, title_fr, description_fr, city, category, base_price, currency, surface_min, bedrooms_min, listing_state, rejection_reason, gallery, view_count, updated_at')
     .order('updated_at', { ascending: false })
     .limit(100);
   if (actor.agencyId) query = query.or(`owner_user_id.eq.${actor.userId},agency_id.eq.${actor.agencyId}`);

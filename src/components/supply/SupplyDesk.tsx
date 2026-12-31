@@ -2,13 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import { authedFetch, getWorkspaceAccessToken } from '@/lib/workspace-api';
+import { ListingCopyReview } from '@/features/listings-copy/ListingCopyReview';
 
 interface ListingRow {
   id: string;
   title_fr: string;
+  description_fr?: string | null;
   listing_state: string;
   rejection_reason: string | null;
   city: string;
+  category?: string;
+  base_price?: number;
+  currency?: 'MAD' | 'AED';
+  surface_min?: number;
+  bedrooms_min?: number | null;
 }
 
 export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' | 'programme' }) {
@@ -182,6 +189,22 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
               {row.city} · {row.listing_state}
               {row.rejection_reason ? ` · ${row.rejection_reason}` : ''}
             </p>
+            {mode === 'listing' && row.description_fr && row.base_price && row.surface_min ? (
+              <ListingCopyReview
+                locale={locale}
+                propertyId={row.id}
+                facts={{
+                  title: row.title_fr,
+                  description: row.description_fr,
+                  city: row.city,
+                  category: row.category || 'villa',
+                  price: row.base_price,
+                  currency: row.currency === 'AED' ? 'AED' : 'MAD',
+                  surface: row.surface_min,
+                  bedrooms: row.bedrooms_min ?? undefined
+                }}
+              />
+            ) : null}
             <div className="mt-2 flex flex-wrap gap-2">
               {row.listing_state !== 'published' ? (
                 <button type="button" className="rounded-full bg-[#111111] px-3 py-1 text-xs font-semibold text-white" onClick={() => void submit(row.id)}>
