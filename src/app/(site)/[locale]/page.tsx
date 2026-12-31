@@ -2,13 +2,13 @@ import { setRequestLocale } from 'next-intl/server';
 import dynamic from 'next/dynamic';
 import { Hero } from '@/components/home/Hero';
 import { HeroPoster } from '@/components/home/HeroPoster';
-import { HeroVideo } from '@/components/home/HeroVideo';
 import { InsightsSplit } from '@/components/home/InsightsSplit';
 import { FeaturedCarousel } from '@/components/home/FeaturedCarousel';
 import { OffPlanStrip } from '@/components/home/OffPlanStrip';
 import { LaunchClose } from '@/components/home/LaunchClose';
 import { HomeMarketMapGate } from '@/components/home/HomeMarketMapGate';
 import { HomeCitiesGuides } from '@/components/home/HomeCitiesGuides';
+import { HomeArguments } from '@/components/arguments/HomeArguments';
 import { getDeveloperProjects, getFeaturedProperties, getMarketZones, getNeighborhoods, getProperties, toZoneMedian, zoneNameOf } from '@/lib/data';
 import { toOffPlanProgramme } from '@/lib/programmes';
 import { realEstateAgentJsonLd } from '@/lib/seo';
@@ -53,9 +53,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <JsonLd data={realEstateAgentJsonLd()} />
       <div className="relative">
         <HeroPoster />
-        <HeroVideo />
         <Hero locale={loc} neighborhoods={neighborhoods} zones={zones} listingCount={all.length} programmeCount={programmes.length} />
       </div>
+      <HomeArguments locale={loc} zones={zoneMedians} />
       <HomeMarketMapGate zones={zoneMedians} />
       <HomeCitiesGuides locale={loc} zones={zoneMedians} />
       <OffPlanStrip programmes={programmes} />

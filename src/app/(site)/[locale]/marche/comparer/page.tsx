@@ -6,6 +6,7 @@ import { buildMetadata } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
 import { CompareExtras } from '@/features/market-data/CompareExtras';
 import { toOffPlanProgramme } from '@/lib/programmes';
+import { BudgetAcrossMarkets } from '@/components/arguments/BudgetAcrossMarkets';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -39,6 +40,7 @@ export default async function CompareZonesPage({
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as 'fr' | 'en' | 'ar';
   return (
     <>
+      <BudgetAcrossMarkets locale={loc} zones={zones} />
       <CompareExperience zones={zones} initial={[query.a ?? '', query.b ?? '', query.c ?? '']} />
       <div className="mx-auto max-w-[1180px] px-4 pb-12 md:px-8">
         <CompareExtras locale={loc} zones={selected} listingCounts={listingCounts} programmeCounts={programmeCounts} />

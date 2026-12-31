@@ -7,6 +7,8 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import { absoluteUrl, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import { routing, type Locale } from '@/i18n/routing';
 import { getMarketZones, toZoneMedian } from '@/lib/data';
+import { TrueCostReceipt } from '@/components/arguments/TrueCostReceipt';
+import { GoldenVisaMeter } from '@/components/arguments/GoldenVisaMeter';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -81,6 +83,8 @@ export default async function SimulateurPage({
           }
         ]}
       />
+      <TrueCostReceipt locale={loc} />
+      <GoldenVisaMeter locale={loc} />
       <RealEstateSimulator locale={loc} initialTab={parseTab(query.tab)} zones={zones} />
     </>
   );

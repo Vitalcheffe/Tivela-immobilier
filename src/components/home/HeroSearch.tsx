@@ -70,7 +70,7 @@ export function HeroSearch({
 
   return (
     <form
-      className="relative mt-8 w-full max-w-xl"
+      className="relative mx-auto mt-8 w-full max-w-xl"
       onSubmit={(event) => {
         event.preventDefault();
         void go();

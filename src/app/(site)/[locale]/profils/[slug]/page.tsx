@@ -3,8 +3,11 @@ import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { HubPage } from '@/components/seo/HubPage';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { getMarketZones } from '@/lib/data';
+import { getMarketZones, toZoneMedian } from '@/lib/data';
 import { BUYER_PROFILES, hubIndexable, isBuyerProfile } from '@/lib/seo-hubs';
+import { MreExperience } from '@/components/arguments/MreExperience';
+import { TrueCostReceipt } from '@/components/arguments/TrueCostReceipt';
+import { GoldenVisaMeter } from '@/components/arguments/GoldenVisaMeter';
 import { breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
 
@@ -99,22 +102,29 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
           buildFaqJsonLd(faqs.map((faq) => ({ question: faq.q, answer: faq.a })))
         ]}
       />
-      <HubPage
-        locale={loc}
-        eyebrow={loc === 'en' ? 'Buyer profile' : 'Profil acheteur'}
-        title={copy.title}
-        lead={copy.lead}
-        zones={scoped.slice(0, 12)}
-        faqs={faqs}
-        links={[
-          { href: '/acheter', label: loc === 'en' ? 'City hubs' : 'Hubs ville' },
-          { href: '/guides/frais-notaire-maroc-eviter-pieges', label: loc === 'en' ? 'Morocco fees' : 'Frais Maroc' },
-          { href: '/guides/golden-visa-eau-2m-aed-dubai-abu-dhabi-rak', label: 'Golden Visa' },
-          { href: '/simulateur', label: loc === 'en' ? 'Simulator' : 'Simulateur' },
-          { href: '/golden-visa', label: 'Golden Visa' },
-          { href: '/investir', label: loc === 'en' ? 'Investor calculator' : loc === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur' }
-        ]}
-      />
+      {slug === 'mre' ? (
+        <MreExperience locale={loc} zones={zones.map(toZoneMedian)} />
+      ) : (
+        <>
+          {slug === 'golden-visa' ? <GoldenVisaMeter locale={loc} /> : <TrueCostReceipt locale={loc} />}
+          <HubPage
+            locale={loc}
+            eyebrow={loc === 'en' ? 'Buyer profile' : 'Profil acheteur'}
+            title={copy.title}
+            lead={copy.lead}
+            zones={scoped.slice(0, 12)}
+            faqs={faqs}
+            links={[
+              { href: '/acheter', label: loc === 'en' ? 'City hubs' : 'Hubs ville' },
+              { href: '/guides/frais-notaire-maroc-eviter-pieges', label: loc === 'en' ? 'Morocco fees' : 'Frais Maroc' },
+              { href: '/guides/golden-visa-eau-2m-aed-dubai-abu-dhabi-rak', label: 'Golden Visa' },
+              { href: '/simulateur', label: loc === 'en' ? 'Simulator' : 'Simulateur' },
+              { href: '/golden-visa', label: 'Golden Visa' },
+              { href: '/investir', label: loc === 'en' ? 'Investor calculator' : loc === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur' }
+            ]}
+          />
+        </>
+      )}
     </>
   );
 }

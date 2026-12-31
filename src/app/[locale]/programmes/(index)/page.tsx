@@ -8,6 +8,7 @@ import { asDevLocale } from '@/lib/dev-locale';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { getDeveloperProjects } from '@/lib/data';
 import { toOffPlanProgramme } from '@/lib/programmes';
+import { GoldenVisaMeter } from '@/components/arguments/GoldenVisaMeter';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
@@ -67,6 +68,7 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
           </div>
         </div>
       </header>
+      <GoldenVisaMeter locale={locKey} />
       <div className="mx-auto max-w-[1180px] px-4 py-10 md:px-8">
         <DevelopmentsHub locale={locKey} programmes={programmes} />
       </div>

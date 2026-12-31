@@ -50,11 +50,15 @@ Notes d’impact sur 100, pour l’utilisateur prioritaire concerné. « Retenu 
 
 ## Arguments héros, dans l’ordre
 
-1. **Le budget devient une surface.** Un même budget, deux zones, une surface approximative avant frais. C’est la question du MRE, de l’étranger et de l’investisseur, et Bayut, Property Finder ou Mubawab ne la posent pas entre le Maroc et Dubaï.
-2. **Le coût réel, ligne par ligne.** Enregistrement, conservation foncière, honoraires, titre, trustee. Chaque ligne officielle a sa source. L’acheteur voit le cash avant de réserver un vol.
-3. **La preuve avant le discours.** Médiane, fourchette P25–P75, échantillon, confiance, source publiée, mention indicative. Si la source de ligne est générique, le panneau le dit.
-4. **Le parcours depuis l’étranger.** Budget, preuve de zone, coût, comparaison, Match, contact. Chaque étape ouvre un outil qui existe. Aucun délai promis, aucun acte signé à distance par Tivela.
-5. **Le Match dit pourquoi.** Le score se décompose : surface atteignable, rendement publié, type de zone, variation annuelle, échantillon court.
+Relecture du 31 décembre 2026 : le catalogue, les programmes et les agences sont vides. Le héros ne doit plus envoyer vers « Voir les programmes ». Il montre le Maroc et les Émirats, une recherche, et le budget. Le corridor se dit **Maroc ↔ Émirats arabes unis**. Dubaï reste une ville où des médianes sont publiées.
+
+1. **Médianes de zone avec échantillon, pas un faux stock.** 56 zones. La preuve passe avant le discours. Si la source de ligne est générique, on le dit. L’IPAI mesure un mouvement, pas un niveau en dirhams.
+2. **Le budget devient une surface.** Un même budget, une zone marocaine et une zone émiratie publiée, une surface avant frais.
+3. **Le coût réel, ligne par ligne.** Enregistrement, conservation foncière, titre, avec les sources officielles déjà citées par le simulateur.
+4. **Le parcours depuis l’étranger.** Budget, preuve, coût, comparaison, Match, contact. Aucun délai promis.
+5. **Le Match dit pourquoi.** Surface, rendement publié, type de zone, échantillon.
+
+Arguments suivants, hors premier écran : rendement après impôt sur `/investir`, carte 3D, guides titre et fraude, crédit MRE, Golden Visa daté, FR/EN/AR, catalogue vide dit honnêtement.
 
 ## Arguments secondaires
 
@@ -96,3 +100,5 @@ Titres courts, un fait, un verbe. Pas de slogan de rendement garanti. En arabe, 
 - FR héros : « Votre budget, lu des deux côtés. »
 - EN : « Your budget, read on both shores. »
 - AR : « ميزانيتك، مقروءة على الضفتين. »
+- Corridor : « Maroc ↔ Émirats arabes unis », jamais « Casablanca ↔ Dubaï » comme nom du marché.
+- `/tarifs` montre les prix d’entrée dès le premier écran. Elite et Promoteur restent en consultation.
