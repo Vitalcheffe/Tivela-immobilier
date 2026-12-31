@@ -13,3 +13,11 @@ test('legacy tourism URLs redirect and keep an explicit locale', () => {
   assert.equal(legacyRedirectPath('/stories/oyster-road'), '/fr');
   assert.equal(legacyRedirectPath('/fr/marche'), null);
 });
+
+test('the short /neuf URL lands on the new-build catalogue in the same locale', () => {
+  assert.equal(legacyRedirectPath('/neuf'), '/fr/programmes');
+  assert.equal(legacyRedirectPath('/fr/neuf'), '/fr/programmes');
+  assert.equal(legacyRedirectPath('/ar/neuf'), '/ar/programmes');
+  assert.equal(legacyRedirectPath('/en/neuf/dubai-marina'), '/en/programmes');
+  assert.equal(legacyRedirectPath('/fr/programmes'), null);
+});
