@@ -113,6 +113,12 @@ export interface AgencyCopy {
   roles: Record<'owner' | 'manager' | 'agent' | 'assistant', string>;
   hours: string;
   seatStats: { open: string; reply: string; conv: string; overdue: string; noData: string };
+  distributeTitle: string;
+  distributeHint: string;
+  distributeEmpty: string;
+  distributeCta: string;
+  distributeDone: string;
+  distributeFailed: string;
   openWorkspace: string;
   createAccount: string;
   signInCta: string;
@@ -259,6 +265,12 @@ const FR: AgencyCopy = {
     overdue: 'SLA dépassé',
     noData: 'Aucun lead assigné pour l’instant'
   },
+  distributeTitle: 'Répartition des leads',
+  distributeHint: 'Les leads sans porteur vont à l’agent actif le moins chargé (retards SLA pris en compte). Chaque arrivée est désormais distribuée automatiquement.',
+  distributeEmpty: 'Tous les leads de l’agence ont un porteur.',
+  distributeCta: 'Répartir maintenant',
+  distributeDone: 'leads assignés.',
+  distributeFailed: 'Répartition impossible pour l’instant.',
   openWorkspace: 'Ouvrir le workspace complet',
   createAccount: 'Créer un accès agence',
   signInCta: 'Créer mon accès'
@@ -336,6 +348,12 @@ const EN: AgencyCopy = {
     overdue: 'SLA breached',
     noData: 'No lead assigned yet'
   },
+  distributeTitle: 'Lead distribution',
+  distributeHint: 'Unassigned leads go to the least-loaded active agent (SLA breaches weigh in). Every new lead is now distributed automatically.',
+  distributeEmpty: 'Every agency lead has an owner.',
+  distributeCta: 'Distribute now',
+  distributeDone: 'leads assigned.',
+  distributeFailed: 'Distribution unavailable right now.',
   navPipeline: 'Pipeline',
   navMandates: 'Mandates',
   navTeam: 'Team',
@@ -510,6 +528,12 @@ const AR: AgencyCopy = {
     overdue: 'تجاوز مهلة الرد',
     noData: 'لا عميل مُسنَد بعد'
   },
+  distributeTitle: 'توزيع العملاء',
+  distributeHint: 'العملاء غير المُسنَدين يذهبون إلى الوكيل النشط الأقل عبئًا (مع مراعاة تجاوزات مهلة الرد). كل عميل جديد يُوزَّع تلقائيًا الآن.',
+  distributeEmpty: 'كل عملاء الوكالة لهم مسؤول.',
+  distributeCta: 'وزّع الآن',
+  distributeDone: 'عميلًا أُسندوا.',
+  distributeFailed: 'تعذّر التوزيع حاليًا.',
   openWorkspace: 'فتح المساحة الكاملة',
   createAccount: 'إنشاء دخول وكالة',
   signInCta: 'إنشاء دخولي',

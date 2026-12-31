@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { authedFetch, useWorkspaceLeads, useWorkspaceMandates, useWorkspacePitches } from '@/lib/workspace-api';
 import { agentCopy } from './copy';
+import { TodayVisits } from './TodayVisits';
 import { loc3 } from './locale';
 import { convertDesk, formatDesk, formatPct, type DeskCurrency } from './money';
 import {
@@ -216,6 +217,8 @@ export function AgentWorkspace({
         </Panel>
 
         {section === 'today' && (
+          <>
+          <TodayVisits locale={locale} />
           <Panel className="mb-4">
             <h2 className="font-display text-2xl font-semibold">
               {copy.routineTitle.split(' ')[0]} <em className="font-editorial">{copy.routineTitle.split(' ').slice(1).join(' ')}</em>
@@ -244,6 +247,7 @@ export function AgentWorkspace({
               ))}
             </ol>
           </Panel>
+          </>
         )}
 
         {(section === 'radar' || (preview && section === 'today')) && (

@@ -28,6 +28,14 @@ export async function routeLeadToOwner(
 
   if (!assignedUserId && !assignedAgencyId) return empty;
 
+  // Agence sans porteur désigné : distribution immédiate à l'agent actif
+  // le moins chargé (règle de charge, cf. lead-distribution).
+  if (!assignedUserId && assignedAgencyId) {
+    const { distributeLeadToAgent } = await import('./lead-distribution');
+    const assignee = await distributeLeadToAgent(admin, assignedAgencyId, leadId);
+    if (assignee) return { assignedAgencyId, assignedUserId: assignee };
+  }
+
   const patch: Record<string, unknown> = {
     assigned_user_id: assignedUserId,
     assigned_agency_id: assignedAgencyId

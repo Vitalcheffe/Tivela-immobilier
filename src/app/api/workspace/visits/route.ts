@@ -30,7 +30,35 @@ export async function GET(req: Request) {
     .order('starts_at', { ascending: true })
     .limit(50);
 
-  return NextResponse.json({ ok: true, slots: slots.data ?? [], bookings: bookings.data ?? [] });
+  // Lieux réels des biens visités (titre + coordonnées) pour l'itinéraire du jour.
+  const slugs = Array.from(
+    new Set((bookings.data ?? []).map((row) => row.listing_slug).filter((slug): slug is string => Boolean(slug)))
+  );
+  const places = new Map<string, { title: string; city: string; lat: number | null; lng: number | null }>();
+  if (slugs.length > 0) {
+    const { data: properties } = await admin
+      .from('properties')
+      .select('slug, title_fr, title_en, city, lat, lng')
+      .in('slug', slugs)
+      .limit(50);
+    for (const property of (properties ?? []) as {
+      slug: string; title_fr: string | null; title_en: string | null; city: string | null; lat: number | null; lng: number | null;
+    }[]) {
+      places.set(property.slug, {
+        title: property.title_fr || property.title_en || property.slug,
+        city: property.city ?? '',
+        lat: property.lat,
+        lng: property.lng
+      });
+    }
+  }
+
+  const bookingsEnriched = (bookings.data ?? []).map((row) => ({
+    ...row,
+    listing: row.listing_slug ? places.get(row.listing_slug) ?? null : null
+  }));
+
+  return NextResponse.json({ ok: true, slots: slots.data ?? [], bookings: bookingsEnriched });
 }
 
 export async function POST(req: Request) {

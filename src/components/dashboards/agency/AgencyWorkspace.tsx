@@ -482,6 +482,7 @@ export function AgencyWorkspace({
               </div>
             ) : (
               <div className="mt-4 grid gap-3 md:grid-cols-2">
+                <DistributionPanel copy={copy} leadsState={leadsState} />
                 {seats.map((seat) => (
                   <div key={seat.id} className="rounded-2xl border border-[#E7E3DC] px-4 py-3">
                     <div className="flex items-center justify-between gap-2">
@@ -731,6 +732,70 @@ function GuidedCard({
       >
         {ctaLabel}
       </Link>
+    </div>
+  );
+}
+
+/* Panneau de répartition : les leads de l'agence sans porteur, et le
+ * bouton qui les distribue aux agents actifs selon la charge. */
+function DistributionPanel({
+  copy,
+  leadsState
+}: {
+  copy: ReturnType<typeof agencyCopy>;
+  leadsState: { data: import('@/lib/workspace-api').WorkspaceLead[]; refetch?: () => void };
+}) {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+  const openStatuses = ['new', 'contacted', 'qualified', 'visit', 'offer'];
+  const unassigned = leadsState.data.filter(
+    (lead) => !lead.assignedUserId && openStatuses.includes(lead.status)
+  );
+
+  async function distribute() {
+    if (busy) return;
+    setBusy(true);
+    setFailed(false);
+    const res = await authedFetch('/api/workspace/leads/distribute', { method: 'POST' });
+    if (res && res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { assigned?: number };
+      setResult(body.assigned ?? 0);
+      leadsState.refetch?.();
+    } else {
+      setFailed(true);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <div className="rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] px-4 py-4 md:col-span-2">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#736E66]">{copy.distributeTitle}</p>
+      <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#736E66]">{copy.distributeHint}</p>
+      {failed ? (
+        <p className="mt-2 text-xs font-semibold text-[#9C3D2E]">{copy.distributeFailed}</p>
+      ) : unassigned.length === 0 ? (
+        <p className="mt-2 text-xs font-semibold text-[#2A7A4F]">{copy.distributeEmpty}</p>
+      ) : (
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <span className="text-sm font-semibold tabular-nums">
+            {unassigned.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => void distribute()}
+            disabled={busy}
+            className="min-h-11 rounded-full bg-[#111111] px-5 text-sm font-semibold text-white disabled:opacity-40"
+          >
+            {busy ? '…' : copy.distributeCta}
+          </button>
+          {result != null ? (
+            <span className="text-xs font-semibold text-[#2A7A4F]">
+              {result} {copy.distributeDone}
+            </span>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

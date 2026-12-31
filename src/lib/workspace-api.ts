@@ -81,6 +81,7 @@ export interface WorkspaceLead {
   scoreReason?: string | null;
   suggestedReply?: string | null;
   status: 'new' | 'contacted' | 'qualified' | 'visit' | 'offer' | 'won' | 'lost' | 'closed';
+  assignedUserId?: string | null;
 }
 
 export interface WorkspaceMandate {
@@ -232,6 +233,7 @@ function mapLeadRow(row: Record<string, unknown>): WorkspaceLead {
     createdAt: String(row.created_at ?? ''),
     name: (row.name as string | null) ?? null,
     phoneMasked: (row.phone_masked as string | null) ?? null,
+    assignedUserId: (row.assigned_user_id as string | null) ?? null,
     emailMasked: (row.email_masked as string | null) ?? null,
     budget: row.budget === null || row.budget === undefined ? null : Number(row.budget),
     currency: currency === 'MAD' || currency === 'AED' ? (currency as 'MAD' | 'AED') : null,

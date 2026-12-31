@@ -25,6 +25,12 @@ export interface AgentCopy {
   signedOutBanner: string;
   connectedBanner: string;
   navToday: string;
+  visitsToday: string;
+  visitsRoute: string;
+  visitsItinerary: string;
+  visitsOpenListing: string;
+  visitsUnknownListing: string;
+  visitsUnknownVisitor: string;
   navRadar: string;
   navSplit: string;
   navMatch: string;
@@ -121,6 +127,12 @@ const FR: AgentCopy = {
     'Aperçu — connectez-vous pour afficher vos données réelles. Ce workspace n’invente aucune ligne : sans session, chaque section reste vide et guidée.',
   connectedBanner: 'Données réelles synchronisées — mandats, leads et propositions.',
   navToday: 'Aujourd’hui',
+  visitsToday: 'Visites du jour',
+  visitsRoute: 'Itinéraire du jour',
+  visitsItinerary: 'Itinéraire',
+  visitsOpenListing: 'Revoir la fiche',
+  visitsUnknownListing: 'Bien inconnu',
+  visitsUnknownVisitor: 'Visiteur',
   navRadar: 'Radar',
   navSplit: 'Commission',
   navMatch: 'Matching',
@@ -203,6 +215,12 @@ const EN: AgentCopy = {
   signedOutBanner: 'Preview — sign in to display your real data. This workspace never invents rows: without a session, every section stays empty and guided.',
   connectedBanner: 'Real data synced — mandates, leads and pitches.',
   navToday: 'Today',
+  visitsToday: 'Today’s visits',
+  visitsRoute: 'Today’s route',
+  visitsItinerary: 'Directions',
+  visitsOpenListing: 'Open listing',
+  visitsUnknownListing: 'Unknown listing',
+  visitsUnknownVisitor: 'Visitor',
   navRadar: 'Radar',
   navSplit: 'Commission',
   navMatch: 'Matching',
@@ -294,6 +312,12 @@ const AR: AgentCopy = {
   signedOutBanner: 'معاينة — سجّلوا الدخول لعرض بياناتكم الحقيقية. هذه المساحة لا تختلق أي سطر: بدون جلسة يبقى كل قسم فارغاً وموجَّهاً.',
   connectedBanner: 'بيانات حقيقية متزامنة — الوكالات والعملاء والعروض.',
   navToday: 'اليوم',
+  visitsToday: 'زيارات اليوم',
+  visitsRoute: 'مسار اليوم',
+  visitsItinerary: 'الاتجاهات',
+  visitsOpenListing: 'عرض صفحة العقار',
+  visitsUnknownListing: 'عقار غير معروف',
+  visitsUnknownVisitor: 'زائر',
   navRadar: 'الرادار',
   navSplit: 'العمولة',
   navMatch: 'المطابقة',
