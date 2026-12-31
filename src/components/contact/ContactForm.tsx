@@ -52,7 +52,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="card p-6 space-y-4">
+    <form onSubmit={onSubmit} className="card p-6 pb-16 space-y-4 md:pb-6">
       <p className="font-bold text-lg">{t('form_title')}</p>
       <div className="grid sm:grid-cols-2 gap-3">
         <input name="name" required minLength={2} placeholder={tHome('rdv_name')} className="input" autoComplete="name" />

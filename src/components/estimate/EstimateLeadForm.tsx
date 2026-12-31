@@ -44,11 +44,11 @@ export function EstimateLeadForm({ locale }: { locale: 'fr' | 'en' | 'ar' }) {
       {sent ? <p className="mt-3 text-sm">{copy.ok}</p> : null}
       {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
       {!sent ? (
-        <form onSubmit={(event) => void onSubmit(event)} className="mt-4 grid gap-3 md:grid-cols-4">
-          <input name="name" required minLength={2} placeholder={copy.name} autoComplete="name" className="min-h-11 rounded-full border border-[#E7E3DC] px-3 py-2 text-base" />
-          <input name="phone" required minLength={6} placeholder={copy.phone} type="tel" autoComplete="tel" inputMode="tel" className="min-h-11 rounded-full border border-[#E7E3DC] px-3 py-2 text-base" />
-          <input name="email" type="email" placeholder={copy.email} autoComplete="email" inputMode="email" className="min-h-11 rounded-full border border-[#E7E3DC] px-3 py-2 text-base" />
-          <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
+        <form onSubmit={(event) => void onSubmit(event)} className="mt-4 grid min-w-0 gap-3 md:grid-cols-4">
+          <input name="name" required minLength={2} placeholder={copy.name} autoComplete="name" className="min-h-11 w-full min-w-0 rounded-full border border-[#E7E3DC] px-3 py-2 text-base" />
+          <input name="phone" required minLength={6} placeholder={copy.phone} type="tel" autoComplete="tel" inputMode="tel" className="min-h-11 w-full min-w-0 rounded-full border border-[#E7E3DC] px-3 py-2 text-base" />
+          <input name="email" type="email" placeholder={copy.email} autoComplete="email" inputMode="email" className="min-h-11 w-full min-w-0 rounded-full border border-[#E7E3DC] px-3 py-2 text-base" />
+          <button type="submit" className="w-full min-w-0 rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
             {copy.send}
           </button>
         </form>

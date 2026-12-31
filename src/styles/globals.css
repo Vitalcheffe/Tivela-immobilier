@@ -52,7 +52,8 @@ textarea {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  margin-inline-start: 0.14em;
 }
 
 h1,
@@ -160,7 +161,7 @@ body.has-sticky-bar .concierge-panel {
 
 @media (max-width: 767px) {
   .concierge-fab {
-    bottom: calc(5.1rem + env(safe-area-inset-bottom));
+    bottom: calc(5.35rem + env(safe-area-inset-bottom));
   }
   body.has-sticky-bar .concierge-fab {
     bottom: calc(10rem + env(safe-area-inset-bottom));

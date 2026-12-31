@@ -137,8 +137,8 @@ export function TivelaAdvisor() {
           aria-hidden={!open}
           aria-label={copy.title}
           className={`absolute inset-y-0 end-0 flex w-full max-w-[440px] flex-col bg-[#FAF9F6] text-[#111111] shadow-[-24px_0_60px_-28px_rgba(0,0,0,0.45)] transition-transform duration-300 ${
-            open ? 'translate-x-0' : locale === 'ar' ? '-translate-x-full' : 'translate-x-full'
-          }`}
+            open ? 'translate-x-0' : 'ltr:translate-x-full rtl:-translate-x-full'
+          } ${open ? '' : 'invisible'}`}
         >
           <header className="flex items-start justify-between gap-4 border-b border-[#E5E1D8] bg-[#FAF9F6] px-5 py-5 text-[#111111]">
             <div>

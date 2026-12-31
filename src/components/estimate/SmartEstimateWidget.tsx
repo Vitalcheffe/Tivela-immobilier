@@ -268,7 +268,7 @@ export function SmartEstimateWidget({
   const confLabel = result?.confidence === 'high' ? t.highC : result?.confidence === 'medium' ? t.mediumC : t.lowC;
 
   return (
-    <section className={`border border-line bg-white pb-24 ${compact ? 'p-5' : 'p-6 md:p-8'}`}>
+    <section className={`border border-line bg-white pb-28 pe-14 md:pb-24 md:pe-8 ${compact ? 'p-5' : 'p-6 md:p-8'}`}>
       <p className="eyebrow">{t.eyebrow}</p>
       <h2 className={`font-display font-semibold tracking-tight ${compact ? 'mt-2 text-2xl' : 'mt-2 text-3xl'}`}>{t.title}</h2>
       {compact ? null : <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{t.subtitle}</p>}
