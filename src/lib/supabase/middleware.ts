@@ -9,6 +9,8 @@ export async function refreshAuthSession(req: NextRequest): Promise<{ response: 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return { response, user: null };
+  const hasAuthCookie = req.cookies.getAll().some((cookie) => cookie.name.startsWith('sb-') && cookie.name.includes('auth-token'));
+  if (!hasAuthCookie) return { response, user: null };
 
   const supabase = createServerClient(url, key, {
     cookies: {

@@ -3,7 +3,6 @@
 import { useLocale } from 'next-intl';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
-import { Reveal } from '@/components/motion/Reveal';
 import { IVORY_BLUR } from '@/lib/blur';
 
 const COPY = {
@@ -42,7 +41,7 @@ export function LaunchClose() {
   return (
     <section className="bg-[#FAF9F6]">
       <div className="mx-auto max-w-[1180px] px-4 py-16 md:px-8 md:py-24">
-        <Reveal className="overflow-hidden rounded-[32px] border border-[#E7E3DC] bg-white">
+        <div className="overflow-hidden rounded-[32px] border border-[#E7E3DC] bg-white">
           <div className="grid lg:grid-cols-[1.1fr_0.9fr]">
             <div className="p-8 md:p-12">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{t.eyebrow}</p>
@@ -60,7 +59,7 @@ export function LaunchClose() {
               <Image src="/media/editorial/aerial-community.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 50vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

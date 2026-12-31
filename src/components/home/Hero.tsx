@@ -1,12 +1,6 @@
-'use client';
-
-import { useMemo, useState } from 'react';
-import { useLocale } from 'next-intl';
-import { Search } from 'lucide-react';
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import type { Neighborhood } from '@/lib/types';
-import { parseSearchQuery, searchToParams } from '@/lib/search/parse-query';
-import { formatNumber } from '@/lib/currency';
+import { HeroSearch } from '@/components/home/HeroSearch';
 
 export type HeroZone = {
   slug: string;
@@ -26,8 +20,7 @@ const COPY = {
       'Programmes off-plan, biens publiés et médianes de zone. Le catalogue s’ouvre au rythme des mandats réels — aucun volume inventé.',
     programmes: 'Voir les programmes',
     market: 'Intelligence marché',
-    search: 'Ville, quartier ou programme',
-    videoNote: 'Média placeholder — remplacer par un plan drone'
+    search: 'Ville, quartier ou programme'
   },
   en: {
     eyebrow: 'Morocco ↔ United Arab Emirates',
@@ -37,8 +30,7 @@ const COPY = {
       'Off-plan programmes, published homes and zone medians. The catalogue opens as real mandates arrive — no invented volume.',
     programmes: 'View programmes',
     market: 'Market intelligence',
-    search: 'City, neighbourhood or programme',
-    videoNote: 'Placeholder media — replace with drone footage'
+    search: 'City, neighbourhood or programme'
   },
   ar: {
     eyebrow: 'المغرب ↔ الإمارات العربية المتحدة',
@@ -48,73 +40,23 @@ const COPY = {
       'مشاريع على الخارطة وعقارات منشورة ووسطاء المناطق. يُفتح الكتالوج مع التفويضات الحقيقية — بلا أحجام مختلقة.',
     programmes: 'عرض المشاريع',
     market: 'ذكاء السوق',
-    search: 'مدينة أو حي أو مشروع',
-    videoNote: 'وسائط مؤقتة — تُستبدل بلقطات درون'
+    search: 'مدينة أو حي أو مشروع'
   }
 };
 
 export function Hero({
-  neighborhoods: _neighborhoods,
+  locale,
   zones = [],
   listingCount = 0,
   programmeCount = 0
 }: {
-  neighborhoods: Neighborhood[];
+  locale: 'fr' | 'en' | 'ar';
+  neighborhoods?: Neighborhood[];
   zones?: HeroZone[];
   listingCount?: number;
   programmeCount?: number;
 }) {
-  const locale = useLocale() as 'fr' | 'en' | 'ar';
-  const router = useRouter();
   const t = COPY[locale];
-  const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
-
-  const zoneRefs = useMemo(
-    () =>
-      zones.map((zone) => ({
-        slug: zone.slug,
-        city: zone.city,
-        country: zone.currency === 'AED' ? ('AE' as const) : ('MA' as const),
-        names: [zone.name, zone.slug]
-      })),
-    [zones]
-  );
-  const parsed = useMemo(() => parseSearchQuery(query, zoneRefs), [query, zoneRefs]);
-
-  const suggestions = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return zones
-      .filter((zone) => {
-        if (!q) return true;
-        if (parsed.zoneSlug) return zone.slug === parsed.zoneSlug || zone.city === parsed.city;
-        if (parsed.city) return zone.city === parsed.city;
-        return zone.name.toLowerCase().includes(q) || zone.slug.includes(q) || zone.city.includes(q);
-      })
-      .slice(0, 6);
-  }, [query, zones, parsed]);
-
-  async function go() {
-    if (!query.trim()) {
-      router.push('/collection');
-      return;
-    }
-    try {
-      const response = await fetch('/api/search/interpret', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ q: query })
-      });
-      if (response.ok) {
-        const body = (await response.json()) as { query?: string; offPlan?: boolean };
-        router.push(`${body.offPlan ? '/programmes' : '/collection'}${body.query ? `?${body.query}` : ''}`);
-        return;
-      }
-    } catch {
-      /* rule fallback below */
-    }
-    router.push(`/collection?${searchToParams(parsed).toString()}`);
-  }
 
   return (
     <section className="relative min-h-[100svh] overflow-hidden">
@@ -137,52 +79,7 @@ export function Hero({
           </Link>
         </div>
 
-        <form
-          className="relative mt-8 w-full max-w-xl"
-          onSubmit={(event) => {
-            event.preventDefault();
-            go();
-          }}
-        >
-          <Search size={16} className="absolute start-4 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setOpen(true);
-            }}
-            onFocus={() => setOpen(true)}
-            placeholder={t.search}
-            className="input !rounded-full !border-white/70 !bg-white/92 !ps-11 !py-3.5"
-            autoComplete="off"
-            enterKeyHint="search"
-            inputMode="search"
-          />
-          {open && suggestions.length > 0 ? (
-            <ul className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-[24px] border border-[#E7E3DC] bg-white p-2 text-start">
-              {suggestions.map((zone) => (
-                <li key={`${zone.city}-${zone.slug}`}>
-                  <button
-                    type="button"
-                    className="w-full rounded-2xl px-4 py-2.5 text-start text-sm hover:bg-[#FAF9F6]"
-                    onClick={() => {
-                      setOpen(false);
-                      router.push(`/marche/${zone.city}/${zone.slug}`);
-                    }}
-                  >
-                    <span className="flex items-baseline justify-between gap-3">
-                      <span className="font-semibold">{zone.name}</span>
-                      <span className="text-xs text-muted">{zone.city}</span>
-                    </span>
-                    <span className="mt-1 text-xs text-muted">
-                      {formatNumber(Math.round(zone.medianPricePerSqm), locale)} {zone.currency}/m²
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </form>
+        <HeroSearch locale={locale} zones={zones} placeholder={t.search} />
 
         <p className="mt-6 text-xs text-white/70">
           {listingCount > 0 || programmeCount > 0

@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { Reveal } from '@/components/motion/Reveal';
 import { formatNumber } from '@/lib/currency';
 import { programmeCityLabel, programmeTitle, type OffPlanProgramme } from '@/lib/programmes';
 
@@ -54,7 +53,7 @@ export function OffPlanStrip({ programmes }: { programmes: OffPlanProgramme[] })
   return (
     <section className="border-y border-[#E7E3DC] bg-white">
       <div className="mx-auto max-w-[1180px] px-4 py-16 md:px-8 md:py-24">
-        <Reveal>
+        <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{t.eyebrow}</p>
           <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <h2 className="max-w-2xl font-display text-4xl font-semibold tracking-tight md:text-5xl">
@@ -62,21 +61,21 @@ export function OffPlanStrip({ programmes }: { programmes: OffPlanProgramme[] })
             </h2>
             <p className="max-w-md text-sm leading-6 text-[#5C5852]">{t.lead}</p>
           </div>
-        </Reveal>
+        </div>
 
         {items.length === 0 ? (
-          <Reveal className="mt-10 rounded-[28px] border border-[#E7E3DC] bg-[#FAF9F6] px-6 py-12 md:px-10">
+          <div className="mt-10 rounded-[28px] border border-[#E7E3DC] bg-[#FAF9F6] px-6 py-12 md:px-10">
             <h3 className="font-display text-2xl font-semibold">{t.emptyTitle}</h3>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[#5C5852]">{t.emptyLead}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/pour-promoteurs" className="btn-primary">{t.cta}</Link>
               <Link href="/programmes" className="btn-secondary">{t.all}</Link>
             </div>
-          </Reveal>
+          </div>
         ) : (
           <div className="mt-10 grid gap-5 lg:grid-cols-3">
-            {items.map((programme, index) => (
-              <Reveal key={programme.slug} delay={index * 0.06}>
+            {items.map((programme) => (
+              <div key={programme.slug}>
                 <Link href={`/programmes/${programme.slug}`} className="group block overflow-hidden rounded-[28px] border border-[#E7E3DC] bg-[#FAF9F6]">
                   <div className="relative aspect-[4/3] overflow-hidden">
                     <Image
@@ -105,7 +104,7 @@ export function OffPlanStrip({ programmes }: { programmes: OffPlanProgramme[] })
                     <p className="mt-4 text-sm font-semibold">{t.open}</p>
                   </div>
                 </Link>
-              </Reveal>
+              </div>
             ))}
           </div>
         )}

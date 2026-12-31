@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { CURRENCIES } from '@/lib/constants';
 import { PRODUCT_NAV } from '@/lib/nav';
@@ -10,7 +9,6 @@ import type { CurrencyCode } from '@/lib/types';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { TivelaLogo } from '@/components/brand/TivelaLogo';
 import { Menu, X } from 'lucide-react';
-import { EDITORIAL_EASE } from '@/components/motion/ease';
 
 const NAV_SPLIT = Math.ceil(PRODUCT_NAV.length / 2);
 const NAV_LEFT = PRODUCT_NAV.slice(0, NAV_SPLIT);
@@ -22,7 +20,6 @@ export function Header() {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const t = useTranslations('nav');
   const { code, setCode } = useCurrency();
-  const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
 
@@ -148,14 +145,9 @@ export function Header() {
         </div>
       </header>
 
-      <AnimatePresence>
-        {open ? (
-          <motion.div
+      {open ? (
+          <div
             className="fixed inset-0 z-[60] bg-[#FAF9F6] lg:hidden"
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reduce ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.22, ease: EDITORIAL_EASE }}
             style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
           >
             <div className="flex items-center justify-between px-4 py-3">
@@ -196,9 +188,8 @@ export function Header() {
                 </select>
               </label>
             </div>
-          </motion.div>
+          </div>
         ) : null}
-      </AnimatePresence>
     </>
   );
 }

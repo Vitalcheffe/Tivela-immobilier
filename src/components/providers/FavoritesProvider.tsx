@@ -27,7 +27,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     }
-    void fetch('/api/favorites', { credentials: 'include' })
+    const loadFavorites = () => void fetch('/api/favorites', { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : null))
       .then((body: { favorites?: string[] } | null) => {
         if (!body?.favorites?.length) return;
@@ -38,6 +38,11 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         });
       })
       .catch(() => undefined);
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(loadFavorites, { timeout: 3500 }) : window.setTimeout(loadFavorites, 1800);
+    return () => {
+      if (window.cancelIdleCallback && typeof idle === 'number') window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle as number);
+    };
   }, []);
 
   const toggleFavorite = useCallback((slug: string) => {

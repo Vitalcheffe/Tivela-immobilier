@@ -11,6 +11,8 @@ import { toOffPlanProgramme } from '@/lib/programmes';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
+export const revalidate = 600;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -57,7 +59,7 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
       />
       <header className="px-4 pt-4 md:px-8">
         <div className="relative mx-auto max-w-[1180px] overflow-hidden rounded-[32px] border border-[#E7E3DC] bg-[#111111]">
-          <Image src="/media/editorial/villa-lumen.jpg" alt="" fill sizes="100vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover opacity-55" />
+          <Image src="/media/editorial/villa-lumen-mobile.webp" alt="" fill priority fetchPriority="high" quality={45} sizes="100vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover opacity-55" />
           <div className="relative px-6 py-16 md:px-10 md:py-20">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">{t.eyebrow}</p>
             <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-white md:text-5xl">{t.title}</h1>

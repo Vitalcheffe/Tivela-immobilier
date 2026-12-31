@@ -17,15 +17,15 @@ const jakarta = localFont({
     { path: '../../fonts/PlusJakartaSans-600.woff2', weight: '600', style: 'normal' }
   ],
   variable: '--font-jakarta',
-  display: 'optional',
-  preload: false
+  display: 'swap',
+  preload: true
 });
 
 const instrument = localFont({
   src: [{ path: '../../fonts/InstrumentSerif-Italic.woff2', weight: '400', style: 'italic' }],
   variable: '--font-instrument',
-  display: 'optional',
-  preload: false
+  display: 'swap',
+  preload: true
 });
 
 const amiri = localFont({
@@ -34,7 +34,7 @@ const amiri = localFont({
     { path: '../../fonts/Amiri-700.woff2', weight: '700', style: 'normal' }
   ],
   variable: '--font-amiri',
-  display: 'optional',
+  display: 'swap',
   preload: false
 });
 
@@ -44,7 +44,7 @@ const kufi = localFont({
     { path: '../../fonts/NotoKufiArabic-700.woff2', weight: '700', style: 'normal' }
   ],
   variable: '--font-kufi',
-  display: 'optional',
+  display: 'swap',
   preload: false
 });
 

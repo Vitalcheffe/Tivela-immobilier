@@ -3,18 +3,25 @@ import dynamic from 'next/dynamic';
 import { Hero } from '@/components/home/Hero';
 import { HeroPoster } from '@/components/home/HeroPoster';
 import { HeroVideo } from '@/components/home/HeroVideo';
-import { PersonaStrip } from '@/components/home/PersonaStrip';
 import { InsightsSplit } from '@/components/home/InsightsSplit';
 import { FeaturedCarousel } from '@/components/home/FeaturedCarousel';
 import { OffPlanStrip } from '@/components/home/OffPlanStrip';
 import { LaunchClose } from '@/components/home/LaunchClose';
-const HomeMarketMap = dynamic(() => import('@/components/home/HomeMarketMap').then((mod) => mod.HomeMarketMap));
+import { HomeMarketMapGate } from '@/components/home/HomeMarketMapGate';
 import { HomeCitiesGuides } from '@/components/home/HomeCitiesGuides';
 import { getDeveloperProjects, getFeaturedProperties, getMarketZones, getNeighborhoods, getProperties, toZoneMedian, zoneNameOf } from '@/lib/data';
 import { toOffPlanProgramme } from '@/lib/programmes';
 import { realEstateAgentJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
-import type { Locale } from '@/i18n/routing';
+import { routing, type Locale } from '@/i18n/routing';
+
+const PersonaStrip = dynamic(() => import('@/components/home/PersonaStrip').then((mod) => mod.PersonaStrip));
+
+export const revalidate = 600;
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -44,9 +51,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <div className="relative">
         <HeroPoster />
         <HeroVideo />
-        <Hero neighborhoods={neighborhoods} zones={zones} listingCount={all.length} programmeCount={programmes.length} />
+        <Hero locale={loc} neighborhoods={neighborhoods} zones={zones} listingCount={all.length} programmeCount={programmes.length} />
       </div>
-      <HomeMarketMap zones={zoneMedians} />
+      <HomeMarketMapGate zones={zoneMedians} />
       <HomeCitiesGuides locale={loc} zones={zoneMedians} />
       <OffPlanStrip programmes={programmes} />
       <InsightsSplit zones={zones} />

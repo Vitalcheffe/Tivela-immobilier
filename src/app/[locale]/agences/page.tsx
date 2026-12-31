@@ -23,6 +23,8 @@ const META = {
   }
 } as const;
 
+export const revalidate = 600;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }

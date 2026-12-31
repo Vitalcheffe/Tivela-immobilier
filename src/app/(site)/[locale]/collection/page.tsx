@@ -5,7 +5,13 @@ import { COLLECTION_COPY, type CollectionLocale } from '@/components/collection/
 import { getMarketZones, getNeighborhoods, getProperties, toZoneMedian } from '@/lib/data';
 import { buildMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
-import type { Locale } from '@/i18n/routing';
+import { routing, type Locale } from '@/i18n/routing';
+
+export const revalidate = 600;
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;

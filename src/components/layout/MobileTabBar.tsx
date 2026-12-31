@@ -45,6 +45,7 @@ export function MobileTabBar() {
             <li key={tab.href}>
               <Link
                 href={tab.href}
+                prefetch={false}
                 className={`flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-semibold ${
                   on ? 'text-[#111111]' : 'text-[#5C5852]'
                 }`}

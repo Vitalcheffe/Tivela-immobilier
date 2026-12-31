@@ -31,16 +31,23 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/rates')
-      .then((r) => r.ok ? r.json() : null)
-      .then((data) => {
-        if (!cancelled && data?.rates && typeof data.rates.MAD === 'number') {
-          setRates(data.rates);
-          setLive(Boolean(data.live));
-        }
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
+    const loadRates = () => {
+      fetch('/api/rates')
+        .then((r) => r.ok ? r.json() : null)
+        .then((data) => {
+          if (!cancelled && data?.rates && typeof data.rates.MAD === 'number') {
+            setRates(data.rates);
+            setLive(Boolean(data.live));
+          }
+        })
+        .catch(() => {});
+    };
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(loadRates, { timeout: 3500 }) : window.setTimeout(loadRates, 1800);
+    return () => {
+      cancelled = true;
+      if (window.cancelIdleCallback && typeof idle === 'number') window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle as number);
+    };
   }, []);
 
   const setCode = useCallback((c: CurrencyCode) => {
