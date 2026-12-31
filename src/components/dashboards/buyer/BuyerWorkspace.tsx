@@ -9,6 +9,8 @@ import { buyerCopy } from './copy';
 import { BuyerZoneDesk } from './BuyerZoneDesk';
 import { SavedSearchDesk } from '@/components/supply/SavedSearchDesk';
 import { OnboardingChecklist } from '@/components/dashboards/shared/OnboardingChecklist';
+import { authedFetch } from '@/lib/workspace-api';
+import { convertAmount } from '@/components/simulator/calc';
 import type { ZoneMedian } from '@/lib/data';
 import {
   DEFAULT_CRITERIA,
@@ -136,7 +138,34 @@ export function BuyerWorkspace({
 
   function saveAlert() {
     window.localStorage.setItem('tivela-buyer-alert', JSON.stringify(criteria));
-    setAlertMsg(copy.alertSaved);
+    if (preview) {
+      setAlertMsg(copy.alertSaved);
+      return;
+    }
+    // Alerte réelle côté serveur (saved_searches) : e-mail dès qu'un bien publié correspond.
+    const category = criteria.typology === 'villa' || criteria.typology === 'penthouse' ? criteria.typology : undefined;
+    const city = criteria.hubs[0];
+    const asMad = criteria.budgetCurrency === 'EUR' ? convertAmount(criteria.budgetMax, 'EUR', 'MAD') : criteria.budgetMax;
+    void (async () => {
+      try {
+        const res = await authedFetch('/api/workspace/searches', {
+          method: 'POST',
+          body: JSON.stringify({
+            city,
+            category,
+            max_price: criteria.budgetMax > 0 ? Math.round(asMad) : undefined,
+            currency: criteria.budgetMax > 0 && criteria.budgetCurrency !== 'EUR' ? criteria.budgetCurrency : undefined
+          })
+        });
+        if (res && res.ok) {
+          setAlertMsg(copy.alertSavedServer);
+          return;
+        }
+        setAlertMsg(copy.alertNeedAccount);
+      } catch {
+        setAlertMsg(copy.alertSaved);
+      }
+    })();
   }
 
   const body = (

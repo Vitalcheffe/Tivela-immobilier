@@ -87,6 +87,8 @@ export interface BuyerCopy {
   alertLead: string;
   saveAlert: string;
   alertSaved: string;
+  alertSavedServer: string;
+  alertNeedAccount: string;
   selectedAsset: string;
   useForFinance: string;
   visaBadge: string;
@@ -225,6 +227,8 @@ const FR: BuyerCopy = {
   alertLead: 'Critères discrets : hub, budget, rendement minimum, typologie. Rien n’est publié.',
   saveAlert: 'Enregistrer l’alerte',
   alertSaved: 'Alerte enregistrée sur cet appareil.',
+  alertSavedServer: 'Alerte active : vous serez prévenu par e-mail dès qu’un bien correspondant est publié.',
+  alertNeedAccount: 'Pour activer l’alerte sur tous vos appareils, connectez-vous ou créez un compte acheteur.',
   selectedAsset: 'Bien retenu',
   useForFinance: 'Utiliser pour le financement',
   visaBadge: 'Golden Visa 2 M AED',
@@ -410,6 +414,8 @@ const EN: BuyerCopy = {
   alertLead: 'Discreet criteria: hub, budget, minimum yield, typology. Nothing is published.',
   saveAlert: 'Save the alert',
   alertSaved: 'Alert saved on this device.',
+  alertSavedServer: 'Alert active: you will be emailed as soon as a matching home is published.',
+  alertNeedAccount: 'To activate the alert on all your devices, sign in or create a buyer account.',
   selectedAsset: 'Selected asset',
   useForFinance: 'Use for financing',
   visaBadge: 'Golden Visa AED 2M',
@@ -593,6 +599,8 @@ const AR: BuyerCopy = {
   alertLead: 'معايير سرية: المحور والميزانية والحد الأدنى للمردود والنوع. لا شيء يُنشر.',
   saveAlert: 'حفظ التنبيه',
   alertSaved: 'حُفظ التنبيه على هذا الجهاز.',
+  alertSavedServer: 'التنبيه مفعّل: سنراسلك عبر البريد فور نشر عقار مطابق.',
+  alertNeedAccount: 'لتفعيل التنبيه على كل أجهزتك، سجّل الدخول أو أنشئ حساب مشترٍ.',
   selectedAsset: 'العقار المختار',
   useForFinance: 'استخدامه للتمويل',
   visaBadge: 'إقامة ذهبية 2 مليون درهم',
