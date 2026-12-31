@@ -6,6 +6,7 @@ import type { ZoneMedian } from '@/lib/data';
 import { zoneNameOf, zonePathOf } from '@/lib/data';
 import { convert, formatNumber } from '@/lib/currency';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
+import { observationWindowLabel, zoneSourceLabel } from '@/lib/market/provenance';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { ARGUMENT_COPY, type ArgumentLocale } from './copy';
 import { ModuleFrame } from './ModuleFrame';
@@ -76,7 +77,7 @@ export function BudgetAcrossMarkets({
           <article key={card.zone.slug} className="rounded-[28px] border border-line bg-[#FAF9F6] p-5">
             <div className="flex items-center justify-between gap-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                {card.zone.country === 'MA' ? t.morocco : t.dubai}
+                {card.zone.country === 'MA' ? t.morocco : t.uae}
               </p>
               <span className={`h-2 w-2 rounded-full ${index === 0 ? 'bg-cobalt' : 'bg-[#E24B7A]'}`} />
             </div>
@@ -115,6 +116,29 @@ export function BudgetAcrossMarkets({
                 <dd className="font-semibold tabular-nums">{formatNumber(card.zone.sampleCount, locale)}</dd>
               </div>
             </dl>
+            <p className="mt-4 text-xs leading-5 text-muted">
+              {zoneSourceLabel({
+                source: card.zone.source,
+                updated_at: card.zone.updatedAt,
+                observation_start: card.zone.observationStart,
+                observation_end: card.zone.observationEnd,
+                median_price_per_sqm: card.zone.medianPricePerSqm,
+                p25_price_per_sqm: card.zone.p25PricePerSqm,
+                p75_price_per_sqm: card.zone.p75PricePerSqm,
+                country: card.zone.country,
+                sample_count: card.zone.sampleCount,
+                band_method: card.zone.bandMethod
+              }, locale)}
+              {' · '}
+              {observationWindowLabel({
+                source: card.zone.source,
+                updated_at: card.zone.updatedAt,
+                observation_start: card.zone.observationStart,
+                observation_end: card.zone.observationEnd,
+                median_price_per_sqm: card.zone.medianPricePerSqm,
+                country: card.zone.country
+              }, locale)}
+            </p>
             <Link href={zonePathOf(card.zone)} className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
               {t.openZone}
             </Link>

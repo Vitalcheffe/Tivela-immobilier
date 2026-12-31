@@ -1,5 +1,5 @@
 /**
- * Hub vitrine des programmes off-plan et neufs Tivela — Maroc ↔ Dubaï.
+ * Hub vitrine des programmes off-plan et neufs Tivela — Maroc ↔ Émirats arabes unis.
  * Fiches de démonstration, prix et rendements indicatifs, remplaçables depuis le catalogue.
  * Photographies : uniquement les visuels architecturaux déjà présents dans `/public/media/editorial`.
  */
