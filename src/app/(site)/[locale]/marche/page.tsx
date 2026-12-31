@@ -9,6 +9,7 @@ import { EMIRATES } from '@/lib/fees/acquisition';
 import { formatNumber, formatPercent } from '@/lib/currency';
 import { getPublicMarketIntel } from '@/lib/market-intel/public';
 import { PublicIntelStats } from '@/components/market/PublicIntelStats';
+import { isHubCity } from '@/lib/seo-hubs';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -113,7 +114,15 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
             <div className="space-y-12">
               {groups.map(([city, cityZones]) => (
                 <div key={city}>
-                  <h3 className="font-bold text-xl mb-4">{cityZones[0]?.cityLabel[loc] ?? city}</h3>
+                  <h3 className="font-bold text-xl mb-4">
+                    {isHubCity(city) ? (
+                      <Link href={`/marche/${city}`} className="hover:underline">
+                        {cityZones[0]?.cityLabel[loc] ?? city}
+                      </Link>
+                    ) : (
+                      cityZones[0]?.cityLabel[loc] ?? city
+                    )}
+                  </h3>
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {cityZones.map((n) => (
                       <Link key={n.slug} href={zonePathOf(n)} className="rounded-[24px] bg-white p-5 shadow-card transition-shadow hover:shadow-lift">

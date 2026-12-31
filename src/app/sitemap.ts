@@ -90,6 +90,7 @@ export default async function sitemap({ id }: { id: string }): Promise<MetadataR
       const cityZones = zonesForCity(zones, city);
       if (!hubIndexable(cityZones)) continue;
       const stamp = cityZones[0]?.updated_at ? new Date(cityZones[0].updated_at) : now;
+      entries.push(...sitemapEntry(`/marche/${city}`, stamp, 0.8, 'weekly'));
       entries.push(...sitemapEntry(`/acheter/${city}`, stamp, 0.75, 'weekly'));
       entries.push(...sitemapEntry(`/off-plan/${city}`, stamp, 0.7, 'weekly'));
       for (const type of HUB_TYPES) {
