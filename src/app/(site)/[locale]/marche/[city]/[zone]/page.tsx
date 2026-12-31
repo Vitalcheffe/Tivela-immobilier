@@ -171,7 +171,7 @@ export default async function MarketZonePage({
         defaultZone={z.slug}
         defaultType={defaultType}
         defaultSurface={z.assetClass === 'land' ? 700 : z.assetClass === 'villa' ? 380 : 120}
-        heroImage={z.country === 'AE' ? '/media/editorial/dubai-marina.jpg' : '/media/editorial/villa-lumen.jpg'}
+        heroImage="/media/editorial/villa-lumen.jpg"
       />
       <EvidencePanel locale={loc === 'en' || loc === 'ar' ? loc : 'fr'} zones={all.map(toZoneMedian)} initialSlug={z.slug} />
       <BudgetAcrossMarkets locale={loc === 'en' || loc === 'ar' ? loc : 'fr'} zones={all.map(toZoneMedian)} />

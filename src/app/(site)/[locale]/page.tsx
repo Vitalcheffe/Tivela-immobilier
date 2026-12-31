@@ -52,7 +52,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
       <div className="relative">
-        <HeroPoster />
+        <HeroPoster locale={loc} />
         <Hero locale={loc} neighborhoods={neighborhoods} zones={zones} listingCount={all.length} programmeCount={programmes.length} />
       </div>
       <HomeArguments locale={loc} zones={zoneMedians} />
