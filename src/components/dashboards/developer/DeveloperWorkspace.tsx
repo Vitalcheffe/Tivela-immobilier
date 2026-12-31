@@ -20,6 +20,7 @@ import {
 } from './model';
 import { UnitMatrix } from './UnitMatrix';
 import { PaymentTrackingDesk } from './PaymentTrackingDesk';
+import { SalesPaceCard } from './SalesPaceCard';
 import { SupplyDesk } from '@/components/supply/SupplyDesk';
 import { CatalogDesk } from '@/components/supply/CatalogDesk';
 import { LeadKanban } from '@/components/dashboards/shared/LeadKanban';
@@ -221,6 +222,12 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
           <div id="dev-matrix">
             <UnitMatrix locale={locale} program={program} units={units} currency={currency} onStatus={setStatus} />
           </div>
+          {load.raw.find((row) => row.slug === program.slug || row.id === programId)?.id ? (
+            <SalesPaceCard
+              locale={locale}
+              projectId={String(load.raw.find((row) => row.slug === program.slug || row.id === programId)?.id)}
+            />
+          ) : null}
           {load.raw.find((row) => row.slug === program.slug || row.id === programId)?.id ? (
             <PaymentTrackingDesk
               locale={locale}

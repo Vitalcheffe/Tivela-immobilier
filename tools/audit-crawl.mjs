@@ -45,7 +45,7 @@ for (const profile of PROFILES) {
       await page.waitForTimeout(600);
 
       const checks = await page.evaluate((p) => {
-        const out = { overflow: 0, smallTargets: [], smallInputs: [], seo: {} };
+        const out = { overflow: 0, smallTargets: [], smallInputs: [], seo: {}, innerW: innerWidth, mq768: matchMedia('(min-width: 768px)').matches };
         out.overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
         if (p.tapCheck) {
           for (const el of document.querySelectorAll('a,button,select,input:not([type=hidden]),label,summary,[role=button]')) {
@@ -62,7 +62,7 @@ for (const profile of PROFILES) {
             const fs = parseFloat(getComputedStyle(el).fontSize);
             if (fs < 16 && el.getBoundingClientRect().height > 1)
               out.smallInputs.push(`${el.tagName.toLowerCase()}#${el.id || ''} ${fs}px`);
-            if (out.smallInputs.length >= 4) break;
+            if (out.smallInputs.length >= 4) { out.inputDump = out.smallInputs.slice(); break; }
           }
         }
         const t = document.querySelector('title');
@@ -99,7 +99,7 @@ for (const profile of PROFILES) {
         if (issues.page[0]) summary.push(`    pageerr: ${issues.page[0]}`);
         if (issues.net[0]) summary.push(`    net: ${issues.net[0]}`);
         if (checks.smallTargets[0]) summary.push(`    tap: ${checks.smallTargets.slice(0, 3).join(' | ')}`);
-        if (checks.smallInputs[0]) summary.push(`    font: ${checks.smallInputs.slice(0, 3).join(' | ')}`);
+        if (checks.smallInputs[0]) summary.push(`    font: ${checks.smallInputs.slice(0, 3).join(' | ')} | innerW=${checks.innerW} mq768=${checks.mq768}`);
       }
     } catch (e) {
       totalIssues += 1;

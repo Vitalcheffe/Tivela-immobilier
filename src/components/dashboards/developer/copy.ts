@@ -82,6 +82,15 @@ export const DEVELOPER_COPY = {
     leadsEmpty:
       'Aucun lead investisseur pour ce programme pour l’instant. Chaque demande venue de la brochure, du minisite ou du simulateur apparaîtra ici, scorée sur le budget, l’intention et l’éligibilité Golden Visa. En attendant, tous vos leads sont dans le pipeline ci-dessus.',
 
+    salesPaceEyebrow: 'Ventes',
+    salesPaceTitle: 'L’entonnoir réel et le rythme qui en découle',
+    salesPaceEmpty:
+      'Aucune donnée de parcours pour l’instant : les vues, leads et réservations de ce programme rempliront l’entonnoir au fil du temps — rien n’est estimé.',
+    salesPaceProjection: (m: string) => `À ce rythme, programme soldé dans environ ${m} mois`,
+    salesPaceNoProjection: 'Pas encore de rythme observable — la projection apparaîtra dès la première réservation',
+    salesPaceSoldOut: 'Programme soldé — toutes les signatures sont en place',
+    salesPacePerWeek: 'réservations / semaine',
+    salesPaceRemaining: 'lots restants',
     paymentsEyebrow: 'Encaissements',
     paymentsTitle: 'Chaque acompte suivi, échéance par échéance',
     paymentsEmpty:
@@ -231,6 +240,15 @@ export const DEVELOPER_COPY = {
     leadsEmpty:
       'No investor lead for this programme yet. Every enquiry from the brochure, the minisite or the simulator will appear here, scored on budget, intent and Golden Visa eligibility. Meanwhile, all your leads live in the pipeline above.',
 
+    salesPaceEyebrow: 'Sales',
+    salesPaceTitle: 'The real funnel and the pace that follows',
+    salesPaceEmpty:
+      'No journey data yet: views, leads and reservations for this programme will fill the funnel over time — nothing is estimated.',
+    salesPaceProjection: (m: string) => `At this pace, the programme sells out in about ${m} months`,
+    salesPaceNoProjection: 'No observable pace yet — the projection appears with the first reservation',
+    salesPaceSoldOut: 'Sold out — every signature is in place',
+    salesPacePerWeek: 'reservations / week',
+    salesPaceRemaining: 'lots remaining',
     paymentsEyebrow: 'Collections',
     paymentsTitle: 'Every deposit tracked, instalment by instalment',
     paymentsEmpty:
@@ -380,6 +398,15 @@ export const DEVELOPER_COPY = {
     leadsEmpty:
       'لا عميل مستثمر لهذا المشروع بعد. كل طلب من الكتيّب أو الموقع المصغّر أو المحاكي سيظهر هنا مع تقييم للميزانية والنية وأهلية التأشيرة الذهبية. في الانتظار، كل عملائك في خط العمل أعلاه.',
 
+    salesPaceEyebrow: 'المبيعات',
+    salesPaceTitle: 'قمع المبيعات الحقيقي والإيقاع الناتج عنه',
+    salesPaceEmpty:
+      'لا توجد بيانات مسار بعد: المشاهدات والعملاء المحتملون والحجوزات لهذا المشروع ستملأ القمع مع الوقت — لا شيء تقديري.',
+    salesPaceProjection: (m: string) => `بهذا الإيقاع، يُباع المشروع بالكامل خلال ${m} شهرًا تقريبًا`,
+    salesPaceNoProjection: 'لا إيقاع قابل للقياس بعد — ستظهر التوقعات مع أول حجز',
+    salesPaceSoldOut: 'تم بيع المشروع بالكامل — كل التوقيعات في مكانها',
+    salesPacePerWeek: 'حجز / أسبوع',
+    salesPaceRemaining: 'قطعة متبقية',
     paymentsEyebrow: 'التحصيلات',
     paymentsTitle: 'تتبّع كل دفعة، قسطًا بقسط',
     paymentsEmpty:

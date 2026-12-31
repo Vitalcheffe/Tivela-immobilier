@@ -33,6 +33,7 @@
     "src/lib/agent-stats.test.ts",
     "src/lib/lead-distribution.test.ts",
     "src/features/developer/payments.test.ts",
+    "src/features/developer/sales-pace.test.ts",
     "src/lib/listing-workflow.test.ts",
     "src/lib/seo-hubs.test.ts",
     "src/lib/legacy-redirects.test.ts",
@@ -50,6 +51,7 @@
     "src/features/scoring/band.test.ts",
     "src/lib/contact.test.ts",
     "src/features/offplan-immersive/immersive.test.ts",
+    "src/features/offplan-immersive/notify-progress.test.ts",
     "src/features/invest/invest.test.ts"
   ]
 }

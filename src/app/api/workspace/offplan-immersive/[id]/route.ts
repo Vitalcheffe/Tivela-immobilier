@@ -220,7 +220,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       slug: owned.slug,
       title: owned.title,
       progressPct: body.progress_pct,
-      developerUserId: gate.actor.userId
+      developerUserId: gate.actor.userId,
+      note: body.note_fr ?? null
     });
     return NextResponse.json({ ok: true });
   }
