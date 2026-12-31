@@ -1,7 +1,8 @@
 import type { AgencyLocale } from '@/components/agencies/agency-locale';
+import { SITE } from '@/lib/constants';
 
 export function agencyWhatsAppHref(locale: AgencyLocale, agencyName: string): string {
-  const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '').replace(/\D/g, '');
+  const phone = SITE.whatsappPhone;
   const text =
     locale === 'ar'
       ? `مرحباً، أرغب في عهد تفويض بيع إلى ${agencyName} عبر تيڤيلا.`

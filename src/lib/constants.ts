@@ -1,4 +1,11 @@
 import type { CurrencyCode, PropertyCategory, PropertyStatus } from './types';
+import { whatsappDigits } from './contact';
+
+/* Coordonnées publiques de contact : priorité aux variables d'environnement,
+   valeurs de l'exploitant en dernier recours. */
+const WHATSAPP_PHONE = whatsappDigits(process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '');
+const CONTACT_PHONE = process.env.NEXT_PUBLIC_CONTACT_PHONE || (WHATSAPP_PHONE ? `+${WHATSAPP_PHONE}` : '');
+const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'amine@tivela.ma';
 
 export const SITE = {
   name: 'Tivela Immobilier',
@@ -9,9 +16,10 @@ export const SITE = {
     ar: 'عقارات استثنائية بلا حدود. الدار البيضاء ↔ دبي.'
   },
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://tivela.ma',
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || '',
-  contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE || '',
-  whatsappPhone: process.env.NEXT_PUBLIC_WHATSAPP_PHONE || ''
+  contactEmail: CONTACT_EMAIL,
+  contactPhone: CONTACT_PHONE,
+  /** Numéro WhatsApp au format international (chiffres seuls), prêt pour wa.me. */
+  whatsappPhone: WHATSAPP_PHONE
 };
 
 export const CURRENCIES: { code: CurrencyCode; label: string }[] = [

@@ -19,6 +19,7 @@ import {
   type AdvisorZone
 } from './catalog';
 import { copyFor } from './copy';
+import { SITE } from '@/lib/constants';
 
 export interface GroundedAdvice {
   reply: string;
@@ -402,7 +403,7 @@ export function buildCloserBrief(input: {
 }
 
 export function whatsappCloserUrl(brief: string): string {
-  const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '').replace(/\D/g, '');
+  const phone = SITE.whatsappPhone;
   const text = encodeURIComponent(brief);
   return phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
 }

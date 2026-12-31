@@ -1,3 +1,5 @@
+import { SITE } from '@/lib/constants';
+
 export type DashLocale = 'fr' | 'en' | 'ar';
 
 export function asDashLocale(locale: string): DashLocale {
@@ -30,7 +32,7 @@ export function formatPct(value: number, locale: DashLocale, digits = 1): string
 }
 
 export function whatsappHref(text: string): string {
-  const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '').replace(/\D/g, '');
+  const phone = SITE.whatsappPhone;
   const q = encodeURIComponent(text);
   return phone ? `https://wa.me/${phone}?text=${q}` : `https://wa.me/?text=${q}`;
 }

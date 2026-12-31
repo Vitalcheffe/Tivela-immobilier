@@ -18,6 +18,7 @@ function formatMoney(value: number, currency: 'MAD' | 'AED', locale: string): st
   return new Intl.NumberFormat(tag, { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
 }
 import { AnimatedCounter, FadeRise, MagneticButton } from '@/components/motion';
+import { SITE } from '@/lib/constants';
 
 const COPY = {
   fr: {
@@ -231,7 +232,7 @@ export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
   }, [catalog, zone, surface]);
 
   const progress = done ? 100 : (step / 4) * 100;
-  const waPhone = process.env.NEXT_PUBLIC_WHATSAPP_PHONE?.replace(/[^\d]/g, '') ?? '';
+  const waPhone = SITE.whatsappPhone;
   const cityMarket = cities.find((c) => c.city === city)?.country;
   const marketHint =
     cityMarket === 'AE'

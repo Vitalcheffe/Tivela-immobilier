@@ -33,3 +33,16 @@ export function contactInterest(subject: ContactSubject, message: string): strin
 export function digitsOnly(value: string): string {
   return value.replace(/\D/g, '');
 }
+
+/**
+ * Numéro WhatsApp au format international attendu par wa.me.
+ * "06 84 44 06 82", "+212 6 84 44 06 82" et "00212684440682" donnent "212684440682".
+ */
+export function whatsappDigits(value: string): string {
+  let digits = digitsOnly(value);
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  // Format national marocain (10 chiffres commençant par 0) et émirati (9 chiffres commençant par 5).
+  if (/^0\d{9}$/.test(digits)) digits = `212${digits.slice(1)}`;
+  else if (/^5\d{8}$/.test(digits)) digits = `971${digits}`;
+  return digits;
+}
