@@ -116,6 +116,8 @@ export function LeadsTable({
                   <td className="px-5 py-3 text-muted">{l.source}</td>
                   <td className="px-5 py-3">
                     <span className={`font-semibold tabular-nums ${band === 'hot' ? 'text-brand' : ''}`}>{l.lead_score}</span>
+                    <p className="text-[11px] text-muted">{l.score_band ?? band}{l.score_reason ? ` · ${l.score_reason}` : ''}</p>
+                    {l.suggested_reply ? <p className="mt-1 max-w-xs text-[11px] text-muted">{l.suggested_reply}</p> : null}
                   </td>
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-2">

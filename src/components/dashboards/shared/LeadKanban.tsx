@@ -113,6 +113,11 @@ export function LeadKanban({ locale }: { locale: string }) {
                     <button type="button" className="w-full text-start" onClick={() => setOpenId(lead.id)}>
                       <p className="text-xs font-semibold">{lead.name ?? '—'}</p>
                       <p className="text-[11px] text-[#736E66]">{lead.interest ?? lead.source}</p>
+                      <p className="text-[11px] font-semibold tabular-nums">
+                        {lead.scoreBand ?? '—'} · {lead.leadScore}/100
+                      </p>
+                      {lead.scoreReason ? <p className="text-[11px] text-[#736E66]">{lead.scoreReason}</p> : null}
+                      {lead.suggestedReply ? <p className="mt-1 text-[11px] text-[#5C5852]">{lead.suggestedReply}</p> : null}
                     </button>
                     <select
                       aria-label={copy.move}

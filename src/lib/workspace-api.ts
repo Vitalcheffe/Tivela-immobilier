@@ -68,6 +68,9 @@ export interface WorkspaceLead {
   source: string;
   language: string;
   leadScore: number;
+  scoreBand?: 'hot' | 'warm' | 'cold' | null;
+  scoreReason?: string | null;
+  suggestedReply?: string | null;
   status: 'new' | 'contacted' | 'qualified' | 'visit' | 'offer' | 'won' | 'lost' | 'closed';
 }
 
@@ -210,6 +213,9 @@ function mapLeadRow(row: Record<string, unknown>): WorkspaceLead {
     source: String(row.source ?? ''),
     language: String(row.language ?? 'fr'),
     leadScore: Number(row.lead_score ?? 0),
+    scoreBand: row.score_band === 'hot' || row.score_band === 'warm' || row.score_band === 'cold' ? row.score_band : null,
+    scoreReason: (row.score_reason as string | null) ?? null,
+    suggestedReply: (row.suggested_reply as string | null) ?? null,
     status: (String(row.status ?? 'new') as WorkspaceLead['status'])
   };
 }

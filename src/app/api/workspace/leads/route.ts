@@ -32,7 +32,7 @@ export async function GET(req: Request) {
     let query = admin
       .from('leads')
       .select(
-        'id, created_at, name, phone, email, budget, currency, profile, interest, interest_property, source, language, lead_score, status, assigned_agency_id, assigned_user_id, first_touched_at'
+        'id, created_at, name, phone, email, budget, currency, profile, interest, interest_property, source, language, lead_score, status, assigned_agency_id, assigned_user_id, first_touched_at, score_band, score_reason, suggested_reply'
       )
       .order('created_at', { ascending: false })
       .limit(200);
@@ -40,7 +40,21 @@ export async function GET(req: Request) {
     if (scope.kind === 'agency') query = query.eq('assigned_agency_id', scope.agencyId);
     if (scope.kind === 'user') query = query.eq('assigned_user_id', scope.userId);
 
-    const { data, error } = await query;
+    let { data, error } = await query;
+    if (error && /score_band|score_reason|suggested_reply/i.test(error.message)) {
+      let fallback = admin
+        .from('leads')
+        .select(
+          'id, created_at, name, phone, email, budget, currency, profile, interest, interest_property, source, language, lead_score, status, assigned_agency_id, assigned_user_id, first_touched_at'
+        )
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (scope.kind === 'agency') fallback = fallback.eq('assigned_agency_id', scope.agencyId);
+      if (scope.kind === 'user') fallback = fallback.eq('assigned_user_id', scope.userId);
+      const retry = await fallback;
+      data = (retry.data ?? []).map((row) => ({ ...row, score_band: null, score_reason: null, suggested_reply: null }));
+      error = retry.error;
+    }
 
     if (error) return jsonError('server_error', 500);
 
@@ -58,6 +72,9 @@ export async function GET(req: Request) {
       source: String(row.source ?? ''),
       language: String(row.language ?? 'fr'),
       lead_score: Number(row.lead_score ?? 0),
+      score_band: (row.score_band as string | null) ?? null,
+      score_reason: (row.score_reason as string | null) ?? null,
+      suggested_reply: (row.suggested_reply as string | null) ?? null,
       status: String(row.status ?? 'new'),
       first_touched_at: (row.first_touched_at as string | null) ?? null
     }));
