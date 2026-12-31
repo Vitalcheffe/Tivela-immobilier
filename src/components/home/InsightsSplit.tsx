@@ -92,10 +92,10 @@ export function InsightsSplit({ zones = [] }: { zones?: { slug: string; name: st
           {zoneA && zoneB ? (
             <div className="w-full max-w-[420px] rounded-[28px] border border-[#E7E3DC] bg-white p-6 shadow-lift">
               <div className="grid gap-3 sm:grid-cols-2">
-                <select value={zoneA.slug} onChange={(event) => setLeft(event.target.value)} className="input !rounded-full text-sm">
+                <select value={zoneA.slug} onChange={(event) => setLeft(event.target.value)} aria-label={locale === 'en' ? 'First zone' : locale === 'ar' ? 'المنطقة الأولى' : 'Première zone'} className="input !rounded-full text-sm">
                   {zones.map((zone) => <option key={zone.slug} value={zone.slug}>{zone.name}</option>)}
                 </select>
-                <select value={zoneB.slug} onChange={(event) => setRight(event.target.value)} className="input !rounded-full text-sm">
+                <select value={zoneB.slug} onChange={(event) => setRight(event.target.value)} aria-label={locale === 'en' ? 'Second zone' : locale === 'ar' ? 'المنطقة الثانية' : 'Deuxième zone'} className="input !rounded-full text-sm">
                   {zones.map((zone) => <option key={`b-${zone.slug}`} value={zone.slug}>{zone.name}</option>)}
                 </select>
               </div>
