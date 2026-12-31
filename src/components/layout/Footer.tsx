@@ -92,7 +92,7 @@ export function Footer() {
   }[locale];
 
   return (
-    <footer className="mt-8 px-4 pb-8 md:px-8">
+    <footer className="mt-8 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:px-8 md:pb-8">
       <div className="mx-auto max-w-[1180px] rounded-[32px] bg-white px-6 py-10 shadow-card md:px-10">
         <div className="grid gap-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>

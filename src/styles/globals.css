@@ -19,12 +19,27 @@ html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   @apply bg-canvas text-ink font-sans;
   font-size: 16px;
   line-height: 1.6;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+img,
+video,
+canvas {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px;
 }
 
 .font-display {
@@ -78,7 +93,8 @@ h3 {
 }
 
 .input {
-  @apply w-full bg-white border border-line px-4 py-3 text-sm text-ink placeholder:text-muted rounded-2xl transition-colors;
+  @apply w-full bg-white border border-line px-4 py-3 text-base text-ink placeholder:text-muted rounded-2xl transition-colors;
+  min-height: 44px;
 }
 .input:focus {
   @apply border-cobalt outline-none ring-2 ring-cobalt/15;
@@ -131,11 +147,24 @@ header .glass {
   display: none;
 }
 
+.concierge-fab {
+  bottom: max(1rem, calc(env(safe-area-inset-bottom) + 1rem));
+}
+
 body.has-sticky-bar .concierge-fab {
-  bottom: 5.4rem;
+  bottom: calc(8.4rem + env(safe-area-inset-bottom));
 }
 body.has-sticky-bar .concierge-panel {
-  bottom: 9.5rem;
+  bottom: calc(12rem + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767px) {
+  .concierge-fab {
+    bottom: calc(5.1rem + env(safe-area-inset-bottom));
+  }
+  body.has-sticky-bar .concierge-fab {
+    bottom: calc(10rem + env(safe-area-inset-bottom));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

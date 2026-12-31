@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
+import Image from 'next/image';
+import { IVORY_BLUR } from '@/lib/blur';
 import { DevelopmentsHub } from '@/components/developments/DevelopmentsHub';
 import { HUB_COPY } from '@/components/developments/copy';
 import { asDevLocale } from '@/lib/dev-locale';
@@ -55,8 +57,7 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
       />
       <header className="px-4 pt-4 md:px-8">
         <div className="relative mx-auto max-w-[1180px] overflow-hidden rounded-[32px] border border-[#E7E3DC] bg-[#111111]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/editorial/villa-lumen.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" />
+          <Image src="/media/editorial/villa-lumen.jpg" alt="" fill sizes="100vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover opacity-55" />
           <div className="relative px-6 py-16 md:px-10 md:py-20">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">{t.eyebrow}</p>
             <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-white md:text-5xl">{t.title}</h1>

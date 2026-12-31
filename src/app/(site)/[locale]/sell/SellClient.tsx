@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
+import Image from 'next/image';
+import { IVORY_BLUR } from '@/lib/blur';
 import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
 
 const CITIES = [
@@ -161,8 +163,9 @@ export function SellClient() {
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted">{copy.sub}</p>
           <div className="relative mt-8 overflow-hidden rounded-[28px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/editorial/villa-horizon.webp" alt="" className="h-64 w-full object-cover md:h-80" />
+            <div className="relative h-64 w-full md:h-80">
+              <Image src="/media/editorial/villa-horizon.webp" alt="" fill sizes="100vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
+            </div>
           </div>
           <p className="mt-5 text-lg font-semibold">{copy.sideTitle}</p>
           <p className="mt-2 text-sm leading-6 text-muted">{copy.sideText}</p>

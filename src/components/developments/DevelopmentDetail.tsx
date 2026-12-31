@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { formatNumber } from '@/lib/currency';
@@ -8,6 +7,9 @@ import { BrochureLeadForm } from '@/components/developments/BrochureLeadForm';
 import { PaymentPlanCalculator } from '@/components/developments/PaymentPlanCalculator';
 import { ProgrammeMap } from '@/components/developments/ProgrammeMapLoader';
 import { CinematicVideo } from '@/components/media/CinematicVideo';
+import { PropertyGallery } from '@/components/property/PropertyGallery';
+import { SITE } from '@/lib/constants';
+import { MessageCircle, Phone } from 'lucide-react';
 import { DETAIL_COPY } from '@/components/developments/copy';
 import {
   programmeAmenities,
@@ -22,12 +24,10 @@ export function DevelopmentDetail({ locale, programme }: { locale: ProgrammeLoca
   const title = programmeTitle(programme, locale);
   const description = programmeDescription(programme, locale);
   const amenities = programmeAmenities(programme, locale);
-  const [active, setActive] = useState(0);
   const gallery = programme.gallery;
-  const current = gallery[active] ?? gallery[0];
 
   return (
-    <div className="bg-[#FAF9F6] pb-24">
+    <div className="bg-[#FAF9F6] pb-36 md:pb-24">
       <div className="relative min-h-[62vh] overflow-hidden bg-[#111111]">
         {programme.heroVideoUrl ? (
           <CinematicVideo src={programme.heroVideoUrl} poster={programme.coverSrc} />
@@ -81,28 +81,14 @@ export function DevelopmentDetail({ locale, programme }: { locale: ProgrammeLoca
         {gallery.length > 0 ? (
           <section className="mt-12">
             <h2 className="font-display text-3xl font-semibold tracking-tight">{t.gallery}</h2>
-            <div className="relative mt-5 aspect-[16/9] overflow-hidden rounded-[28px] border border-[#E7E3DC] bg-white">
-              {current ? (
-                <Image
-                  src={current.src}
-                  alt={locale === 'ar' ? current.alt_ar : locale === 'en' ? current.alt_en : current.alt_fr}
-                  fill
-                  sizes="100vw"
-                  className="object-cover"
-                />
-              ) : null}
-            </div>
-            <div className="mt-3 flex gap-2 overflow-x-auto">
-              {gallery.map((item, index) => (
-                <button
-                  key={`${item.src}-${index}`}
-                  type="button"
-                  onClick={() => setActive(index)}
-                  className={`relative h-20 w-28 shrink-0 overflow-hidden rounded-2xl border ${index === active ? 'border-[#111111]' : 'border-[#E7E3DC]'}`}
-                >
-                  <Image src={item.src} alt="" fill sizes="112px" className="object-cover" />
-                </button>
-              ))}
+            <div className="mt-5">
+              <PropertyGallery
+                images={gallery.map((item) => ({
+                  src: item.src,
+                  alt: locale === 'ar' ? item.alt_ar : locale === 'en' ? item.alt_en : item.alt_fr
+                }))}
+                allLabel={t.gallery}
+              />
             </div>
           </section>
         ) : null}
@@ -191,7 +177,9 @@ export function DevelopmentDetail({ locale, programme }: { locale: ProgrammeLoca
           {programme.priceFrom != null ? (
             <PaymentPlanCalculator locale={locale} plan={programme.paymentPlan} price={programme.priceFrom} currency={programme.currency} />
           ) : null}
-          <BrochureLeadForm locale={locale} projectSlug={programme.slug} projectTitle={title} />
+          <div id="brochure">
+            <BrochureLeadForm locale={locale} projectSlug={programme.slug} projectTitle={title} />
+          </div>
         </div>
 
         {programme.lat != null && programme.lng != null ? (
@@ -204,6 +192,35 @@ export function DevelopmentDetail({ locale, programme }: { locale: ProgrammeLoca
             </div>
           </section>
         ) : null}
+      </div>
+      <div
+        className="fixed inset-x-0 z-[60] border-t border-[#E7E3DC] bg-white md:hidden"
+        style={{ bottom: 'calc(5.35rem + env(safe-area-inset-bottom))' }}
+      >
+        <div className="flex items-center gap-2 px-3 py-2 pe-16">
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</p>
+          {SITE.contactPhone ? (
+            <a href={`tel:${SITE.contactPhone}`} className="grid min-h-11 min-w-11 place-items-center rounded-full border border-[#E7E3DC]" aria-label={locale === 'en' ? 'Call' : locale === 'ar' ? 'اتصال' : 'Appeler'}>
+              <Phone size={18} />
+            </a>
+          ) : null}
+          {SITE.whatsappPhone ? (
+            <a
+              href={`https://wa.me/${SITE.whatsappPhone}?text=${encodeURIComponent(title)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary !min-h-11 !py-2.5"
+            >
+              <MessageCircle size={15} />
+              WhatsApp
+            </a>
+          ) : (
+            <a href="#brochure" className="btn-primary !min-h-11 !py-2.5">
+              <MessageCircle size={15} />
+              {locale === 'en' ? 'Contact' : locale === 'ar' ? 'تواصل' : 'Contact'}
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );

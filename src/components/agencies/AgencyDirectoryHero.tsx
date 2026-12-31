@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+import { IVORY_BLUR } from '@/lib/blur';
 import { AnimatedCounter, FadeRise } from '@/components/motion';
 import { MagneticLink } from '@/components/agencies/MagneticLink';
 import type { AgencyLocale } from '@/components/agencies/agency-locale';
@@ -96,8 +98,7 @@ export function AgencyDirectoryHero({
             </div>
           </div>
           <div className="relative min-h-[240px] self-stretch overflow-hidden lg:min-h-[420px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/editorial/riad-pool.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <Image src="/media/editorial/riad-pool.webp" alt="" fill sizes="(max-width: 1024px) 100vw, 50vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent" />
             <span className="glass absolute bottom-4 start-4 rounded-full px-3 py-1 text-[11px] font-semibold">{t.morocco}</span>
             <span className="glass absolute end-4 top-4 rounded-full px-3 py-1 text-[11px] font-semibold">{t.uae}</span>

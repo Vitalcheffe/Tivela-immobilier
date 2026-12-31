@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import Image from 'next/image';
+import { IVORY_BLUR } from '@/lib/blur';
 import { Check, Shield } from 'lucide-react';
 import type { AgencyLocale } from '@/components/agencies/agency-locale';
 import type { ZoneMedian } from '@/lib/data';
@@ -363,8 +365,9 @@ export function QuickSellerFunnel({ locale }: { locale: AgencyLocale }) {
             </h1>
             <p className="mt-4 text-sm leading-7 text-muted">{t.subtitle}</p>
             <div className="relative mt-8 overflow-hidden rounded-[28px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/media/editorial/villa-horizon.webp" alt="" className="h-56 w-full object-cover md:h-72" />
+              <div className="relative h-56 w-full md:h-72">
+                <Image src="/media/editorial/villa-horizon.webp" alt="" fill sizes="100vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
+              </div>
               <span className="glass absolute start-4 top-4 rounded-full px-3 py-1 text-[11px] font-semibold">{t.corridor}</span>
             </div>
             <p className="mt-6 text-lg font-semibold">{t.sideTitle}</p>

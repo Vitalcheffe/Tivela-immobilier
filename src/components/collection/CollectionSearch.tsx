@@ -113,7 +113,9 @@ export function CollectionSearch({
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
-          className="w-full rounded-full border border-[#E7E3DC] bg-white py-4 pe-4 ps-11 text-[15px] text-[#111111] outline-none placeholder:text-[#6B6B6B] focus:border-[#111111]"
+          className="min-h-11 w-full rounded-full border border-[#E7E3DC] bg-white py-4 pe-4 ps-11 text-base text-[#111111] outline-none placeholder:text-[#6B6B6B] focus:border-[#111111]"
+          inputMode="search"
+          enterKeyHint="search"
         />
       </label>
 

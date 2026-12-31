@@ -67,6 +67,7 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [mobileMap, setMobileMap] = useState(false);
   const catalogueEmpty = properties.length === 0;
   const [saved, setSaved] = useState<SavedSearch[]>([]);
   const [toast, setToast] = useState('');
@@ -134,7 +135,7 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
   ];
 
   return (
-    <div className="bg-[#FAF9F6] pb-24 text-[#111111]">
+    <div className="bg-[#FAF9F6] pb-32 text-[#111111] md:pb-24">
       <div className="mx-auto max-w-[1240px] px-4 py-10 md:px-8 md:py-14">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.eyebrow}</p>
         <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
@@ -244,10 +245,10 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
             }}
             onPick={pick}
           />
-          <button type="button" className="mt-4 text-sm font-semibold md:hidden" onClick={() => setFiltersOpen((open) => !open)}>
-            {filtersOpen ? (locale === 'en' ? 'Hide filters' : locale === 'ar' ? 'إخفاء عوامل التصفية' : 'Masquer les filtres') : (locale === 'en' ? 'Filters' : locale === 'ar' ? 'تصفية' : 'Filtres')}
+          <button type="button" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold md:hidden" onClick={() => setFiltersOpen(true)}>
+            {locale === 'en' ? 'Filters' : locale === 'ar' ? 'تصفية' : 'Filtres'}
           </button>
-          <div className={`mt-5 border-t border-[#E7E3DC] pt-5 ${filtersOpen ? 'block' : 'hidden md:block'}`}>
+          <div className="mt-5 hidden border-t border-[#E7E3DC] pt-5 md:block">
             <CollectionFilters
               copy={copy}
               filters={filters}
@@ -285,7 +286,7 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
                 key={view}
                 type="button"
                 onClick={() => patch({ view })}
-                className={`rounded-full border px-3 py-2 text-[12px] font-semibold ${
+                className={`hidden min-h-11 rounded-full border px-3 py-2 text-[12px] font-semibold md:inline-flex ${
                   filters.view === view ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#E7E3DC] bg-white'
                 }`}
               >
@@ -319,8 +320,29 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
               {copy.emptyCta}
             </button>
           </div>
-        ) : filters.view === 'grid' ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        ) : (
+          <>
+          {mobileMap ? (
+          <div id="collection-mobile-map" className="mt-8 h-[min(72vh,620px)] md:hidden">
+            <CollectionHubMaps
+              properties={visible}
+              hub={filters.hub}
+              copy={copy}
+              locale={locale}
+              activeSlug={activeSlug}
+              hoverSlug={hoverSlug}
+              onSelect={(slug) => {
+                setActiveSlug(slug);
+                setMobileMap(false);
+                scrollToListing(slug);
+              }}
+              onHover={setHoverSlug}
+            />
+          </div>
+          ) : null}
+          <div className={mobileMap ? 'hidden md:block' : ''}>
+          {filters.view === 'grid' ? (
+          <div className={`mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3 ${mobileMap ? 'hidden md:grid' : ''}`}>
             {visible.map((property) => (
               <PropertyCard
                 key={property.id}
@@ -379,6 +401,9 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
               />
             </div>
           </div>
+          )}
+          </div>
+          </>
         )}
       </div>
 
@@ -404,6 +429,60 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
         onRemove={(slug) => setCompareSlugs((prev) => prev.filter((item) => item !== slug))}
         onClear={() => setCompareSlugs([])}
       />
+
+      {filtersOpen ? (
+        <div className="fixed inset-0 z-[70] md:hidden">
+          <button type="button" className="absolute inset-0 bg-black/35" aria-label={locale === 'en' ? 'Close filters' : 'Fermer'} onClick={() => setFiltersOpen(false)} />
+          <div
+            className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-[28px] border border-[#E7E3DC] bg-white p-5"
+            style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <p className="text-sm font-semibold">{locale === 'en' ? 'Filters' : locale === 'ar' ? 'تصفية' : 'Filtres'}</p>
+              <button type="button" className="min-h-11 px-3 text-sm font-semibold" onClick={() => setFiltersOpen(false)}>
+                {locale === 'en' ? 'Done' : locale === 'ar' ? 'تم' : 'OK'}
+              </button>
+            </div>
+            <CollectionFilters
+              copy={copy}
+              filters={filters}
+              currency={displayCurrency}
+              onChange={patch}
+              onCurrency={(next) => setCode(next)}
+              onReset={() => setFilters({ ...DEFAULT_FILTERS })}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      {!catalogueEmpty ? (
+        <button
+          type="button"
+          className="fixed end-4 z-[58] min-h-11 rounded-full bg-[#111111] px-5 text-sm font-semibold text-white shadow-lift md:hidden"
+          style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}
+          onClick={() => {
+            setMobileMap((value) => {
+              const next = !value;
+              if (next) window.setTimeout(() => document.getElementById('collection-mobile-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+              return next;
+            });
+          }}
+        >
+          {mobileMap
+            ? locale === 'en'
+              ? 'List'
+              : locale === 'ar'
+                ? 'القائمة'
+                : 'Liste'
+            : locale === 'en'
+              ? 'Map'
+              : locale === 'ar'
+                ? 'الخريطة'
+                : 'Carte'}
+        </button>
+      ) : null}
     </div>
   );
 }

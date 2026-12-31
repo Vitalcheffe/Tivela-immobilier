@@ -1,0 +1,3 @@
+/** Tiny ivory pixel used as next/image blur placeholder to limit CLS. */
+export const IVORY_BLUR =
+  'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcK4nKz0vKz0vKz0v/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAb/2gAIAQEAAD8AVN//2Q==';

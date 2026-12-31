@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Price } from '@/components/ui/Price';
 import { coverOf } from '@/lib/property';
+import { IVORY_BLUR } from '@/lib/blur';
 import type { Property } from '@/lib/types';
 
 const CITY: Record<string, Record<'fr' | 'en' | 'ar', string>> = {
@@ -39,8 +41,7 @@ function Card({
   return (
     <article className={`overflow-hidden rounded-[28px] bg-white shadow-lift ${featured ? 'w-full max-w-[340px] md:w-[340px]' : 'w-[280px]'}`}>
       <div className="relative h-52 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={coverOf(property)} alt={title} className="h-full w-full object-cover" />
+        <Image src={coverOf(property)} alt={title} fill sizes="(max-width: 768px) 90vw, 340px" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
         <span className={`absolute start-3 top-3 ${badge.className}`}>{badge.label}</span>
       </div>
       <div className="p-5">

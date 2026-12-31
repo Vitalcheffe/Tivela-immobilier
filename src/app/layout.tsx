@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   description:
     'Marketplace immobilière et studio de commercialisation IA. Maroc et Dubaï : Casablanca, Marrakech, Rabat, Tanger, Agadir et les quartiers publiés de Dubaï.',
   applicationName: 'Tivela Immobilier',
+  appleWebApp: { capable: true, title: 'Tivela', statusBarStyle: 'default' },
+  formatDetection: { telephone: true },
   robots: { index: true, follow: true },
   icons: {
     icon: [
@@ -17,7 +19,10 @@ export const metadata: Metadata = {
       { url: '/favicon.ico', sizes: '48x48' },
       { url: '/icon', type: 'image/png', sizes: '32x32' }
     ],
-    apple: [{ url: '/apple-icon', sizes: '180x180', type: 'image/png' }]
+    apple: [
+      { url: '/apple-icon', sizes: '180x180', type: 'image/png' },
+      { url: '/pwa-icon?size=192', sizes: '192x192', type: 'image/png' }
+    ]
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined
@@ -41,7 +46,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: '#FAF9F6',
   width: 'device-width',
-  initialScale: 1
+  initialScale: 1,
+  viewportFit: 'cover'
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

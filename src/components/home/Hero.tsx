@@ -113,9 +113,9 @@ export function Hero({
       <CinematicVideo src={DEFAULT_VIDEO} poster={DEFAULT_POSTER} label={usingPlaceholder ? t.videoNote : undefined} />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.28)_0%,rgba(17,17,17,0.18)_40%,rgba(17,17,17,0.55)_100%)]" />
 
-      <div className="relative mx-auto flex min-h-[100svh] max-w-[1180px] flex-col justify-end px-4 pb-24 pt-32 md:px-8 md:pb-20">
+      <div className="relative mx-auto flex min-h-[100svh] max-w-[1180px] flex-col justify-end px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-28 md:px-8 md:pb-20 md:pt-32">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80">{t.eyebrow}</p>
-        <h1 className={`mt-4 max-w-4xl font-display text-[clamp(2.5rem,6.2vw,5.2rem)] font-semibold tracking-tight text-white ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.02]'}`}>
+        <h1 className={`mt-4 max-w-4xl font-display text-[clamp(2rem,8vw,5.2rem)] font-semibold tracking-tight text-white ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.02]'}`}>
           {t.before}{' '}
           <em className="font-editorial text-white">{t.accent}</em>
         </h1>
@@ -147,6 +147,9 @@ export function Hero({
             onFocus={() => setOpen(true)}
             placeholder={t.search}
             className="input !rounded-full !border-white/70 !bg-white/92 !ps-11 !py-3.5"
+            autoComplete="off"
+            enterKeyHint="search"
+            inputMode="search"
           />
           {open && suggestions.length > 0 ? (
             <ul className="absolute z-20 mt-2 max-h-80 w-full overflow-auto rounded-[24px] border border-[#E7E3DC] bg-white p-2 text-start">

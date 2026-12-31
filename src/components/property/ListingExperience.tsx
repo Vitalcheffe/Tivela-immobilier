@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Price } from '@/components/ui/Price';
 import { Simulator } from '@/components/property/Simulator';
 import { PropertyMapPanel } from '@/components/property/PropertyMapPanel';
@@ -10,6 +10,8 @@ import { bathroomsOf, floorsOf, listingIntentOf } from '@/lib/property';
 import type { Property } from '@/lib/types';
 import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
 import { FavoriteButton } from '@/components/property/FavoriteButton';
+import { PropertyGallery } from '@/components/property/PropertyGallery';
+import { PropertyStickyBar } from '@/components/property/PropertyStickyBar';
 import { Link } from '@/i18n/navigation';
 import { propertyCopy } from './copy';
 import type { PropertyLocale } from './dossier-math';
@@ -28,11 +30,9 @@ export function ListingExperience({
   locale: PropertyLocale;
 }) {
   const copy = propertyCopy(locale);
-  const [lightbox, setLightbox] = useState<number | null>(null);
   const [mortgage, setMortgage] = useState(false);
   const intent = listingIntentOf(property);
   const baths = bathroomsOf(property);
-  const mosaic = images.slice(0, 4);
   const statusLabel =
     intent === 'rent'
       ? copy.rent
@@ -42,24 +42,13 @@ export function ListingExperience({
           ? copy.offPlan
           : copy.available;
 
-  useEffect(() => {
-    if (lightbox === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightbox(null);
-      if (e.key === 'ArrowRight') setLightbox((i) => (i === null ? i : (i + 1) % images.length));
-      if (e.key === 'ArrowLeft') setLightbox((i) => (i === null ? i : (i - 1 + images.length) % images.length));
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [lightbox, images.length]);
-
   const headline = title.split(' ');
   const last = headline.slice(-1).join(' ');
   const lead = headline.slice(0, -1).join(' ');
 
   return (
     <div className="bg-[#FAF9F6] text-[#111111]">
-      <div className="mx-auto max-w-[1180px] px-4 pb-24 pt-6 md:px-8">
+      <div className="mx-auto max-w-[1180px] px-4 pb-36 pt-6 md:px-8 md:pb-24">
         <div className="mb-4 flex flex-wrap gap-2">
           <span className="border border-[#E7E3DC] bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em]">{statusLabel}</span>
           <span className="border border-[#E7E3DC] bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em]">{property.city}</span>
@@ -67,24 +56,11 @@ export function ListingExperience({
             <span className="border border-[#E7E3DC] bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">{copy.demo}</span>
           ) : null}
         </div>
-        <h1 className="mb-4 font-display text-4xl font-semibold leading-tight md:text-5xl">
+        <h1 className="mb-4 font-display text-[clamp(1.8rem,7vw,3rem)] font-semibold leading-tight md:text-5xl">
           {lead} <em className="font-editorial">{last}</em>
         </h1>
-        <div id="photos" className="grid gap-2 md:grid-cols-4 md:grid-rows-2 md:h-[520px]">
-          {mosaic.map((im, i) => (
-            <button
-              key={im.src + i}
-              type="button"
-              onClick={() => setLightbox(i)}
-              className={`relative overflow-hidden border border-[#E7E3DC] bg-white ${i === 0 ? 'md:col-span-2 md:row-span-2 min-h-[280px]' : 'hidden md:block'} ${mosaic.length === 3 && i > 0 ? 'md:col-span-2' : ''} ${mosaic.length >= 4 && i === 3 ? 'md:col-span-2' : ''}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={im.src} alt={im.alt} className="absolute inset-0 h-full w-full object-cover" />
-              {i === mosaic.length - 1 ? (
-                <span className="absolute bottom-3 end-3 bg-[#111111] px-3 py-2 text-xs font-semibold text-white">{copy.photos}</span>
-              ) : null}
-            </button>
-          ))}
+        <div id="photos">
+          <PropertyGallery images={images} allLabel={copy.photos} />
         </div>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[180px_1fr]">
@@ -203,35 +179,7 @@ export function ListingExperience({
         </div>
       ) : null}
 
-      {lightbox !== null ? (
-        <div className="fixed inset-0 z-[90] grid place-items-center bg-black/90 p-4" onClick={() => setLightbox(null)}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={images[lightbox]?.src} alt="" className="max-h-full max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
-          <button type="button" className="absolute end-6 top-6 bg-white px-4 py-2 text-sm font-semibold text-[#111111]" onClick={() => setLightbox(null)}>
-            {copy.close}
-          </button>
-          <button
-            type="button"
-            className="absolute start-4 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center bg-white text-2xl text-[#111111]"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightbox((lightbox - 1 + images.length) % images.length);
-            }}
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            className="absolute end-4 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center bg-white text-2xl text-[#111111]"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightbox((lightbox + 1) % images.length);
-            }}
-          >
-            ›
-          </button>
-        </div>
-      ) : null}
+      <PropertyStickyBar property={property} title={title} />
     </div>
   );
 }

@@ -14,44 +14,39 @@ import '@/styles/globals.css';
 
 const jakarta = localFont({
   src: [
-    { path: '../../fonts/PlusJakartaSans-300.ttf', weight: '300', style: 'normal' },
-    { path: '../../fonts/PlusJakartaSans-400.ttf', weight: '400', style: 'normal' },
-    { path: '../../fonts/PlusJakartaSans-500.ttf', weight: '500', style: 'normal' },
-    { path: '../../fonts/PlusJakartaSans-600.ttf', weight: '600', style: 'normal' },
-    { path: '../../fonts/PlusJakartaSans-700.ttf', weight: '700', style: 'normal' }
+    { path: '../../fonts/PlusJakartaSans-400.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/PlusJakartaSans-600.woff2', weight: '600', style: 'normal' }
   ],
   variable: '--font-jakarta',
-  display: 'swap'
+  display: 'swap',
+  preload: false
 });
 
 const instrument = localFont({
-  src: [
-    { path: '../../fonts/InstrumentSerif-Regular.ttf', weight: '400', style: 'normal' },
-    { path: '../../fonts/InstrumentSerif-Italic.ttf', weight: '400', style: 'italic' }
-  ],
+  src: [{ path: '../../fonts/InstrumentSerif-Italic.woff2', weight: '400', style: 'italic' }],
   variable: '--font-instrument',
-  display: 'swap'
+  display: 'swap',
+  preload: false
 });
 
 const amiri = localFont({
   src: [
-    { path: '../../fonts/Amiri-400.ttf', weight: '400', style: 'normal' },
-    { path: '../../fonts/Amiri-Italic.ttf', weight: '400', style: 'italic' },
-    { path: '../../fonts/Amiri-700.ttf', weight: '700', style: 'normal' }
+    { path: '../../fonts/Amiri-400.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/Amiri-700.woff2', weight: '700', style: 'normal' }
   ],
   variable: '--font-amiri',
-  display: 'swap'
+  display: 'swap',
+  preload: false
 });
 
 const kufi = localFont({
   src: [
-    { path: '../../fonts/NotoKufiArabic-300.ttf', weight: '300', style: 'normal' },
-    { path: '../../fonts/NotoKufiArabic-400.ttf', weight: '400', style: 'normal' },
-    { path: '../../fonts/NotoKufiArabic-500.ttf', weight: '500', style: 'normal' },
-    { path: '../../fonts/NotoKufiArabic-700.ttf', weight: '700', style: 'normal' }
+    { path: '../../fonts/NotoKufiArabic-400.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/NotoKufiArabic-700.woff2', weight: '700', style: 'normal' }
   ],
   variable: '--font-kufi',
-  display: 'swap'
+  display: 'swap',
+  preload: false
 });
 
 export async function LocaleDocumentShell({
@@ -67,7 +62,11 @@ export async function LocaleDocumentShell({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} dir={dir} className={`${jakarta.variable} ${instrument.variable} ${amiri.variable} ${kufi.variable}`}>
+    <html
+      lang={locale}
+      dir={dir}
+      className={locale === 'ar' ? `${kufi.variable} ${amiri.variable}` : `${jakarta.variable} ${instrument.variable}`}
+    >
       <body className="bg-canvas text-ink antialiased">
         <NextIntlClientProvider messages={messages}>
           <JsonLd data={buildSiteGraphJsonLd(locale as (typeof routing.locales)[number])} />
