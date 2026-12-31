@@ -239,7 +239,7 @@ export function AgencyWorkspace({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <CurrencyToggle value={currency} onChange={setCurrency} />
-              <Link href="/pour-agences" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">
+              <Link href="/pour-agences" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
                 {copy.landingEyebrow}
               </Link>
             </div>
@@ -266,7 +266,7 @@ export function AgencyWorkspace({
               key={item.id}
               type="button"
               onClick={() => setSection(item.id)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold ${
+              className={`inline-flex min-h-11 items-center rounded-full px-4 text-xs font-semibold ${
                 section === item.id ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC] bg-white text-[#111111]'
               }`}
             >
@@ -337,7 +337,7 @@ export function AgencyWorkspace({
                     key={m}
                     type="button"
                     onClick={() => setMarket(m)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${market === m ? 'bg-[#111111] text-white' : 'bg-[#E7E3DC]'}`}
+                    className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold ${market === m ? 'bg-[#111111] text-white' : 'bg-[#E7E3DC]'}`}
                   >
                     {m === 'all' ? copy.marketAll : m === 'MA' ? copy.marketMa : copy.marketAe}
                   </button>
@@ -621,7 +621,7 @@ export function AgencyWorkspace({
             <Link href="/workspace/agence" className="rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white">
               {copy.openWorkspace}
             </Link>
-            <Link href="/signup?role=agency" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">
+            <Link href="/signup?role=agency" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
               {copy.createAccount}
             </Link>
           </div>
@@ -728,7 +728,7 @@ function GuidedCard({
       <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#736E66]">{body}</p>
       <Link
         href={ctaHref}
-        className="mt-6 inline-flex rounded-full bg-[#111111] px-5 py-2.5 text-xs font-semibold text-white"
+        className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#111111] px-5 text-xs font-semibold text-white"
       >
         {ctaLabel}
       </Link>

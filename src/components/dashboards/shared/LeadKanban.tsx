@@ -152,7 +152,7 @@ export function LeadKanban({ locale }: { locale: string }) {
               placeholder={copy.addNote}
               className="flex-1 rounded-full border border-[#E7E3DC] px-3 py-2 text-sm"
             />
-            <button type="button" onClick={() => void saveNote()} className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
+            <button type="button" onClick={() => void saveNote()} className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">
               {copy.save}
             </button>
           </div>

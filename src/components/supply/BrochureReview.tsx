@@ -102,7 +102,7 @@ export function BrochureReview({ id, locale, admin = false }: { id: string; loca
         <button type="button" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold" onClick={() => void save(false)}>
           {fr ? 'Enregistrer' : 'Save'}
         </button>
-        <button type="button" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white" onClick={() => void save(true)}>
+        <button type="button" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white" onClick={() => void save(true)}>
           {fr ? 'Soumettre à la modération' : 'Submit for moderation'}
         </button>
       </div>

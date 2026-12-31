@@ -121,7 +121,7 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
                   : 'La vue de lancement apparaît lorsqu’un programme est publié pour ce compte. Aucun stock n’est inventé.'}
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link href="/studio" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">Studio</Link>
+              <Link href="/studio" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">Studio</Link>
               <Link href="/programmes" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">
                 {locale === 'en' ? 'Public programmes' : locale === 'ar' ? 'المشاريع العامة' : 'Programmes publics'}
               </Link>

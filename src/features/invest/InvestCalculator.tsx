@@ -40,7 +40,7 @@ export function InvestCalculator({
               key={country}
               type="button"
               onClick={() => patch({ country, emirate: 'dubai' })}
-              className={`rounded-full px-4 py-2 text-sm font-semibold ${form.country === country ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
+              className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${form.country === country ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
             >
               {country === 'MA' ? copy.morocco : copy.dubai}
             </button>
@@ -56,7 +56,7 @@ export function InvestCalculator({
               key={scenario}
               type="button"
               onClick={() => patch({ scenario })}
-              className={`rounded-full px-4 py-2 text-sm font-semibold ${form.scenario === scenario ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
+              className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${form.scenario === scenario ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
             >
               {scenario === 'long' ? copy.long : copy.short}
             </button>
@@ -86,7 +86,7 @@ export function InvestCalculator({
               key={use}
               type="button"
               onClick={() => patch({ use })}
-              className={`rounded-full px-4 py-2 text-sm font-semibold ${form.use === use ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
+              className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${form.use === use ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
             >
               {use === 'investment' ? copy.investment : copy.primary}
             </button>
@@ -109,7 +109,7 @@ export function InvestCalculator({
                   key={taxRegime}
                   type="button"
                   onClick={() => patch({ taxRegime })}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold ${form.taxRegime === taxRegime ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
+                  className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${form.taxRegime === taxRegime ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
                 >
                   {taxRegime === 'liberatoire' ? copy.liberatoire : copy.bareme}
                 </button>

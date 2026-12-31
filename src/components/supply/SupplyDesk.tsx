@@ -202,7 +202,7 @@ export function SupplyDesk({ locale, mode }: { locale: string; mode: 'listing' |
         ) : (
           <textarea name="description" required minLength={20} placeholder={fr ? 'Description' : 'Description'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm md:col-span-2" />
         )}
-        <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white md:col-span-2">
+        <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white md:col-span-2">
           {fr ? 'Enregistrer le brouillon' : 'Save draft'}
         </button>
       </form>

@@ -189,13 +189,13 @@ export function BuyerWorkspace({
         {!preview ? <div className="mb-6"><OnboardingChecklist locale={locale} /></div> : null}
         {!preview ? (
           <div className="mb-6 flex flex-wrap gap-2">
-            <Link href="/simulateur?tab=credit" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">
+            <Link href="/simulateur?tab=credit" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
               {locale === 'en' ? 'Mortgage simulator' : locale === 'ar' ? 'محاكي القرض' : 'Simulateur de crédit'}
             </Link>
-            <Link href="/estimation" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">
+            <Link href="/estimation" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
               {locale === 'en' ? 'Price estimate' : locale === 'ar' ? 'تقدير السعر' : 'Estimation de prix'}
             </Link>
-            <Link href="/collection/comparer" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">
+            <Link href="/collection/comparer" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
               {locale === 'en' ? 'Compare' : locale === 'ar' ? 'مقارنة' : 'Comparateur'}
             </Link>
           </div>
@@ -622,7 +622,7 @@ function ShortlistStep({
                   <button
                     type="button"
                     onClick={() => onToggle(listing.id)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                    className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold ${
                       saved ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC] bg-white'
                     }`}
                   >

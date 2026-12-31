@@ -70,7 +70,7 @@ export function BrochureIngest({ locale, admin = false }: { locale: string; admi
           ? 'PDF jusqu’à 50 Mo. Texte, images, prix et lots sont extraits, puis relus avant la modération.'
           : 'PDF up to 50 MB. Text, images, prices and units are extracted, then reviewed before moderation.'}
       </p>
-      <label className="mt-4 inline-flex cursor-pointer rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
+      <label className="mt-4 inline-flex cursor-pointer inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">
         {busy ? (fr ? 'Traitement…' : 'Working…') : fr ? 'Choisir un PDF' : 'Choose a PDF'}
         <input
           type="file"

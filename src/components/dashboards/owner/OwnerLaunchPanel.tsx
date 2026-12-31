@@ -41,7 +41,7 @@ export function OwnerLaunchPanel({ locale }: { locale: DashLocale }) {
       <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">{copy.title}</h2>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-[#736E66]">{copy.lead}</p>
       <div className="mt-5 flex flex-wrap gap-2">
-        <a href="#owner-estimate" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">{copy.estimate}</a>
+        <a href="#owner-estimate" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">{copy.estimate}</a>
         <Link href="/sell" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">{copy.sell}</Link>
         <Link href="/vendre-express" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">{copy.express}</Link>
         <Link href="/simulateur?tab=cout" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">{copy.cost}</Link>

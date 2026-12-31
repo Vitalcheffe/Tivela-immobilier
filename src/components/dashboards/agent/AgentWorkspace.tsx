@@ -158,7 +158,7 @@ export function AgentWorkspace({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <CurrencyToggle value={currency} onChange={setCurrency} />
-              <Link href="/pour-agents" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">
+              <Link href="/pour-agents" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
                 {copy.landingEyebrow}
               </Link>
             </div>
@@ -187,7 +187,7 @@ export function AgentWorkspace({
               key={item.id}
               type="button"
               onClick={() => setSection(item.id)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold ${
+              className={`inline-flex min-h-11 items-center rounded-full px-4 text-xs font-semibold ${
                 section === item.id ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC] bg-white text-[#111111]'
               }`}
             >
@@ -237,7 +237,7 @@ export function AgentWorkspace({
                       if (action.id === 'pitch') setSection('radar');
                       if (action.id === 'whatsapp') setSection('match');
                     }}
-                    className={`mt-3 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                    className={`mt-3 inline-flex min-h-11 items-center rounded-full px-3 text-[11px] font-semibold ${
                       action.done ? 'bg-[#E4EFE8] text-[#1F4D38]' : 'bg-[#111111] text-white'
                     }`}
                   >
@@ -277,7 +277,7 @@ export function AgentWorkspace({
                         setSide(m);
                         setCity('all');
                       }}
-                      className={`rounded-full px-3 py-1.5 text-xs font-semibold ${side === m ? 'bg-[#111111] text-white' : 'bg-[#E7E3DC]'}`}
+                      className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold ${side === m ? 'bg-[#111111] text-white' : 'bg-[#E7E3DC]'}`}
                     >
                       {m === 'all' ? copy.marketAll : m === 'MA' ? copy.marketMa : copy.marketAe}
                     </button>
@@ -287,7 +287,7 @@ export function AgentWorkspace({
                   <button
                     type="button"
                     onClick={() => setCity('all')}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold ${city === 'all' ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
+                    className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold ${city === 'all' ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
                   >
                     {copy.allCities}
                   </button>
@@ -296,7 +296,7 @@ export function AgentWorkspace({
                       key={c.id}
                       type="button"
                       onClick={() => setCity(c.id)}
-                      className={`rounded-full px-3 py-1.5 text-xs font-semibold ${city === c.id ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
+                      className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold ${city === c.id ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
                     >
                       {loc3(locale, c.label)}
                     </button>
@@ -431,7 +431,7 @@ export function AgentWorkspace({
                     key={lang}
                     type="button"
                     onClick={() => setScriptLang(lang)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold uppercase ${
+                    className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold uppercase ${
                       scriptLang === lang ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'
                     }`}
                   >
@@ -491,7 +491,7 @@ export function AgentWorkspace({
             <Link href="/workspace/agent" className="rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white">
               {copy.openWorkspace}
             </Link>
-            <Link href="/signup?role=agent" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-xs font-semibold">
+            <Link href="/signup?role=agent" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
               {copy.createAccount}
             </Link>
           </div>
@@ -533,12 +533,12 @@ function GuidedCard({
       <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight md:text-3xl">{title}</h3>
       <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#736E66]">{body}</p>
       {ctaHref ? (
-        <Link href={ctaHref} className="mt-6 inline-flex rounded-full bg-[#111111] px-5 py-2.5 text-xs font-semibold text-white">
+        <Link href={ctaHref} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#111111] px-5 text-xs font-semibold text-white">
           {ctaLabel}
         </Link>
       ) : null}
       {onCta ? (
-        <button type="button" onClick={onCta} className="mt-6 inline-flex rounded-full bg-[#111111] px-5 py-2.5 text-xs font-semibold text-white">
+        <button type="button" onClick={onCta} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#111111] px-5 text-xs font-semibold text-white">
           {ctaLabel}
         </button>
       ) : null}

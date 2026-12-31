@@ -155,9 +155,15 @@ export function GoldenVisaChecker({
 }
 
 function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
+  // Case à cocher native agrandie : cible tactile 44px, visuellement discrète.
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    <label className="flex min-h-11 items-center gap-3 py-1 text-sm">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="h-5 w-5 shrink-0 accent-[#111111]"
+      />
       {label}
     </label>
   );

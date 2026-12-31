@@ -58,7 +58,7 @@ export function LeadPipeline({ locale }: { locale: string }) {
       {!leads.loading && leads.auth !== 'authenticated' ? (
         <div className="mt-4">
           <p className="text-sm text-[#736E66]">{copy.signedOut}</p>
-          <Link href="/login" className="mt-3 inline-flex rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">{copy.login}</Link>
+          <Link href="/login" className="mt-3 inline-flex inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">{copy.login}</Link>
         </div>
       ) : null}
       {!leads.loading && leads.auth === 'authenticated' && leads.data.length === 0 ? (

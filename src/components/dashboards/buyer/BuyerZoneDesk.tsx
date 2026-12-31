@@ -127,7 +127,7 @@ export function BuyerZoneDesk({ locale, zones }: { locale: string; zones: ZoneMe
         </label>
         <button
           type="button"
-          className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white"
+          className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white"
           onClick={() => {
             if (!pick || shortlist.includes(pick)) return;
             persist([...shortlist, pick]);
@@ -142,7 +142,7 @@ export function BuyerZoneDesk({ locale, zones }: { locale: string; zones: ZoneMe
         <div className="mt-5 rounded-[24px] bg-[#FAF9F6] p-5">
           <p className="text-sm text-[#736E66]">{copy.empty}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/match" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">{copy.match}</Link>
+            <Link href="/match" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">{copy.match}</Link>
             <Link href="/marche" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">{copy.browse}</Link>
             <Link href="/marche/comparer" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">{copy.compare}</Link>
             <Link href="/simulateur?tab=cout" className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">{copy.cost}</Link>

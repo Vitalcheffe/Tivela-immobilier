@@ -56,7 +56,7 @@ export function SavedSearchDesk({ locale }: { locale: string }) {
         </select>
         <input name="max_price" type="number" placeholder={fr ? 'Prix max' : 'Max price'} className="min-h-11 rounded-2xl border border-[#E7E3DC] px-3 py-2 text-base" />
         <input type="hidden" name="currency" value="MAD" />
-        <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
+        <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">
           {fr ? 'Enregistrer' : 'Save'}
         </button>
       </form>
