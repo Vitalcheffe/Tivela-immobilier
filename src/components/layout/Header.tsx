@@ -104,7 +104,7 @@ export function Header() {
                 <Link
                   key={item.key}
                   href={item.href}
-                  className={`rounded-full px-2 py-1.5 text-[12px] font-medium xl:px-2.5 xl:text-[13px] ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
+                  className={`inline-flex min-h-11 items-center rounded-full px-2 text-[12px] font-medium xl:px-2.5 xl:text-[13px] ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
                 >
                   {t(item.key)}
                 </Link>
@@ -119,7 +119,7 @@ export function Header() {
                 <Link
                   key={item.key}
                   href={item.href}
-                  className={`rounded-full px-2 py-1.5 text-[12px] font-medium xl:px-2.5 xl:text-[13px] ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
+                  className={`inline-flex min-h-11 items-center rounded-full px-2 text-[12px] font-medium xl:px-2.5 xl:text-[13px] ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
                 >
                   {t(item.key)}
                 </Link>

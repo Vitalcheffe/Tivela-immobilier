@@ -572,7 +572,7 @@ export function CarteExperience({
           <select
             value={placeValue}
             onChange={(event) => applyPlaceValue(event.target.value)}
-            className="mt-1 w-full rounded-full border border-[#E7E3DC] bg-white px-3 py-2.5 text-sm"
+            className="mt-1 w-full min-h-11 rounded-full border border-[#E7E3DC] bg-white px-3 text-base md:text-sm"
           >
             <optgroup label={copy.morocco}>
               <option value="MA:all">{copy.wholeCountry} · {copy.morocco}</option>
@@ -638,7 +638,7 @@ export function CarteExperience({
         </div>
         <label className="mt-3 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5852]">
           {ui.period}
-          <select value={period} onChange={(event) => setPeriod(event.target.value)} className="mt-2 w-full rounded-full border border-[#E7E3DC] bg-white px-3 py-2 text-sm">
+          <select value={period} onChange={(event) => setPeriod(event.target.value)} className="mt-2 w-full min-h-11 rounded-full border border-[#E7E3DC] bg-white px-3 text-base md:text-sm">
             <option value="">{ui.latest}</option>
             {periods.map((item) => (
               <option key={item} value={item}>{item}</option>
@@ -751,12 +751,12 @@ export function CarteExperience({
       {hub === 'compare' ? (
         <div className="tivela-atlas-glass pointer-events-auto absolute start-1/2 top-36 z-30 hidden w-[min(92%,420px)] -translate-x-1/2 rounded-[22px] p-3 md:block">
           <div className="grid grid-cols-2 gap-2">
-            <select className="rounded-full bg-white px-3 py-2 text-xs" value={zoneA} onChange={(event) => { setZoneA(event.target.value); chooseZone(event.target.value); }}>
+            <select className="min-h-11 rounded-full bg-white px-3 text-xs" value={zoneA} onChange={(event) => { setZoneA(event.target.value); chooseZone(event.target.value); }}>
               {zones.map((zone) => (
                 <option key={zone.slug} value={zone.slug}>{zoneNameOf(zone, locale)}</option>
               ))}
             </select>
-            <select className="rounded-full bg-white px-3 py-2 text-xs" value={zoneB} onChange={(event) => setZoneB(event.target.value)}>
+            <select className="min-h-11 rounded-full bg-white px-3 text-xs" value={zoneB} onChange={(event) => setZoneB(event.target.value)}>
               <option value="">{copy.compareCta}</option>
               {zones.map((zone) => (
                 <option key={`b-${zone.slug}`} value={zone.slug}>{zoneNameOf(zone, locale)}</option>
@@ -897,8 +897,8 @@ function AccordionSection({
 }) {
   return (
     <div className="border-b border-[#E7E3DC] py-2">
-      <button type="button" className="flex w-full items-center justify-between py-1 text-start text-sm font-semibold" onClick={() => onToggle(open ? '' : id)}>
-        <span className="truncate">{title}</span>
+      <button type="button" className="flex min-h-11 w-full items-center justify-between gap-2 py-1 text-start text-sm font-semibold" onClick={() => onToggle(open ? '' : id)}>
+        <span className="min-w-0 flex-1 truncate">{title}</span>
         <span aria-hidden>{open ? '–' : '+'}</span>
       </button>
       {open ? <div className="pb-2 pt-1">{children}</div> : null}
