@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
   const zones = await getMarketZones();
   return buildMetadata({
-    title: loc === 'en' ? 'Buy in Morocco and Dubai — Tivela' : loc === 'ar' ? 'الشراء في المغرب ودبي — تيڤيلا' : 'Acheter au Maroc et à Dubaï — Tivela',
+    title: loc === 'en' ? 'Buy in Morocco and the UAE — Tivela' : loc === 'ar' ? 'الشراء في المغرب والإمارات — تيڤيلا' : 'Acheter au Maroc et aux Émirats — Tivela',
     description:
       loc === 'en'
         ? 'City hubs built from published zone medians: price per m², yield and neighbourhood guides.'

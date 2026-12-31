@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     template: '%s'
   },
   description:
-    'Marketplace immobilière et studio de commercialisation IA. Maroc et Dubaï : Casablanca, Marrakech, Rabat, Tanger, Agadir et les quartiers publiés de Dubaï.',
+    'Marketplace immobilière et studio d’intelligence marché. Corridor Maroc ↔ Émirats Arabes Unis, des villes marocaines publiées aux sept émirats.',
   applicationName: 'Tivela Immobilier',
   appleWebApp: { capable: true, title: 'Tivela', statusBarStyle: 'default' },
   formatDetection: { telephone: true },

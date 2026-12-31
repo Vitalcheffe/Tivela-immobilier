@@ -33,10 +33,10 @@ function fieldClass() {
   return 'mt-1.5 w-full border border-[#E7E3DC] bg-white px-3 py-2.5 text-sm text-[#111111] outline-none focus:border-[#111111]';
 }
 
-export function MemoExperience({ locale }: { locale: MemoLocale }) {
+export function MemoExperience({ locale, rows }: { locale: MemoLocale; rows: MemoZone[] }) {
   const copy = memoCopy(locale);
   const initialMarket = ACTIVE[0];
-  const initial = initialMarket ? defaultSelection(initialMarket) : { city: '', zone: undefined };
+  const initial = initialMarket ? defaultSelection(initialMarket, rows) : { city: '', zone: undefined };
 
   const [marketId, setMarketId] = useState(initialMarket?.id ?? 'ma');
   const [city, setCity] = useState(initial.city);
@@ -52,8 +52,8 @@ export function MemoExperience({ locale }: { locale: MemoLocale }) {
   const [unlocked, setUnlocked] = useState(false);
 
   const market = getMarket(marketId) ?? initialMarket;
-  const cities = market ? citiesForMarket(market, locale) : [];
-  const zones = market ? zonesForCity(market, city) : [];
+  const cities = market ? citiesForMarket(market, locale, rows) : [];
+  const zones = market ? zonesForCity(market, city, rows) : [];
   const zone: MemoZone | undefined = zones.find((item) => item.slug === zoneSlug) ?? zones[0];
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export function MemoExperience({ locale }: { locale: MemoLocale }) {
   }, []);
 
   function applyMarket(next: MarketConfig) {
-    const selection = defaultSelection(next);
+    const selection = defaultSelection(next, rows);
     setMarketId(next.id);
     setCity(selection.city);
     setZoneSlug(selection.zone?.slug ?? '');
@@ -86,7 +86,7 @@ export function MemoExperience({ locale }: { locale: MemoLocale }) {
 
   function applyCity(nextCity: string) {
     if (!market) return;
-    const nextZones = zonesForCity(market, nextCity);
+    const nextZones = zonesForCity(market, nextCity, rows);
     const nextZone = nextZones[0];
     setCity(nextCity);
     setZoneSlug(nextZone?.slug ?? '');
@@ -369,7 +369,10 @@ export function MemoExperience({ locale }: { locale: MemoLocale }) {
                   : `${copy.goldenVisaGap} · ${formatMemoMoney(result.goldenVisaGap, 'AED', displayCurrency, locale, rates)}`}
               </p>
             ) : null}
-            <p className="mt-5 text-xs text-[#6B6B6B]">{copy.sampleNote}</p>
+            <p className="mt-5 text-xs text-[#6B6B6B]">
+              {copy.sampleNote} n = {zone.sampleCount}
+              {zone.source ? ` · ${zone.source}` : ''}
+            </p>
           </div>
 
           <div className="relative mt-8 min-h-[640px]">

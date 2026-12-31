@@ -15,7 +15,13 @@ const AREA_SERVED = [
   'Rabat',
   'Tanger',
   'Agadir',
-  'Dubai'
+  'Dubai',
+  'Abu Dhabi',
+  'Sharjah',
+  'Ajman',
+  'Umm Al Quwain',
+  'Ras Al Khaimah',
+  'Fujairah'
 ] as const;
 
 export function siteOrigin(): string {
@@ -278,7 +284,7 @@ export function buildTivelaFaqJsonLd() {
     {
       question: 'Quelles villes Tivela couvre-t-elle ?',
       answer:
-        'Le catalogue et les guides marché couvrent 56 zones au Maroc et à Dubaï, dont Casablanca, Bouskoura, Rabat, Marrakech, Tanger, Agadir, Mohammedia et Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan). Abu Dhabi, Ras Al Khaimah et Charjah ne sont pas encore des marchés publiés.'
+        'Les guides marché couvrent les zones publiées au Maroc et à Dubaï. Les sept émirats sont des places navigables ; une médiane n’apparaît que lorsqu’une zone sourcée est publiée. Dakhla n’est pas un marché catalogue.'
     },
     {
       question: 'Les prix et rendements sont-ils contractuels ?',

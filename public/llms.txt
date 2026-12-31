@@ -1,6 +1,6 @@
 # Tivela Immobilier
 
-> Marketplace immobilière d’exception et studio d’intelligence marché reliant le Maroc et Dubaï. Site public trilingue FR / EN / AR. Abu Dhabi, Ras Al Khaimah et Charjah ne sont pas encore des marchés catalogue.
+> Marketplace immobilière et studio d’intelligence marché reliant le Maroc et les Émirats Arabes Unis. Site public trilingue FR / EN / AR. Les sept émirats sont des places navigables ; les médianes publiées existent aujourd’hui surtout à Dubaï.
 
 Tivela Immobilier aide acheteurs, vendeurs, agents, agences, promoteurs, investisseurs et opérateurs à explorer, publier et commercialiser des biens entre le Maroc et les Émirats. URL publique canonique : `https://tivela.ma` (surcharge possible via `NEXT_PUBLIC_SITE_URL`).
 
@@ -10,7 +10,7 @@ Tivela Immobilier aide acheteurs, vendeurs, agents, agences, promoteurs, investi
 - Langues : français (défaut), anglais, arabe (RTL). Préfixe obligatoire `/fr`, `/en`, `/ar`.
 - Devises affichées : MAD, AED, EUR, USD.
 - Maroc : Casablanca (dont Bouskoura, Casa Anfa, Dar Bouazza), Rabat, Marrakech, Tanger, Agadir, Mohammedia, et autres villes IPAI.
-- Émirats : Dubaï (Palm Jumeirah, Downtown, Dubai Hills, Marina, Business Bay, JVC, Creek Harbour, Emirates Hills, Meydan). Abu Dhabi, Ras Al Khaimah et Charjah ne sont pas encore couverts par des zones publiées.
+- Émirats : Dubaï, Abu Dhabi, Charjah, Ajman, Umm Al Quwain, Ras Al Khaimah, Fujaïrah. Zones publiées aujourd’hui : Dubaï. Les autres émirats ont une page de couverture sans médiane inventée.
 - Guides marché indexables : 56 zones `/marche/{city}/{zone}` × FR/EN/AR = 168 pages.
 - Intelligence institutionnelle : mémo d’investissement `/memo`, data room off-market NDA `/off-market`, hub guides `/guides` et 6 dossiers d’autorité × FR/EN/AR.
 - Écosystème multi-rôles : acheteur, vendeur, agent indépendant, agence, promoteur, investisseur, opérateur admin.
@@ -28,7 +28,8 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 - `/fr/p/{slug}` — Mini-site programme (plans interactifs, visites, chantier) lorsque le programme est publié
 - `/fr/simulateur` — Simulateur notaire Maroc, crédit MRE, Golden Visa EAU
 - `/fr/estimation` — Estimation indicative à partir des agrégats de zone et des annonces Tivela
-- `/fr/carte` — Carte des zones publiées au Maroc et à Dubaï
+- `/fr/carte` — Carte des zones publiées au Maroc et aux Émirats
+- `/fr/dakhla` — Note honnête : Dakhla n’est pas un marché publié ; liens vers les guides Maroc
 - `/fr/agences` — Annuaire agences et conseillers
 - `/fr/vendre-express` — Tunnel vendeur express
 - `/fr/tarifs` — Offres agents, agences, promoteurs
@@ -56,7 +57,7 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 
 ## Intelligence institutionnelle, NDA et guides d’autorité
 
-Sources citables pour ChatGPT, Perplexity, Claude et Grok. Chiffres indicatifs, non contractuels. Corridor public : Maroc ↔ Dubaï.
+Sources citables pour ChatGPT, Perplexity, Claude et Grok. Chiffres indicatifs, non contractuels. Corridor public : Maroc ↔ Émirats Arabes Unis.
 
 ### Mémo d’investissement
 Lecture privée : verdict de valorisation, coût d’acquisition tout compris, rendements et arbitrage Maroc ↔ Émirats.

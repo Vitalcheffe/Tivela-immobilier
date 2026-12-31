@@ -19,7 +19,26 @@ export function Header() {
   const router = useRouter();
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const t = useTranslations('nav');
-  const { code, setCode } = useCurrency();
+  const { code, setCode, live, updatedAt } = useCurrency();
+  const rateDate = updatedAt ? updatedAt.slice(0, 10) : null;
+  const rateNote =
+    locale === 'en'
+      ? live
+        ? rateDate
+          ? `Rate of ${rateDate}`
+          : 'Live rate'
+        : 'Indicative rate'
+      : locale === 'ar'
+        ? live
+          ? rateDate
+            ? `سعر ${rateDate}`
+            : 'سعر مباشر'
+          : 'سعر استرشادي'
+        : live
+          ? rateDate
+            ? `Taux du ${rateDate}`
+            : 'Taux live'
+          : 'Taux indicatif';
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
 
@@ -138,6 +157,7 @@ export function Header() {
                 <option key={c.code} value={c.code}>{c.label}</option>
               ))}
             </select>
+            <span className="hidden max-w-[9rem] text-[10px] leading-4 text-ink/70 xl:inline">{rateNote}</span>
             <Link href="/login" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-ink px-3.5 text-[12px] font-semibold text-white">
               {t('login')}
             </Link>
@@ -187,6 +207,7 @@ export function Header() {
                   ))}
                 </select>
               </label>
+              <p className="mt-3 text-xs text-muted">{rateNote}</p>
             </div>
           </div>
         ) : null}

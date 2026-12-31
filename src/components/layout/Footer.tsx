@@ -9,7 +9,7 @@ export function Footer() {
   const locale = useLocale() as 'fr' | 'en' | 'ar';
   const copy = {
     fr: {
-      tagline: 'De la recherche immobilière à la croissance de portefeuille.',
+      tagline: 'Marché immobilier Maroc ↔ Émirats Arabes Unis.',
       products: 'Produits',
       customers: 'Clients',
       company: 'Entreprise',
@@ -36,7 +36,7 @@ export function Footer() {
       ]
     },
     en: {
-      tagline: 'From property search to portfolio growth.',
+      tagline: 'Property market Morocco ↔ United Arab Emirates.',
       products: 'Products',
       customers: 'Customers',
       company: 'Company',
@@ -63,7 +63,7 @@ export function Footer() {
       ]
     },
     ar: {
-      tagline: 'من البحث العقاري إلى نمو المحفظة.',
+      tagline: 'سوق عقاري المغرب ↔ الإمارات العربية المتحدة.',
       products: 'المنتجات',
       customers: 'العملاء',
       company: 'الشركة',

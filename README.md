@@ -48,7 +48,7 @@ Voir `.env.example`.
 
 ## Supabase
 
-Les migrations `0001` à `0033` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. La prochaine migration libre est `0034`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
+Les migrations `0001` à `0033` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. `0034_market_zone_provenance.sql` ajoute des colonnes de provenance facultatives. La prochaine migration libre est `0035`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
 
 1. `0001_schema.sql` — catalogue, leads, conversations
 2. `0002_rls_admin.sql` — RLS catalogue

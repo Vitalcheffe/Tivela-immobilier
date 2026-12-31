@@ -11,9 +11,9 @@ export const SITE = {
   name: 'Tivela Immobilier',
   shortName: 'Tivela',
   tagline: {
-    fr: "L'immobilier d'exception, sans frontière. Casablanca ↔ Dubaï.",
-    en: 'Exceptional real estate, without borders. Casablanca ↔ Dubai.',
-    ar: 'عقارات استثنائية بلا حدود. الدار البيضاء ↔ دبي.'
+    fr: 'Marché immobilier Maroc ↔ Émirats Arabes Unis.',
+    en: 'Property market Morocco ↔ United Arab Emirates.',
+    ar: 'سوق عقاري المغرب ↔ الإمارات العربية المتحدة.'
   },
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://tivela.ma',
   contactEmail: CONTACT_EMAIL,
@@ -38,7 +38,10 @@ export const CITIES = [
   { slug: 'dubai', country: 'AE' as const, fr: 'Dubaï', en: 'Dubai', ar: 'دبي' },
   { slug: 'abu-dhabi', country: 'AE' as const, fr: 'Abu Dhabi', en: 'Abu Dhabi', ar: 'أبوظبي' },
   { slug: 'ras-al-khaimah', country: 'AE' as const, fr: 'Ras Al Khaimah', en: 'Ras Al Khaimah', ar: 'رأس الخيمة' },
-  { slug: 'sharjah', country: 'AE' as const, fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' }
+  { slug: 'sharjah', country: 'AE' as const, fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' },
+  { slug: 'ajman', country: 'AE' as const, fr: 'Ajman', en: 'Ajman', ar: 'عجمان' },
+  { slug: 'umm-al-quwain', country: 'AE' as const, fr: 'Umm Al Quwain', en: 'Umm Al Quwain', ar: 'أم القيوين' },
+  { slug: 'fujairah', country: 'AE' as const, fr: 'Fujaïrah', en: 'Fujairah', ar: 'الفجيرة' }
 ];
 
 export const CATEGORY_LABELS: Record<PropertyCategory, { fr: string; en: string; ar: string }> = {

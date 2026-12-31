@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { getMarketSnapshots, getMarketZones, toZoneMedian, zoneNameOf, zonePathOf } from '@/lib/data';
+import { getMarketZones, toZoneMedian, zoneNameOf, zonePathOf } from '@/lib/data';
+import { buildMarketIndicators } from '@/lib/market/indicators';
 import { buildMetadata, realEstateAgentJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
@@ -27,9 +28,10 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
   setRequestLocale(locale as Locale);
   const loc = locale as 'fr' | 'en' | 'ar';
   const t = await getTranslations({ locale, namespace: 'market' });
-  const snapshots = await getMarketSnapshots();
   const intel = await getPublicMarketIntel();
-  const zones = (await getMarketZones()).map(toZoneMedian);
+  const zoneRows = await getMarketZones();
+  const zones = zoneRows.map(toZoneMedian);
+  const indicators = buildMarketIndicators(zoneRows);
   const groups = Array.from(
     zones.reduce((map, zone) => {
       const list = map.get(zone.city) ?? [];
@@ -38,7 +40,6 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
       return map;
     }, new Map<string, typeof zones>())
   );
-  const label = (s: (typeof snapshots)[number]) => (loc === 'ar' ? s.indicator_ar : loc === 'en' ? s.indicator_en : s.indicator_fr);
   const empty = loc === 'en' ? 'No market zone is published yet.' : loc === 'ar' ? 'لا منطقة سوق منشورة بعد.' : 'Aucune zone de marché n’est encore publiée.';
 
   return (
@@ -52,18 +53,19 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
         </div>
       </header>
 
-      {snapshots.length > 0 ? (
+      {indicators.length > 0 ? (
         <section className="mx-auto max-w-[1180px] px-4 py-12 md:px-8">
           <h2 className="font-display text-2xl font-bold mb-6">{t('indicators')}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {snapshots.map((s) => (
-              <div key={s.id} className="rounded-[24px] bg-white p-5 shadow-card">
-                <p className="text-sm text-muted min-h-[2.6em]">{label(s)}</p>
+            {indicators.map((card) => (
+              <div key={card.id} className="rounded-[24px] bg-white p-5 shadow-card">
+                <p className="text-sm text-muted min-h-[2.6em]">{card.label[loc]}</p>
                 <p className="mt-3 text-xl font-bold tabular-nums">
-                  {s.value >= 10000 ? s.value.toLocaleString() : s.value}
-                  <span className="ms-1 text-xs font-medium text-muted">{s.unit}</span>
+                  {card.value}
+                  <span className="ms-1 text-xs font-medium text-muted">{card.unit[loc]}</span>
                 </p>
-                <p className="mt-2 text-[11px] text-muted">{s.source} · {s.period}</p>
+                <p className="mt-2 text-[11px] text-muted">{card.source} · {card.period}</p>
+                {card.note ? <p className="mt-2 text-[11px] leading-5 text-muted">{card.note[loc]}</p> : null}
               </div>
             ))}
           </div>
@@ -84,11 +86,10 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
         <div className="mt-4 flex flex-wrap gap-2">
           {EMIRATES.map((emirate) => {
             const covered = zones.some((zone) => zone.city === emirate.id);
-            return covered ? (
-              <span key={emirate.id} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm">{emirate[loc]}</span>
-            ) : (
-              <Link key={emirate.id} href="/contact" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] px-4 text-sm">
-                {emirate[loc]} · {loc === 'en' ? 'Request coverage' : loc === 'ar' ? 'طلب التغطية' : 'Demander la couverture'}
+            return (
+              <Link key={emirate.id} href={`/marche/${emirate.id}`} className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm">
+                {emirate[loc]}
+                {covered ? '' : loc === 'en' ? ' · coverage pending' : loc === 'ar' ? ' · تغطية قيد الإعداد' : ' · couverture à venir'}
               </Link>
             );
           })}
@@ -129,7 +130,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
                         <p className="text-xs text-muted">{n.cityLabel[loc]}</p>
                         <p className="font-bold text-lg mt-1">{zoneNameOf(n, loc)}</p>
                         <div className="mt-3 flex justify-between text-sm">
-                          <span className="tabular-nums">{formatNumber(Math.round(n.medianPricePerSqm), loc)} {n.currency}/m²{n.country === 'MA' ? (loc === 'en' ? ' · indicative' : loc === 'ar' ? ' · استرشادي' : ' · indicatif') : ''}</span>
+                          <span className="tabular-nums">{formatNumber(Math.round(n.medianPricePerSqm), loc)} {n.currency}/m²{loc === 'en' ? ' · indicative' : loc === 'ar' ? ' · استرشادي' : ' · indicatif'}</span>
                           <span className="text-yield font-semibold tabular-nums">{formatPercent(n.grossYieldPct, loc)}</span>
                         </div>
                       </Link>

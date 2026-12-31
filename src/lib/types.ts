@@ -304,4 +304,8 @@ export interface MarketZone {
   is_active: boolean;
   source: string | null;
   updated_at: string | null;
+  observation_start?: string | null;
+  observation_end?: string | null;
+  source_kind?: string | null;
+  band_method?: string | null;
 }

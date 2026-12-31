@@ -5,6 +5,8 @@ import { HubPage } from '@/components/seo/HubPage';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { getMarketZones } from '@/lib/data';
 import { cityMedian, hubIndexable, isHubCity, zonesForCity } from '@/lib/seo-hubs';
+import { placeCountry, placeLabel } from '@/lib/place-labels';
+import { CoverageRequest } from '@/components/seo/CoverageRequest';
 import { breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
 
@@ -102,9 +104,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
   if (!isHubCity(city)) notFound();
   const zones = zonesForCity(await getMarketZones(), city);
-  if (!hubIndexable(zones)) notFound();
-  const label = cityLabelOf(zones[0], loc) || city;
+  const label = cityLabelOf(zones[0], loc) || placeLabel(city, loc);
   const copy = COPY[loc];
+  if (!hubIndexable(zones)) {
+    return buildMetadata({
+      title: loc === 'en' ? `${label} coverage — Tivela` : loc === 'ar' ? `تغطية ${label} — تيڤيلا` : `Couverture ${label} — Tivela`,
+      description:
+        loc === 'en'
+          ? `${label} is a tracked Morocco–UAE place. No published median yet. Request an alert.`
+          : loc === 'ar'
+            ? `${label} مكان متابَع بين المغرب والإمارات. لا وسيط منشور بعد. اطلب تنبيهاً.`
+            : `${label} est une place suivie du corridor Maroc ↔ Émirats. Aucune médiane publiée pour l’instant. Demandez une alerte.`,
+      path: `/marche/${city}`,
+      locale: loc,
+      index: false
+    });
+  }
   return buildMetadata({
     title: copy.metaTitle(label),
     description: copy.metaDescription(label, zones.length),
@@ -119,9 +134,9 @@ export default async function CityMarketPage({ params }: { params: Promise<{ loc
   setRequestLocale(locale);
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as 'fr' | 'en' | 'ar';
   const zones = zonesForCity(await getMarketZones(), city);
-  if (!hubIndexable(zones)) notFound();
+  if (!hubIndexable(zones)) return <CoverageRequest locale={loc} city={city} />;
   const copy = COPY[loc];
-  const label = cityLabelOf(zones[0], loc) || city;
+  const label = cityLabelOf(zones[0], loc) || placeLabel(city, loc);
   const stats = cityMedian(zones);
   const price = stats ? numberIn(stats.price, loc) : '—';
   const currency = stats?.currency ?? 'MAD';
@@ -144,7 +159,7 @@ export default async function CityMarketPage({ params }: { params: Promise<{ loc
             '@context': 'https://schema.org',
             '@type': 'Place',
             name: label,
-            address: { '@type': 'PostalAddress', addressLocality: label, addressCountry: city === 'dubai' ? 'AE' : 'MA' }
+            address: { '@type': 'PostalAddress', addressLocality: label, addressCountry: placeCountry(city) }
           }
         ]}
       />

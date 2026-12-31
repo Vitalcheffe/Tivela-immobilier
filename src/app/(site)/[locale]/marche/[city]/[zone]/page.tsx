@@ -24,6 +24,8 @@ import { PublicIntelStats } from '@/components/market/PublicIntelStats';
 import { ZoneBudgetCalculator } from '@/components/market/ZoneBudgetCalculator';
 import { buildZoneDatasetJsonLd, zoneFaqs } from './zone-jsonld';
 import { zoneIndexable } from '@/features/quartiers/indexable';
+import { headlineAcquisitionRatePct } from '@/lib/fees/schedule';
+import { bandMethodLabel, observationWindowLabel, zoneSourceLabel } from '@/lib/market/provenance';
 import { QuartierEnrichment } from '@/features/quartiers/QuartierEnrichment';
 import { getQuartierPois } from '@/features/quartiers/poi';
 import { toOffPlanProgramme } from '@/lib/programmes';
@@ -91,7 +93,7 @@ export default async function MarketZonePage({
   const props = (await getProperties()).filter((p) => p.neighborhood_slug === z.slug);
   const ipai = z.country === 'MA' ? getIpaiAnchor(z.city) : null;
   const national = getNationalIpai();
-  const acquisition = z.country === 'MA' ? 5.5 : z.city === 'dubai' ? 4 : z.city === 'abu-dhabi' ? 2 : 0;
+  const acquisition = headlineAcquisitionRatePct(z.country, z.city);
   const faqs = zoneFaqs(loc, z);
   const p25 = z.p25PricePerSqm;
   const p75 = z.p75PricePerSqm;
@@ -129,7 +131,7 @@ export default async function MarketZonePage({
         median={z.medianPricePerSqm}
         p25={p25}
         p75={p75}
-        showBand={Math.abs(p25 - z.medianPricePerSqm * 0.85) > 2 || Math.abs(p75 - z.medianPricePerSqm * 1.15) > 2}
+        showBand={p25 > 0 && p75 > 0}
         medianPos={medianPos}
         grossYield={z.grossYieldPct}
         yoyDelta={z.yoyDeltaPct}
@@ -174,7 +176,9 @@ export default async function MarketZonePage({
         medianPricePerSqm={z.medianPricePerSqm}
         currency={z.currency}
         sampleCount={z.sampleCount}
-        source={row.source}
+        source={zoneSourceLabel(row, loc === 'en' || loc === 'ar' ? loc : 'fr')}
+        observation={observationWindowLabel(row, loc === 'en' || loc === 'ar' ? loc : 'fr')}
+        bandNote={bandMethodLabel(row, loc === 'en' || loc === 'ar' ? loc : 'fr')}
         initialBudget={queryBudget}
       />
       <PublicIntelStats locale={loc} rows={intel} />

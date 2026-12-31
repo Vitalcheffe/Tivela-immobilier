@@ -6,7 +6,7 @@ export const HUB_COPY = {
     metaDescription:
       'Programmes publiés au Maroc et aux Émirats Arabes Unis. Plans de paiement, rendements et Golden Visa.',
     eyebrow: 'Off-plan & neuf',
-    title: 'Programmes d’exception, de Casablanca à Dubaï.',
+    title: 'Programmes publiés, du Maroc aux Émirats.',
     intro:
       'Fiches promoteur au Maroc et aux Émirats : plan de paiement, livraison, chantier et typologies.',
     demo: '',
@@ -41,7 +41,7 @@ export const HUB_COPY = {
     metaDescription:
       'Published programmes in Morocco and the United Arab Emirates. Payment plans, yields and Golden Visa.',
     eyebrow: 'Off-plan & new-build',
-    title: 'Flagship developments, from Casablanca to Dubai.',
+    title: 'Published programmes, from Morocco to the Emirates.',
     intro:
       'Developer pages in Morocco and the UAE: payment plan, handover, construction and unit types.',
     demo: '',
@@ -76,7 +76,7 @@ export const HUB_COPY = {
     metaDescription:
       'مشاريع منشورة في المغرب والإمارات العربية المتحدة. خطط الدفع والعوائد والتأشيرة الذهبية.',
     eyebrow: 'على الخارطة وجديد',
-    title: 'مشاريع استثنائية، من الدار البيضاء إلى دبي.',
+    title: 'مشاريع منشورة، من المغرب إلى الإمارات.',
     intro:
       'صفحات المطوّرين في المغرب والإمارات: خطة الدفع والتسليم والبناء والأنماط.',
     demo: '',

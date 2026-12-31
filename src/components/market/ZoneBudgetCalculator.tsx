@@ -16,6 +16,8 @@ export function ZoneBudgetCalculator({
   currency,
   sampleCount,
   source,
+  observation,
+  bandNote,
   initialBudget
 }: {
   locale: Locale;
@@ -24,6 +26,8 @@ export function ZoneBudgetCalculator({
   currency: 'MAD' | 'AED';
   sampleCount: number;
   source: string | null;
+  observation?: string | null;
+  bandNote?: string | null;
   initialBudget: number;
 }) {
   const { code, rates } = useCurrency();
@@ -52,6 +56,8 @@ export function ZoneBudgetCalculator({
             <p className="text-xs text-[#5C5852]">{locale === 'en' ? 'Sample' : locale === 'ar' ? 'العينة' : 'Échantillon'}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{formatNumber(sampleCount, locale)}</p>
             <p className="mt-1 text-sm text-[#5C5852]">{source ?? (locale === 'en' ? 'Source not stated on this row' : locale === 'ar' ? 'المصدر غير مذكور في هذا السجل' : 'Source non précisée sur cette ligne')}</p>
+            {observation ? <p className="mt-1 text-xs text-[#5C5852]">{observation}</p> : null}
+            {bandNote ? <p className="mt-1 text-xs text-[#5C5852]">{bandNote}</p> : null}
           </div>
           <label className="rounded-[22px] bg-[#FAF9F6] p-4 text-sm">
             <span className="text-xs text-[#5C5852]">{locale === 'en' ? 'Budget' : locale === 'ar' ? 'الميزانية' : 'Budget'} ({code})</span>

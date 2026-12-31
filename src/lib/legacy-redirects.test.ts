@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import { legacyRedirectPath } from './legacy-redirects.ts';
 
 test('legacy tourism URLs redirect and keep an explicit locale', () => {
-  assert.equal(legacyRedirectPath('/dakhla'), '/fr/marche');
-  assert.equal(legacyRedirectPath('/fr/dakhla'), '/fr/marche');
-  assert.equal(legacyRedirectPath('/en/dakhla'), '/en/marche');
+  assert.equal(legacyRedirectPath('/dakhla'), '/fr/dakhla');
+  assert.equal(legacyRedirectPath('/fr/dakhla'), null);
+  assert.equal(legacyRedirectPath('/en/dakhla'), null);
   assert.equal(legacyRedirectPath('/about'), '/fr/brand');
   assert.equal(legacyRedirectPath('/ar/about'), '/ar/brand');
   assert.equal(legacyRedirectPath('/faq'), '/fr');

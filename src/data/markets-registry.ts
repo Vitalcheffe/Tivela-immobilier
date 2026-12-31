@@ -242,6 +242,24 @@ export const MARKET_REGISTRY: MarketConfig[] = [
         name: { fr: 'Charjah', en: 'Sharjah', ar: 'الشارقة' },
         lat: 25.3463,
         lng: 55.4209
+      },
+      {
+        slug: 'ajman',
+        name: { fr: 'Ajman', en: 'Ajman', ar: 'عجمان' },
+        lat: 25.4052,
+        lng: 55.5136
+      },
+      {
+        slug: 'umm-al-quwain',
+        name: { fr: 'Umm Al Quwain', en: 'Umm Al Quwain', ar: 'أم القيوين' },
+        lat: 25.5647,
+        lng: 55.5552
+      },
+      {
+        slug: 'fujairah',
+        name: { fr: 'Fujaïrah', en: 'Fujairah', ar: 'الفجيرة' },
+        lat: 25.1288,
+        lng: 56.3265
       }
     ],
     gpsBounds: { south: 22.63, west: 51.58, north: 26.08, east: 56.38 },

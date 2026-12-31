@@ -16,7 +16,7 @@ export function legacyRedirectPath(pathname: string): string | null {
   const path = locale ? pathname.slice(locale.length + 1) || '/' : pathname;
   const prefix = `/${locale ?? 'fr'}`;
 
-  if (path === '/dakhla') return `${prefix}/marche`;
+  if (path === '/dakhla' && !locale) return '/fr/dakhla';
   if (path === '/neuf' || path.startsWith('/neuf/')) return `${prefix}/programmes`;
   if (path === '/about') return `${prefix}/brand`;
   if (path === '/faq') return prefix;

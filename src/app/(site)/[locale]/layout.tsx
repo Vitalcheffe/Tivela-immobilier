@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { LocaleDocumentShell } from '@/components/layout/LocaleDocumentShell';
 import { buildMetadata } from '@/lib/seo';
@@ -10,13 +9,29 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'nav' });
+  const loc = locale === 'en' || locale === 'ar' ? locale : 'fr';
+  const copy = {
+    fr: {
+      title: 'Tivela Immobilier — marché Maroc ↔ Émirats Arabes Unis',
+      description:
+        'Lecture de marché, coût d’acquisition et médianes de zone entre le Maroc et les sept Émirats. Prix indicatifs, catalogue uniquement lorsqu’un mandat réel est publié.'
+    },
+    en: {
+      title: 'Tivela Immobilier — Morocco ↔ United Arab Emirates market',
+      description:
+        'Market reading, acquisition cost and zone medians between Morocco and all seven emirates. Indicative prices; listings appear only when a real mandate is published.'
+    },
+    ar: {
+      title: 'تيڤيلا العقارية — سوق المغرب ↔ الإمارات العربية المتحدة',
+      description:
+        'قراءة السوق وتكلفة الاقتناء ووسطاء المناطق بين المغرب والإمارات السبع. أسعار استرشادية، ولا يظهر الكتالوج إلا عند نشر تفويض حقيقي.'
+    }
+  } as const;
   return buildMetadata({
-    title: `Tivela Immobilier — ${t('home')}`,
-    description:
-      'Marketplace immobilière Maroc ↔ Dubaï : achat, off-plan, investissement et studio IA. Casablanca, Marrakech, Rabat, Tanger, Agadir et les quartiers publiés de Dubaï.',
+    title: copy[loc].title,
+    description: copy[loc].description,
     path: '',
-    locale: locale as (typeof routing.locales)[number]
+    locale: loc
   });
 }
 

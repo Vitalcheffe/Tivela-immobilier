@@ -10,7 +10,7 @@
     "offplan": "Off-plan",
     "programmes": "Programmes",
     "simulator": "Simulateur",
-    "invest": "Investir à Dubaï",
+    "invest": "Investir",
     "rent": "Louer",
     "saved": "Favoris",
     "explore": "Explorer",
@@ -200,7 +200,7 @@
   },
   "contact": {
     "title": "Contact",
-    "subtitle": "Casablanca — Dubaï.",
+    "subtitle": "Maroc — Émirats Arabes Unis.",
     "email": "Email",
     "phone": "Téléphone",
     "form_title": "Votre recherche",
@@ -217,7 +217,7 @@
     "scoreNotice": "Concierge — moteur local (aucune clé LLM configurée)"
   },
   "footer": {
-    "tagline": "Marketplace immobilière Maroc ↔ Dubaï.",
+    "tagline": "Marché immobilier Maroc ↔ Émirats Arabes Unis.",
     "rights": "Tous droits réservés.",
     "disclaimer": "Les biens publiés viennent du catalogue en ligne. Prix, rendements et échéanciers non contractuels. Aucun identifiant légal n’est publié tant qu’il n’est pas fourni.",
     "nav": "Navigation",

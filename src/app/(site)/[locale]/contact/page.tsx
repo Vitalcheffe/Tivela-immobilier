@@ -11,7 +11,7 @@ const COPY = {
   fr: {
     eyebrow: 'Contact',
     title: 'Parlons de votre projet.',
-    accent: 'Maroc et Dubaï.',
+    accent: 'Maroc et Émirats Arabes Unis.',
     lead: 'Achat, vente, location, partenariat ou presse. Un message court, puis un retour de l’équipe.',
     channels: 'Écrire directement',
     whatsapp: 'WhatsApp',
@@ -23,7 +23,7 @@ const COPY = {
     faq: 'Questions fréquentes',
     faqs: [
       ['Sous quel délai répondez-vous ?', 'L’équipe revient vers vous sous 24 h après l’envoi du formulaire.'],
-      ['Quels marchés sont couverts ?', 'Le Maroc, dont Casablanca, Bouskoura, Marrakech, Rabat, Tanger et Agadir, et Dubaï aux Émirats.'],
+      ['Quels marchés sont couverts ?', 'Le Maroc, dont Casablanca, Bouskoura, Marrakech, Rabat, Tanger et Agadir, et les sept émirats. Les médianes publiées existent aujourd’hui surtout à Dubaï ; les autres places restent navigables sans chiffre inventé.'],
       ['Puis-je proposer un partenariat ?', 'Oui. Choisissez « Agence ou promoteur » dans le formulaire. La demande arrive dans le suivi des leads.'],
       ['Une adresse est-elle publiée ?', 'Aucune adresse postale n’est publiée tant qu’elle n’est pas fournie. Le formulaire reste le canal de contact.']
     ]
@@ -31,7 +31,7 @@ const COPY = {
   en: {
     eyebrow: 'Contact',
     title: 'Tell us about the project.',
-    accent: 'Morocco and Dubai.',
+    accent: 'Morocco and the United Arab Emirates.',
     lead: 'Buying, selling, renting, partnership or press. A short note, then a reply from the team.',
     channels: 'Write directly',
     whatsapp: 'WhatsApp',
@@ -43,7 +43,7 @@ const COPY = {
     faq: 'Short FAQ',
     faqs: [
       ['How quickly do you reply?', 'The team replies within 24 hours after the form is sent.'],
-      ['Which markets are covered?', 'Morocco, including Casablanca, Bouskoura, Marrakesh, Rabat, Tangier and Agadir, and Dubai in the UAE.'],
+      ['Which markets are covered?', 'Morocco, including Casablanca, Bouskoura, Marrakesh, Rabat, Tangier and Agadir, and all seven emirates. Published medians are currently concentrated in Dubai; the other places stay navigable without invented figures.'],
       ['Can I propose a partnership?', 'Yes. Choose “Agency or developer” in the form. The request enters the lead follow-up.'],
       ['Is a street address published?', 'No postal address is published until one is supplied. The form remains the contact channel.']
     ]
@@ -51,7 +51,7 @@ const COPY = {
   ar: {
     eyebrow: 'تواصل',
     title: 'حدّثنا عن مشروعك.',
-    accent: 'المغرب ودبي.',
+    accent: 'المغرب والإمارات العربية المتحدة.',
     lead: 'شراء أو بيع أو كراء أو شراكة أو صحافة. رسالة قصيرة، ثم رد من الفريق.',
     channels: 'مراسلة مباشرة',
     whatsapp: 'واتساب',
@@ -63,7 +63,7 @@ const COPY = {
     faq: 'أسئلة قصيرة',
     faqs: [
       ['متى يصل الرد؟', 'يرد الفريق خلال 24 ساعة بعد إرسال النموذج.'],
-      ['ما الأسواق المشمولة؟', 'المغرب، ومنه الدار البيضاء وبوسكورة ومراكش والرباط وطنجة وأكادير، ودبي في الإمارات.'],
+      ['ما الأسواق المشمولة؟', 'المغرب، ومنه الدار البيضاء وبوسكورة ومراكش والرباط وطنجة وأكادير، والإمارات السبع. الوسطاء المنشورة اليوم مركّزة في دبي، وتبقى الأماكن الأخرى قابلة للتصفح دون أرقام مختلقة.'],
       ['هل يمكن اقتراح شراكة؟', 'نعم. اختر «وكالة أو مطوّر» في النموذج. يصل الطلب إلى متابعة العملاء.'],
       ['هل يُنشر عنوان بريدي؟', 'لا يُنشر أي عنوان بريدي ما لم يُقدَّم. يبقى النموذج قناة التواصل.']
     ]

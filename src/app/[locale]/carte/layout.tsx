@@ -14,5 +14,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default function CarteLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <div className="min-h-[100dvh]">{children}</div>;
 }

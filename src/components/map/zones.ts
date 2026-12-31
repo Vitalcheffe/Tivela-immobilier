@@ -185,13 +185,13 @@ export function mapZoneFromMarket(row: {
   description_fr: string | null;
   description_en: string | null;
   description_ar: string | null;
-}): MapZone {
+}, rates: RateTable = FALLBACK_RATES): MapZone {
   const market: MarketId = row.country === 'AE' ? 'AE' : 'MA';
-  const medianMadSqm = market === 'AE' ? Math.round(row.median_price_per_sqm * (FALLBACK_RATES.MAD / FALLBACK_RATES.AED)) : row.median_price_per_sqm;
+  const medianMadSqm = market === 'AE' ? Math.round(row.median_price_per_sqm * (rates.MAD / rates.AED)) : row.median_price_per_sqm;
   const p25 = row.p25_price_per_sqm ?? row.median_price_per_sqm;
   const p75 = row.p75_price_per_sqm ?? row.median_price_per_sqm;
-  const p25Mad = market === 'AE' ? Math.round(p25 * (FALLBACK_RATES.MAD / FALLBACK_RATES.AED)) : p25;
-  const p75Mad = market === 'AE' ? Math.round(p75 * (FALLBACK_RATES.MAD / FALLBACK_RATES.AED)) : p75;
+  const p25Mad = market === 'AE' ? Math.round(p25 * (rates.MAD / rates.AED)) : p25;
+  const p75Mad = market === 'AE' ? Math.round(p75 * (rates.MAD / rates.AED)) : p75;
   return {
     id: row.slug,
     market,
@@ -210,7 +210,7 @@ export function mapZoneFromMarket(row: {
     liquidity: (row.sample_count ?? 0) >= 80 ? 'A' : 'B',
     assets: row.asset_class === 'villa' ? ['villa'] : row.asset_class === 'land' ? ['terrain'] : ['appartement'],
     blurb: { fr: row.description_fr ?? '', en: row.description_en ?? '', ar: row.description_ar ?? '' },
-    feeRate: row.transfer_fee_rate ?? (market === 'AE' ? FEE_AE : FEE_MA),
+    feeRate: row.transfer_fee_rate ?? (market === 'AE' ? (row.city === 'abu-dhabi' ? FEE_ABU_DHABI : FEE_AE) : FEE_MA),
     lat: row.lat,
     lng: row.lng
   };

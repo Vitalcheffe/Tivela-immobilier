@@ -172,6 +172,7 @@ export function CarteExperience({
     return raw > 0 ? raw : defaultBudget(code);
   });
   const [webgl, setWebgl] = useState(true);
+  const [mapReady, setMapReady] = useState(false);
   const [cameraNonce, setCameraNonce] = useState(0);
   const [flyTo, setFlyTo] = useState<{ lng: number; lat: number; zoom?: number } | null>(null);
   const [compact, setCompact] = useState(false);
@@ -188,6 +189,9 @@ export function CarteExperience({
 
   useEffect(() => {
     setWebgl(hasWebGL());
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(() => setMapReady(true), { timeout: 700 })
+      : window.setTimeout(() => setMapReady(true), 180);
     const sync = () => {
       const nextCompact = window.innerWidth < 768;
       setCompact(nextCompact);
@@ -200,6 +204,8 @@ export function CarteExperience({
     window.addEventListener('resize', sync);
     document.body.classList.add('tivela-carte-page');
     return () => {
+      if (window.cancelIdleCallback && typeof idle === 'number') window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle as number);
       window.removeEventListener('resize', sync);
       document.body.classList.remove('tivela-carte-page');
       document.body.classList.remove('tivela-carte-sheet');
@@ -457,6 +463,9 @@ export function CarteExperience({
       targetValues[zone.slug] = values[zone.slug] ?? 0;
       targetLabels[zone.slug] = labels[zone.slug] ?? '';
       targetNames[zone.slug] = names[zone.slug] ?? zoneNameOf(zone, locale);
+    }
+    if (!mapReady) {
+      return <div className="h-full min-h-[100dvh] w-full bg-[#d5e4ee]" aria-hidden />;
     }
     if (!webgl) {
       return (

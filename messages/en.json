@@ -10,7 +10,7 @@
     "offplan": "Off-plan",
     "programmes": "Off-plan",
     "simulator": "Calculator",
-    "invest": "Invest in Dubai",
+    "invest": "Invest",
     "rent": "Rent",
     "saved": "Saved",
     "explore": "Explore",
@@ -200,7 +200,7 @@
   },
   "contact": {
     "title": "Contact",
-    "subtitle": "Casablanca — Dubai.",
+    "subtitle": "Morocco — United Arab Emirates.",
     "email": "Email",
     "phone": "Phone",
     "form_title": "Your brief",
@@ -217,7 +217,7 @@
     "scoreNotice": "Concierge — local engine (no LLM key configured)"
   },
   "footer": {
-    "tagline": "Real estate marketplace Morocco ↔ Dubai.",
+    "tagline": "Property market Morocco ↔ United Arab Emirates.",
     "rights": "All rights reserved.",
     "disclaimer": "Published listings come from the live catalogue. Prices, yields and schedules are non-contractual. No legal identifiers are published unless supplied.",
     "nav": "Navigation",

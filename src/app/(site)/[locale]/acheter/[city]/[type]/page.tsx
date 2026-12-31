@@ -5,15 +5,9 @@ import { HubPage } from '@/components/seo/HubPage';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { getMarketZones } from '@/lib/data';
 import { hubIndexable, isHubCity, isHubType, zonesForCity, zonesForType } from '@/lib/seo-hubs';
+import { placeLabel, typeLabel } from '@/lib/place-labels';
 import { breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
-
-const TYPE_LABEL = {
-  appartement: { fr: 'appartement', en: 'apartment', ar: 'شقة' },
-  villa: { fr: 'villa', en: 'villa', ar: 'فيلا' },
-  terrain: { fr: 'terrain', en: 'land', ar: 'أرض' },
-  'off-plan': { fr: 'off-plan', en: 'off-plan', ar: 'على الخارطة' }
-} as const;
 
 export async function generateMetadata({
   params
@@ -25,13 +19,16 @@ export async function generateMetadata({
   if (!isHubCity(city) || !isHubType(type)) notFound();
   const zones = zonesForType(zonesForCity(await getMarketZones(), city), type);
   if (!hubIndexable(zones)) notFound();
-  const label = TYPE_LABEL[type][loc];
+  const label = typeLabel(type, loc);
+  const cityName = placeLabel(city, loc);
   return buildMetadata({
-    title: loc === 'en' ? `${label} in ${city} | Tivela` : loc === 'ar' ? `${label} في ${city} | تيڤيلا` : `${label} ${city} | Tivela`,
+    title: loc === 'en' ? `${label} in ${cityName} | Tivela` : loc === 'ar' ? `${label} في ${cityName} | تيڤيلا` : `${label} à ${cityName} | Tivela`,
     description:
       loc === 'en'
-        ? `Published ${label} zones in ${city}, with median price per m² and gross yield.`
-        : `Zones ${label} publiées à ${city}, avec prix médian au m² et rendement brut.`,
+        ? `Published ${label.toLowerCase()} zones in ${cityName}, with median price per m² and gross yield.`
+        : loc === 'ar'
+          ? `مناطق ${label} المنشورة في ${cityName}، مع السعر الوسيط للمتر والعائد الإجمالي.`
+          : `Zones ${label.toLowerCase()} publiées à ${cityName}, avec prix médian au m² et rendement brut.`,
     path: `/acheter/${city}/${type}`,
     locale: loc
   });
@@ -48,21 +45,22 @@ export default async function TypeCityPage({
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as 'fr' | 'en' | 'ar';
   const zones = zonesForType(zonesForCity(await getMarketZones(), city), type);
   if (!hubIndexable(zones)) notFound();
-  const label = TYPE_LABEL[type][loc];
+  const label = typeLabel(type, loc);
+  const cityName = placeLabel(city, loc);
 
   return (
     <>
       <JsonLd
         data={breadcrumbJsonLd([
           { name: 'Tivela', url: localePath(loc) },
-          { name: city, url: localePath(loc, `/acheter/${city}`) },
+          { name: cityName, url: localePath(loc, `/acheter/${city}`) },
           { name: label, url: localePath(loc, `/acheter/${city}/${type}`) }
         ])}
       />
       <HubPage
         locale={loc}
-        eyebrow={city}
-        title={loc === 'en' ? `${label} in ${city}` : loc === 'ar' ? `${label} في ${city}` : `${label} à ${city}`}
+        eyebrow={cityName}
+        title={loc === 'en' ? `${label} in ${cityName}` : loc === 'ar' ? `${label} في ${cityName}` : `${label} à ${cityName}`}
         lead={
           loc === 'en'
             ? `${zones.length} published zones match this property type. Medians are indicative.`
@@ -83,7 +81,7 @@ export default async function TypeCityPage({
           }
         ]}
         links={[
-          { href: `/acheter/${city}`, label: city },
+          { href: `/acheter/${city}`, label: cityName },
           { href: '/collection', label: 'Collection' },
           { href: '/guides/frais-notaire-maroc-eviter-pieges', label: loc === 'en' ? 'Buying costs' : 'Frais d’achat' }
         ]}

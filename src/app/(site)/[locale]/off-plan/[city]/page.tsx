@@ -6,22 +6,26 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import { getDeveloperProjects, getMarketZones } from '@/lib/data';
 import { programmeTitle, toOffPlanProgramme } from '@/lib/programmes';
 import { hubIndexable, isHubCity, zonesForCity } from '@/lib/seo-hubs';
+import { placeLabel } from '@/lib/place-labels';
 import { breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; city: string }> }): Promise<Metadata> {
   const { locale, city } = await params;
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
+  const cityName = placeLabel(city, loc);
   if (!isHubCity(city)) notFound();
   const [zones, projects] = await Promise.all([getMarketZones(), getDeveloperProjects()]);
   const cityProjects = projects.filter((project) => project.city === city);
   if (cityProjects.length === 0 && !hubIndexable(zonesForCity(zones, city))) notFound();
   return buildMetadata({
-    title: loc === 'en' ? `Off-plan in ${city} | Tivela` : `Off-plan ${city} | Tivela`,
+    title: loc === 'en' ? `Off-plan in ${cityName} | Tivela` : loc === 'ar' ? `على الخارطة في ${cityName} | تيڤيلا` : `Off-plan à ${cityName} | Tivela`,
     description:
       loc === 'en'
-        ? `Published off-plan programmes and zone medians for ${city}. Prices and delivery dates stay indicative.`
-        : `Programmes off-plan publiés et médianes de zone pour ${city}. Prix et livraisons indicatifs.`,
+        ? `Published off-plan programmes and zone medians for ${cityName}. Prices and delivery dates stay indicative.`
+        : loc === 'ar'
+          ? `مشاريع على الخارطة ووسطاء مناطق منشورة لـ ${cityName}. الأسعار والتسليم استرشادية.`
+          : `Programmes off-plan publiés et médianes de zone pour ${cityName}. Prix et livraisons indicatifs.`,
     path: `/off-plan/${city}`,
     locale: loc
   });
@@ -32,6 +36,7 @@ export default async function OffPlanCityPage({ params }: { params: Promise<{ lo
   if (!isHubCity(city)) notFound();
   setRequestLocale(locale);
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as 'fr' | 'en' | 'ar';
+  const cityName = placeLabel(city, loc);
   const [zones, projects] = await Promise.all([getMarketZones(), getDeveloperProjects()]);
   const cityZones = zonesForCity(zones, city);
   const cityProjects = projects.filter((project) => project.city === city).map(toOffPlanProgramme);
@@ -43,10 +48,10 @@ export default async function OffPlanCityPage({ params }: { params: Promise<{ lo
         data={breadcrumbJsonLd([
           { name: 'Tivela', url: localePath(loc) },
           { name: 'Off-plan', url: localePath(loc, '/programmes') },
-          { name: city, url: localePath(loc, `/off-plan/${city}`) }
+          { name: cityName, url: localePath(loc, `/off-plan/${city}`) }
         ])}
       />
-      <h1 className="font-display text-4xl tracking-tight">{loc === 'en' ? `Off-plan in ${city}` : `Off-plan à ${city}`}</h1>
+      <h1 className="font-display text-4xl tracking-tight">{loc === 'en' ? `Off-plan in ${cityName}` : loc === 'ar' ? `على الخارطة في ${cityName}` : `Off-plan à ${cityName}`}</h1>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-[#5C5852]">
         {loc === 'en'
           ? 'Only published programmes appear here. If none are live yet, the page stays useful through published zone medians and is indexed only when that data exists.'

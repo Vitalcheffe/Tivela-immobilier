@@ -1,6 +1,19 @@
 import type { MarketZone } from './types';
 
-export const HUB_CITIES = ['casablanca', 'marrakech', 'rabat', 'tanger', 'agadir', 'dubai'] as const;
+export const HUB_CITIES = [
+  'casablanca',
+  'marrakech',
+  'rabat',
+  'tanger',
+  'agadir',
+  'dubai',
+  'abu-dhabi',
+  'sharjah',
+  'ajman',
+  'umm-al-quwain',
+  'ras-al-khaimah',
+  'fujairah'
+] as const;
 export type HubCity = (typeof HUB_CITIES)[number];
 
 export const HUB_TYPES = ['appartement', 'villa', 'terrain', 'off-plan'] as const;

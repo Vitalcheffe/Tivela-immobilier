@@ -8,9 +8,9 @@ export const CONTACT_ZONES = {
     ar: ['الدار البيضاء', 'بوسكورة', 'مراكش', 'الرباط', 'طنجة', 'أكادير']
   },
   ae: {
-    fr: ['Dubaï'],
-    en: ['Dubai'],
-    ar: ['دبي']
+    fr: ['Dubaï', 'Abu Dhabi', 'Charjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujaïrah'],
+    en: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah'],
+    ar: ['دبي', 'أبوظبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة']
   }
 } as const;
 

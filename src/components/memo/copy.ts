@@ -73,7 +73,7 @@ export const MEMO_COPY = {
     unlocked: 'Mémo institutionnel débloqué',
     disclaimer:
       'Prix, rendements, TRI et fourchettes sont indicatifs. Ils ne constituent ni une expertise, ni une offre, ni un conseil fiscal ou juridique.',
-    sampleNote: 'Médianes de zone Tivela, agrégats anonymisés.',
+    sampleNote: 'Médianes de zone Tivela, agrégats anonymisés. L’IPAI mesure le mouvement des prix, pas le niveau en dirhams. Les bandes P25–P75 estimées depuis la médiane sont signalées comme telles.',
     printHeading: 'Dossier institutionnel Tivela',
     feeIncluded: 'inclus dans le tout compris',
     occupancyBase: 'Hypothèse d’occupation 85 %',
@@ -150,7 +150,7 @@ export const MEMO_COPY = {
     unlocked: 'Institutional memo unlocked',
     disclaimer:
       'Prices, yields, IRR and ranges are indicative. They are not an appraisal, an offer, or tax or legal advice.',
-    sampleNote: 'Tivela zone medians, anonymised aggregates.',
+    sampleNote: 'Tivela zone medians, anonymised aggregates. IPAI measures price movement, not the dirham level. P25–P75 bands estimated from the median are labelled as such.',
     printHeading: 'Tivela institutional dossier',
     feeIncluded: 'included in the all-in cost',
     occupancyBase: '85% occupancy assumption',
@@ -227,7 +227,7 @@ export const MEMO_COPY = {
     unlocked: 'فُتحت المذكرة المؤسسية',
     disclaimer:
       'الأسعار والعوائد ومعدل العائد الداخلي والنطاقات إرشادية. ليست تقييماً ولا عرضاً ولا استشارة ضريبية أو قانونية.',
-    sampleNote: 'وسطاء مناطق تيڤيلا، مجاميع مجهولة المصدر.',
+    sampleNote: 'وسطاء مناطق تيڤيلا، مجاميع مجهولة المصدر. يقيس IPAI حركة الأسعار وليس مستوى الدرهم. تُوسم نطاقات P25–P75 المقدَّرة من الوسيط على هذا الأساس.',
     printHeading: 'الملف المؤسسي لتيڤيلا',
     feeIncluded: 'مشمولة في التكلفة الكاملة',
     occupancyBase: 'فرضية إشغال 85٪',

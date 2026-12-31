@@ -12,6 +12,7 @@ interface CurrencyContextValue {
   setCode: (c: CurrencyCode) => void;
   rates: RateTable;
   live: boolean;
+  updatedAt: string | null;
   fmt: (amount: number, from: CurrencyCode, opts?: { compact?: boolean }) => string;
   convertTo: (amount: number, from: CurrencyCode) => number;
 }
@@ -23,6 +24,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [code, setCodeState] = useState<CurrencyCode>('MAD');
   const [rates, setRates] = useState<RateTable>(FALLBACK_RATES);
   const [live, setLive] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem('tivela-currency') as CurrencyCode | null;
@@ -38,15 +40,14 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
           if (!cancelled && data?.rates && typeof data.rates.MAD === 'number') {
             setRates(data.rates);
             setLive(Boolean(data.live));
+            setUpdatedAt(typeof data.updated_at === 'string' ? data.updated_at : null);
           }
         })
         .catch(() => {});
     };
-    const idle = window.requestIdleCallback ? window.requestIdleCallback(loadRates, { timeout: 3500 }) : window.setTimeout(loadRates, 1800);
+    loadRates();
     return () => {
       cancelled = true;
-      if (window.cancelIdleCallback && typeof idle === 'number') window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle as number);
     };
   }, []);
 
@@ -61,10 +62,11 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
       setCode,
       rates,
       live,
+      updatedAt,
       fmt: (amount, from, opts) => formatPrice(amount, from, code, locale, rates, opts),
       convertTo: (amount, from) => convert(amount, from, code, rates)
     }),
-    [code, setCode, rates, live, locale]
+    [code, setCode, rates, live, updatedAt, locale]
   );
 
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;

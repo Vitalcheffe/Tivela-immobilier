@@ -36,7 +36,6 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
       <div className="grid min-h-full md:h-full md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
         <AuthVisualPanel copy={copy} />
         <div className="flex min-h-full flex-col md:h-full md:overflow-y-auto">
-          <AuthVisualPanel copy={copy} compact />
           <div className="flex items-center justify-between gap-3 px-5 pt-5 md:px-10 md:pt-6">
             <Link href="/" className="text-sm font-medium text-muted hover:text-ink">
               {copy.back}

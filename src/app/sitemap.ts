@@ -40,7 +40,8 @@ const INDEXABLE_STATIC_PAGES = [
   '/a-propos',
   '/mentions-legales',
   '/confidentialite',
-  '/processus-achat'
+  '/processus-achat',
+  '/dakhla'
 ] as const;
 
 function sitemapEntry(

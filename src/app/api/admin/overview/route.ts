@@ -22,7 +22,7 @@ export async function GET() {
 
   const since7d = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
 
-  const [profiles, listings, leads, moderationListings, moderationProgrammes, orphanLeads, leads7d, signups7d, conversations7d] =
+  const [profiles, listings, leads, moderationListings, moderationProgrammes, orphanLeads, leads7d, signups7d, conversations7d, zones] =
     await Promise.all([
       admin.from('user_profiles').select('role'),
       admin.from('properties').select('listing_state, is_demo').eq('is_demo', false),
@@ -33,8 +33,33 @@ export async function GET() {
       admin.from('leads').select('id', { count: 'exact', head: true }).is('assigned_agency_id', null).is('assigned_user_id', null),
       admin.from('leads').select('id', { count: 'exact', head: true }).gte('created_at', since7d),
       admin.from('user_profiles').select('id', { count: 'exact', head: true }).gte('created_at', since7d),
-      admin.from('ai_conversations').select('id', { count: 'exact', head: true }).gte('created_at', since7d)
+      admin.from('ai_conversations').select('id', { count: 'exact', head: true }).gte('created_at', since7d),
+      admin.from('market_zones').select('slug, city, country, name_ar, lat, lng, sample_count, source, updated_at, is_active')
     ]);
+  const zoneRows = (zones.data ?? []) as Array<{
+    slug: string;
+    city: string;
+    country: string;
+    name_ar: string | null;
+    lat: number | null;
+    lng: number | null;
+    sample_count: number | null;
+    source: string | null;
+    updated_at: string | null;
+    is_active: boolean;
+  }>;
+  const staleBefore = Date.now() - 180 * 24 * 3600 * 1000;
+  const emirates = ['dubai', 'abu-dhabi', 'sharjah', 'ajman', 'umm-al-quwain', 'ras-al-khaimah', 'fujairah'];
+  const dataHealth = {
+    zones: zoneRows.length,
+    missingArabic: zoneRows.filter((row) => !row.name_ar).length,
+    missingCoordinates: zoneRows.filter((row) => row.lat == null || row.lng == null).length,
+    thinSamples: zoneRows.filter((row) => (row.sample_count ?? 0) < 20).length,
+    staleZones: zoneRows.filter((row) => !row.updated_at || new Date(row.updated_at).getTime() < staleBefore).length,
+    genericSource: zoneRows.filter((row) => !row.source || /IPAI/.test(row.source)).length,
+    emiratesCovered: emirates.filter((city) => zoneRows.some((row) => row.city === city && row.is_active)).length,
+    emiratesTotal: emirates.length
+  };
 
   return NextResponse.json({
     ok: true,
@@ -51,7 +76,8 @@ export async function GET() {
       orphanLeads: orphanLeads.count ?? 0,
       leads7d: leads7d.count ?? 0,
       signups7d: signups7d.count ?? 0,
-      conversations7d: conversations7d.count ?? 0
+      conversations7d: conversations7d.count ?? 0,
+      dataHealth
     }
   });
 }

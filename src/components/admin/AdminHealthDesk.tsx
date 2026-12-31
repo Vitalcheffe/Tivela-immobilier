@@ -16,6 +16,16 @@ interface HealthData {
   leads7d: number;
   signups7d: number;
   conversations7d: number;
+  dataHealth?: {
+    zones: number;
+    missingArabic: number;
+    missingCoordinates: number;
+    thinSamples: number;
+    staleZones: number;
+    genericSource: number;
+    emiratesCovered: number;
+    emiratesTotal: number;
+  };
 }
 
 interface Tile {
@@ -87,6 +97,28 @@ export function AdminHealthDesk() {
           </div>
         ))}
       </dl>
+
+      {health.dataHealth ? (
+        <div className="mt-5">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Matrice données marché</h3>
+          <dl className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              ['Zones actives', health.dataHealth.zones],
+              ['Sans nom arabe', health.dataHealth.missingArabic],
+              ['Sans coordonnées', health.dataHealth.missingCoordinates],
+              ['Échantillon < 20', health.dataHealth.thinSamples],
+              ['Mise à jour > 180 j', health.dataHealth.staleZones],
+              ['Source générique / IPAI', health.dataHealth.genericSource],
+              ['Émirats avec médiane', `${health.dataHealth.emiratesCovered} / ${health.dataHealth.emiratesTotal}`]
+            ].map(([label, value]) => (
+              <div key={String(label)} className="rounded-2xl border border-line p-4">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</dt>
+                <dd className="mt-1 font-display text-2xl tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : null}
 
       <div className="mt-5">
         <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Actions recommandées</h3>

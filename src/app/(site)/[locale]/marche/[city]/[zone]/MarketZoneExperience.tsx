@@ -231,15 +231,19 @@ export function MarketZoneExperience({
                   n = {formatNumber(sampleCount, locale)} · {confidence}
                 </span>
               </div>
-              {country === 'MA' ? (
-                <p className="mt-4 max-w-xl text-sm leading-6 text-muted">
-                  {locale === 'en'
+              <p className="mt-4 max-w-xl text-sm leading-6 text-muted">
+                {country === 'MA'
+                  ? locale === 'en'
                     ? 'Indicative Moroccan price and sample count. No linked source listings.'
                     : locale === 'ar'
                       ? 'سعر مغربي استرشادي وحجم عيّنة استرشادي، دون إعلانات مصدر مرتبطة.'
-                      : 'Prix et échantillon marocains indicatifs, sans annonces sources liées.'}
-                </p>
-              ) : null}
+                      : 'Prix et échantillon marocains indicatifs, sans annonces sources liées.'
+                  : locale === 'en'
+                    ? 'Indicative Dubai figures from published Tivela aggregates. Not a contractual DLD extract.'
+                    : locale === 'ar'
+                      ? 'أرقام دبي استرشادية من تجميعات تيڤيلا المنشورة. ليست مستخرجاً تعاقدياً من دائرة الأراضي.'
+                      : 'Chiffres Dubaï indicatifs, agrégats Tivela publiés. Ce n’est pas un extrait DLD contractuel.'}
+              </p>
               <div className="mt-7">
                 <MagneticLink href="/vendre-express" className="bg-ink text-white shadow-[0_10px_30px_-12px_rgba(18,18,22,0.55)]">
                   {t.sell}

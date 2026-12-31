@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { MemoExperience } from '@/components/memo/MemoExperience';
 import { memoCopy, type MemoLocale } from '@/components/memo/copy';
+import { memoZonesFromMarket } from '@/components/memo/zones';
+import { getMarketZones } from '@/lib/data';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, buildMetadata, localePath } from '@/lib/seo';
@@ -36,6 +38,7 @@ export default async function MemoPage({ params }: { params: Promise<{ locale: s
   setRequestLocale(loc as Locale);
   const copy = memoCopy(loc);
   const url = absoluteUrl(localePath(loc, '/memo'));
+  const rows = memoZonesFromMarket(await getMarketZones());
 
   return (
     <>
@@ -70,7 +73,7 @@ export default async function MemoPage({ params }: { params: Promise<{ locale: s
           }
         ]}
       />
-      <MemoExperience locale={loc} />
+      <MemoExperience locale={loc} rows={rows} />
     </>
   );
 }

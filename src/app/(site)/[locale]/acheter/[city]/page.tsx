@@ -5,12 +5,12 @@ import { HubPage } from '@/components/seo/HubPage';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { getMarketZones } from '@/lib/data';
 import { cityMedian, hubIndexable, isHubCity, zonesForCity } from '@/lib/seo-hubs';
+import { placeCountry, placeLabel } from '@/lib/place-labels';
 import { breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
 
 function cityLabel(city: string, locale: string) {
-  if (city === 'dubai') return locale === 'ar' ? 'دبي' : locale === 'en' ? 'Dubai' : 'Dubaï';
-  return city.charAt(0).toUpperCase() + city.slice(1);
+  return placeLabel(city, locale);
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; city: string }> }): Promise<Metadata> {
@@ -25,7 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description:
       loc === 'en'
         ? `Published neighbourhood medians in ${label}: price per m², gross yield and links to zone guides.`
-        : `Médianes de quartiers publiées à ${label} : prix au m², rendement brut et liens vers les guides de zone.`,
+        : loc === 'ar'
+          ? `وسطاء أحياء منشورة في ${label}: السعر للمتر والعائد الإجمالي وروابط أدلة المناطق.`
+          : `Médianes de quartiers publiées à ${label} : prix au m², rendement brut et liens vers les guides de zone.`,
     path: `/acheter/${city}`,
     locale: loc
   });
@@ -70,7 +72,7 @@ export default async function CityBuyPage({ params }: { params: Promise<{ locale
             '@context': 'https://schema.org',
             '@type': 'Place',
             name: label,
-            address: { '@type': 'PostalAddress', addressLocality: label, addressCountry: city === 'dubai' ? 'AE' : 'MA' }
+              address: { '@type': 'PostalAddress', addressLocality: label, addressCountry: placeCountry(city) }
           }
         ]}
       />

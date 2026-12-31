@@ -12,21 +12,21 @@ export function generateStaticParams() {
 
 const COPY = {
   fr: {
-    title: 'Estimation immobilière Maroc et Dubaï — Tivela',
+    title: 'Estimation immobilière Maroc et Émirats — Tivela',
     description: 'Estimez un bien à partir des agrégats de zone et des annonces Tivela. Si l’échantillon est trop mince, nous le disons.',
     h1: 'Estimer un bien,',
     accent: 'sans chiffre inventé',
     lead: 'Médianes de zone et annonces publiées sur Tivela. Une estimation indicative, jamais une expertise.'
   },
   en: {
-    title: 'Property estimate Morocco and Dubai — Tivela',
+    title: 'Property estimate Morocco and the UAE — Tivela',
     description: 'Value a home from zone aggregates and Tivela listings. If the sample is too thin, we say so.',
     h1: 'Value a home,',
     accent: 'without invented figures',
     lead: 'Zone medians and listings published on Tivela. An indicative estimate, never a formal valuation.'
   },
   ar: {
-    title: 'تقدير عقاري المغرب ودبي — تيڤيلا',
+    title: 'تقدير عقاري المغرب والإمارات — تيڤيلا',
     description: 'قدّروا عقاراً من مجمّعات المناطق وإعلانات تيڤيلا. إذا كانت العيّنة ضعيفة نقول ذلك.',
     h1: 'قدّروا عقاراً،',
     accent: 'بلا رقم مختلق',
