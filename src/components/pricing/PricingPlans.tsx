@@ -99,8 +99,8 @@ export function PricingPlans() {
   const ui = EXPERIENCE[locale];
   const reduce = useReducedMotion();
   const { rates, code, setCode } = useCurrency();
-  const [audience, setAudience] = useState<Audience | null>(null);
-  const [revealed, setRevealed] = useState(false);
+  const [audience, setAudience] = useState<Audience>('agency');
+  const [revealed, setRevealed] = useState(true);
   const [billing, setBilling] = useState<BillingInterval>('monthly');
   const [currency, setCurrency] = useState<PricingCurrency>(isPricingCurrency(code) ? code : 'MAD');
   const [salePriceMad, setSalePriceMad] = useState(DEFAULT_SALE_PRICE_MAD);
@@ -132,11 +132,35 @@ export function PricingPlans() {
 
   function selectAudience(next: Audience) {
     setAudience(next);
-    setRevealed(false);
+    setRevealed(true);
   }
 
   return (
     <div className="space-y-12">
+      <div className="grid gap-3 md:grid-cols-4">
+        {AUDIENCES.map((id) => {
+          const plan = getPlan(ENTRY_PLAN[id]);
+          const amount = plan.subscription ? plan.monthlyMad ?? 0 : plan.onceMad ?? 0;
+          return (
+            <button
+              key={`price-${id}`}
+              type="button"
+              onClick={() => selectAudience(id)}
+              className="rounded-[24px] border border-line bg-white p-4 text-start shadow-card"
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{ui.labels[id]}</p>
+              {id === 'developer' ? (
+                <p className="mt-2 font-display text-2xl font-semibold">{ui.consult}</p>
+              ) : (
+                <p className="mt-2 font-display text-2xl font-semibold tabular-nums">
+                  {ui.from} {formatPlanAmount(amount, currency, locale, rates)}
+                </p>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{ui.choose}</p>
         <div className="mt-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
@@ -177,11 +201,6 @@ export function PricingPlans() {
                   </li>
                 ))}
               </ul>
-              {!revealed ? (
-                <button type="button" className="btn-primary mt-8" onClick={() => setRevealed(true)}>
-                  {ui.reveal}
-                </button>
-              ) : null}
             </article>
 
             <article className="glass rounded-[28px] p-6 md:p-8">

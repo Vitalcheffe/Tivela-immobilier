@@ -11,7 +11,7 @@ const COPY = {
   fr: {
     eyebrow: 'Contact',
     title: 'Parlons de votre projet.',
-    accent: 'Maroc et Émirats Arabes Unis.',
+    accent: 'Maroc ↔ Émirats Arabes Unis.',
     lead: 'Achat, vente, partenariat ou presse. Un message court, puis un retour de l’équipe.',
     channels: 'Écrire directement',
     whatsapp: 'WhatsApp',
@@ -31,7 +31,7 @@ const COPY = {
   en: {
     eyebrow: 'Contact',
     title: 'Tell us about the project.',
-    accent: 'Morocco and the United Arab Emirates.',
+    accent: 'Morocco ↔ United Arab Emirates.',
     lead: 'Buying, selling, partnership or press. A short note, then a reply from the team.',
     channels: 'Write directly',
     whatsapp: 'WhatsApp',
@@ -51,7 +51,7 @@ const COPY = {
   ar: {
     eyebrow: 'تواصل',
     title: 'حدّثنا عن مشروعك.',
-    accent: 'المغرب والإمارات العربية المتحدة.',
+    accent: 'المغرب ↔ الإمارات العربية المتحدة.',
     lead: 'شراء أو بيع أو شراكة أو صحافة. رسالة قصيرة، ثم رد من الفريق.',
     channels: 'مراسلة مباشرة',
     whatsapp: 'واتساب',

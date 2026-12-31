@@ -4,6 +4,7 @@ import { PRICING_COPY } from '@/components/pricing/copy';
 import { PricingPlans } from '@/components/pricing/PricingPlans';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { asPricingLocale } from '@/lib/pricing';
+import { ARGUMENT_COPY } from '@/components/arguments/copy';
 import { routing, type Locale } from '@/i18n/routing';
 import { breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 
@@ -42,15 +43,10 @@ export default async function TarifsPage({ params }: { params: Promise<{ locale:
       <div className="mx-auto max-w-[1180px] px-4 py-10 md:px-8 md:py-14">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.eyebrow}</p>
         <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight md:text-5xl">
-          {loc === 'en' ? (
-            <>Plans built to <em className="font-editorial">close</em></>
-          ) : loc === 'ar' ? (
-            <>باقات مصممة <em className="font-editorial">للإغلاق</em></>
-          ) : (
-            <>Des plans conçus pour <em className="font-editorial">closer</em></>
-          )}
+          {ARGUMENT_COPY[loc].freeTitle} <em className="font-editorial">{ARGUMENT_COPY[loc].freeAccent}</em>
         </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">{copy.subtitle}</p>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">{ARGUMENT_COPY[loc].freeLead}</p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{copy.subtitle}</p>
         <div className="mt-10">
           <PricingPlans />
         </div>
