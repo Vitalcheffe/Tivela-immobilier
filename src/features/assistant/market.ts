@@ -20,10 +20,45 @@ const norm = (value: string) =>
     .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ')
     .trim();
 
+/* Variantes d'écriture courantes des villes et quartiers — translittérations
+ * arabes usuelles, acronymes, orthographe américaine — ramenées au libellé
+ * canonique du référentiel market_zones. Exprimées sur la forme normalisée,
+ * d'après les noms réels du référentiel (ex. Dubai Marina = « مرسى دبي »,
+ * souvent écrit « مرينا » ; Casablanca = « الدار البيضاء », souvent écrite
+ * « كازا »). */
+const QUERY_ALIASES: Array<[variant: string, canonical: string]> = [
+  ['مرينا', 'مرسى'],
+  ['كازا', 'الدار البيضاء'],
+  ['عين دياب', 'عين الذئاب'],
+  ['جي في سي', 'قرية جميرا الدائرية'],
+  ['داون تاون', 'وسط مدينة'],
+  ['بزنس باي', 'الخليج التجاري'],
+  ['jvc', 'jumeirah village circle'],
+  ['harbor', 'harbour']
+];
+
+function canonical(value: string): string {
+  let out = norm(value);
+  for (const [variant, canonicalForm] of QUERY_ALIASES) {
+    // Ne pas réécrire si la forme canonique est déjà présente : « الدار
+    // البيضاء » ne doit pas redevenir « الدار الدار البيضاء ».
+    if (out.includes(norm(variant)) && !out.includes(norm(canonicalForm))) {
+      out = out.replace(norm(variant), norm(canonicalForm));
+    }
+  }
+  return out;
+}
+
 export const same = (a: string, b: string) => {
-  const x = norm(a);
-  const y = norm(b);
-  return x === y || (x.length >= 3 && (x.includes(y) || y.includes(x)));
+  const x = canonical(a);
+  const y = canonical(b);
+  if (x === y) return true;
+  if (x.length >= 3 && (x.includes(y) || y.includes(x))) return true;
+  // Tolérance à l'ordre des mots (arabe notamment : « دبي مرسى » ≈ « مرسى دبي »).
+  const tx = x.split(' ').filter(Boolean);
+  const ty = y.split(' ').filter(Boolean);
+  if (tx.length > 1 && tx.length === ty.length && tx.every((t) => ty.includes(t))) return true;
+  return false;
 };
 
 /** Retrouve une zone de marché par son nom (FR/EN/AR ou slug), éventuellement dans une ville donnée. */

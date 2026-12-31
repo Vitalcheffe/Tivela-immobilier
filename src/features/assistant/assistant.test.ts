@@ -118,3 +118,28 @@ test('market prices fall back to the city when the asked zone does not exist', a
   // ville inconnue → honnêtement vide
   assert.equal(marketPricesFor(zones, [], { city: 'Tokyo' }, 'fr').empty, true);
 });
+
+test('market prices understand common transliterations and word order', async () => {
+  const { marketPricesFor } = await import('./market.ts');
+  // Noms réels du référentiel market_zones (libellés ar canoniques).
+  const zone = (slug: string, city: string, cityAr: string, nameAr: string, nameFr: string, median: number) =>
+    ({ slug, city, cityLabel: { fr: city === 'dubai' ? 'Dubaï' : 'Casablanca', en: city === 'dubai' ? 'Dubai' : 'Casablanca', ar: cityAr }, country: city === 'dubai' ? 'AE' : 'MA', emirate: null, emirateLabel: null, name: { fr: nameFr, en: nameFr, ar: nameAr }, currency: city === 'dubai' ? 'AED' : 'MAD', assetClass: 'mixed', medianPricePerSqm: median, p25PricePerSqm: median * 0.8, p75PricePerSqm: median * 1.2, grossYieldPct: 5.5, sampleCount: 42, confidence: 'medium', yoyDeltaPct: 1.2, transferFeeRate: null, lat: 0, lng: 0, nearbySlugs: [], description: { fr: '', en: '', ar: '' }, source: null }) as never;
+  const zones = [
+    zone('dubai-marina', 'dubai', 'دبي', 'مرسى دبي', 'Dubai Marina', 23000),
+    zone('emirates-hills', 'dubai', 'دبي', 'تلال الإمارات', 'Emirates Hills', 31000),
+    zone('jvc', 'dubai', 'دبي', 'قرية جميرا الدائرية', 'Jumeirah Village Circle', 13500),
+    zone('anfa', 'casablanca', 'الدار البيضاء', 'أنفا', 'Casa Anfa', 24500)
+  ];
+  // « مرينا دبي » : translittération courante de Dubai Marina → ciblé, pas un repli ville
+  const marina = marketPricesFor(zones, [], { city: 'دبي', zone: 'مرينا دبي' }, 'ar');
+  assert.deepEqual(marina.zones.map((z) => z.zone), ['مرسى دبي'], 'مرينا ≈ مرسى');
+  // ordre des mots inversé → même zone
+  const reversed = marketPricesFor(zones, [], { city: 'دبي', zone: 'دبي مرينا' }, 'ar');
+  assert.deepEqual(reversed.zones.map((z) => z.zone), ['مرسى دبي'], 'ordre des mots toléré');
+  // « كازا » : raccourci usuel de Casablanca → les zones de la ville répondent
+  const casa = marketPricesFor(zones, [], { city: 'كازا' }, 'ar');
+  assert.deepEqual(casa.zones.map((z) => z.zone), ['أنفا'], 'كازا ≈ الدار البيضاء');
+  // « jvc » : acronyme latin → ciblé
+  const jvc = marketPricesFor(zones, [], { city: 'dubai', zone: 'jvc' }, 'en');
+  assert.deepEqual(jvc.zones.map((z) => z.zone), ['Jumeirah Village Circle'], 'jvc ≈ Jumeirah Village Circle');
+});
