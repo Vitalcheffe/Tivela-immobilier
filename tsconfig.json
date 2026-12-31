@@ -30,6 +30,7 @@
     "src/lib/admin-permissions.test.ts",
     "src/lib/mail.test.ts",
     "src/lib/onboarding.test.ts",
+    "src/features/developer/payments.test.ts",
     "src/lib/listing-workflow.test.ts",
     "src/lib/seo-hubs.test.ts",
     "src/lib/legacy-redirects.test.ts",

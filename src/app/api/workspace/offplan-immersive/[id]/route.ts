@@ -8,6 +8,7 @@ import { asLotStatus, optionExpiryIso } from '@/features/offplan-immersive/statu
 import { loadDeskImmersive, loadOwnedProject, syncLotsFromUnits, syncUnitsJsonFromLots } from '@/features/offplan-immersive/store';
 import { notifyProgressWatchers } from '@/features/offplan-immersive/notify-progress';
 import { pushNotification } from '@/lib/notifications';
+import { ensurePaymentSteps } from '@/features/developer/payments';
 
 export const runtime = 'nodejs';
 
@@ -255,6 +256,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   } else if (body.decision === 'confirmed') {
     await gate.admin.from('programme_reservations').update({ status: 'confirmed' }).eq('id', body.reservationId);
     await gate.admin.from('programme_lots').update({ status: 'reserve' }).eq('id', reservation.data.lot_id);
+    // Confirmation → échéancier d'encaissement généré depuis le plan de paiement.
+    await ensurePaymentSteps(gate.admin, body.reservationId).catch((error) => console.error('[payment-steps]', error));
   } else {
     await gate.admin.from('programme_reservations').update({ status: body.decision }).eq('id', body.reservationId);
     await gate.admin.from('programme_lots').update({ status: 'disponible' }).eq('id', reservation.data.lot_id);
