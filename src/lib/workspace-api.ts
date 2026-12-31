@@ -26,6 +26,15 @@ export interface TeamMember {
   role: TeamSeatRole;
   market: 'MA' | 'AE' | 'both';
   active: boolean;
+  /** Statistiques réelles de l'agent sur les leads de l'agence (null si aucune). */
+  stats?: {
+    openLeads: number;
+    totalLeads: number;
+    wonLeads: number;
+    conversionPct: number | null;
+    medianResponseHours: number | null;
+    overdueCount: number;
+  } | null;
 }
 
 export interface WorkspacePitch {
@@ -166,6 +175,24 @@ export function mapSeatRow(row: Record<string, unknown>, index: number): TeamMem
   const role: TeamSeatRole =
     roleRaw === 'owner' || roleRaw === 'manager' || roleRaw === 'assistant' ? roleRaw : 'agent';
   const status = String(row.status ?? 'active');
+  const rawStats = row.stats;
+  const stats =
+    rawStats && typeof rawStats === 'object'
+      ? {
+          openLeads: Number((rawStats as Record<string, unknown>).openLeads ?? 0) || 0,
+          totalLeads: Number((rawStats as Record<string, unknown>).totalLeads ?? 0) || 0,
+          wonLeads: Number((rawStats as Record<string, unknown>).wonLeads ?? 0) || 0,
+          conversionPct:
+            (rawStats as Record<string, unknown>).conversionPct == null
+              ? null
+              : Number((rawStats as Record<string, unknown>).conversionPct) || 0,
+          medianResponseHours:
+            (rawStats as Record<string, unknown>).medianResponseHours == null
+              ? null
+              : Number((rawStats as Record<string, unknown>).medianResponseHours) || 0,
+          overdueCount: Number((rawStats as Record<string, unknown>).overdueCount ?? 0) || 0
+        }
+      : null;
   return {
     id: String(row.id ?? `seat-${index}`),
     name,
@@ -173,7 +200,8 @@ export function mapSeatRow(row: Record<string, unknown>, index: number): TeamMem
     email,
     role,
     market: 'both',
-    active: status === 'active' || status === 'invited'
+    active: status === 'active' || status === 'invited',
+    stats
   };
 }
 

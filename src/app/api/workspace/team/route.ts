@@ -10,6 +10,8 @@ import {
   revokeSeat,
   updateSeat
 } from '@/lib/rbac-store';
+import { getSupabaseAdmin } from '@/lib/data';
+import { computeAgentStats } from '@/lib/agent-stats';
 
 export const runtime = 'nodejs';
 
@@ -61,6 +63,20 @@ export async function GET(req: Request) {
     const { agency } = resolved as { actor: typeof actor; agency: NonNullable<Awaited<ReturnType<typeof getAgencyForActor>>> };
     const seats = await listSeats(agency.id);
     const includeToken = canManageTeam(actor.role);
+
+    // Statistiques réelles par agent (charge, réactivité, conversion) sur les
+    // leads de l'agence. Sans base : pas de stats, jamais de chiffres inventés.
+    const admin = getSupabaseAdmin();
+    let statsByUser = new Map<string, ReturnType<typeof computeAgentStats> extends Map<string, infer V> ? V : never>();
+    if (admin && actor.mode === 'live') {
+      const { data: agencyLeads } = await admin
+        .from('leads')
+        .select('assigned_user_id, status, created_at, first_touched_at')
+        .eq('assigned_agency_id', agency.id)
+        .limit(500);
+      statsByUser = computeAgentStats((agencyLeads ?? []) as never);
+    }
+
     return NextResponse.json({
       ok: true,
       mode: actor.mode,
@@ -74,7 +90,10 @@ export async function GET(req: Request) {
         max_seats: agency.max_seats,
         verified: agency.verified
       },
-      seats: seats.map((s) => publicSeat(s, includeToken)),
+      seats: seats.map((s) => ({
+        ...publicSeat(s, includeToken),
+        stats: s.user_id ? statsByUser.get(s.user_id) ?? null : null
+      })),
       occupied: seats.filter((s) => s.status === 'invited' || s.status === 'active').length
     });
   } catch {

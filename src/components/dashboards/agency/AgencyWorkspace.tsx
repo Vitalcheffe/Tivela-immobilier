@@ -483,12 +483,38 @@ export function AgencyWorkspace({
             ) : (
               <div className="mt-4 grid gap-3 md:grid-cols-2">
                 {seats.map((seat) => (
-                  <div key={seat.id} className="flex items-center justify-between rounded-2xl border border-[#E7E3DC] px-4 py-3">
-                    <div>
-                      <p className="text-sm font-semibold">{seat.name}</p>
-                      <p className="text-xs text-[#736E66]">{seat.email}</p>
+                  <div key={seat.id} className="rounded-2xl border border-[#E7E3DC] px-4 py-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold">{seat.name}</p>
+                        <p className="truncate text-xs text-[#736E66]">{seat.email}</p>
+                      </div>
+                      <Pill tone="slate">{copy.roles[seat.role]}</Pill>
                     </div>
-                    <Pill tone="slate">{copy.roles[seat.role]}</Pill>
+                    {seat.stats && seat.stats.totalLeads > 0 ? (
+                      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] tabular-nums text-[#736E66]">
+                        <span>
+                          <b className="text-[#111111]">{seat.stats.openLeads}</b> {copy.seatStats.open}
+                        </span>
+                        {seat.stats.medianResponseHours != null ? (
+                          <span>
+                            {copy.seatStats.reply} <b className="text-[#111111]">{Math.round(seat.stats.medianResponseHours)}{copy.hours}</b>
+                          </span>
+                        ) : null}
+                        {seat.stats.conversionPct != null ? (
+                          <span>
+                            {copy.seatStats.conv} <b className="text-[#111111]">{seat.stats.conversionPct}%</b>
+                          </span>
+                        ) : null}
+                        {seat.stats.overdueCount > 0 ? (
+                          <span className="font-semibold text-[#9C3D2E]">
+                            {seat.stats.overdueCount} {copy.seatStats.overdue}
+                          </span>
+                        ) : null}
+                      </p>
+                    ) : (
+                      <p className="mt-2 text-[11px] text-[#A8A29A]">{copy.seatStats.noData}</p>
+                    )}
                   </div>
                 ))}
               </div>

@@ -56,6 +56,7 @@ export interface AgencySeat {
   email: string;
   role: SeatRole;
   active: boolean;
+  stats?: TeamMember['stats'];
 }
 
 export interface OpenMandate {
@@ -196,7 +197,8 @@ export function mapTeamMembers(members: TeamMember[]): AgencySeat[] {
     initials: member.initials,
     email: member.email,
     role: member.role,
-    active: member.active
+    active: member.active,
+    stats: member.stats ?? null
   }));
 }
 

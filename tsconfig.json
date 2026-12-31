@@ -30,6 +30,7 @@
     "src/lib/admin-permissions.test.ts",
     "src/lib/mail.test.ts",
     "src/lib/onboarding.test.ts",
+    "src/lib/agent-stats.test.ts",
     "src/features/developer/payments.test.ts",
     "src/lib/listing-workflow.test.ts",
     "src/lib/seo-hubs.test.ts",

@@ -112,6 +112,7 @@ export interface AgencyCopy {
   emptyTeamBody: string;
   roles: Record<'owner' | 'manager' | 'agent' | 'assistant', string>;
   hours: string;
+  seatStats: { open: string; reply: string; conv: string; overdue: string; noData: string };
   openWorkspace: string;
   createAccount: string;
   signInCta: string;
@@ -251,6 +252,13 @@ const FR: AgencyCopy = {
   emptyTeamBody: 'Invitez un premier collaborateur : le siège apparaîtra dès l’invitation confirmée par l’API équipe.',
   roles: { owner: 'Propriétaire', manager: 'Manager', agent: 'Agent', assistant: 'Assistant' },
   hours: 'h',
+  seatStats: {
+    open: 'en cours',
+    reply: 'réponse',
+    conv: 'convers.',
+    overdue: 'SLA dépassé',
+    noData: 'Aucun lead assigné pour l’instant'
+  },
   openWorkspace: 'Ouvrir le workspace complet',
   createAccount: 'Créer un accès agence',
   signInCta: 'Créer mon accès'
@@ -321,6 +329,13 @@ const EN: AgencyCopy = {
   createAccount: 'Create agency access',
   signInCta: 'Create my access',
   hours: 'h',
+  seatStats: {
+    open: 'in progress',
+    reply: 'reply',
+    conv: 'conv.',
+    overdue: 'SLA breached',
+    noData: 'No lead assigned yet'
+  },
   navPipeline: 'Pipeline',
   navMandates: 'Mandates',
   navTeam: 'Team',
@@ -488,6 +503,13 @@ const AR: AgencyCopy = {
   emptyTeamBody: 'ادعوا أول زميل: يظهر المقعد حالما تؤكد واجهة الفريق الدعوة.',
   roles: { owner: 'مالك', manager: 'مدير', agent: 'وكيل', assistant: 'مساعد' },
   hours: 'س',
+  seatStats: {
+    open: 'قيد المعالجة',
+    reply: 'الرد',
+    conv: 'تحويل',
+    overdue: 'تجاوز مهلة الرد',
+    noData: 'لا عميل مُسنَد بعد'
+  },
   openWorkspace: 'فتح المساحة الكاملة',
   createAccount: 'إنشاء دخول وكالة',
   signInCta: 'إنشاء دخولي',
