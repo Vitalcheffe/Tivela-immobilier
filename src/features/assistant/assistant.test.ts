@@ -42,3 +42,63 @@ test('market intel parser keeps only plausible sale prices per square metre', as
   assert.equal(parseAggregateHints(page('21 400 AED / sqm'), 'AED').pricePerSqm, 21400);
   assert.equal(parseAggregateHints(page('19 500 dh / m²'), 'MAD').listingVolume, 248);
 });
+
+test('buyer quiz normalization keeps the model honest', async () => {
+  const { normalizeBuyerQuiz, quizAnswersToSummary } = await import('./quiz.ts');
+  const ok = normalizeBuyerQuiz({
+    intent: 'live',
+    city: 'casablanca',
+    questions: [
+      { id: 'usage', question: 'Usage du bien ?', type: 'single', options: [{ value: 'live', label: 'Y vivre' }, { value: 'invest', label: 'Investir' }] },
+      { id: 'budget', question: 'Budget total ?', type: 'budget', unit: 'MAD', min: 500000, max: 20000000 },
+      { id: 'zones', question: 'Quartiers ?', type: 'multi', options: [{ value: 'anfa', label: 'Anfa' }, { value: 'anfa', label: 'Anfa (doublon)' }, { value: 'calif', label: 'Californie' }] },
+      { id: 'broken', question: 'Options absentes ?', type: 'single' },
+      { id: 'usage', question: 'Id dupliqué ?', type: 'text' }
+    ]
+  });
+  assert.ok(ok, 'quiz valide normalisé');
+  assert.deepEqual(ok.questions.map((q) => q.id), ['usage', 'budget', 'zones'], 'ids dupliqués et questions sans options retirés');
+  assert.equal(ok.questions[2].options?.length, 2, 'options dédoublonnées');
+  const inverted = normalizeBuyerQuiz({
+    questions: [
+      { id: 'a', question: 'Première question ?', type: 'budget', min: 9000000, max: 100000 },
+      { id: 'b', question: 'Seconde question ?', type: 'text' }
+    ]
+  });
+  assert.ok(inverted && inverted.questions[0].min === 100000 && inverted.questions[0].max === 9000000, 'min/max remis dans l’ordre');
+  assert.equal(normalizeBuyerQuiz({ questions: [{ id: 'x', question: 'Question seule ?', type: 'text' }] }), null, 'moins de 2 questions → refus');
+  assert.equal(normalizeBuyerQuiz(null), null, 'entrée invalide → refus');
+  assert.ok(quizAnswersToSummary(ok!, { usage: 'live', budget: 4200000 }, 'fr').includes('Usage du bien'), 'résumé lisible');
+});
+
+test('guide links stay on the whitelist', async () => {
+  const { buildGuideLink, guideHref } = await import('./guide.ts');
+  const link = buildGuideLink('collection', { city: 'casablanca', max: '2000000', evil: '<script>' });
+  assert.ok(link, 'destination connue');
+  assert.equal(link?.query.city, 'casablanca');
+  assert.equal(link?.query.max, '2000000');
+  assert.equal('evil' in (link?.query ?? {}), false, 'paramètre hors liste ignoré');
+  assert.equal(guideHref(link!), '/collection?city=casablanca&max=2000000');
+  assert.equal(buildGuideLink('https://evil.ma'), null, 'destination inconnue refusée');
+  const clean = buildGuideLink('carte', { city: 'a\u0000b'.repeat(40) });
+  assert.ok((clean?.query.city?.length ?? 0) <= 60, 'valeurs tronquées et contrôles retirés');
+});
+
+test('card actions feed the model context without re-doing work', async () => {
+  const { extractLastUserActions, actionContextPrompt } = await import('./actions.ts');
+  const message = (parts: unknown[]) => ({ id: 'm1', role: 'user', parts }) as never;
+  const actions = extractLastUserActions([
+    message([{ type: 'text', text: 'Merci' }]),
+    { id: 'm2', role: 'assistant', parts: [] } as never,
+    message([
+      { type: 'data-action', data: { type: 'visit_booked', slotId: 'u1', startsAt: '2027-01-08T14:00:00Z', name: 'Karim' } },
+      { type: 'data-action', data: { type: 'lead_captured', name: 'Salma', city: 'rabat', budget: 1500000, currency: 'MAD' } },
+      { type: 'data-action', data: { type: 'unknown_action' } }
+    ])
+  ]);
+  assert.equal(actions.length, 2, 'action inconnue ignorée');
+  const prompt = actionContextPrompt(actions);
+  assert.ok(prompt.includes('DÉJÀ réservée') && prompt.includes('Karim'), 'visite signalée comme faite');
+  assert.ok(prompt.includes('DÉJÀ enregistrée') && prompt.includes('Salma'), 'lead signalé comme fait');
+  assert.equal(actionContextPrompt([]), '', 'aucune action → aucun contexte');
+});
