@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ListingExperience } from '@/components/property/ListingExperience';
 import { ViewBeacon } from '@/components/property/ViewBeacon';
-import { getNeighborhoodBySlug, getProperty } from '@/lib/data';
+import { getNeighborhoodBySlug, getProperties, getProperty } from '@/lib/data';
 import { buildListingJsonLd, buildMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
@@ -49,6 +49,9 @@ export default async function PropertyPage({
     src: g.src as string,
     alt: loc === 'ar' ? g.alt_ar : loc === 'en' ? g.alt_en : g.alt_fr
   }));
+  const similar = (await getProperties())
+    .filter((item) => item.slug !== p.slug && item.city === p.city)
+    .slice(0, 3);
 
   return (
     <>
@@ -69,6 +72,7 @@ export default async function PropertyPage({
         description={description}
         images={images.length ? images : [{ src: '/media/editorial/villa-pool-white.jpg', alt: title }]}
         locale={loc}
+        similar={similar}
       />
     </>
   );

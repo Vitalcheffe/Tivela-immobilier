@@ -12,6 +12,9 @@ import { SmartEstimateWidget } from '@/components/estimate/SmartEstimateWidget';
 import { FavoriteButton } from '@/components/property/FavoriteButton';
 import { PropertyGallery } from '@/components/property/PropertyGallery';
 import { PropertyStickyBar } from '@/components/property/PropertyStickyBar';
+import { ShareListing } from '@/components/property/ShareListing';
+import { NearbyPois } from '@/components/property/NearbyPois';
+import { PropertyCard } from '@/components/collection/PropertyCard';
 import { Link } from '@/i18n/navigation';
 import { propertyCopy } from './copy';
 import type { PropertyLocale } from './dossier-math';
@@ -21,13 +24,15 @@ export function ListingExperience({
   title,
   description,
   images,
-  locale
+  locale,
+  similar = []
 }: {
   property: Property;
   title: string;
   description: string;
   images: { src: string; alt: string }[];
   locale: PropertyLocale;
+  similar?: Property[];
 }) {
   const copy = propertyCopy(locale);
   const [mortgage, setMortgage] = useState(false);
@@ -92,10 +97,12 @@ export function ListingExperience({
                       {locale === 'en' ? 'Full simulator' : locale === 'ar' ? 'المحاكي الكامل' : 'Simulateur complet'}
                     </Link>
                     <FavoriteButton slug={property.slug} locale={locale} />
+                    <ShareListing title={title} locale={locale} />
                   </div>
                 ) : (
-                  <div className="mt-3">
+                  <div className="mt-3 flex flex-wrap gap-3">
                     <FavoriteButton slug={property.slug} locale={locale} />
+                    <ShareListing title={title} locale={locale} />
                   </div>
                 )}
                 <div className="mt-6 flex items-center gap-3">
@@ -160,8 +167,22 @@ export function ListingExperience({
             ) : null}
 
             <PropertyMapPanel property={property} locale={locale} />
+            <NearbyPois lat={property.lat} lng={property.lng} locale={locale} />
 
-            <div className="pt-4">
+            {similar.length > 0 ? (
+              <section className="py-8">
+                <h2 className="font-display text-3xl font-semibold">
+                  {locale === 'en' ? 'Similar homes' : locale === 'ar' ? 'عقارات مشابهة' : 'Biens similaires'}
+                </h2>
+                <div className="mt-5 grid gap-4 md:grid-cols-2">
+                  {similar.map((item) => (
+                    <PropertyCard key={item.id} property={item} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            <div className="pt-4" id="contact">
               <PrivateVisitForm property={property} title={title} locale={locale} />
             </div>
           </div>
