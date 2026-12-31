@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { useReducedMotion } from 'framer-motion';
 import { IVORY_BLUR } from '@/lib/blur';
 
 function isHls(url: string): boolean {
@@ -27,14 +26,16 @@ export function CinematicVideo({
   className?: string;
   label?: string;
 }) {
-  const reduce = useReducedMotion();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [allowVideo, setAllowVideo] = useState(false);
+  const [reduce, setReduce] = useState(false);
 
   useEffect(() => {
-    if (reduce) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setReduce(reduced);
+    if (reduced) return;
     const mobile = window.matchMedia('(max-width: 767px)').matches;
     if (!mobile || connectionIsWifi()) {
       setAllowVideo(true);
@@ -43,13 +44,11 @@ export function CinematicVideo({
     const enable = () => setAllowVideo(true);
     window.addEventListener('pointerdown', enable, { once: true, passive: true });
     window.addEventListener('keydown', enable, { once: true });
-    window.addEventListener('scroll', enable, { once: true, passive: true });
     return () => {
       window.removeEventListener('pointerdown', enable);
       window.removeEventListener('keydown', enable);
-      window.removeEventListener('scroll', enable);
     };
-  }, [reduce]);
+  }, []);
 
   const playable = Boolean(src) && !reduce && !failed && allowVideo;
 
@@ -95,7 +94,7 @@ export function CinematicVideo({
 
   return (
     <div className={`absolute inset-0 overflow-hidden bg-[#111111] ${className}`}>
-      <Image src={poster} alt="" fill priority quality={50} sizes="(max-width: 768px) 100vw, 100vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
+      <Image src={poster} alt="" fill priority quality={55} sizes="100vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover" />
       {playable ? (
         <video
           ref={videoRef}

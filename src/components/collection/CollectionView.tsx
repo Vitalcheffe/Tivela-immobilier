@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import type { Property } from '@/lib/types';
@@ -53,11 +52,20 @@ function readSaved(): SavedSearch[] {
   }
 }
 
-export function CollectionView({ properties, zones = [] }: { properties: Property[]; neighborhoods?: unknown; zones?: import('./catalog').ZoneRef[] }) {
+export function CollectionView({
+  properties,
+  zones = [],
+  initialQuery = ''
+}: {
+  properties: Property[];
+  neighborhoods?: unknown;
+  zones?: import('./catalog').ZoneRef[];
+  initialQuery?: string;
+}) {
   bindCatalogZones(zones);
   const locale = useLocale() as CollectionLocale;
   const copy = COLLECTION_COPY[locale];
-  const searchParams = useSearchParams();
+  const searchParams = new URLSearchParams(initialQuery);
   const router = useRouter();
   const pathname = usePathname();
   const { code, setCode, rates } = useCurrency();
@@ -136,11 +144,7 @@ export function CollectionView({ properties, zones = [] }: { properties: Propert
 
   return (
     <div className="bg-[#FAF9F6] pb-32 text-[#111111] md:pb-24">
-      <div className="mx-auto max-w-[1240px] px-4 py-10 md:px-8 md:py-14">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.eyebrow}</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
-          {copy.titleLead} <em className="font-editorial">{copy.titleAccent}</em>
-        </h1>
+      <div className="mx-auto max-w-[1240px] px-4 pb-10 pt-3 md:px-8 md:pb-14">
         <p className="mt-3 max-w-2xl text-sm text-[#5C5852] md:text-base">{catalogueEmpty ? copy.subtitle : copy.subtitleLive}</p>
 
         {!catalogueEmpty && filters.q && zones.length > 0 ? (

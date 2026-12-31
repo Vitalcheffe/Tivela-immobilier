@@ -7,9 +7,8 @@ import { CurrencyProvider } from '@/components/providers/CurrencyProvider';
 import { FavoritesProvider } from '@/components/providers/FavoritesProvider';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { MetaPixel } from '@/components/analytics/MetaPixel';
-import { TivelaAdvisor } from '@/components/advisor/TivelaAdvisor';
 import { buildSiteGraphJsonLd } from '@/lib/seo';
+import { DeferredChrome } from '@/components/layout/DeferredChrome';
 import '@/styles/globals.css';
 
 const jakarta = localFont({
@@ -18,14 +17,14 @@ const jakarta = localFont({
     { path: '../../fonts/PlusJakartaSans-600.woff2', weight: '600', style: 'normal' }
   ],
   variable: '--font-jakarta',
-  display: 'swap',
+  display: 'optional',
   preload: false
 });
 
 const instrument = localFont({
   src: [{ path: '../../fonts/InstrumentSerif-Italic.woff2', weight: '400', style: 'italic' }],
   variable: '--font-instrument',
-  display: 'swap',
+  display: 'optional',
   preload: false
 });
 
@@ -35,7 +34,7 @@ const amiri = localFont({
     { path: '../../fonts/Amiri-700.woff2', weight: '700', style: 'normal' }
   ],
   variable: '--font-amiri',
-  display: 'swap',
+  display: 'optional',
   preload: false
 });
 
@@ -45,7 +44,7 @@ const kufi = localFont({
     { path: '../../fonts/NotoKufiArabic-700.woff2', weight: '700', style: 'normal' }
   ],
   variable: '--font-kufi',
-  display: 'swap',
+  display: 'optional',
   preload: false
 });
 
@@ -73,8 +72,7 @@ export async function LocaleDocumentShell({
           <CurrencyProvider>
             <FavoritesProvider>
               <SiteChrome>{children}</SiteChrome>
-              <TivelaAdvisor />
-              <MetaPixel />
+              <DeferredChrome />
             </FavoritesProvider>
           </CurrencyProvider>
         </NextIntlClientProvider>

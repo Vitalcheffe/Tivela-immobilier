@@ -4,7 +4,6 @@ import { usePathname } from '@/i18n/navigation';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { MobileTabBar } from '@/components/layout/MobileTabBar';
-import { ScrollProgressBar } from '@/components/motion/ScrollProgressBar';
 import { DevCatalogBanner } from '@/components/layout/DevCatalogBanner';
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -19,7 +18,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   if (workspaceApp) return <>{children}</>;
   return (
     <>
-      {carte ? null : <ScrollProgressBar tone="obsidian" />}
       {authShell ? null : <Header />}
       {devBanner ? (
         <div className="fixed inset-x-0 z-[49]" style={{ top: 'calc(3.85rem + env(safe-area-inset-top))' }}>

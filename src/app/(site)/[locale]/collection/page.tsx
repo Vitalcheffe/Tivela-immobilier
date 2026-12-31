@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CollectionView } from '@/components/collection/CollectionView';
 import { COLLECTION_COPY, type CollectionLocale } from '@/components/collection/copy';
@@ -20,8 +19,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   });
 }
 
-export default async function CollectionPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function CollectionPage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { locale } = await params;
+  const rawSearch = await searchParams;
+  const initialQuery = new URLSearchParams();
+  for (const [key, value] of Object.entries(rawSearch)) {
+    if (typeof value === 'string') initialQuery.set(key, value);
+  }
   setRequestLocale(locale as Locale);
   const tCommon = await getTranslations({ locale, namespace: 'common' });
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as CollectionLocale;
@@ -58,9 +68,15 @@ export default async function CollectionPage({ params }: { params: Promise<{ loc
           ])
         ]}
       />
-      <Suspense fallback={<div className="px-4 py-16 text-sm text-[#5C5852]">…</div>}>
-        <CollectionView properties={properties} neighborhoods={hoods} zones={zoneRefs} />
-      </Suspense>
+      <div className="bg-[#FAF9F6] px-4 pt-10 text-[#111111] md:px-8 md:pt-14">
+        <div className="mx-auto max-w-[1240px]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">{copy.eyebrow}</p>
+          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
+            {copy.titleLead} <em className="font-editorial">{copy.titleAccent}</em>
+          </h1>
+        </div>
+      </div>
+      <CollectionView properties={properties} neighborhoods={hoods} zones={zoneRefs} initialQuery={initialQuery.toString()} />
     </>
   );
 }
