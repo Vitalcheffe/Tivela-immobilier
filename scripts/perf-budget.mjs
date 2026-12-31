@@ -155,6 +155,7 @@ try {
       errors: runs.filter((r) => r.error).map((r) => r.error)
     };
     row.over = [];
+    row.warn = [];
     if (row.errors.length) row.over.push(`échec de mesure (${row.errors[0].slice(0, 80)})`);
     if (row.lcp > page.lcp) {
       const message = `LCP ${Math.round(row.lcp)} ms > ${page.lcp} ms`;
@@ -166,7 +167,7 @@ try {
     const warn = Object.entries(WARN)
       .filter(([k, min]) => row.scores[k] < min)
       .map(([k, min]) => `${k} ${Math.round(row.scores[k] * 100)} < ${Math.round(min * 100)}`);
-    row.warn = warn;
+    row.warn = [...row.warn, ...warn];
     if (row.over.length) failed = true;
     results.push(row);
     console.log(
