@@ -82,10 +82,7 @@ export function BuyerWorkspace({
   // Critères du wizard d'activation : l'espace s'ouvre déjà réglé sur
   // les réponses (ville, projet, budget) données en plein écran.
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem('tivela-buyer-criteria');
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as Partial<BuyerCriteria>;
+    const apply = (parsed: Partial<BuyerCriteria>) => {
       setCriteria((prev) => ({
         ...prev,
         intent: parsed.intent ?? prev.intent,
@@ -94,9 +91,21 @@ export function BuyerWorkspace({
         budgetCurrency: parsed.budgetCurrency ?? prev.budgetCurrency,
         typology: parsed.typology ?? prev.typology
       }));
+    };
+    try {
+      const raw = window.localStorage.getItem('tivela-buyer-criteria');
+      if (raw) apply(JSON.parse(raw) as Partial<BuyerCriteria>);
     } catch {
       /* stockage indisponible : critères par défaut */
     }
+    // Le wizard tourne au-dessus de l'espace : ses réponses s'appliquent
+    // immédiatement, sans attendre un rechargement.
+    const onCriteria = (event: Event) => {
+      const detail = (event as CustomEvent<Partial<BuyerCriteria>>).detail;
+      if (detail) apply(detail);
+    };
+    window.addEventListener('tivela:buyer-criteria', onCriteria);
+    return () => window.removeEventListener('tivela:buyer-criteria', onCriteria);
   }, []);
 
   const matches = useMemo(() => listings.filter((listing) => listingMatches(listing, criteria)), [listings, criteria]);

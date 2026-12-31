@@ -125,6 +125,8 @@ export function ActivationWizard({ locale, zones }: { locale: string; zones: Zon
     } catch {
       /* stockage indisponible */
     }
+    // L'espace derrière le wizard se règle immédiatement (sans rechargement).
+    window.dispatchEvent(new CustomEvent('tivela:buyer-criteria', { detail: criteria }));
     // Alerte serveur réelle (e-mail dès qu'un bien publié correspond).
     if (state.city && !alertSaved) {
       const res = await authedFetch('/api/workspace/searches', {
@@ -140,7 +142,7 @@ export function ActivationWizard({ locale, zones }: { locale: string; zones: Zon
       // L'étape « activer une alerte » de la checklist est désormais réelle.
       void authedFetch('/api/workspace/onboarding', {
         method: 'POST',
-        body: JSON.stringify({ key: 'activate_alert', done: true })
+        body: JSON.stringify({ step: 'activate_alert', done: true })
       }).catch(() => undefined);
     }
     setStep(3);

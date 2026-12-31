@@ -20,17 +20,19 @@ const PAGES = (process.argv[3]
     ]
 ).filter(Boolean);
 
-const PROFILES = [
+const ONLY = process.env.CRAWL_PROFILE;
+const PROFILES = (ONLY ? [] : [
   { name: 'mobile', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, tapCheck: true, fontCheck: true },
-  { name: 'desktop', viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, tapCheck: false, fontCheck: false }
-];
+  { name: 'desktop', viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, tapCheck: false, fontCheck: false }])
+  .concat(ONLY === 'mobile' ? [{ name: 'mobile', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, tapCheck: true, fontCheck: true }] : [])
+  .concat(ONLY === 'desktop' ? [{ name: 'desktop', viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, tapCheck: false, fontCheck: false }] : []);
 
 const browser = await chromium.launch();
 let totalIssues = 0;
 const summary = [];
 
 for (const profile of PROFILES) {
-  const ctx = await browser.newContext({ ...profile.viewport, isMobile: profile.isMobile, hasTouch: profile.hasTouch, locale: 'fr-FR' });
+  const ctx = await browser.newContext({ viewport: profile.viewport, isMobile: profile.isMobile, hasTouch: profile.hasTouch, locale: 'fr-FR' });
   for (const path of PAGES) {
     const page = await ctx.newPage();
     const issues = { console: [], page: [], net: [] };
