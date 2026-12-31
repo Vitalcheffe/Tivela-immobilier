@@ -24,5 +24,6 @@ public/media/projects/*
 # Divers
 *.tsbuildinfo
 .vercel
+.lighthouseci/
 .zcode-site/
 .zcode-site.json

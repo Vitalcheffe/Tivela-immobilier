@@ -1,6 +1,6 @@
 # Supabase Auth — état production et réglages restants
 
-Production : Site URL `https://tivela.ma`, Confirm email ON, Redirect URLs incluant `/{fr,en,ar}/auth/callback` et `/admin`. Les migrations `0001` à `0012` sont appliquées. `0013` et `0014` suivent. Le SMTP Resend est actif.
+Production : Site URL `https://tivela.ma`, Confirm email ON, Redirect URLs incluant `/{fr,en,ar}/auth/callback` et `/admin`. Les migrations `0001` à `0031` sont appliquées. Le SMTP Resend est actif.
 
 ## Authentication → Providers → Email
 

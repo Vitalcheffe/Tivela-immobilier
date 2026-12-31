@@ -22,9 +22,10 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run perf
 ```
 
-La CI GitHub exécute ces quatre commandes sur Node 20.
+La CI GitHub exécute ces cinq commandes sur Node 22. `npm run perf` applique le budget de performance mobile (`scripts/perf-budget.mjs`) : Lighthouse en 4G lent / CPU ×4 avec WebGL logiciel (chemin des téléphones réels), médiane de 3 passages, LCP ≤ 2,5 s sur les 6 pages mesurées, CLS ≤ 0,1, poids des scripts plafonné par page. Les scores accessibilité et SEO alertent sans bloquer. Pour mesurer la production : `npm run perf -- --base https://tivela.ma --runs 2`.
 
 ## Variables d'environnement
 
@@ -47,7 +48,7 @@ Voir `.env.example`.
 
 ## Supabase
 
-Les migrations `0001` à `0015` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
+Les migrations `0001` à `0031` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. La prochaine migration libre est `0028`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
 
 1. `0001_schema.sql` — catalogue, leads, conversations
 2. `0002_rls_admin.sql` — RLS catalogue
@@ -69,7 +70,10 @@ Les migrations `0001` à `0015` sont appliquées en production, ainsi que `20261
 18. `0017_neighborhood_poi_cache.sql` — cache POI quartier
 19. `0018_market_reports.sql` — rapports mensuels et abonnés
 20. `0019_golden_visa_programmes.sql` — programmes au seuil Golden Visa
-21. `0024`–`0027` — assistant IA, WhatsApp, visites, textes d’annonce, recommandations. Canal WhatsApp : `docs/whatsapp.md`.
+21. `0020`–`0023` — neuf immersif : plans de masse/étage et lots, médias et mini-site, suivi de chantier, réservations et documents
+22. `0024`–`0027` — assistant IA, WhatsApp, visites, textes d’annonce, recommandations. Canal WhatsApp : `docs/whatsapp.md`.
+23. `0030_qa_security_hardening.sql` — vue publique en `security_invoker`, tables internes fermées à anon et authenticated
+24. `0031_catalog_import_mime.sql` — CSV et Excel acceptés dans le bucket `listing-media`
 
 Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 
