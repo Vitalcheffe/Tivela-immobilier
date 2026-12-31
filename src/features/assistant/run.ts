@@ -1,11 +1,12 @@
-import { generateText, streamText, stepCountIs, type ModelMessage } from 'ai';
+import { convertToModelMessages, generateText, streamText, stepCountIs, type ModelMessage } from 'ai';
 import { runConcierge } from '@/lib/chat-engine';
 import { ASSISTANT_MODEL, gatewayAvailable } from './model';
 import { assistantSystemPrompt } from './prompt';
 import { createAssistantTools, type AssistantToolContext } from './tools';
 import { detectAssistantLocale, isDarijaInput, type AssistantLocale } from './language';
-import { looksLikeInjection, sanitizeUserText } from './guardrails';
+import { INJECTION_REFUSAL, looksLikeInjection, sanitizeUserText } from './guardrails';
 import { logAssistantEvent } from './log';
+import { actionContextPrompt, extractLastUserActions, type TivelaUIMessage } from './actions';
 
 export interface AssistantTurn {
   role: 'user' | 'assistant';
@@ -16,6 +17,22 @@ function toModelMessages(history: AssistantTurn[]): ModelMessage[] {
   return history.map((item) => ({ role: item.role, content: item.content }));
 }
 
+/** Dernier texte utilisateur d'un historique UIMessage (pour langue, guardrails, logs). */
+export function lastUserText(messages: TivelaUIMessage[]): string {
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const message = messages[i];
+    if (message.role !== 'user') continue;
+    return sanitizeUserText(
+      (message.parts ?? [])
+        .filter((part): part is { type: 'text'; text: string } => part.type === 'text')
+        .map((part) => part.text)
+        .join('\n')
+        .trim()
+    );
+  }
+  return '';
+}
+
 export async function runAssistantText(
   history: AssistantTurn[],
   ctx: AssistantToolContext
@@ -24,16 +41,7 @@ export async function runAssistantText(
   const locale = detectAssistantLocale(last, ctx.locale);
   if (looksLikeInjection(last)) {
     await logAssistantEvent({ channel: ctx.channel, sessionKey: ctx.sessionKey, locale, event: 'blocked_injection' });
-    return {
-      locale,
-      engine: 'fallback',
-      text:
-        locale === 'ar'
-          ? 'لا يمكنني تنفيذ هذا الطلب. صفوا بحثكم العقاري وسأعتمد على الكتالوج المنشور.'
-          : locale === 'en'
-            ? 'I cannot follow that request. Describe the home you need and I will use the published catalogue.'
-            : 'Je ne peux pas traiter cette demande. Décrivez le bien recherché et je m’appuie sur le catalogue publié.'
-    };
+    return { locale, engine: 'fallback', text: INJECTION_REFUSAL[locale] };
   }
 
   if (!gatewayAvailable()) {
@@ -77,5 +85,33 @@ export function streamAssistant(history: AssistantTurn[], ctx: AssistantToolCont
     tools: createAssistantTools({ ...ctx, locale }),
     stopWhen: stepCountIs(6),
     maxOutputTokens: 500
+  });
+}
+
+/**
+ * Tour de conversation « interface générée » : historique UIMessage (parts),
+ * actions structurées des cartes réinjectées dans le prompt, streaming
+ * exploitable par useChat (tool parts → composants).
+ */
+export async function streamAssistantUI(messages: TivelaUIMessage[], ctx: AssistantToolContext) {
+  const last = lastUserText(messages);
+  const locale = detectAssistantLocale(last, ctx.locale);
+  const actions = extractLastUserActions(messages);
+  const system = [
+    assistantSystemPrompt(locale, isDarijaInput(last)),
+    actions.length ? actionContextPrompt(actions) : ''
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  return streamText({
+    model: ASSISTANT_MODEL,
+    system,
+    messages: await convertToModelMessages(messages),
+    tools: createAssistantTools({ ...ctx, locale }),
+    stopWhen: stepCountIs(6),
+    // Les arguments structurés du quiz peuvent être longs : 500 tokens
+    // tronquaient l'appel d'outil. 1200 reste rapide et suffisant.
+    maxOutputTokens: 1200
   });
 }

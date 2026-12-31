@@ -1,17 +1,33 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import {
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+  type UIMessage,
+  type UIMessageChunk
+} from 'ai';
 import { clientIp, rateLimitedDurable } from '@/lib/rate-limit';
 import { sessionHash } from '@/lib/analytics';
 import { gatewayAvailable } from '@/features/assistant/model';
-import { looksLikeInjection, sanitizeUserText } from '@/features/assistant/guardrails';
-import { runAssistantText, streamAssistant } from '@/features/assistant/run';
+import { INJECTION_REFUSAL, looksLikeInjection, sanitizeUserText } from '@/features/assistant/guardrails';
+import { lastUserText, runAssistantText, streamAssistant, streamAssistantUI } from '@/features/assistant/run';
 import { logAssistantEvent } from '@/features/assistant/log';
+import type { AssistantLocale } from '@/features/assistant/language';
+import type { TivelaUIMessage } from '@/features/assistant/actions';
 import { getSupabaseAdmin } from '@/lib/data';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
 
-const BodySchema = z.object({
+/* ------------------------------------------------------------------ */
+/* Protocole v2 (interface générée) :                                  */
+/*   { messages: UIMessage[](parts), locale }                          */
+/* → flux UIMessage (texte + tool parts) exploitable par useChat.      */
+/* Protocole v1 conservé : { messages: {role, content}[], stream? }    */
+/* → JSON ou flux texte brut (clients existants, WhatsApp web).        */
+/* ------------------------------------------------------------------ */
+
+const LegacyBodySchema = z.object({
   messages: z
     .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(2000) }))
     .min(1)
@@ -19,6 +35,105 @@ const BodySchema = z.object({
   locale: z.enum(['fr', 'en', 'ar']).default('fr'),
   stream: z.boolean().optional()
 });
+
+const MAX_MESSAGES = 40;
+const MAX_PARTS = 80;
+
+function isV2Body(body: unknown): body is { messages: UIMessage[]; locale?: string } {
+  if (!body || typeof body !== 'object') return false;
+  const messages = (body as { messages?: unknown }).messages;
+  if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAX_MESSAGES) return false;
+  const first = messages[0] as { parts?: unknown } | null;
+  return Boolean(first && typeof first === 'object' && Array.isArray(first.parts));
+}
+
+/**
+ * Nettoie l'historique UIMessage avant conversion : texte assaini, parts
+ * outils incomplets (stream interrompu) retirés — sinon la conversion en
+ * messages modèle échoue faute de résultat d'outil.
+ */
+function sanitizeUIMessages(messages: UIMessage[]): TivelaUIMessage[] {
+  return messages.map((message) => ({
+    id: typeof message.id === 'string' ? message.id.slice(0, 64) : '',
+    role: message.role,
+    parts: (message.parts ?? [])
+      .filter((part) => part.type !== 'file')
+      .filter(
+        (part) =>
+          !String(part.type).startsWith('tool-') ||
+          (part as { state?: string }).state !== 'input-streaming'
+      )
+      .slice(0, MAX_PARTS)
+      .map((part) =>
+        part.type === 'text'
+          ? { type: 'text' as const, text: sanitizeUserText((part as { text?: string }).text ?? '') }
+          : part
+      )
+  })) as TivelaUIMessage[];
+}
+
+/** Flux UI monobloc (repli sans passerelle, refus d'injection). */
+function textOnlyStream(text: string): Response {
+  const stream = createUIMessageStream({
+    execute: ({ writer }) => {
+      const chunks: UIMessageChunk[] = [
+        { type: 'text-start', id: 'fallback' },
+        { type: 'text-delta', id: 'fallback', delta: text },
+        { type: 'text-end', id: 'fallback' }
+      ];
+      for (const chunk of chunks) writer.write(chunk);
+    }
+  });
+  return createUIMessageStreamResponse({ stream });
+}
+
+/** Aplatit un historique UIMessage en tours texte pour le concierge déterministe. */
+function flattenToTurns(messages: TivelaUIMessage[]): { role: 'user' | 'assistant'; content: string }[] {
+  return messages
+    .filter((message) => message.role === 'user' || message.role === 'assistant')
+    .map((message) => ({
+      role: message.role as 'user' | 'assistant',
+      content: (message.parts ?? [])
+        .filter((part): part is { type: 'text'; text: string } => part.type === 'text')
+        .map((part) => part.text)
+        .join('\n')
+        .slice(0, 2000)
+    }))
+    .filter((message) => message.content.trim().length > 0);
+}
+
+async function persistConversation(
+  sessionKey: string,
+  locale: string,
+  messages: { role: string; content: string; at?: string }[],
+  reply: string,
+  tools?: string[]
+) {
+  const admin = getSupabaseAdmin();
+  if (!admin) return;
+  try {
+    await admin.from('ai_conversations').insert({
+      channel: 'web',
+      language: locale,
+      session_key: sessionKey,
+      locale,
+      messages: [...messages, { role: 'assistant', content: reply, at: new Date().toISOString() }],
+      qualification: tools?.length ? { tools } : null
+    });
+  } catch (error) {
+    console.error('[assistant-persist]', error);
+  }
+}
+
+/** Sérialise un UIMessage pour la table ai_conversations (texte + marqueurs d'outils). */
+function compactUIMessage(message: TivelaUIMessage): { role: string; content: string } {
+  const chunks: string[] = [];
+  for (const part of message.parts ?? []) {
+    if (part.type === 'text') chunks.push((part as { text: string }).text);
+    else if (String(part.type).startsWith('tool-')) chunks.push(`[outil:${String(part.type).slice(5)}]`);
+  }
+  return { role: message.role, content: chunks.join('\n').slice(0, 6000) };
+}
 
 export async function POST(req: Request) {
   if (await rateLimitedDurable(`assistant:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
@@ -31,13 +146,79 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
-  const parsed = BodySchema.safeParse(body);
+
+  const sessionKey = sessionHash({ ip: clientIp(req), ua: req.headers.get('user-agent') });
+  const bodyLocale = (body as { locale?: unknown })?.locale;
+  const locale: AssistantLocale = bodyLocale === 'en' || bodyLocale === 'ar' ? bodyLocale : 'fr';
+  const ctx = { locale, channel: 'web' as const, sessionKey };
+
+  if (isV2Body(body)) {
+    const messages = sanitizeUIMessages((body as { messages: UIMessage[] }).messages);
+    if (messages.length === 0) return NextResponse.json({ error: 'invalid_body' }, { status: 400 });
+    const last = lastUserText(messages);
+
+    if (looksLikeInjection(last)) {
+      await logAssistantEvent({ channel: 'web', sessionKey, locale, event: 'blocked_injection' });
+      return textOnlyStream(INJECTION_REFUSAL[locale]);
+    }
+
+    if (!gatewayAvailable()) {
+      const { runConcierge } = await import('@/lib/chat-engine');
+      const fallback = await runConcierge(flattenToTurns(messages));
+      await logAssistantEvent({ channel: 'web', sessionKey, locale, event: 'fallback_no_gateway' });
+      return textOnlyStream(fallback.reply);
+    }
+
+    try {
+      const result = await streamAssistantUI(messages, ctx);
+      await logAssistantEvent({ channel: 'web', sessionKey, locale, event: 'stream_start' });
+      return result.toUIMessageStreamResponse({
+        onError: (error) => {
+          console.error('[assistant-stream]', error);
+          return 'assistant_unavailable';
+        },
+        onFinish: async ({ messages: finalMessages, isAborted }) => {
+          const reply = finalMessages
+            .filter((message) => message.role === 'assistant')
+            .at(-1);
+          const tools = (reply?.parts ?? [])
+            .filter((part) => String(part.type).startsWith('tool-'))
+            .map((part) => String(part.type).slice(5));
+          const text = (reply?.parts ?? [])
+            .filter((part): part is { type: 'text'; text: string } => part.type === 'text')
+            .map((part) => part.text)
+            .join('\n');
+          if (!isAborted) {
+            await persistConversation(
+              sessionKey,
+              locale,
+              messages.map(compactUIMessage),
+              text || '[outil]',
+              tools
+            );
+          }
+          await logAssistantEvent({
+            channel: 'web',
+            sessionKey,
+            locale,
+            event: 'stream_finish',
+            detail: { tools, aborted: isAborted }
+          });
+        }
+      });
+    } catch (error) {
+      console.error('[assistant-stream]', error);
+      const { runConcierge } = await import('@/lib/chat-engine');
+      const fallback = await runConcierge(flattenToTurns(messages));
+      return textOnlyStream(fallback.reply);
+    }
+  }
+
+  const parsed = LegacyBodySchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: 'invalid_body' }, { status: 400 });
 
   const messages = parsed.data.messages.map((item) => ({ ...item, content: sanitizeUserText(item.content) }));
   const last = [...messages].reverse().find((item) => item.role === 'user')?.content ?? '';
-  const sessionKey = sessionHash({ ip: clientIp(req), ua: req.headers.get('user-agent') });
-  const ctx = { locale: parsed.data.locale, channel: 'web' as const, sessionKey };
 
   if (looksLikeInjection(last) || !gatewayAvailable() || parsed.data.stream === false) {
     const result = await runAssistantText(messages, ctx);
@@ -54,21 +235,4 @@ export async function POST(req: Request) {
     const result = await runAssistantText(messages, ctx);
     return NextResponse.json(result);
   }
-}
-
-async function persistConversation(
-  sessionKey: string,
-  locale: string,
-  messages: { role: 'user' | 'assistant'; content: string }[],
-  reply: string
-) {
-  const admin = getSupabaseAdmin();
-  if (!admin) return;
-  await admin.from('ai_conversations').insert({
-    channel: 'web',
-    language: locale,
-    session_key: sessionKey,
-    locale,
-    messages: [...messages, { role: 'assistant', content: reply, at: new Date().toISOString() }]
-  });
 }

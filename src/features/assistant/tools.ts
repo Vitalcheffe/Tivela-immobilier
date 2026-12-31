@@ -1,9 +1,10 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import { getDeveloperProjects, getMarketZones, getProperties, toZoneMedian } from '@/lib/data';
+import { getDeveloperProjects, getMarketZoneBySlug, getMarketZones, getProperties, getSupabaseAdmin, toZoneMedian } from '@/lib/data';
 import { getMarketIntelRows } from '@/features/market-data/load';
-import { marketPricesFor } from './market';
+import { findZoneByName, marketPricesFor } from './market';
 import { saveLead } from '@/lib/leads';
+import { blendEstimate } from '@/lib/estimate-comps';
 import {
   computeBorrowingCapacity,
   computeMortgage,
@@ -13,6 +14,8 @@ import {
 } from '@/components/simulator/calc';
 import { convertAmount } from '@/components/simulator/calc';
 import { bookVisit, listOpenSlots } from '@/features/visits/book';
+import { buildGuideLink } from './guide';
+import { buyerQuizSchema, normalizeBuyerQuiz } from './quiz';
 import type { AssistantLocale } from './language';
 
 export interface AssistantToolContext {
@@ -40,7 +43,7 @@ function listingCard(property: Awaited<ReturnType<typeof getProperties>>[number]
 }
 
 export function createAssistantTools(ctx: AssistantToolContext) {
-  return {
+  const base = {
     searchListings: tool({
       description: 'Cherche uniquement les biens publiés du catalogue Tivela. N’invente aucun résultat.',
       inputSchema: z.object({
@@ -242,6 +245,151 @@ export function createAssistantTools(ctx: AssistantToolContext) {
             .join(' · ')
         });
         return saved;
+      }
+    })
+  };
+
+  /* ---------------------------------------------------------------- */
+  /* Outils « interface générée » — uniquement sur le site web : la    */
+  /* carte WhatsApp n'affiche pas de composants interactifs.           */
+  /* ---------------------------------------------------------------- */
+  if (ctx.channel !== 'web') return base;
+
+  return {
+    ...base,
+
+    startBuyerQuiz: tool({
+      description:
+        'Affiche le quiz acheteur interactif (2 à 6 questions à options). Compose des questions ADAPTÉES à la conversation : usage (y vivre/investir), budget, quartier, critères décisifs. Jamais de demande de coordonnées dans le quiz.',
+      inputSchema: buyerQuizSchema,
+      execute: async (input) => {
+        const quiz = normalizeBuyerQuiz(input);
+        return quiz ? { ok: true, quiz } : { ok: false, error: 'invalid_quiz' };
+      }
+    }),
+
+    collectContact: tool({
+      description:
+        'Affiche la fiche contact sécurisée (nom + email ou WhatsApp) pour recontacter l’utilisateur, enregistrer son profil ou son projet. À utiliser dès qu’un contact est utile ; ne demande jamais ces informations en texte libre.',
+      inputSchema: z.object({
+        reason: z.string().max(140).optional()
+      }),
+      execute: async () => ({ shown: true })
+    }),
+
+    guideUser: tool({
+      description:
+        'Emmène l’utilisateur sur la bonne page du site, pré-remplie avec ses critères. Destinations : collection (recherche), programmes (neuf), carte, estimation, simulateur, investir, golden-visa, match, marche, vendre-express.',
+      inputSchema: z.object({
+        destination: z.enum([
+          'collection',
+          'programmes',
+          'carte',
+          'estimation',
+          'simulateur',
+          'investir',
+          'golden-visa',
+          'match',
+          'marche',
+          'vendre-express'
+        ]),
+        params: z.record(z.string().max(80)).optional()
+      }),
+      execute: async (input) => {
+        const link = buildGuideLink(input.destination, input.params);
+        return link ? { ok: true, link } : { ok: false, error: 'unknown_destination' };
+      }
+    }),
+
+    estimateProperty: tool({
+      description:
+        'Estime la valeur d’un bien (fourchette basse / médiane / haute au m²) à partir du quartier et de ses caractéristiques. Ce sont des estimations Tivela, pas des annonces.',
+      inputSchema: z.object({
+        city: z.string().min(2).max(40),
+        zone: z.string().min(2).max(60),
+        propertyType: z.enum(['apartment', 'villa', 'penthouse', 'terrain']),
+        surfaceSqm: z.number().min(15).max(8000),
+        condition: z.enum(['to_refresh', 'good', 'renovated', 'new']).optional(),
+        askingPrice: z.number().positive().max(1_000_000_000).optional(),
+        askingCurrency: z.enum(['MAD', 'AED', 'EUR', 'USD']).optional()
+      }),
+      execute: async (input) => {
+        const zones = (await getMarketZones()).map(toZoneMedian);
+        const matched = findZoneByName(zones, input.zone, input.city);
+        if (!matched) return { ok: false, error: 'unknown_zone' };
+        const row = await getMarketZoneBySlug(matched.slug);
+        if (!row) return { ok: false, error: 'unknown_zone' };
+
+        let listings: Array<{
+          slug: string;
+          city: string;
+          neighborhood_slug: string | null;
+          category: string;
+          base_price: number;
+          currency: string;
+          surface_min: number;
+          surface_max: number;
+        }> = [];
+        const admin = getSupabaseAdmin();
+        if (admin) {
+          const { data: rows } = await admin
+            .from('properties')
+            .select('slug, city, neighborhood_slug, category, base_price, currency, surface_min, surface_max')
+            .eq('is_demo', false)
+            .eq('listing_state', 'published')
+            .eq('city', matched.city)
+            .limit(80);
+          listings = (rows ?? []) as typeof listings;
+        }
+        const estimate = blendEstimate(
+          {
+            city: matched.city,
+            zone: matched.slug,
+            propertyType: input.propertyType,
+            surfaceSqm: input.surfaceSqm,
+            condition: input.condition,
+            askingPrice: input.askingPrice,
+            askingCurrency: input.askingCurrency,
+            locale: ctx.locale
+          },
+          toZoneMedian(row),
+          listings
+        );
+        return { ok: true, estimate };
+      }
+    }),
+
+    compareListings: tool({
+      description:
+        'Compare 2 ou 3 biens du catalogue côte à côte (prix, prix au m² estimé, surface, chambres, rendement, ville). Utilise uniquement les slugs réellement apparus dans la conversation.',
+      inputSchema: z.object({
+        slugs: z.array(z.string().min(1).max(120)).min(2).max(3)
+      }),
+      execute: async (input) => {
+        const all = await getProperties();
+        const picked = input.slugs
+          .map((slug) => all.find((item) => item.slug === slug))
+          .filter((item): item is (typeof all)[number] => Boolean(item))
+          .slice(0, 3);
+        if (picked.length < 2) return { ok: false, error: 'not_found' };
+        const rows = picked.map((item) => {
+          const surfaceMid = item.surface_min && item.surface_max ? (item.surface_min + item.surface_max) / 2 : item.surface_min ?? item.surface_max ?? null;
+          return {
+            slug: item.slug,
+            title: ctx.locale === 'ar' ? item.title_ar : ctx.locale === 'en' ? item.title_en : item.title_fr,
+            city: item.city,
+            category: item.category,
+            price: item.base_price,
+            currency: item.currency,
+            surfaceMin: item.surface_min,
+            surfaceMax: item.surface_max,
+            bedrooms: item.bedrooms_min,
+            yieldPct: item.estimated_yield,
+            pricePerSqm: surfaceMid ? Math.round(item.base_price / surfaceMid) : null,
+            delivery: item.delivery
+          };
+        });
+        return { ok: true, listings: rows };
       }
     })
   };

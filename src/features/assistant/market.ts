@@ -20,11 +20,24 @@ const norm = (value: string) =>
     .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ')
     .trim();
 
-const same = (a: string, b: string) => {
+export const same = (a: string, b: string) => {
   const x = norm(a);
   const y = norm(b);
   return x === y || (x.length >= 3 && (x.includes(y) || y.includes(x)));
 };
+
+/** Retrouve une zone de marché par son nom (FR/EN/AR ou slug), éventuellement dans une ville donnée. */
+export function findZoneByName(
+  zones: ZoneMedian[],
+  zone: string,
+  city?: string
+): ZoneMedian | null {
+  const cityOk = (z: ZoneMedian) =>
+    !city || same(z.city, city) || same(z.cityLabel.fr, city) || same(z.cityLabel.en, city) || same(z.cityLabel.ar, city);
+  const zoneOk = (z: ZoneMedian) =>
+    same(z.slug, zone) || same(z.name.fr, zone) || same(z.name.en, zone) || same(z.name.ar, zone);
+  return zones.find((z) => cityOk(z) && zoneOk(z)) ?? zones.find((z) => zoneOk(z)) ?? null;
+}
 
 /** Sélectionne les estimations de marché qui répondent à une question de prix. */
 export function marketPricesFor(

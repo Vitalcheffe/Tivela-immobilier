@@ -25,3 +25,9 @@ export const EMPTY_CATALOG = {
   en: 'No published listing matches yet. I do not invent prices or addresses. Leave a contact and an advisor will follow up when a real offer is live.',
   ar: 'لا يوجد عرض منشور مطابق حالياً. لا أختلق أسعاراً ولا عناوين. اتركوا جهة اتصال وسيتولى مستشار المتابعة عند توفر عرض حقيقي.'
 } as const;
+
+export const INJECTION_REFUSAL = {
+  fr: 'Je ne peux pas traiter cette demande. Décrivez le bien recherché et je m’appuie sur le catalogue publié.',
+  en: 'I cannot follow that request. Describe the home you need and I will use the published catalogue.',
+  ar: 'لا يمكنني تنفيذ هذا الطلب. صفوا بحثكم العقاري وسأعتمد على الكتالوج المنشور.'
+} as const;
