@@ -12,10 +12,10 @@ import type { Locale } from '@/i18n/routing';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; city: string }> }): Promise<Metadata> {
   const { locale, city } = await params;
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
-  if (!isHubCity(city)) return { title: 'Tivela', robots: { index: false, follow: true } };
+  if (!isHubCity(city)) notFound();
   const [zones, projects] = await Promise.all([getMarketZones(), getDeveloperProjects()]);
   const cityProjects = projects.filter((project) => project.city === city);
-  const index = cityProjects.length > 0 || hubIndexable(zonesForCity(zones, city));
+  if (cityProjects.length === 0 && !hubIndexable(zonesForCity(zones, city))) notFound();
   return buildMetadata({
     title: loc === 'en' ? `Off-plan in ${city} | Tivela` : `Off-plan ${city} | Tivela`,
     description:
@@ -23,8 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         ? `Published off-plan programmes and zone medians for ${city}. Prices and delivery dates stay indicative.`
         : `Programmes off-plan publiés et médianes de zone pour ${city}. Prix et livraisons indicatifs.`,
     path: `/off-plan/${city}`,
-    locale: loc,
-    index
+    locale: loc
   });
 }
 

@@ -18,7 +18,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const p = await getProperty(slug);
-  if (!p) return {};
+  if (!p) notFound();
   const title = locale === 'ar' ? p.title_ar : locale === 'en' ? p.title_en : p.title_fr;
   const description = (locale === 'ar' ? p.description_ar : locale === 'en' ? p.description_en : p.description_fr).slice(0, 155);
   return buildMetadata({

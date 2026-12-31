@@ -1,17 +1,16 @@
-import { cookies } from 'next/headers';
-import { LocaleDocumentShell } from '@/components/layout/LocaleDocumentShell';
-import { LocaleNotFound } from '@/components/layout/LocaleNotFound';
+import { RootNotFound } from '@/components/layout/RootNotFound';
 
 export const metadata = {
-  title: '404 — Tivela Immobilier'
+  title: '404 — Tivela Immobilier',
+  robots: { index: false, follow: false }
 };
 
-export default async function NotFound() {
-  const cookieLocale = (await cookies()).get('NEXT_LOCALE')?.value;
-  const locale = cookieLocale === 'en' || cookieLocale === 'ar' ? cookieLocale : 'fr';
+export default function NotFound() {
   return (
-    <LocaleDocumentShell locale={locale}>
-      <LocaleNotFound />
-    </LocaleDocumentShell>
+    <html lang="fr">
+      <body className="bg-canvas text-ink antialiased">
+        <RootNotFound />
+      </body>
+    </html>
   );
 }

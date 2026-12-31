@@ -10,6 +10,7 @@ import { buildMetadata } from '@/lib/seo';
 import { agencyProfileJsonLd } from './agency-profile-seo';
 
 export const dynamicParams = true;
+export const dynamic = 'force-dynamic';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -22,12 +23,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const agency = await getAgencyBySlug(slug);
-  if (!agency) {
-    return {
-      title: locale === 'ar' ? 'الملف غير موجود — تيڤيلا' : locale === 'en' ? 'Profile not found — Tivela' : 'Profil introuvable — Tivela',
-      robots: { index: false, follow: true }
-    };
-  }
+  if (!agency) notFound();
   const locKey = asAgencyLocale(locale);
   return buildMetadata({
     title: `${agency.name} — Tivela`,

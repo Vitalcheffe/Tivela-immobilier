@@ -60,15 +60,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
-  if (!isBuyerProfile(slug)) return { title: 'Tivela', robots: { index: false, follow: true } };
+  if (!isBuyerProfile(slug)) notFound();
   const zones = await getMarketZones();
   const scoped = slug === 'golden-visa' ? zones.filter((zone) => zone.city === 'dubai') : zones.filter((zone) => zone.country === 'MA');
+  if (!hubIndexable(scoped)) notFound();
   return buildMetadata({
     title: `${COPY[slug][loc].title} | Tivela`,
     description: COPY[slug][loc].lead,
     path: `/profils/${slug}`,
-    locale: loc,
-    index: hubIndexable(scoped)
+    locale: loc
   });
 }
 

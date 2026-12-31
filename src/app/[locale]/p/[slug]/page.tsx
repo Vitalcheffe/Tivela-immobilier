@@ -23,7 +23,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const locKey = asDevLocale(locale);
   const project = await getDeveloperProjectBySlug(slug);
-  if (!project) return { title: 'Tivela', robots: { index: false, follow: true } };
+  if (!project) notFound();
   const programme = toOffPlanProgramme(project);
   return buildMetadata({
     title: `${programmeTitle(programme, locKey)} — Tivela`,

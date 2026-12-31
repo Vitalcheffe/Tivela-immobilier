@@ -16,8 +16,9 @@ function cityLabel(city: string, locale: string) {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; city: string }> }): Promise<Metadata> {
   const { locale, city } = await params;
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
-  if (!isHubCity(city)) return { title: 'Tivela', robots: { index: false, follow: true } };
+  if (!isHubCity(city)) notFound();
   const zones = zonesForCity(await getMarketZones(), city);
+  if (!hubIndexable(zones)) notFound();
   const label = cityLabel(city, loc);
   return buildMetadata({
     title: loc === 'en' ? `Buy in ${label} — prices and yields | Tivela` : loc === 'ar' ? `الشراء في ${label} — الأسعار والعوائد | تيڤيلا` : `Acheter à ${label} — prix et rendements | Tivela`,
@@ -26,8 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         ? `Published neighbourhood medians in ${label}: price per m², gross yield and links to zone guides.`
         : `Médianes de quartiers publiées à ${label} : prix au m², rendement brut et liens vers les guides de zone.`,
     path: `/acheter/${city}`,
-    locale: loc,
-    index: hubIndexable(zones)
+    locale: loc
   });
 }
 

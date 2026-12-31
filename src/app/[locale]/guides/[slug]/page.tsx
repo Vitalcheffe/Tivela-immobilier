@@ -22,9 +22,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const loc = asGuideLocale(locale);
   const guide = getGuide(slug);
-  if (!guide) {
-    return { title: 'Tivela', robots: { index: false, follow: true } };
-  }
+  if (!guide) notFound();
   return buildMetadata({
     title: locGuide(loc, guide.metaTitle),
     description: locGuide(loc, guide.metaDescription),

@@ -22,8 +22,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, city, type } = await params;
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
-  if (!isHubCity(city) || !isHubType(type)) return { title: 'Tivela', robots: { index: false, follow: true } };
+  if (!isHubCity(city) || !isHubType(type)) notFound();
   const zones = zonesForType(zonesForCity(await getMarketZones(), city), type);
+  if (!hubIndexable(zones)) notFound();
   const label = TYPE_LABEL[type][loc];
   return buildMetadata({
     title: loc === 'en' ? `${label} in ${city} | Tivela` : loc === 'ar' ? `${label} في ${city} | تيڤيلا` : `${label} ${city} | Tivela`,
@@ -32,8 +33,7 @@ export async function generateMetadata({
         ? `Published ${label} zones in ${city}, with median price per m² and gross yield.`
         : `Zones ${label} publiées à ${city}, avec prix médian au m² et rendement brut.`,
     path: `/acheter/${city}/${type}`,
-    locale: loc,
-    index: hubIndexable(zones)
+    locale: loc
   });
 }
 

@@ -42,7 +42,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, city, zone } = await params;
   const row = await getMarketZoneBySlug(zone);
-  if (!row || row.city !== city) return {};
+  if (!row || row.city !== city) notFound();
   const z = toZoneMedian(row);
   const loc = locale as Locale;
   const name = zoneNameOf(z, loc);

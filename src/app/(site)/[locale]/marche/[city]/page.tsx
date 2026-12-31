@@ -100,16 +100,16 @@ function numberIn(value: number, locale: 'fr' | 'en' | 'ar'): string {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; city: string }> }): Promise<Metadata> {
   const { locale, city } = await params;
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
-  if (!isHubCity(city)) return { title: 'Tivela', robots: { index: false, follow: true } };
+  if (!isHubCity(city)) notFound();
   const zones = zonesForCity(await getMarketZones(), city);
+  if (!hubIndexable(zones)) notFound();
   const label = cityLabelOf(zones[0], loc) || city;
   const copy = COPY[loc];
   return buildMetadata({
     title: copy.metaTitle(label),
     description: copy.metaDescription(label, zones.length),
     path: `/marche/${city}`,
-    locale: loc,
-    index: hubIndexable(zones)
+    locale: loc
   });
 }
 
