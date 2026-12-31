@@ -31,14 +31,31 @@ export async function nearbyPois(lat: number, lng: number): Promise<NearbyPoi[]>
     out body 24;
   `;
 
+  const endpoints = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter'
+  ];
+
   try {
-    const response = await fetch('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-      body: `data=${encodeURIComponent(query)}`,
-      next: { revalidate: 604800 }
-    });
-    if (!response.ok) return hit?.items ?? [];
+    let response: Response | null = null;
+    for (const endpoint of endpoints) {
+      try {
+        const attempt = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: `data=${encodeURIComponent(query)}`,
+          next: { revalidate: 604800 }
+        });
+        if (attempt.ok) {
+          response = attempt;
+          break;
+        }
+      } catch {
+        /* try next mirror */
+      }
+    }
+    if (!response?.ok) return hit?.items ?? [];
     const payload = (await response.json()) as {
       elements?: { id: number; lat?: number; lon?: number; tags?: Record<string, string> }[];
     };

@@ -264,6 +264,7 @@ function useWorkspaceResource<T, M = null>(
 
   useEffect(() => {
     let cancelled = false;
+    let cleanupChannel: (() => void) | undefined;
     (async () => {
       if (!isBrowserSupabaseConfigured()) {
         if (!cancelled) setState({ data: [], loading: false, error: null, auth: 'signed-out', meta: null });
@@ -297,17 +298,30 @@ function useWorkspaceResource<T, M = null>(
         auth: 'authenticated',
         meta: metaOf ? metaOf(payload) : null
       });
+      const client = getRealtimeClient();
+      if (!client || cancelled) return;
+      const table = url.includes('/leads')
+        ? 'leads'
+        : url.includes('/mandates')
+          ? 'seller_mandates'
+          : url.includes('/pitches')
+            ? 'mandate_pitches'
+            : url.includes('/team')
+              ? 'agency_seats'
+              : 'leads';
+      const channel = client
+        .channel(`workspace-${url}-${crypto.randomUUID()}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table }, () => {
+          if (!cancelled) setReload((n) => n + 1);
+        })
+        .subscribe();
+      cleanupChannel = () => {
+        void client.removeChannel(channel);
+      };
     })();
-    const client = getRealtimeClient();
-    const channel = client
-      ?.channel(`workspace-${url}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'leads' }, () => {
-        if (!cancelled) setReload((n) => n + 1);
-      })
-      .subscribe();
     return () => {
       cancelled = true;
-      if (client && channel) void client.removeChannel(channel);
+      cleanupChannel?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, reload]);

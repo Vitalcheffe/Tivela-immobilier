@@ -25,7 +25,6 @@ function fromRules(query: string, zones: SearchZoneRef[]): InterpretedSearch {
 export async function interpretSearchQuery(query: string, zones: SearchZoneRef[]): Promise<InterpretedSearch> {
   const fallback = fromRules(query, zones);
   if (!query.trim()) return fallback;
-  if (!process.env.AI_GATEWAY_API_KEY && !process.env.OPENAI_API_KEY) return fallback;
 
   try {
     const { object } = await generateObject({
