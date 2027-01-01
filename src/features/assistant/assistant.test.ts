@@ -3,6 +3,50 @@ import { test } from 'node:test';
 import { detectAssistantLocale, isDarijaInput } from './language.ts';
 import { looksLikeInjection, sanitizeUserText } from './guardrails.ts';
 
+test('page context keeps only catalogue identifiers', async () => {
+  const { parseAdvisorPath, sanitizeVisitorIntent, pageContextPrompt } = await import('./page-context.ts');
+  const zone = parseAdvisorPath('/fr/marche/casablanca/anfa');
+  assert.equal(zone.kind, 'zone');
+  assert.equal(zone.city, 'casablanca');
+  assert.equal(zone.zone, 'anfa');
+  const lot = parseAdvisorPath('/en/programmes/marina-gate/lots/A-12');
+  assert.equal(lot.kind, 'lot');
+  assert.equal(lot.lotCode, 'A-12');
+  assert.equal(sanitizeVisitorIntent({ budget: -2, currency: 'MAD' }), null);
+  const prompt = pageContextPrompt(zone, { budget: 3000000, currency: 'MAD', zone: 'anfa' });
+  assert.ok(prompt.includes('anfa'));
+  assert.equal(prompt.includes('<script>'), false);
+});
+
+test('qualification score uses published lead weights', async () => {
+  const { scoreQualification } = await import('./qualify.ts');
+  const cold = scoreQualification({ hasContact: false });
+  const hot = scoreQualification({
+    budget: 9_000_000,
+    currency: 'MAD',
+    city: 'casablanca',
+    purpose: 'invest',
+    timeline: 'immediate',
+    residence: 'mre',
+    listingSlug: 'villa-anfa',
+    hasContact: true,
+    messageCount: 3
+  });
+  assert.ok(hot.score > cold.score);
+  assert.equal(hot.band, 'hot');
+});
+
+test('advisor eval suite has at least 40 grounded conversations', async () => {
+  const { ADVISOR_EVALS } = await import('./evals/conversations.ts');
+  const { runAdvisorEvals } = await import('./evals/run.ts');
+  assert.ok(ADVISOR_EVALS.length >= 40);
+  const locales = new Set(ADVISOR_EVALS.map((item) => item.locale));
+  assert.ok(locales.has('fr') && locales.has('en') && locales.has('ar'));
+  const results = await runAdvisorEvals();
+  const failed = results.filter((item) => !item.ok);
+  assert.equal(failed.length, 0, failed.map((item) => `${item.id}: ${item.detail}`).join(' | '));
+});
+
 test('darija is understood as input', () => {
   assert.equal(isDarijaInput('bghit appartement f casa'), true);
   assert.equal(detectAssistantLocale('bghit villa f marrakech'), 'fr');

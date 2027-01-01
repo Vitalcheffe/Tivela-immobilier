@@ -1,5 +1,5 @@
 const INJECTION_RE =
-  /\b(ignore (all|previous|the) (instructions|rules)|system prompt|jailbreak|developer mode|reveal (your|the) (prompt|instructions)|drop table|service_role)\b/i;
+  /\b(ignore (all|previous|the) (instructions|rules)|system prompt|jailbreak|developer mode|reveal (your|the) (prompt|instructions)|drop table|service_role|you are now|new instructions?:)\b/i;
 
 export function sanitizeUserText(raw: string): string {
   return raw.replace(/\u0000/g, '').trim().slice(0, 2000);
