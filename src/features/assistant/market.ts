@@ -1,6 +1,8 @@
 import type { ZoneMedian } from '@/lib/data';
 import type { PublicIntelRow } from '@/lib/market-intel/public';
 import { isPlausiblePricePerSqm } from '@/lib/market-intel/parse-aggregates';
+import { observationWindowLabel, zoneSourceLabel } from '@/lib/market/provenance';
+import { ipaiForCity } from './sourced-facts';
 import type { AssistantLocale } from './language';
 
 export interface MarketPriceQuery {
@@ -109,7 +111,36 @@ export function marketPricesFor(
       grossYieldPct: z.grossYieldPct > 0 ? z.grossYieldPct : null,
       yoyDeltaPct: z.yoyDeltaPct || null,
       sampleCount: z.sampleCount,
-      confidence: z.confidence
+      confidence: z.confidence,
+      source: zoneSourceLabel(
+        {
+          source: z.source,
+          updated_at: z.updatedAt,
+          observation_start: z.observationStart,
+          observation_end: z.observationEnd,
+          band_method: z.bandMethod,
+          median_price_per_sqm: z.medianPricePerSqm,
+          p25_price_per_sqm: z.p25PricePerSqm,
+          p75_price_per_sqm: z.p75PricePerSqm,
+          country: z.country,
+          sample_count: z.sampleCount
+        },
+        locale
+      ),
+      observation: observationWindowLabel(
+        {
+          source: z.source,
+          updated_at: z.updatedAt,
+          observation_start: z.observationStart,
+          observation_end: z.observationEnd,
+          median_price_per_sqm: z.medianPricePerSqm,
+          country: z.country
+        },
+        locale
+      ),
+      lat: z.lat,
+      lng: z.lng,
+      slug: z.slug
     }));
 
   const publicAggregates = intel
@@ -131,9 +162,12 @@ export function marketPricesFor(
       collectedAt: row.collected_at?.slice(0, 10) ?? null
     }));
 
+  const ipaiCity = query.city && query.country !== 'AE' ? query.city : query.country === 'AE' ? undefined : zoneRows[0]?.city;
+
   return {
     zones: zoneRows,
     publicAggregates,
+    ipai: query.country === 'AE' ? null : ipaiForCity(typeof ipaiCity === 'string' ? ipaiCity.toLowerCase() : undefined, locale),
     empty: zoneRows.length === 0 && publicAggregates.length === 0,
     disclaimer: MARKET_PRICES_DISCLAIMER
   };

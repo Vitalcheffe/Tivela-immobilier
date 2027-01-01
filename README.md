@@ -48,7 +48,7 @@ Voir `.env.example`.
 
 ## Supabase
 
-Les migrations `0001` à `0033` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. `0034_market_zone_provenance.sql` ajoute des colonnes de provenance facultatives. `0035_diaspora_progress.sql` et `0036_investor_desk.sql` sont additives et pas encore appliquées. La prochaine migration libre est `0037`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
+Les migrations `0001` à `0033` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. `0034_market_zone_provenance.sql` ajoute des colonnes de provenance facultatives. `0035` à `0039` sont additives. `0039_advisor_conversation_context.sql` ajoute `page_path` et `summary` sur `ai_conversations`. La prochaine migration libre est `0040`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
 
 1. `0001_schema.sql` — catalogue, leads, conversations
 2. `0002_rls_admin.sql` — RLS catalogue
@@ -81,6 +81,8 @@ Les migrations `0001` à `0033` sont appliquées en production, ainsi que `20261
 29. `0034_market_zone_provenance.sql` — colonnes de provenance facultatives sur `market_zones`
 30. `0035_diaspora_progress.sql` — progression du protocole diaspora, RLS par utilisateur
 31. `0036_investor_desk.sql` — bureau investisseur (ticket, veille, mémos, alertes), RLS par utilisateur
+32. `0037`–`0038` — champs catalogue programme, plans et médias
+33. `0039_advisor_conversation_context.sql` — `page_path` et `summary` sur `ai_conversations` (additive, à appliquer)
 
 Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 

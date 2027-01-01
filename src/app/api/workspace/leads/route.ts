@@ -32,7 +32,7 @@ export async function GET(req: Request) {
     let query = admin
       .from('leads')
       .select(
-        'id, created_at, name, phone, email, budget, currency, profile, interest, interest_property, source, language, lead_score, status, assigned_agency_id, assigned_user_id, first_touched_at, score_band, score_reason, suggested_reply'
+        'id, created_at, name, phone, email, budget, currency, profile, interest, interest_property, source, language, lead_score, status, assigned_agency_id, assigned_user_id, first_touched_at, score_band, score_reason, suggested_reply, notes'
       )
       .order('created_at', { ascending: false })
       .limit(200);
@@ -41,7 +41,7 @@ export async function GET(req: Request) {
     if (scope.kind === 'user') query = query.eq('assigned_user_id', scope.userId);
 
     let { data, error } = await query;
-    if (error && /score_band|score_reason|suggested_reply/i.test(error.message)) {
+    if (error && /score_band|score_reason|suggested_reply|notes/i.test(error.message)) {
       let fallback = admin
         .from('leads')
         .select(
@@ -52,7 +52,7 @@ export async function GET(req: Request) {
       if (scope.kind === 'agency') fallback = fallback.eq('assigned_agency_id', scope.agencyId);
       if (scope.kind === 'user') fallback = fallback.eq('assigned_user_id', scope.userId);
       const retry = await fallback;
-      data = (retry.data ?? []).map((row) => ({ ...row, score_band: null, score_reason: null, suggested_reply: null }));
+      data = (retry.data ?? []).map((row) => ({ ...row, score_band: null, score_reason: null, suggested_reply: null, notes: null }));
       error = retry.error;
     }
 
@@ -76,7 +76,8 @@ export async function GET(req: Request) {
       score_reason: (row.score_reason as string | null) ?? null,
       suggested_reply: (row.suggested_reply as string | null) ?? null,
       status: String(row.status ?? 'new'),
-      first_touched_at: (row.first_touched_at as string | null) ?? null
+      first_touched_at: (row.first_touched_at as string | null) ?? null,
+      notes: (row.notes as string | null) ?? null
     }));
 
     return NextResponse.json({ ok: true, mode: actor.mode, leads });
