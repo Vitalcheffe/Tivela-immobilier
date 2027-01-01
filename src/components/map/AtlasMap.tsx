@@ -13,12 +13,11 @@ import {
   type Locale,
   type MarketId
 } from './atlas-geo';
-import { silenceShieldLayers } from './maplibre-quiet';
+import { loadQuietPlanStyle, silenceShieldLayers } from './maplibre-quiet';
 import type { ZoneMedian } from '@/lib/data';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 
-const STYLE_PLAN = 'https://tiles.openfreemap.org/styles/positron';
 const SATELLITE_STYLE = {
   version: 8 as const,
   sources: {
@@ -498,74 +497,84 @@ export function AtlasMap({
 
   useEffect(() => {
     if (!ref.current) return;
-    let map: MapLibreMap;
+    let cancelled = false;
+    let map: MapLibreMap | null = null;
+    let observer: ResizeObserver | null = null;
     const start = placeCamera(place, market);
-    try {
-      map = new MapLibreMap({
-        container: ref.current,
-        style: satellite ? SATELLITE_STYLE : STYLE_PLAN,
-        center: start.center,
-        zoom: start.zoom,
-        pitch: pitch3d ? start.pitch : 0,
-        bearing: pitch3d ? start.bearing : 0,
-        maxBounds: marketMaxBounds(market),
-        minZoom: market === 'MA' ? 4.55 : 6.05,
-        maxZoom: 18.4,
-        maxPitch: 68,
-        attributionControl: { compact: true },
-        cooperativeGestures: false
-      });
-    } catch {
-      onFail();
-      return;
-    }
-    mapRef.current = map;
-    readyRef.current = false;
-    map.addControl(new NavigationControl({ visualizePitch: true, showCompass: true }), 'bottom-right');
-    map.on('error', (event) => {
-      const message = String(event.error?.message ?? '').toLowerCase();
-      if (message.includes('webgl')) onFail();
-    });
 
-    const boot = async () => {
-      if (!satellite) {
-        quietBasemap(map, market);
-        ensureBuildings(map, pitch3d);
-        applyDaylight(map);
+    void (async () => {
+      const style = satellite ? SATELLITE_STYLE : await loadQuietPlanStyle();
+      if (cancelled || !ref.current) return;
+      try {
+        map = new MapLibreMap({
+          container: ref.current,
+          style,
+          center: start.center,
+          zoom: start.zoom,
+          pitch: pitch3d ? start.pitch : 0,
+          bearing: pitch3d ? start.bearing : 0,
+          maxBounds: marketMaxBounds(market),
+          minZoom: market === 'MA' ? 4.55 : 6.05,
+          maxZoom: 18.4,
+          maxPitch: 68,
+          attributionControl: { compact: true },
+          cooperativeGestures: false
+        });
+      } catch {
+        onFail();
+        return;
       }
-      await addTerritoryMask(map, market);
-      paintZones(map);
-      paintMarkers(map);
-      map.resize();
-      readyRef.current = true;
-      flyCamera(map);
-    };
+      mapRef.current = map;
+      readyRef.current = false;
+      map.addControl(new NavigationControl({ visualizePitch: true, showCompass: true }), 'bottom-right');
+      map.on('error', (event) => {
+        const message = String(event.error?.message ?? '').toLowerCase();
+        if (message.includes('webgl')) onFail();
+      });
 
-    map.on('load', () => {
-      void boot();
-    });
-    map.on('move', () => {
-      if (readyRef.current) collide(map, markersRef.current);
-    });
-    map.on('moveend', () => {
-      if (readyRef.current) collide(map, markersRef.current);
-    });
-    map.on('zoomend', () => {
-      if (readyRef.current) paintMarkers(map);
-    });
-    map.on('idle', () => {
-      if (!satellite) quietBasemap(map, market);
-      if (readyRef.current) collide(map, markersRef.current);
-    });
+      const boot = async () => {
+        if (!map) return;
+        if (!satellite) {
+          quietBasemap(map, market);
+          ensureBuildings(map, pitch3d);
+          applyDaylight(map);
+        }
+        await addTerritoryMask(map, market);
+        paintZones(map);
+        paintMarkers(map);
+        map.resize();
+        readyRef.current = true;
+        flyCamera(map);
+      };
 
-    const observer = new ResizeObserver(() => map.resize());
-    observer.observe(ref.current);
+      map.on('load', () => {
+        void boot();
+      });
+      map.on('move', () => {
+        if (readyRef.current && map) collide(map, markersRef.current);
+      });
+      map.on('moveend', () => {
+        if (readyRef.current && map) collide(map, markersRef.current);
+      });
+      map.on('zoomend', () => {
+        if (readyRef.current && map) paintMarkers(map);
+      });
+      map.on('idle', () => {
+        if (!map) return;
+        if (!satellite) quietBasemap(map, market);
+        if (readyRef.current) collide(map, markersRef.current);
+      });
+
+      observer = new ResizeObserver(() => map?.resize());
+      observer.observe(ref.current);
+    })();
 
     return () => {
-      observer.disconnect();
+      cancelled = true;
+      observer?.disconnect();
       markersRef.current.forEach((item) => item.marker.remove());
       markersRef.current = [];
-      map.remove();
+      map?.remove();
       mapRef.current = null;
       readyRef.current = false;
     };
