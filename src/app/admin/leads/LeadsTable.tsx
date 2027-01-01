@@ -144,7 +144,10 @@ export function LeadsTable({
                       ))}
                     </select>
                   </td>
-                  <td className="px-5 py-3 text-muted max-w-56 truncate">{l.interest ?? '—'}</td>
+                  <td className="px-5 py-3 text-muted max-w-56">
+                    <p className="truncate">{l.interest ?? '—'}</p>
+                    {l.notes ? <p className="mt-1 text-[11px] leading-relaxed">{l.notes}</p> : null}
+                  </td>
                 </tr>
               );
             })}

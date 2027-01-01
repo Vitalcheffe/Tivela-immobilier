@@ -9,6 +9,11 @@ import { detectAssistantLocale, isDarijaInput, type AssistantLocale } from './la
 import { INJECTION_REFUSAL, looksLikeInjection, sanitizeUserText } from './guardrails';
 import { logAssistantEvent } from './log';
 import { actionContextPrompt, extractLastUserActions, type TivelaUIMessage } from './actions';
+import {
+  pageContextPrompt,
+  type AdvisorPageContext,
+  type AdvisorVisitorIntent
+} from './page-context';
 
 export interface AssistantTurn {
   role: 'user' | 'assistant';
@@ -98,13 +103,16 @@ export function streamAssistant(history: AssistantTurn[], ctx: AssistantToolCont
 export async function streamAssistantUI(
   messages: TivelaUIMessage[],
   ctx: AssistantToolContext,
-  copilotSystem = ''
+  copilotSystem = '',
+  page?: AdvisorPageContext,
+  intent?: AdvisorVisitorIntent | null
 ) {
   const last = lastUserText(messages);
   const locale = detectAssistantLocale(last, ctx.locale);
   const actions = extractLastUserActions(messages);
   const system = [
     assistantSystemPrompt(locale, isDarijaInput(last)),
+    page ? pageContextPrompt(page, intent ?? null) : '',
     copilotSystem,
     actions.length ? actionContextPrompt(actions) : ''
   ]

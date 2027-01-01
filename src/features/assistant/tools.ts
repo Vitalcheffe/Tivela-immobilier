@@ -16,6 +16,8 @@ import { convertAmount } from '@/components/simulator/calc';
 import { bookVisit, listOpenSlots } from '@/features/visits/book';
 import { buildGuideLink } from './guide';
 import { buyerQuizSchema, normalizeBuyerQuiz } from './quiz';
+import { createGroundingTools } from './tools-grounding';
+import { profileFromResidence, scoreQualification } from './qualify';
 import type { AssistantLocale } from './language';
 
 export interface AssistantToolContext {
@@ -220,11 +222,25 @@ export function createAssistantTools(ctx: AssistantToolContext) {
         financing: z.enum(['cash', 'mortgage', 'unknown']).optional(),
         city: z.string().max(40).optional(),
         listingSlug: z.string().max(120).optional(),
+        purpose: z.enum(['live', 'invest', 'golden-visa', 'both']).optional(),
+        residence: z.enum(['resident', 'mre', 'gulf', 'europe', 'investor']).optional(),
         summary: z.string().min(8).max(500)
       }),
       execute: async (input) => {
         const phone = input.phone ?? ctx.phone ?? null;
         if (!input.email && !phone) return { saved: false, error: 'missing_contact' };
+        const scored = scoreQualification({
+          budget: input.budget,
+          currency: input.currency,
+          city: input.city,
+          purpose: input.purpose,
+          timeline: input.timeline,
+          financing: input.financing,
+          residence: input.residence,
+          listingSlug: input.listingSlug,
+          hasContact: true,
+          messageCount: 3
+        });
         const saved = await saveLead({
           name: input.name,
           email: input.email,
@@ -235,16 +251,30 @@ export function createAssistantTools(ctx: AssistantToolContext) {
           interest_property: input.listingSlug ?? null,
           source: ctx.channel === 'whatsapp' ? 'whatsapp' : 'assistant',
           language: ctx.locale,
+          lead_score: scored.score,
+          signals: scored.signals,
+          profile: profileFromResidence(input.residence, input.purpose),
+          timeline: input.timeline ?? null,
+          financing: input.financing ?? null,
+          qualification: {
+            purpose: input.purpose ?? null,
+            residence: input.residence ?? null,
+            city: input.city ?? null,
+            band: scored.band
+          },
           summary: [
             input.summary,
             input.city ? `ville=${input.city}` : null,
             input.timeline ? `délai=${input.timeline}` : null,
-            input.financing ? `financement=${input.financing}` : null
+            input.financing ? `financement=${input.financing}` : null,
+            input.purpose ? `usage=${input.purpose}` : null,
+            input.residence ? `résidence=${input.residence}` : null,
+            `score=${scored.score}/${scored.band}`
           ]
             .filter(Boolean)
             .join(' · ')
         });
-        return saved;
+        return { ...saved, score: scored.score, band: scored.band };
       }
     })
   };
@@ -253,10 +283,12 @@ export function createAssistantTools(ctx: AssistantToolContext) {
   /* Outils « interface générée » — uniquement sur le site web : la    */
   /* carte WhatsApp n'affiche pas de composants interactifs.           */
   /* ---------------------------------------------------------------- */
-  if (ctx.channel !== 'web') return base;
+  const grounded = { ...base, ...createGroundingTools(ctx) };
+
+  if (ctx.channel !== 'web') return grounded;
 
   return {
-    ...base,
+    ...grounded,
 
     startBuyerQuiz: tool({
       description:
