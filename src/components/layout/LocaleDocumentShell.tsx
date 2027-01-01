@@ -25,7 +25,7 @@ const instrument = localFont({
   src: [{ path: '../../fonts/InstrumentSerif-Italic.woff2', weight: '400', style: 'italic' }],
   variable: '--font-instrument',
   display: 'swap',
-  preload: true
+  preload: false
 });
 
 const amiri = localFont({
@@ -35,7 +35,7 @@ const amiri = localFont({
   ],
   variable: '--font-amiri',
   display: 'swap',
-  preload: true
+  preload: false
 });
 
 const kufi = localFont({
@@ -45,7 +45,7 @@ const kufi = localFont({
   ],
   variable: '--font-kufi',
   display: 'swap',
-  preload: true
+  preload: false
 });
 
 export async function LocaleDocumentShell({
