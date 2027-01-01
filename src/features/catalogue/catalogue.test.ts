@@ -4,6 +4,7 @@ import { isCatalogueFixtureEnabled } from './fixture-flag';
 import { buildLotGrid, vsMedianPct } from './lot-grid';
 import { parseLotsCsv } from './csv-lots';
 import { paymentLines, paymentPlanTotalPct } from './payment-math';
+import { formatNumber } from '../../lib/currency';
 import { orientationDegrees, sunAzimuth } from './sun-path';
 import { buildSchedulePdf } from './pdf-schedule';
 import { tourEmbedUrl } from '../offplan-immersive/tours';
@@ -55,6 +56,12 @@ describe('payment math', () => {
     ];
     assert.equal(paymentPlanTotalPct(plan), 100);
     assert.equal(paymentLines(plan, 1_000_000, 'fr')[0]?.amount, 200000);
+  });
+
+  it('formats the ticket locale-aware while keeping the numeric value', () => {
+    assert.equal(formatNumber(2450000, 'fr'), '2 450 000');
+    assert.equal(formatNumber(2450000, 'en'), '2,450,000');
+    assert.equal(Number('2 450 000'.replace(/[^\d]/g, '')), 2450000);
   });
 });
 

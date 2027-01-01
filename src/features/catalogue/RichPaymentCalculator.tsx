@@ -31,6 +31,7 @@ export function RichPaymentCalculator({
 }) {
   const t = catalogueCopy(locale);
   const [amount, setAmount] = useState(price);
+  const [amountText, setAmountText] = useState(formatNumber(price, locale));
   const [pdfReady, setPdfReady] = useState(false);
   const [display, setDisplay] = useState<CurrencyCode>(currency === 'AED' || currency === 'EUR' ? currency : 'MAD');
   const [rates, setRates] = useState<RateTable>(FALLBACK_RATES);
@@ -70,7 +71,20 @@ export function RichPaymentCalculator({
       </div>
       <label className="mt-4 block">
         <span className="text-xs text-[#5C5852]">{t.from}</span>
-        <input type="number" min={0} value={amount} onChange={(event) => setAmount(Number(event.target.value) || 0)} className="input mt-1" />
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={amountText}
+          onChange={(event) => {
+            const digits = event.target.value.replace(/[^\d]/g, '');
+            const next = digits ? Number(digits) : 0;
+            setAmount(next);
+            setAmountText(digits === '' ? '' : formatNumber(next, locale));
+          }}
+          onBlur={() => setAmountText(formatNumber(amount, locale))}
+          className="input mt-1 tabular-nums"
+        />
       </label>
       <ol className="relative mt-6 space-y-0 border-s border-[#E7E3DC] ps-5">
         {lines.map((row, index) => (

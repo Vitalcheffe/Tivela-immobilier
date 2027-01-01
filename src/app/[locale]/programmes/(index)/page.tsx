@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import nextDynamic from 'next/dynamic';
 import { setRequestLocale } from 'next-intl/server';
-import Image from 'next/image';
-import { IVORY_BLUR } from '@/lib/blur';
 import { SellingEmptyState } from '@/components/market/SellingEmptyState';
 import { Link } from '@/i18n/navigation';
 import { HUB_COPY } from '@/components/developments/copy';
@@ -65,8 +63,18 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
         ]}
       />
       <header className="px-4 pt-4 md:px-8">
+        <link rel="preload" as="image" href="/media/editorial/villa-lumen-lcp.avif" type="image/avif" fetchPriority="high" />
         <div className="relative mx-auto max-w-[1180px] overflow-hidden rounded-[32px] border border-[#E7E3DC] bg-[#111111]">
-          <Image src="/media/editorial/villa-lumen-mobile.webp" alt="" fill priority fetchPriority="high" quality={45} sizes="100vw" placeholder="blur" blurDataURL={IVORY_BLUR} className="object-cover opacity-55" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/media/editorial/villa-lumen-lcp.avif"
+            alt=""
+            width={780}
+            height={520}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover opacity-55"
+          />
           <div className="relative px-6 py-16 md:px-10 md:py-20">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">{t.eyebrow}</p>
             <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-white md:text-5xl">{t.title}</h1>
