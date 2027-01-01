@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { formatNumber, formatPercent } from '@/lib/currency';
 import { SITE } from '@/lib/constants';
@@ -102,14 +101,15 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
         {programme.heroVideoUrl ? (
           <CinematicVideo src={programme.heroVideoUrl} poster={programme.coverSrc} />
         ) : (
-          <Image
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
             src={gallery[hero]?.src || programme.coverSrc}
             alt={gallery[hero]?.alt || title}
-            fill
-            priority
-            quality={70}
-            sizes="(max-width: 430px) 860px, (max-width: 768px) 100vw, 1440px"
-            className="object-cover"
+            width={2400}
+            height={1600}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/75 via-[#111111]/20 to-transparent" />
@@ -139,7 +139,7 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
       ) : null}
 
       <div className="mx-auto max-w-[1180px] px-4 md:px-8">
-        <section className="grid gap-3 md:grid-cols-5">
+        <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {programme.developerName ? (
             <Fact label={t.developer} value={programme.developerName} href={programme.developerSlug ? `/promoteurs/${programme.developerSlug}` : undefined} />
           ) : null}
