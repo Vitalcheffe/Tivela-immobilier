@@ -100,10 +100,18 @@ export function formatMemoMoney(
 ): string {
   const converted = convertAmount(amount, from, to, rates);
   const intl = locale === 'ar' ? 'ar-MA-u-nu-latn' : locale === 'en' ? 'en-GB' : 'fr-MA';
-  const compact = Math.abs(converted) >= 1_000_000;
+  if (Math.abs(converted) >= 1_000_000) {
+    const millions = converted / 1_000_000;
+    const digits = new Intl.NumberFormat(intl, {
+      maximumFractionDigits: 1,
+      minimumFractionDigits: 0
+    }).format(millions);
+    const compact = locale === 'en' ? `${digits}M` : locale === 'ar' ? `${digits} مليون` : `${digits} M`;
+    return `${compact} ${to}`;
+  }
   const formatted = new Intl.NumberFormat(intl, {
-    notation: compact ? 'compact' : 'standard',
-    maximumFractionDigits: compact ? 1 : 0
+    notation: 'standard',
+    maximumFractionDigits: 0
   }).format(converted);
   return `${formatted} ${to}`;
 }

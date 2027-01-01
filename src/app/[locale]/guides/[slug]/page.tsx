@@ -8,6 +8,7 @@ import { PILLAR_GUIDES } from '@/data/pillar-guides';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import { findUniversePage, universePages } from '@/lib/search-universe/catalog';
+import { withArabicAlternate } from '@/lib/search-universe/metadata';
 import { UniverseRoute, universeMetadataFor } from '@/lib/search-universe/resolve';
 
 export const dynamicParams = true;
@@ -29,7 +30,10 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const loc = asGuideLocale(locale);
   const guide = getGuide(slug);
-  if (findUniversePage(locale, `/guides/${slug}`)) return universeMetadataFor(locale, `/guides/${slug}`);
+  if (findUniversePage(locale, `/guides/${slug}`)) {
+    const metadata = await universeMetadataFor(locale, `/guides/${slug}`);
+    return guide ? withArabicAlternate(metadata, `/ar/guides/${guide.slug}`) : metadata;
+  }
   if (!guide) notFound();
   return buildMetadata({
     title: locGuide(loc, guide.metaTitle),

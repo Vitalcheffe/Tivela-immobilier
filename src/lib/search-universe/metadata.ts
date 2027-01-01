@@ -36,3 +36,18 @@ export function buildUniverseMetadata(page: UniversePage, index: boolean): Metad
     }
   };
 }
+
+/** Keep FR/EN universe titles, and advertise the Arabic URL when that page is live. */
+export function withArabicAlternate(metadata: Metadata, arabicPath: string): Metadata {
+  const languages = {
+    ...((metadata.alternates?.languages as Record<string, string> | undefined) ?? {}),
+    ar: absoluteUrl(arabicPath)
+  };
+  return {
+    ...metadata,
+    alternates: {
+      ...metadata.alternates,
+      languages
+    }
+  };
+}

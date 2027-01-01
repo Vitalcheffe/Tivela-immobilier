@@ -61,6 +61,8 @@
     "src/lib/diaspora/protocol.test.ts",
     "src/lib/investor/desk.test.ts",
     "src/lib/search-universe/search-universe.test.ts",
-    "src/features/catalogue/catalogue.test.ts"
+    "src/features/catalogue/catalogue.test.ts",
+    "src/lib/locale-switch.test.ts",
+    "src/components/memo/calc.test.ts"
   ]
 }

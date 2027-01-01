@@ -6,7 +6,8 @@ import { universePages, universePair, pathWithoutLocale } from './catalog.ts';
 import { placeLabelOf, zonesForPage } from './places.ts';
 import { factsForPage } from './facts.ts';
 import { universeIndexable } from './indexability.ts';
-import { universeLanguageAlternates } from './metadata.ts';
+import { universeLanguageAlternates, withArabicAlternate } from './metadata.ts';
+import { buildMetadata } from '../seo.ts';
 import type { MarketZone } from '../types.ts';
 
 const root = join(import.meta.dirname, '../../..');
@@ -102,6 +103,22 @@ test('every mapped slug has a route file', () => {
   }
   assert.equal(existsSync(join(root, 'src/app/[locale]/invest/page.tsx')), true);
   assert.equal(existsSync(join(root, 'src/app/[locale]/investir/page.tsx')), true);
+});
+
+test('live Arabic counterparts can be advertised without inventing universe AR URLs', () => {
+  const page = universePages().find((item) => item.slug === '/fr/marche/casablanca/anfa-prestige');
+  assert.ok(page);
+  const metadata = withArabicAlternate(
+    buildMetadata({
+      title: page!.title,
+      description: page!.metaDescription,
+      path: '/marche/casablanca/anfa-prestige',
+      locale: 'fr'
+    }),
+    '/ar/marche/casablanca/anfa-prestige'
+  );
+  const languages = metadata.alternates?.languages as Record<string, string>;
+  assert.equal(languages.ar.endsWith('/ar/marche/casablanca/anfa-prestige'), true);
 });
 
 test('hreflang pairs FR and EN without inventing an Arabic URL', () => {

@@ -9,13 +9,19 @@ import { hubIndexable, isHubCity, zonesForCity } from '@/lib/seo-hubs';
 import { placeLabel } from '@/lib/place-labels';
 import { breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
-import { findUniversePage } from '@/lib/search-universe/catalog';
+import { canonicalCitySlug, findUniversePage } from '@/lib/search-universe/catalog';
+import { withArabicAlternate } from '@/lib/search-universe/metadata';
 import { UniverseRoute, universeMetadataFor } from '@/lib/search-universe/resolve';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; city: string }> }): Promise<Metadata> {
   const { locale, city } = await params;
   if (findUniversePage(locale, `/off-plan/${city}`)) {
-    return universeMetadataFor(locale, `/off-plan/${city}`);
+    const metadata = await universeMetadataFor(locale, `/off-plan/${city}`);
+    const arCity = canonicalCitySlug(city);
+    if (isHubCity(arCity) || isHubCity(city)) {
+      return withArabicAlternate(metadata, `/ar/off-plan/${arCity}`);
+    }
+    return metadata;
   }
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
   const cityName = placeLabel(city, loc);

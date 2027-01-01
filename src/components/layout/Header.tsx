@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { CURRENCIES } from '@/lib/constants';
 import { PRODUCT_NAV } from '@/lib/nav';
+import { pathForLocale } from '@/lib/locale-switch';
 import type { CurrencyCode } from '@/lib/types';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { TivelaLogo } from '@/components/brand/TivelaLogo';
@@ -72,7 +73,7 @@ export function Header() {
   function switchLocale(next: 'fr' | 'en' | 'ar') {
     if (next === locale) return;
     const search = typeof window !== 'undefined' ? window.location.search : '';
-    router.replace(pathname + search, { locale: next });
+    router.replace(pathForLocale(pathname, next) + search, { locale: next });
   }
 
   function isActive(href: string) {

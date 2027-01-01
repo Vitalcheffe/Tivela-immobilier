@@ -35,7 +35,7 @@ import { toOffPlanProgramme } from '@/lib/programmes';
 import { canonicalCitySlug, findUniversePage } from '@/lib/search-universe/catalog';
 import { UniverseRoute } from '@/lib/search-universe/resolve';
 import { universeIndexable } from '@/lib/search-universe/indexability';
-import { buildUniverseMetadata } from '@/lib/search-universe/metadata';
+import { buildUniverseMetadata, withArabicAlternate } from '@/lib/search-universe/metadata';
 import { universePages } from '@/lib/search-universe/catalog';
 
 export const dynamicParams = true;
@@ -69,7 +69,8 @@ export async function generateMetadata({
   if (!(row.city === city || row.city === canonicalCitySlug(city))) notFound();
   if (universe && (locale === 'fr' || locale === 'en')) {
     const zones = await getMarketZones();
-    return buildUniverseMetadata(universe, universeIndexable(universe, zones) && zoneIndexable(row));
+    const metadata = buildUniverseMetadata(universe, universeIndexable(universe, zones) && zoneIndexable(row));
+    return withArabicAlternate(metadata, `/ar${zonePathOf(toZoneMedian(row))}`);
   }
   const z = toZoneMedian(row);
   const loc = locale as Locale;

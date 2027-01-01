@@ -11,6 +11,7 @@ import { GoldenVisaMeter } from '@/components/arguments/GoldenVisaMeter';
 import { breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
 import { findUniversePage, universePages } from '@/lib/search-universe/catalog';
+import { withArabicAlternate } from '@/lib/search-universe/metadata';
 import { UniverseRoute, universeMetadataFor } from '@/lib/search-universe/resolve';
 
 const COPY = {
@@ -70,7 +71,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
-  if (findUniversePage(locale, `/profils/${slug}`)) return universeMetadataFor(locale, `/profils/${slug}`);
+  if (findUniversePage(locale, `/profils/${slug}`)) {
+    const metadata = await universeMetadataFor(locale, `/profils/${slug}`);
+    return isBuyerProfile(slug) ? withArabicAlternate(metadata, `/ar/profils/${slug}`) : metadata;
+  }
   if (!isBuyerProfile(slug)) notFound();
   const zones = await getMarketZones();
   const scoped = slug === 'golden-visa' ? zones.filter((zone) => zone.city === 'dubai') : zones.filter((zone) => zone.country === 'MA');
