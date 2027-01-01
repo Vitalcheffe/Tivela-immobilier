@@ -16,6 +16,7 @@ import { publishedIpaiForCity } from '@/data/ipai-anchors';
 import { zoneProvenanceInput, type DiasporaZoneRow } from '@/lib/diaspora/zones';
 import {
   alertTriggered,
+  EMPTY_INVESTOR_DESK,
   readLocalInvestorDesk,
   ticketAreaSqm,
   watchlistRows,
@@ -134,7 +135,7 @@ export function InvestorWorkspace({ locale, zones }: { locale: string; zones: Di
   const copy = COPY[loc];
   const { rates } = useCurrency();
   const reduce = useReducedMotion();
-  const [desk, setDesk] = useState<InvestorDesk>(() => readLocalInvestorDesk());
+  const [desk, setDesk] = useState<InvestorDesk>(EMPTY_INVESTOR_DESK);
   const [pick, setPick] = useState(zones[0]?.slug ?? '');
   const [pending, setPending] = useState(false);
 

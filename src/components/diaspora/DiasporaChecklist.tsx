@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { DIASPORA_STEPS, type DiasporaLocale } from '@/lib/diaspora/protocol';
 import {
   diasporaProgressPct,
+  EMPTY_DIASPORA_PROGRESS,
   readLocalDiasporaProgress,
   writeLocalDiasporaProgress,
   type DiasporaProgress
@@ -20,7 +21,7 @@ const COPY = {
 export function DiasporaChecklist({ locale }: { locale: string }) {
   const loc: DiasporaLocale = locale === 'en' || locale === 'ar' ? locale : 'fr';
   const copy = COPY[loc];
-  const [progress, setProgress] = useState<DiasporaProgress>(() => readLocalDiasporaProgress());
+  const [progress, setProgress] = useState<DiasporaProgress>(EMPTY_DIASPORA_PROGRESS);
 
   useEffect(() => {
     let alive = true;

@@ -13,6 +13,7 @@ import {
   type Locale,
   type MarketId
 } from './atlas-geo';
+import { silenceShieldLayers } from './maplibre-quiet';
 import type { ZoneMedian } from '@/lib/data';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
@@ -98,10 +99,8 @@ function quietBasemap(map: MapLibreMap, market: MarketId) {
     map.setLayoutProperty('boundary_2', 'visibility', 'none');
   }
   hideSaharaLabels(map);
+  silenceShieldLayers(map);
   const hide = [
-    'highway-shield-non-us',
-    'highway-shield-us-interstate',
-    'road_shield_us',
     'highway-name-path',
     'highway-name-minor',
     'highway-name-major',

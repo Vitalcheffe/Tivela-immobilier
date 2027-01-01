@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { cameraAt } from './flight-path';
+import { silenceShieldLayers } from '@/components/map/maplibre-quiet';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 
@@ -19,9 +20,9 @@ function paint(map: MapLibreMap, id: string, property: 'background-color' | 'fil
 }
 
 function quietBasemap(map: MapLibreMap) {
+  silenceShieldLayers(map);
   for (const id of [
     'boundary_disputed',
-    'highway-shield-non-us',
     'highway-name-minor',
     'highway-name-path',
     'label_other',

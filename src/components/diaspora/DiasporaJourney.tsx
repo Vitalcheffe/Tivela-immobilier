@@ -21,6 +21,7 @@ import {
 } from '@/lib/diaspora/protocol';
 import {
   diasporaProgressPct,
+  EMPTY_DIASPORA_PROGRESS,
   readLocalDiasporaProgress,
   writeLocalDiasporaProgress,
   type DiasporaProgress
@@ -135,7 +136,7 @@ export function DiasporaJourney({
   const copy = COPY[locale];
   const { rates } = useCurrency();
   const reduce = useReducedMotion();
-  const [progress, setProgress] = useState<DiasporaProgress>(() => readLocalDiasporaProgress());
+  const [progress, setProgress] = useState<DiasporaProgress>(EMPTY_DIASPORA_PROGRESS);
   const [stepId, setStepId] = useState<DiasporaStepId>('budget');
   const [ready, setReady] = useState(false);
 
