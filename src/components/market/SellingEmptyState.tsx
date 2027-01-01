@@ -1,6 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import type { ZoneMedian } from '@/lib/data';
-import { zoneNameOf, zonePathOf } from '@/lib/data';
+import { zoneNameOf, zonePathOf } from '@/lib/market/zone-label';
 import { formatNumber, formatPercent } from '@/lib/currency';
 import { moroccoReceipt } from '@/lib/arguments/receipt';
 

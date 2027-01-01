@@ -6,7 +6,7 @@ import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { formatNumber, formatPercent } from '@/lib/currency';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
 import type { ZoneMedian } from '@/lib/data';
-import { zoneNameOf, zonePathOf } from '@/lib/data';
+import { zoneNameOf, zonePathOf } from '@/lib/market/zone-label';
 import { readPrefs, writePrefs } from '@/components/layout/prefs';
 import { STORAGE_KEY, filtersToSearchParams, type SavedSearch } from '@/components/collection/catalog';
 

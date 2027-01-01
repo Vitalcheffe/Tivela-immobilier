@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { TransitionLink } from '@/components/navigation/TransitionLink';
 import type { ZoneMedian } from '@/lib/data';
-import { zoneNameOf, zonePathOf } from '@/lib/data';
+import { zoneNameOf, zonePathOf } from '@/lib/market/zone-label';
 import { formatNumber, formatPercent } from '@/lib/currency';
 import { AnimatedFigure } from './AnimatedFigure';
 import { observationWindowLabel, zoneSourceLabel } from '@/lib/market/provenance';

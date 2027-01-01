@@ -5,7 +5,6 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  experimental: { viewTransition: true },
   poweredByHeader: false,
   // Déploiement : serveur autonome (node_modules minimal tracé) — voir .zcode-site/stage
   output: 'standalone',

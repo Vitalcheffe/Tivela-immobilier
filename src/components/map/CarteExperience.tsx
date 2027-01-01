@@ -8,7 +8,7 @@ import { convert } from '@/lib/currency';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
 import type { ZoneMedian } from '@/lib/data';
 import { readVisitorIntent, writeVisitorIntent } from '@/lib/visitor-intent';
-import { zoneNameOf, zonePathOf } from '@/lib/data';
+import { zoneNameOf, zonePathOf } from '@/lib/market/zone-label';
 import { parseSearchQuery } from '@/lib/search/parse-query';
 import { AtlasFallback, AtlasMap } from './AtlasMapLoader';
 import { ATLAS_COPY } from './atlas-copy';

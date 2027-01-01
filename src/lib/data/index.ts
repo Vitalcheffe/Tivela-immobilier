@@ -426,17 +426,7 @@ export function toZoneMedian(z: MarketZone): ZoneMedian {
   };
 }
 
-export function zoneNameOf(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar'): string {
-  return zone.name[locale];
-}
-
-export function zoneCityNameOf(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar'): string {
-  return zone.cityLabel[locale];
-}
-
-export function zonePathOf(zone: { city: string; slug: string }): string {
-  return `/marche/${zone.city}/${zone.slug}`;
-}
+export { zoneCityNameOf, zoneNameOf, zonePathOf } from '@/lib/market/zone-label';
 
 export function nearbyZonesOf(zone: MarketZone, all: MarketZone[]): MarketZone[] {
   const nearby = (zone.nearby_slugs ?? [])
