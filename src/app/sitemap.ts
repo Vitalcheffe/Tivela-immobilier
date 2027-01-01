@@ -6,6 +6,9 @@ import { PILLAR_GUIDES } from '@/data/pillar-guides';
 import { HUB_CITIES, HUB_TYPES, hubIndexable, zonesForCity, zonesForType } from '@/lib/seo-hubs';
 import { zoneIndexable } from '@/features/quartiers/indexable';
 import { absoluteUrl, languageAlternates, localePath } from '@/lib/seo';
+import { universePages } from '@/lib/search-universe/catalog';
+import { universeIndexable } from '@/lib/search-universe/indexability';
+import { universeLanguageAlternates } from '@/lib/search-universe/metadata';
 
 const INDEXABLE_STATIC_PAGES = [
   '',
@@ -61,7 +64,7 @@ function sitemapEntry(
 }
 
 export async function generateSitemaps() {
-  return [{ id: 'pages' }, { id: 'listings' }, { id: 'programmes' }, { id: 'zones' }, { id: 'guides' }];
+  return [{ id: 'pages' }, { id: 'listings' }, { id: 'programmes' }, { id: 'zones' }, { id: 'guides' }, { id: 'universe' }];
 }
 
 export default async function sitemap({ id }: { id: string }): Promise<MetadataRoute.Sitemap> {
@@ -109,6 +112,38 @@ export default async function sitemap({ id }: { id: string }): Promise<MetadataR
       entries.push(...sitemapEntry('/profils/golden-visa', now, 0.7, 'monthly'));
     }
     return entries;
+  }
+
+  if (id === 'universe') {
+    const zones = await getMarketZones();
+    const hubs = [
+      {
+        url: absoluteUrl('/fr/investir'),
+        lastModified: now,
+        changeFrequency: 'weekly' as const,
+        priority: 0.9,
+        alternates: { languages: { fr: absoluteUrl('/fr/investir'), en: absoluteUrl('/en/invest'), 'x-default': absoluteUrl('/fr/investir') } }
+      },
+      {
+        url: absoluteUrl('/en/invest'),
+        lastModified: now,
+        changeFrequency: 'weekly' as const,
+        priority: 0.9,
+        alternates: { languages: { fr: absoluteUrl('/fr/investir'), en: absoluteUrl('/en/invest'), 'x-default': absoluteUrl('/fr/investir') } }
+      }
+    ];
+    return [
+      ...hubs,
+      ...universePages()
+        .filter((page) => universeIndexable(page, zones))
+        .map((page) => ({
+          url: absoluteUrl(page.slug),
+          lastModified: now,
+          changeFrequency: 'weekly' as const,
+          priority: page.priority === 'P0' ? 0.8 : 0.6,
+          alternates: { languages: universeLanguageAlternates(page) }
+        }))
+    ];
   }
 
   if (id === 'guides') {

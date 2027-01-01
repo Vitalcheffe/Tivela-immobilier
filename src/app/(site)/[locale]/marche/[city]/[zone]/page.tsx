@@ -32,12 +32,24 @@ import { bandMethodLabel, observationWindowLabel, zoneSourceLabel } from '@/lib/
 import { QuartierEnrichment } from '@/features/quartiers/QuartierEnrichment';
 import { getQuartierPois } from '@/features/quartiers/poi';
 import { toOffPlanProgramme } from '@/lib/programmes';
+import { canonicalCitySlug, findUniversePage } from '@/lib/search-universe/catalog';
+import { UniverseRoute } from '@/lib/search-universe/resolve';
+import { universeIndexable } from '@/lib/search-universe/indexability';
+import { buildUniverseMetadata } from '@/lib/search-universe/metadata';
+import { universePages } from '@/lib/search-universe/catalog';
 
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const zones = await getMarketZones();
-  return ['fr', 'en', 'ar'].flatMap((locale) => zones.map((z) => ({ locale, city: z.city, zone: z.slug })));
+  const live = ['fr', 'en', 'ar'].flatMap((locale) => zones.map((z) => ({ locale, city: z.city, zone: z.slug })));
+  const extra = universePages()
+    .filter((page) => page.template === 'community')
+    .map((page) => {
+      const parts = page.slug.split('/').filter(Boolean);
+      return { locale: parts[0], city: parts[2], zone: parts[3] };
+    });
+  return [...live, ...extra];
 }
 
 export async function generateMetadata({
@@ -46,8 +58,19 @@ export async function generateMetadata({
   params: Promise<{ locale: string; city: string; zone: string }>;
 }): Promise<Metadata> {
   const { locale, city, zone } = await params;
+  const universe = findUniversePage(locale, `/marche/${city}/${zone}`);
   const row = await getMarketZoneBySlug(zone);
-  if (!row || row.city !== city) notFound();
+  const cityMatches = row && (row.city === city || row.city === canonicalCitySlug(city));
+  if (universe && (!row || !cityMatches)) {
+    const zones = await getMarketZones();
+    return buildUniverseMetadata(universe, universeIndexable(universe, zones));
+  }
+  if (!row) notFound();
+  if (!(row.city === city || row.city === canonicalCitySlug(city))) notFound();
+  if (universe && (locale === 'fr' || locale === 'en')) {
+    const zones = await getMarketZones();
+    return buildUniverseMetadata(universe, universeIndexable(universe, zones) && zoneIndexable(row));
+  }
   const z = toZoneMedian(row);
   const loc = locale as Locale;
   const name = zoneNameOf(z, loc);
@@ -85,8 +108,14 @@ export default async function MarketZonePage({
   const queryBudget = Number((await searchParams).budget || 0);
   setRequestLocale(locale as Locale);
   const loc = locale as Locale;
+  const universe = findUniversePage(locale, `/marche/${city}/${zone}`);
   const row = await getMarketZoneBySlug(zone);
-  if (!row || row.city !== city) notFound();
+  const cityMatches = row && (row.city === city || row.city === canonicalCitySlug(city));
+  if (universe && (!row || !cityMatches)) {
+    return <UniverseRoute locale={locale} path={`/marche/${city}/${zone}`} />;
+  }
+  if (!row) notFound();
+  if (!(row.city === city || row.city === canonicalCitySlug(city))) notFound();
   const z = toZoneMedian(row);
   const all = await getMarketZones();
   const name = zoneNameOf(z, loc);

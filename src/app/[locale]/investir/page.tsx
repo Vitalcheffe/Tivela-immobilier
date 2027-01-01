@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { InvestCalculator } from '@/features/invest/InvestCalculator';
 import { INVEST_COPY, type InvestLocale } from '@/features/invest/copy';
+import { UniverseHub } from '@/components/search-universe/UniverseHub';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { absoluteUrl, buildMetadata, localePath } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
@@ -14,6 +15,14 @@ function asLocale(locale: string): InvestLocale {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const loc = asLocale(locale);
+  if (loc === 'fr') {
+    return buildMetadata({
+      title: 'Investir au Maroc et aux Émirats | Tivela',
+      description: 'Index des pages marché Tivela : pays, villes, communautés et intentions d’achat, avec médianes publiées uniquement.',
+      path: '/investir',
+      locale: 'fr'
+    });
+  }
   const copy = INVEST_COPY[loc];
   return buildMetadata({ title: copy.metaTitle, description: copy.metaDescription, path: '/investir', locale: loc });
 }
@@ -36,7 +45,7 @@ export default async function InvestirPage({
   const rent = Number(query.rent || 0) || undefined;
   const country = query.country === 'AE' || median?.country === 'AE' ? 'AE' : 'MA';
 
-  return (
+  const calculator = (
     <>
       <JsonLd
         data={[
@@ -81,4 +90,8 @@ export default async function InvestirPage({
       </div>
     </>
   );
+
+  if (loc !== 'fr') return calculator;
+  if (query.zone || query.price || query.rent || query.country) return calculator;
+  return <UniverseHub lang="fr" />;
 }

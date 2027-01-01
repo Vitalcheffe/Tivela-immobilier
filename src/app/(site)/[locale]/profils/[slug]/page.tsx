@@ -10,6 +10,8 @@ import { TrueCostReceipt } from '@/components/arguments/TrueCostReceipt';
 import { GoldenVisaMeter } from '@/components/arguments/GoldenVisaMeter';
 import { breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
+import { findUniversePage, universePages } from '@/lib/search-universe/catalog';
+import { UniverseRoute, universeMetadataFor } from '@/lib/search-universe/resolve';
 
 const COPY = {
   mre: {
@@ -57,12 +59,18 @@ const COPY = {
 } as const;
 
 export function generateStaticParams() {
-  return ['fr', 'en', 'ar'].flatMap((locale) => BUYER_PROFILES.map((slug) => ({ locale, slug })));
+  return [
+    ...['fr', 'en', 'ar'].flatMap((locale) => BUYER_PROFILES.map((slug) => ({ locale, slug }))),
+    ...universePages()
+      .filter((page) => page.slug.startsWith('/fr/profils/'))
+      .map((page) => ({ locale: 'fr', slug: page.slug.split('/')[3] }))
+  ];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
+  if (findUniversePage(locale, `/profils/${slug}`)) return universeMetadataFor(locale, `/profils/${slug}`);
   if (!isBuyerProfile(slug)) notFound();
   const zones = await getMarketZones();
   const scoped = slug === 'golden-visa' ? zones.filter((zone) => zone.city === 'dubai') : zones.filter((zone) => zone.country === 'MA');
@@ -77,6 +85,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function ProfilePage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
+  if (!isBuyerProfile(slug) && findUniversePage(locale, `/profils/${slug}`)) {
+    setRequestLocale(locale);
+    return <UniverseRoute locale={locale} path={`/profils/${slug}`} />;
+  }
   if (!isBuyerProfile(slug)) notFound();
   setRequestLocale(locale);
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as 'fr' | 'en' | 'ar';

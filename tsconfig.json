@@ -58,6 +58,7 @@
     "src/features/invest/invest.test.ts",
     "src/lib/rent-path.test.ts",
     "src/lib/diaspora/protocol.test.ts",
-    "src/lib/investor/desk.test.ts"
+    "src/lib/investor/desk.test.ts",
+    "src/lib/search-universe/search-universe.test.ts"
   ]
 }

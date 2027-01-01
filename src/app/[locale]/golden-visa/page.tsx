@@ -35,6 +35,9 @@ function asLocale(locale: string): 'fr' | 'en' | 'ar' {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const loc = asLocale(locale);
+  const { findUniversePage } = await import('@/lib/search-universe/catalog');
+  const { universeMetadataFor } = await import('@/lib/search-universe/resolve');
+  if (findUniversePage(locale, '/golden-visa')) return universeMetadataFor(locale, '/golden-visa');
   return buildMetadata({ title: COPY[loc].title, description: COPY[loc].description, path: '/golden-visa', locale: loc });
 }
 

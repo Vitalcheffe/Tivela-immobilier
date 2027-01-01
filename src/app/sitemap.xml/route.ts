@@ -1,6 +1,6 @@
 import { siteOrigin } from '@/lib/seo';
 
-const SITEMAPS = ['pages', 'listings', 'programmes', 'zones', 'guides'] as const;
+const SITEMAPS = ['pages', 'listings', 'programmes', 'zones', 'guides', 'universe'] as const;
 
 export function GET() {
   const origin = siteOrigin();

@@ -9,9 +9,14 @@ import { hubIndexable, isHubCity, zonesForCity } from '@/lib/seo-hubs';
 import { placeLabel } from '@/lib/place-labels';
 import { breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import type { Locale } from '@/i18n/routing';
+import { findUniversePage } from '@/lib/search-universe/catalog';
+import { UniverseRoute, universeMetadataFor } from '@/lib/search-universe/resolve';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; city: string }> }): Promise<Metadata> {
   const { locale, city } = await params;
+  if (findUniversePage(locale, `/off-plan/${city}`)) {
+    return universeMetadataFor(locale, `/off-plan/${city}`);
+  }
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as Locale;
   const cityName = placeLabel(city, loc);
   if (!isHubCity(city)) notFound();
@@ -33,6 +38,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function OffPlanCityPage({ params }: { params: Promise<{ locale: string; city: string }> }) {
   const { locale, city } = await params;
+  if (findUniversePage(locale, `/off-plan/${city}`)) {
+    setRequestLocale(locale);
+    return <UniverseRoute locale={locale} path={`/off-plan/${city}`} />;
+  }
   if (!isHubCity(city)) notFound();
   setRequestLocale(locale);
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as 'fr' | 'en' | 'ar';

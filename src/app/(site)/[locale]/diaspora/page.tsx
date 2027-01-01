@@ -39,6 +39,9 @@ function asLocale(locale: string): DiasporaLocale {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const loc = asLocale(locale);
+  const { findUniversePage } = await import('@/lib/search-universe/catalog');
+  const { universeMetadataFor } = await import('@/lib/search-universe/resolve');
+  if (findUniversePage(locale, '/diaspora')) return universeMetadataFor(locale, '/diaspora');
   return buildMetadata({
     title: META[loc].title,
     description: META[loc].description,

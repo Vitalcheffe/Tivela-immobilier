@@ -55,7 +55,8 @@ export default function robots(): MetadataRoute.Robots {
       `${origin}/sitemap/listings.xml`,
       `${origin}/sitemap/programmes.xml`,
       `${origin}/sitemap/zones.xml`,
-      `${origin}/sitemap/guides.xml`
+      `${origin}/sitemap/guides.xml`,
+      `${origin}/sitemap/universe.xml`
     ],
     host: origin
   };

@@ -7,11 +7,18 @@ import { GUIDES, asGuideLocale, getGuide, locGuide } from '@/data/guides';
 import { PILLAR_GUIDES } from '@/data/pillar-guides';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildFaqJsonLd, buildMetadata, localePath } from '@/lib/seo';
+import { findUniversePage, universePages } from '@/lib/search-universe/catalog';
+import { UniverseRoute, universeMetadataFor } from '@/lib/search-universe/resolve';
 
 export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => [...GUIDES, ...PILLAR_GUIDES].map((guide) => ({ locale, slug: guide.slug })));
+  return [
+    ...routing.locales.flatMap((locale) => [...GUIDES, ...PILLAR_GUIDES].map((guide) => ({ locale, slug: guide.slug }))),
+    ...universePages()
+      .filter((page) => page.slug.includes('/guides/'))
+      .map((page) => ({ locale: page.lang, slug: page.slug.split('/')[3] }))
+  ];
 }
 
 export async function generateMetadata({
@@ -22,7 +29,10 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const loc = asGuideLocale(locale);
   const guide = getGuide(slug);
-  if (!guide) notFound();
+  if (!guide) {
+    if (findUniversePage(locale, `/guides/${slug}`)) return universeMetadataFor(locale, `/guides/${slug}`);
+    notFound();
+  }
   return buildMetadata({
     title: locGuide(loc, guide.metaTitle),
     description: locGuide(loc, guide.metaDescription),
@@ -41,7 +51,10 @@ export default async function GuideSlugPage({
   const loc = asGuideLocale(locale);
   setRequestLocale(loc);
   const guide = getGuide(slug);
-  if (!guide) notFound();
+  if (!guide) {
+    if (findUniversePage(locale, `/guides/${slug}`)) return <UniverseRoute locale={locale} path={`/guides/${slug}`} />;
+    notFound();
+  }
 
   const url = absoluteUrl(localePath(loc, `/guides/${guide.slug}`));
   const title = locGuide(loc, guide.title);

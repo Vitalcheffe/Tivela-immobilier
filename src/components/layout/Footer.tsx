@@ -119,6 +119,7 @@ export function Footer() {
               <li><Link prefetch={false} href="/estimation" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Estimate' : locale === 'ar' ? 'تقدير' : 'Estimation'}</Link></li>
               <li><Link prefetch={false} href="/match" className="inline-flex min-h-11 items-center hover:text-ink">Match</Link></li>
               <li><Link prefetch={false} href="/marche/comparer" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Compare zones' : locale === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}</Link></li>
+              <li><Link prefetch={false} href={locale === 'en' ? '/invest' : '/investir'} className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Invest index' : locale === 'ar' ? 'حاسبة المستثمر' : 'Index investir'}</Link></li>
               <li><Link prefetch={false} href="/investir" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Investor calculator' : locale === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur'}</Link></li>
               <li><Link prefetch={false} href="/rapport-marche" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Monthly report' : locale === 'ar' ? 'التقرير الشهري' : 'Rapport mensuel'}</Link></li>
               <li><Link prefetch={false} href="/vendre-express" className="inline-flex min-h-11 items-center hover:text-ink">{nav('sellExpress')}</Link></li>
