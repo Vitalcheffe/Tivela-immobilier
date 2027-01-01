@@ -8,7 +8,7 @@ export const UI_COPY = {
     close: 'Fermer',
     placeholder: 'Quartier, surface, budget…',
     send: 'Envoyer',
-    greeting: 'Bonjour. Je chiffre un quartier, j’estime un bien, ou je compare Casa et Dubaï à partir des médianes Tivela.',
+    greeting: 'Bonjour. Je chiffre un quartier, j’estime un bien, ou je compare le Maroc et les Émirats à partir des médianes publiées.',
     chips: [
       'Estimer mon bien à Bouskoura / Anfa',
       'Comparer rendement Casa vs Dubaï',
@@ -30,7 +30,7 @@ export const UI_COPY = {
     close: 'Close',
     placeholder: 'District, surface, budget…',
     send: 'Send',
-    greeting: 'Hello. I can price a district, value a home, or compare Casablanca and Dubai from Tivela medians.',
+    greeting: 'Hello. I can price a district, value a home, or compare Morocco and the UAE from published medians.',
     chips: [
       'Value my home in Bouskoura / Anfa',
       'Compare Casa vs Dubai yield',
@@ -52,7 +52,7 @@ export const UI_COPY = {
     close: 'إغلاق',
     placeholder: 'الحي، المساحة، الميزانية…',
     send: 'إرسال',
-    greeting: 'مرحباً. أسعّر حياً، أو أقدّر عقاراً، أو أقارن الدار البيضاء ودبي وفق متوسطات Tivela.',
+    greeting: 'مرحباً. أسعّر حياً، أو أقدّر عقاراً، أو أقارن المغرب والإمارات وفق الوسطاء المنشورة.',
     chips: [
       'تقييم عقاري في بوسكورة / أنفا',
       'مقارنة عائد الدار البيضاء ودبي',
