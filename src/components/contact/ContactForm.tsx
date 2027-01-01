@@ -30,7 +30,6 @@ const COPY = {
     subjects: {
       buy: 'Acheter',
       sell: 'Vendre',
-      rent: 'Louer',
       partner: 'Agence ou promoteur',
       press: 'Presse'
     }
@@ -59,7 +58,6 @@ const COPY = {
     subjects: {
       buy: 'Buy',
       sell: 'Sell',
-      rent: 'Rent',
       partner: 'Agency or developer',
       press: 'Press'
     }
@@ -88,7 +86,6 @@ const COPY = {
     subjects: {
       buy: 'شراء',
       sell: 'بيع',
-      rent: 'كراء',
       partner: 'وكالة أو مطوّر',
       press: 'صحافة'
     }

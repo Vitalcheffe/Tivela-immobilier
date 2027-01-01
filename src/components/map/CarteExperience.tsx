@@ -23,6 +23,7 @@ import {
 } from './atlas-geo';
 import type { HeatMetric } from './AtlasMap';
 import { heatValueForZone, type PriceSnapshotRow } from '@/features/market-data/heat';
+import { rentStockPathOpen } from '@/lib/rent-path';
 import type { HeatIntent, HeatType, ListingPriceCell } from '@/features/market-data/stats';
 import type { PublicIntelRow } from '@/lib/market-intel/public';
 import './atlas.css';
@@ -616,7 +617,7 @@ export function CarteExperience({
         <div className="mt-2 flex flex-wrap gap-1">
           {([
             ['sale', ui.sale],
-            ['rent', ui.rent],
+            ...(rentStockPathOpen() ? ([['rent', ui.rent]] as const) : []),
             ['off_plan', ui.neuf]
           ] as const).map(([id, label]) => (
             <button

@@ -1,5 +1,6 @@
 'use client';
 
+import { rentStockPathOpen } from '@/lib/rent-path';
 import type { HeatIntent, HeatType } from './stats';
 
 type Locale = 'fr' | 'en' | 'ar';
@@ -37,7 +38,7 @@ export function HeatFilters({
       <div className="flex flex-wrap gap-1">
         {([
           ['sale', copy.sale],
-          ['rent', copy.rent],
+          ...(rentStockPathOpen() ? ([['rent', copy.rent]] as const) : []),
           ['off_plan', copy.neuf]
         ] as const).map(([id, label]) => (
           <button

@@ -1,4 +1,4 @@
-export const CONTACT_SUBJECTS = ['buy', 'sell', 'rent', 'partner', 'press'] as const;
+export const CONTACT_SUBJECTS = ['buy', 'sell', 'partner', 'press'] as const;
 export type ContactSubject = (typeof CONTACT_SUBJECTS)[number];
 
 export const CONTACT_ZONES = {
@@ -22,7 +22,6 @@ export function contactInterest(subject: ContactSubject, message: string): strin
   const label = {
     buy: 'Acheter',
     sell: 'Vendre',
-    rent: 'Louer',
     partner: 'Agence ou promoteur partenaire',
     press: 'Presse'
   }[subject];
