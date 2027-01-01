@@ -235,7 +235,7 @@ export function TivelaAdvisor({
       }
     };
     window.addEventListener('keydown', onKey);
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
     return () => window.removeEventListener('keydown', onKey);
   }, [open, variant]);
 
@@ -335,7 +335,7 @@ export function TivelaAdvisor({
   );
 
   if (variant === 'page') {
-    return <div dir={dir} className="min-h-[100dvh] bg-[#FAF9F6]">{shell}</div>;
+    return <div dir={dir} className="h-[calc(100dvh-4.5rem)] overflow-hidden bg-[#FAF9F6]">{shell}</div>;
   }
 
   return (
@@ -407,7 +407,7 @@ function AdvisorSurface({
     <div
       className={
         page
-          ? 'relative mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col'
+          ? 'relative mx-auto flex h-full w-full max-w-3xl flex-col'
           : `fixed inset-0 z-[73] transition-opacity ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`
       }
       aria-hidden={!page && !open}
@@ -424,7 +424,7 @@ function AdvisorSurface({
         aria-label={copy.title}
         className={
           page
-            ? 'flex min-h-[100dvh] flex-col bg-[#FAF9F6] text-[#111111]'
+            ? 'flex h-full flex-col bg-[#FAF9F6] text-[#111111]'
             : `absolute inset-x-0 bottom-0 top-0 flex flex-col bg-[#FAF9F6] text-[#111111] md:inset-y-0 md:end-0 md:start-auto md:w-full md:max-w-[460px] md:border-s md:border-[#E7E3DC] ${
                 open ? 'translate-y-0 md:translate-x-0' : 'translate-y-full md:translate-y-0 md:ltr:translate-x-full md:rtl:-translate-x-full'
               }`
