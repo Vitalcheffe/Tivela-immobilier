@@ -335,7 +335,7 @@ export function TivelaAdvisor({
   );
 
   if (variant === 'page') {
-    return <div dir={dir} className="h-[calc(100dvh-4.5rem)] overflow-hidden bg-[#FAF9F6]">{shell}</div>;
+    return <div dir={dir} className="h-[calc(100dvh-4.75rem)] overflow-hidden bg-[#FAF9F6] md:h-[calc(100dvh-7rem)]">{shell}</div>;
   }
 
   return (
