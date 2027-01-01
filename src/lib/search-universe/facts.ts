@@ -1,5 +1,7 @@
 import type { UniverseLang, UniversePage } from './types';
 import { pagePlaceKey, pageZoneSlug } from './catalog';
+import { placeLabelOf } from './places';
+import { emirateReceipt } from '@/lib/fees/emirates';
 
 export interface SourcedFact {
   title: string;
@@ -67,16 +69,23 @@ export function emirateFacts(place: string, lang: UniverseLang): SourcedFact[] {
     ];
   }
   if (EMIRATE_KEYS.has(place)) {
-    const name = place;
+    const name = placeLabelOf(place, lang);
+    const receipt = emirateReceipt(place, 1_000_000);
+    const feeFr = receipt
+      ? 'Le reçu de cette page reprend uniquement le barème sourcé de cet émirat.'
+      : 'Aucun barème d’enregistrement sourcé n’est publié ici. Le reçu de Dubaï n’est pas substitué.';
+    const feeEn = receipt
+      ? 'The receipt on this page uses only this emirate’s sourced schedule.'
+      : 'No sourced registration schedule is published here. Dubai’s receipt is not substituted.';
     return [
       {
         title: lang === 'fr' ? 'Couverture et frais' : 'Coverage and fees',
         body:
           lang === 'fr'
-            ? `${name} est une place navigable. Tivela n’y publie pas encore de médiane. Aucun taux d’enregistrement unique n’est repris ici tant qu’une source officielle n’est pas citée pour cet émirat.`
-            : `${name} is a navigable place. Tivela has not published a median there. No single registration rate is restated here until an official source is cited for this emirate.`,
-        source: 'Tivela coverage rule: no invented median or unpublished tariff',
-        dated: 'Coverage note 2026-12'
+            ? `${name} : Tivela n’y publie pas encore de médiane. ${feeFr}`
+            : `${name}: Tivela has not published a median there. ${feeEn}`,
+        source: receipt ? receipt.source : 'Tivela coverage rule: no invented median or unpublished tariff',
+        dated: receipt ? receipt.dated : 'Coverage note 2026-12'
       },
       goldenVisaFact(lang)
     ];

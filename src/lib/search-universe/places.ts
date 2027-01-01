@@ -82,7 +82,15 @@ export const PLACE_COPY: Record<string, { fr: string; en: string; country: 'MA' 
   'rabat-villas': { fr: 'villas à Rabat', en: 'Rabat villas', country: 'MA' },
   'tangier-luxury': { fr: 'luxe à Tanger', en: 'Tangier luxury', country: 'MA' },
   'tanger-luxe': { fr: 'luxe à Tanger', en: 'Tangier luxury', country: 'MA' },
-  'essaouira-riads': { fr: 'riads à Essaouira', en: 'Essaouira riads', country: 'MA' }
+  'essaouira-riads': { fr: 'riads à Essaouira', en: 'Essaouira riads', country: 'MA' },
+  downtown: { fr: 'Downtown Dubai', en: 'Downtown Dubai', country: 'AE' },
+  'off-plan': { fr: 'Sur plan', en: 'Off-plan', country: 'AE' },
+  ready: { fr: 'Bien livré', en: 'Ready property', country: 'AE' },
+  'ready-dubai': { fr: 'Bien livré à Dubaï', en: 'Ready property in Dubai', country: 'AE' },
+  'pret-dubai': { fr: 'Bien livré à Dubaï', en: 'Ready property in Dubai', country: 'AE' },
+  villa: { fr: 'Villa à Marrakech', en: 'Villa in Marrakech', country: 'MA' },
+  riad: { fr: 'Riad à Marrakech', en: 'Riad in Marrakech', country: 'MA' },
+  'riad-marrakech': { fr: 'Riad à Marrakech', en: 'Riad in Marrakech', country: 'MA' }
 };
 
 const ZONE_CITY_OVERRIDES: Record<string, { city: string; zone?: string }> = {
@@ -284,8 +292,8 @@ export function zonesForSide(side: string, zones: MarketZone[]): MarketZone[] {
   if (side === 'downtown') return zones.filter((zone) => zone.slug === 'downtown-dubai' && zone.is_active);
   if (side === 'jvc') return zones.filter((zone) => zone.slug === 'jvc' && zone.is_active);
   if (side === 'business-bay') return zones.filter((zone) => zone.slug === 'business-bay' && zone.is_active);
-  if (side === 'off-plan' || side === 'ready' || side === 'villa' || side === 'riad') {
-    return zones.filter((zone) => (side === 'villa' || side === 'riad' ? zone.city === 'marrakech' : zone.city === 'dubai') && zone.is_active);
+  if (side === 'off-plan' || side === 'ready' || side === 'ready-dubai' || side === 'pret-dubai' || side === 'villa' || side === 'riad' || side === 'riad-marrakech') {
+    return zones.filter((zone) => (side === 'villa' || side === 'riad' || side === 'riad-marrakech' ? zone.city === 'marrakech' : zone.city === 'dubai') && zone.is_active);
   }
   return zones.filter((zone) => zone.is_active && (zone.city === key || zone.emirate === key || zone.slug === side));
 }

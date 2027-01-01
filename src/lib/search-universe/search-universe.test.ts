@@ -3,7 +3,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { universePages, universePair, pathWithoutLocale } from './catalog.ts';
-import { zonesForPage } from './places.ts';
+import { placeLabelOf, zonesForPage } from './places.ts';
+import { factsForPage } from './facts.ts';
 import { universeIndexable } from './indexability.ts';
 import { universeLanguageAlternates } from './metadata.ts';
 import type { MarketZone } from '../types.ts';
@@ -138,6 +139,20 @@ test('Abu Dhabi pages do not inherit Dubai medians', () => {
   assert.ok(page);
   const scoped = zonesForPage(page!, [zone({})]);
   assert.equal(scoped.length, 0);
+});
+
+test('coverage copy and comparison sides use localized names, not raw keys', () => {
+  for (const slug of ['/en/invest/sharjah', '/fr/investir/sharjah', '/en/invest/ajman', '/fr/investir/umm-al-quwain', '/en/invest/fujairah']) {
+    const page = universePages().find((item) => item.slug === slug);
+    assert.ok(page);
+    const text = factsForPage(page!).map((fact) => fact.body).join(' ');
+    assert.equal(/\b(?:sharjah|ajman|umm-al-quwain|fujairah)\b/.test(text), false);
+  }
+  assert.equal(placeLabelOf('sharjah', 'fr'), 'Charjah');
+  assert.equal(placeLabelOf('downtown', 'en'), 'Downtown Dubai');
+  assert.equal(placeLabelOf('off-plan', 'fr'), 'Sur plan');
+  assert.equal(placeLabelOf('ready-dubai', 'en'), 'Ready property in Dubai');
+  assert.equal(placeLabelOf('riad-marrakech', 'fr'), 'Riad à Marrakech');
 });
 
 test('locale paths stay prefixed', () => {
