@@ -12,11 +12,19 @@ import { universeIndexable, universeNoindexReason } from '@/lib/search-universe/
 import { relatedLinks, universeToolLinks } from '@/lib/search-universe/links';
 import { comparisonSides, dubaiZonesOnly, mapStopForPage, mapStopHref, pageCountry, pagePlaceKey, pagePlaceLabel, pageZoneSlug, placeLabelOf, zonesForPage, zonesForSide } from '@/lib/search-universe/places';
 import { factsForPage } from '@/lib/search-universe/facts';
+import { emirateReceipt, isReceiptEmirate, type ReceiptEmirate } from '@/lib/fees/emirates';
 import { LandingMapLoader } from './LandingMapLoader';
 import { hubPath } from '@/lib/search-universe/catalog';
 import type { UniversePage } from '@/lib/search-universe/types';
 import type { MarketZone } from '@/lib/types';
 import { LandingModules } from './LandingModules';
+
+function receiptForPage(page: UniversePage): 'corridor' | 'hidden' | ReceiptEmirate {
+  const place = pagePlaceKey(page);
+  const emirate = isReceiptEmirate(place) ? place : page.slug.includes('abu-dhabi') || page.cluster.includes('abu-dhabi') ? 'abu-dhabi' : null;
+  if (!emirate) return 'corridor';
+  return emirateReceipt(emirate, 1_000_000) ? emirate : 'hidden';
+}
 
 function listedZones(page: UniversePage, priced: MarketZone[]): MarketZone[] {
   if (page.template !== 'comparison') return priced.slice(0, 8);
@@ -58,6 +66,7 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
   const facts = factsForPage(page);
   const mapStop = mapStopForPage(page, zones);
   const dubaiLabel = (page.market === 'UAE' && pagePlaceKey(page) !== 'dubai' && dubaiZonesOnly(priced)) || page.cluster.includes('dev-');
+  const receipt = receiptForPage(page);
   const wa = SITE.whatsappPhone ? `https://wa.me/${SITE.whatsappPhone}` : `/${lang}/contact`;
 
   return (
@@ -220,6 +229,7 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
           zones={scoped.map(toZoneMedian)}
           initialSlug={pageZoneSlug(page) ?? priced[0]?.slug}
           country={country}
+          receipt={receipt}
         />
 
         <section className="mt-10 rounded-[24px] border border-[#E7E3DC] bg-white p-5">

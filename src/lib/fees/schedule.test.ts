@@ -21,6 +21,15 @@ test('Dubai and Abu Dhabi quotes reuse the simulator transfer schedule', () => {
   assert.equal(dubai.totalFees, computeUaeFees('dubai', 1_000_000).totalFees);
   assert.equal(abu.totalFees, computeUaeFees('abudhabi', 1_000_000).totalFees);
   assert.ok(dubai.effectiveRatePct > abu.effectiveRatePct);
+  assert.equal(abu.lines.some((line) => /DLD/i.test(line.label.en)), false);
+});
+
+test('unsourced emirates do not inherit the Dubai receipt', () => {
+  const uaq = uaeAcquisitionQuote('umm-al-quwain', 1_000_000);
+  const fujairah = uaeAcquisitionQuote('fujairah', 1_000_000);
+  assert.equal(uaq.lines.length, 0);
+  assert.equal(fujairah.lines.length, 0);
+  assert.equal(uaq.totalFees, 0);
 });
 
 test('headline rates stay aligned across zone, memo and map consumers', () => {

@@ -1,5 +1,6 @@
 import { formatNumber } from '@/lib/currency';
 import { headlineAcquisitionRatePct } from '@/lib/fees/schedule';
+import { emirateBuyerRatePct, emirateReceipt, isReceiptEmirate } from '@/lib/fees/emirates';
 import type { MarketZone } from '@/lib/types';
 import { comparisonSides, dubaiZonesOnly, pageCountry, pagePlaceKey, pagePlaceLabel, placeLabelOf, zonesForPage, zonesForSide } from './places';
 import { factsForPage } from './facts';
@@ -36,11 +37,24 @@ function medianLine(zones: MarketZone[], lang: UniverseLang, dubaiLabel = false)
 function feeLine(page: UniversePage): string {
   const country = pageCountry(page);
   if (country === 'AE') {
-    const place = page.slug.includes('abu-dhabi') ? 'abu-dhabi' : 'dubai';
-    const rate = headlineAcquisitionRatePct('AE', place);
+    const place = pagePlaceKey(page);
+    if (isReceiptEmirate(place) || page.slug.includes('abu-dhabi')) {
+      const emirate = isReceiptEmirate(place) ? place : 'abu-dhabi';
+      const receipt = emirateReceipt(emirate, 1_000_000);
+      if (!receipt) {
+        return page.lang === 'fr'
+          ? 'Aucun barème d’enregistrement sourcé n’est publié ici pour cet émirat. Le reçu Dubaï n’est pas substitué.'
+          : 'No sourced registration schedule is published here for this emirate. Dubai’s receipt is not substituted.';
+      }
+      const rate = emirateBuyerRatePct(emirate);
+      return page.lang === 'fr'
+        ? `${receipt.note.fr} Taux acheteur retenu : ${rate} %.`
+        : `${receipt.note.en} Buyer rate used: ${rate}%.`;
+    }
+    const rate = headlineAcquisitionRatePct('AE', 'dubai');
     return page.lang === 'fr'
-      ? `Le barème Tivela retient ${rate} % de frais d’enregistrement sur la place de référence, hors commission et hors crédit.`
-      : `Tivela’s schedule uses a ${rate}% registration fee on the reference emirate, excluding agency commission and mortgage costs.`;
+      ? `Le barème Tivela retient ${rate} % de frais d’enregistrement à Dubaï, hors commission et hors crédit.`
+      : `Tivela’s schedule uses a ${rate}% Dubai registration fee, excluding agency commission and mortgage costs.`;
   }
   if (country === 'BOTH') {
     return page.lang === 'fr'

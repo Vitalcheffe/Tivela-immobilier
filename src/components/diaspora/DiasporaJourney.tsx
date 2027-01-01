@@ -331,7 +331,9 @@ export function DiasporaJourney({
                   className="mt-2 min-h-11 w-full max-w-sm rounded-full border border-[#E7E3DC] px-4"
                 />
               </label>
-              {quote ? (
+              {quote && quote.lines.length === 0 ? (
+                <p className="mt-4 text-sm text-[#5C5852]">{quote.sourceNote[locale]}</p>
+              ) : quote ? (
                 <ul className="mt-5 divide-y divide-[#E7E3DC] border-y border-[#E7E3DC] text-sm">
                   {quote.lines.map((line) => (
                     <li key={line.id} className="flex justify-between gap-4 py-3">
