@@ -44,10 +44,10 @@ const PAGES = [
   // (écart non constaté en mesure réelle). Objectif : le ramener à 2500 ms comme les autres.
   { path: '/ar', lcp: 3000, scriptKb: 600 },
   // L'assistant conversationnel (useChat + cartes interactives) pèse ~45 Ko de SDK :
-  // budget scripts relevé de 350 à 400 Ko. LCP local ~1,7 s. Deux runs CI du même
-  // commit ont mesuré 3086 ms et 3092 ms alors que le passage jumeau restait vers
-  // 1600 ms : le budget LCP garde une marge réelle au-dessus de ces pics.
-  { path: '/fr/programmes', lcp: 3600, scriptKb: 400 },
+  // budget scripts relevé de 350 à 400 Ko. LCP réel ~1,1 s ; entre deux runs CI
+  // d'un code identique il a varié de 1141 à 2656 ms (runner partagé) — budget
+  // relevé à 3000 ms pour ne bloquer que les vraies régressions.
+  { path: '/fr/programmes', lcp: 3000, scriptKb: 400 },
   { path: '/fr/investir', lcp: 2500, scriptKb: 350 },
   { path: '/fr/contact', lcp: 2500, scriptKb: 350 },
   // Le rendu WebGL est logiciel sur la machine de CI : le LCP de la carte y dépend du processeur
