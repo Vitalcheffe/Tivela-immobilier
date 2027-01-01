@@ -164,7 +164,15 @@ export function createGroundingTools(ctx: GroundingToolContext) {
             delivery: bundle.project.delivery_quarter,
             unitsAvailable: bundle.project.units_available
           },
-          lots,
+          lots: lots.map((lot) => ({
+            ...lot,
+            planImage: bundle.immersive.lots.find((row) => row.code === lot.code)?.plan_image_url ?? null
+          })),
+          cover: bundle.programme.coverSrc || bundle.project.cover_src || null,
+          gallery: (bundle.programme.gallery ?? [])
+            .map((item) => item.src)
+            .filter((src): src is string => Boolean(src && src.startsWith('/')))
+            .slice(0, 4),
           paymentPlan:
             plan.length && price
               ? paymentLines(plan, price, locale).map((line) => ({ ...line, amount: Math.round(line.amount) }))
@@ -320,6 +328,43 @@ export function createGroundingTools(ctx: GroundingToolContext) {
               : locale === 'ar'
                 ? 'واتساب وإعادة الاتصال اختياريان. لا يُرسل شيء قبل اختياركم.'
                 : 'WhatsApp et le rappel restent optionnels. Rien n’est envoyé sans votre choix.'
+        };
+      }
+    }),
+
+    getZoneYield: tool({
+      description:
+        'Donne le rendement brut publié d’une zone, avec échantillon et source. Si le rendement n’est pas publié, le dit. N’invente aucun loyer.',
+      inputSchema: z.object({
+        city: z.string().max(40).optional(),
+        zone: z.string().min(2).max(60),
+        price: z.number().positive().optional(),
+        currency: z.enum(['MAD', 'AED', 'EUR', 'USD']).optional()
+      }),
+      execute: async (input) => {
+        const zones = (await getMarketZones()).map(toZoneMedian);
+        const matched = findZoneByName(zones, input.zone, input.city);
+        if (!matched || !(matched.grossYieldPct > 0)) {
+          return { empty: true, reason: 'yield_unpublished' };
+        }
+        const price = input.price ?? null;
+        const annual = price ? Math.round((price * matched.grossYieldPct) / 100) : null;
+        return {
+          empty: false,
+          zone: matched.name[locale],
+          city: matched.cityLabel[locale],
+          grossYieldPct: matched.grossYieldPct,
+          sampleCount: matched.sampleCount,
+          source: matched.source,
+          price,
+          currency: input.currency ?? matched.currency,
+          indicativeAnnual: annual,
+          note:
+            locale === 'en'
+              ? 'Gross yield from the published zone aggregate. Not a guaranteed rent.'
+              : locale === 'ar'
+                ? 'عائد إجمالي من تجميع المنطقة المنشور. ليس إيجاراً مضموناً.'
+                : 'Rendement brut de l’agrégat de zone publié. Pas un loyer garanti.'
         };
       }
     }),
