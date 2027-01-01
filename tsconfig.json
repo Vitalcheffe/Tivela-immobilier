@@ -39,6 +39,7 @@
     "src/lib/legacy-redirects.test.ts",
     "src/lib/not-found-contract.test.ts",
     "src/lib/fees/schedule.test.ts",
+    "src/lib/fees/emirates.test.ts",
     "src/lib/seo-metadata.test.ts",
     "src/lib/lead-pipeline.test.ts",
     "src/lib/analytics.test.ts",

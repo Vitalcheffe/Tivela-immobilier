@@ -1,5 +1,6 @@
-import { computeNotaryFees, computeUaeFees, type UaeEmirate } from '@/components/simulator/calc';
+import { computeNotaryFees, computeUaeFees } from '@/components/simulator/calc';
 import { FEE_SOURCES, publishedTransferRate, type EmirateId } from '@/lib/fees/acquisition';
+import { emirateBuyerRatePct, emirateReceipt } from '@/lib/fees/emirates';
 
 export const MOROCCO_REFERENCE_PRICE_MAD = 1_000_000;
 export const UAE_REFERENCE_PRICE_AED = 1_000_000;
@@ -79,24 +80,57 @@ export function moroccoAcquisitionQuote(priceMad: number): AcquisitionQuote {
   };
 }
 
-function simulatorEmirate(place: string): UaeEmirate {
-  if (place === 'abu-dhabi') return 'abudhabi';
-  if (place === 'ras-al-khaimah') return 'rak';
-  return 'dubai';
-}
-
 export function uaeAcquisitionQuote(place: string, priceAed: number): AcquisitionQuote {
   const emirate = (place || 'dubai') as EmirateId;
-  const published = publishedTransferRate(emirate === 'dubai' || emirate === 'abu-dhabi' ? emirate : 'dubai');
-  const fees = computeUaeFees(simulatorEmirate(place), priceAed);
-  const transferSource = place === 'abu-dhabi' ? FEE_SOURCES.abuDhabiTransfer : FEE_SOURCES.dubaiTransfer;
+  const local = emirateReceipt(emirate, priceAed);
+  if (local) {
+    const rate = emirateBuyerRatePct(emirate) ?? 0;
+    return {
+      jurisdiction: 'AE',
+      place: emirate,
+      price: local.price,
+      currency: 'AED',
+      lines: local.lines.map((line) => ({
+        id: line.id,
+        label: { fr: line.label.fr, en: line.label.en, ar: line.label.en },
+        amount: line.amount,
+        source: `${line.source} ${line.dated}`
+      })),
+      totalFees: local.fees,
+      totalAcquisition: local.total,
+      effectiveRatePct: local.price > 0 ? roundPct(local.fees / local.price) : 0,
+      headlineRatePct: rate,
+      sourceNote: { fr: local.note.fr, en: local.note.en, ar: local.note.en }
+    };
+  }
+  if (emirate !== 'dubai') {
+    return {
+      jurisdiction: 'AE',
+      place: emirate,
+      price: Math.max(0, priceAed),
+      currency: 'AED',
+      lines: [],
+      totalFees: 0,
+      totalAcquisition: Math.max(0, priceAed),
+      effectiveRatePct: 0,
+      headlineRatePct: 0,
+      sourceNote: {
+        fr: 'Aucun barème d’enregistrement sourcé n’est publié ici pour cet émirat. Le reçu Dubaï n’est pas substitué.',
+        en: 'No sourced registration schedule is published here for this emirate. Dubai’s receipt is not substituted.',
+        ar: 'No sourced registration schedule is published here for this emirate. Dubai’s receipt is not substituted.'
+      }
+    };
+  }
+  const published = publishedTransferRate('dubai');
+  const fees = computeUaeFees('dubai', priceAed);
+  const transferSource = FEE_SOURCES.dubaiTransfer;
   const lines: FeeLine[] = [
     {
       id: 'transfer',
       label: {
-        fr: place === 'abu-dhabi' ? 'Enregistrement ADM' : 'Transfert DLD',
-        en: place === 'abu-dhabi' ? 'ADM registration' : 'DLD transfer',
-        ar: place === 'abu-dhabi' ? 'تسجيل بلدية أبوظبي' : 'نقل دائرة الأراضي'
+        fr: 'Transfert DLD',
+        en: 'DLD transfer',
+        ar: 'نقل دائرة الأراضي'
       },
       amount: fees.transferFee,
       source: transferSource
@@ -110,7 +144,7 @@ export function uaeAcquisitionQuote(place: string, priceAed: number): Acquisitio
       source: 'Lecture Tivela des frais de trustee Dubaï : 4 200 AED, 2 100 AED sous 500 000 AED. Indicatif.'
     });
   }
-  const headlineBase = computeUaeFees(simulatorEmirate(place), UAE_REFERENCE_PRICE_AED);
+  const headlineBase = computeUaeFees('dubai', UAE_REFERENCE_PRICE_AED);
   return {
     jurisdiction: 'AE',
     place,
@@ -125,21 +159,15 @@ export function uaeAcquisitionQuote(place: string, priceAed: number): Acquisitio
       fr:
         published == null
           ? 'Aucun barème officiel unique n’est publié ici pour cet émirat. Le simulateur reste éditable.'
-          : place === 'abu-dhabi'
-            ? 'Abu Dhabi : 2 % d’enregistrement ADM. Indicatif.'
-            : 'Dubaï : 4 % DLD plus trustee. Indicatif.',
+          : 'Dubaï : 4 % DLD plus trustee. Indicatif.',
       en:
         published == null
           ? 'No single official schedule is published here for this emirate. The simulator stays editable.'
-          : place === 'abu-dhabi'
-            ? 'Abu Dhabi: 2% ADM registration. Indicative.'
-            : 'Dubai: 4% DLD plus trustee. Indicative.',
+          : 'Dubai: 4% DLD plus trustee. Indicative.',
       ar:
         published == null
           ? 'لا يُنشر هنا جدول رسمي موحّد لهذه الإمارة. يبقى المحاكي قابلاً للتعديل.'
-          : place === 'abu-dhabi'
-            ? 'أبوظبي: 2٪ تسجيل بلدي. استرشادي.'
-            : 'دبي: 4٪ دائرة الأراضي مع رسوم الأمين. استرشادي.'
+          : 'دبي: 4٪ دائرة الأراضي مع رسوم الأمين. استرشادي.'
     }
   };
 }
