@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Link } from '@/i18n/navigation';
 import { DevelopmentCard } from '@/components/developments/DevelopmentCard';
 import { ProgrammeHubMapLoader } from '@/components/developments/ProgrammeHubMapLoader';
 import { HUB_COPY } from '@/components/developments/copy';
@@ -12,8 +11,10 @@ import {
   type ProgrammeFilters,
   type ProgrammeLocale
 } from '@/lib/programmes';
+import type { ZoneMedian } from '@/lib/data';
+import { SellingEmptyState } from '@/components/market/SellingEmptyState';
 
-export function DevelopmentsHub({ locale, programmes }: { locale: ProgrammeLocale; programmes: OffPlanProgramme[] }) {
+export function DevelopmentsHub({ locale, programmes, zone }: { locale: ProgrammeLocale; programmes: OffPlanProgramme[]; zone?: ZoneMedian }) {
   const t = HUB_COPY[locale];
   const [filters, setFilters] = useState<ProgrammeFilters>(DEFAULT_PROGRAMME_FILTERS);
   const [view, setView] = useState<'grid' | 'split'>('grid');
@@ -28,26 +29,12 @@ export function DevelopmentsHub({ locale, programmes }: { locale: ProgrammeLocal
 
   if (programmes.length === 0) {
     return (
-      <div className="rounded-[28px] border border-[#E7E3DC] bg-white px-6 py-16 text-center">
-        <h2 className="font-display text-3xl font-semibold tracking-tight">
-          {locale === 'en' ? 'No programme published yet' : locale === 'ar' ? 'لا مشروع منشور بعد' : 'Aucun programme publié pour l’instant'}
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#5C5852]">
-          {locale === 'en'
-            ? 'This hub stays empty until a developer publishes a real launch. Market guides remain available in the meantime.'
-            : locale === 'ar'
-              ? 'تبقى هذه الصفحة فارغة حتى ينشر مطوّر إطلاقاً حقيقياً. أدلة السوق متاحة في الأثناء.'
-              : 'Ce hub reste vide tant qu’un promoteur n’a pas publié un lancement réel. Les guides marché restent disponibles.'}
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/pour-promoteurs" className="btn-primary">
-            {locale === 'en' ? 'Publish a programme' : locale === 'ar' ? 'انشر مشروعاً' : 'Publier un programme'}
-          </Link>
-          <Link href="/marche" className="btn-secondary">
-            {locale === 'en' ? 'Market guides' : locale === 'ar' ? 'أدلة السوق' : 'Guides marché'}
-          </Link>
-        </div>
-      </div>
+      <SellingEmptyState
+        locale={locale}
+        zone={zone}
+        alertHref="/marche"
+        title={locale === 'en' ? 'No programme published yet' : locale === 'ar' ? 'لا مشروع منشور بعد' : 'Aucun programme publié pour l’instant'}
+      />
     );
   }
 

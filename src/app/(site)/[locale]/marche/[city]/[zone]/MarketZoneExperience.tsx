@@ -212,7 +212,7 @@ export function MarketZoneExperience({
                 <span className="glass rounded-full px-3 py-1 text-[11px] font-semibold">{t.corridor}</span>
               </div>
               <p className="mt-5 text-sm font-semibold text-muted">{cityName}</p>
-              <h1 className={`mt-2 font-display text-[clamp(2.2rem,5vw,4.2rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`}>
+              <h1 className={`mt-2 font-display text-[clamp(2.2rem,5vw,4.2rem)] font-semibold tracking-tight ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.05]'}`} style={{ viewTransitionName: `zone-${defaultZone}` }}>
                 {before ? `${before} ` : null}
                 <em className="font-editorial text-cobalt">{accent}</em>
               </h1>

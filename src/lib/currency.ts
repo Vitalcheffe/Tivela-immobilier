@@ -40,7 +40,9 @@ export function formatNumber(value: number, locale = 'fr', digits = 0): string {
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,
     useGrouping: true
-  }).format(value);
+  })
+    .format(value)
+    .replace(/[\u202f\u00a0]/g, ' ');
 }
 
 export function formatPercent(value: number, locale = 'fr'): string {

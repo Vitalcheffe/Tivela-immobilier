@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   certificationLabel,
   getActiveMarkets,
@@ -11,6 +11,7 @@ import {
 } from '@/data/markets-registry';
 import { FALLBACK_RATES, SITE } from '@/lib/constants';
 import type { RateTable } from '@/lib/types';
+import { readVisitorIntent, writeVisitorIntent } from '@/lib/visitor-intent';
 import {
   DISPLAY_CURRENCIES,
   HORIZONS,
@@ -56,9 +57,26 @@ export function MemoExperience({ locale, rows }: { locale: MemoLocale; rows: Mem
   const zones = market ? zonesForCity(market, city, rows) : [];
   const zone: MemoZone | undefined = zones.find((item) => item.slug === zoneSlug) ?? zones[0];
 
+  const intentReady = useRef(false);
+
   useEffect(() => {
     setUnlocked(readMemoUnlocked());
-  }, []);
+    const saved = readVisitorIntent();
+    if (saved?.zone) {
+      const match = rows.find((item) => item.slug === saved.zone);
+      if (match) {
+        setCity(match.city);
+        setZoneSlug(match.slug);
+        if (saved.budget > 0) setPrice(saved.budget);
+      }
+    }
+    intentReady.current = true;
+  }, [rows]);
+
+  useEffect(() => {
+    if (!intentReady.current || !zoneSlug) return;
+    writeVisitorIntent({ zone: zoneSlug, budget: price > 0 ? price : undefined, currency: displayCurrency === 'AED' ? 'AED' : 'MAD' });
+  }, [displayCurrency, price, zoneSlug]);
 
   useEffect(() => {
     let cancelled = false;
@@ -213,7 +231,7 @@ export function MemoExperience({ locale, rows }: { locale: MemoLocale; rows: Mem
               </label>
               <label className="block text-xs font-semibold text-[#5C5852]">
                 {copy.zone}
-                <select className={fieldClass()} value={zone.slug} onChange={(event) => applyZone(event.target.value)}>
+                <select className={fieldClass()} value={zone.slug} onChange={(event) => applyZone(event.target.value)} style={{ viewTransitionName: `zone-${zone.slug}` }}>
                   {zones.map((item) => (
                     <option key={item.slug} value={item.slug}>
                       {item.name[locale]}

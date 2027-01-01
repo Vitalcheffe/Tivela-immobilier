@@ -123,13 +123,14 @@ export function Header() {
                 <Link
                   key={item.key}
                   href={item.href}
+                  prefetch={false}
                   className={`inline-flex min-h-11 items-center rounded-full px-2 text-[12px] font-medium xl:px-2.5 xl:text-[13px] ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
                 >
                   {t(item.key)}
                 </Link>
               ))}
             </div>
-            <Link href="/" aria-label="Tivela" className="mx-1 grid min-h-11 min-w-11 place-items-center text-ink">
+            <Link href="/" prefetch={false} aria-label="Tivela" className="mx-1 grid min-h-11 min-w-11 place-items-center text-ink">
               <TivelaLogo variant="mark" size="sm" theme="light" />
             </Link>
             <div className="md:hidden">{localeButtons}</div>
@@ -138,6 +139,7 @@ export function Header() {
                 <Link
                   key={item.key}
                   href={item.href}
+                  prefetch={false}
                   className={`inline-flex min-h-11 items-center rounded-full px-2 text-[12px] font-medium xl:px-2.5 xl:text-[13px] ${isActive(item.href) ? 'bg-white text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
                 >
                   {t(item.key)}
@@ -158,7 +160,7 @@ export function Header() {
               ))}
             </select>
             <span className="hidden max-w-[9rem] text-[10px] leading-4 text-ink/70 xl:inline">{rateNote}</span>
-            <Link href="/login" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-ink px-3.5 text-[12px] font-semibold text-white">
+            <Link href="/login" prefetch={false} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-ink px-3.5 text-[12px] font-semibold text-white">
               {t('login')}
             </Link>
           </div>
@@ -183,15 +185,16 @@ export function Header() {
                   <Link
                     key={item.key}
                     href={item.href}
+                    prefetch={false}
                     className={`flex min-h-11 items-center rounded-2xl px-4 text-base font-medium ${isActive(item.href) ? 'bg-white' : ''}`}
                   >
                     {t(item.key)}
                   </Link>
                 ))}
-                <Link href="/favoris" className="flex min-h-11 items-center rounded-2xl px-4 text-base font-medium">
+                <Link href="/favoris" prefetch={false} className="flex min-h-11 items-center rounded-2xl px-4 text-base font-medium">
                   {t('saved')}
                 </Link>
-                <Link href="/login" className="flex min-h-11 items-center rounded-2xl px-4 text-base font-medium">
+                <Link href="/login" prefetch={false} className="flex min-h-11 items-center rounded-2xl px-4 text-base font-medium">
                   {t('login')}
                 </Link>
               </nav>

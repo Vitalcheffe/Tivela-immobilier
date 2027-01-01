@@ -6,7 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import './atlas.css';
 import { marketBounds, marketMaxBounds, type Locale, type MarketId } from './atlas-geo';
 import type { ZoneMedian } from '@/lib/data';
-import { zoneNameOf } from '@/lib/data';
+import { zoneNameOf } from '@/lib/market/zone-label';
 
 const ESRI_LIGHT_BASE = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
 const ESRI_LIGHT_REF = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';

@@ -28,6 +28,7 @@ import {
   type ViewMode
 } from './catalog';
 import { COLLECTION_COPY, type CollectionLocale } from './copy';
+import { SellingEmptyState } from '@/components/market/SellingEmptyState';
 import { parseSearchQuery } from '@/lib/search/parse-query';
 import { medianInCurrency } from '@/lib/market/compare-currency';
 import { formatNumber } from '@/lib/currency';
@@ -55,11 +56,13 @@ function readSaved(): SavedSearch[] {
 export function CollectionView({
   properties,
   zones = [],
+  emptyZone,
   initialQuery = ''
 }: {
   properties: Property[];
   neighborhoods?: unknown;
   zones?: import('./catalog').ZoneRef[];
+  emptyZone?: import('@/lib/data').ZoneMedian;
   initialQuery?: string;
 }) {
   bindCatalogZones(zones);
@@ -170,9 +173,14 @@ export function CollectionView({
         ) : null}
 
         {catalogueEmpty ? (
-          <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-6">
-            <p className="text-sm text-[#5C5852]">{copy.emptyCatalog}</p>
-            <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-8">
+            <SellingEmptyState
+              locale={locale}
+              zone={emptyZone}
+              title={locale === 'en' ? 'No home published yet' : locale === 'ar' ? 'لا عقار منشور بعد' : 'Aucun bien publié pour l’instant'}
+            />
+          <div className="mt-4 rounded-[28px] border border-[#E7E3DC] bg-white p-6">
+            <div className="flex flex-wrap gap-3">
               <Link href="/sell" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 text-sm font-semibold text-white">
                 {locale === 'en' ? 'List a property' : locale === 'ar' ? 'انشر عقاراً' : 'Publier un bien'}
               </Link>
@@ -212,6 +220,7 @@ export function CollectionView({
                 ))}
               </div>
             ) : null}
+          </div>
           </div>
         ) : (
         <div className="mt-8 rounded-[28px] border border-[#E7E3DC] bg-white p-4 md:p-6">

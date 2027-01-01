@@ -7,7 +7,6 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { SendHorizontal, X } from 'lucide-react';
 import { asAdvisorLocale, uiCopy } from './copy';
-import { getWorkspaceAccessToken } from '@/lib/workspace-api';
 import { MarkdownText } from '@/features/assistant/markdown';
 import { assistantUICopy } from '@/features/assistant/ui/copy';
 import {
@@ -99,7 +98,7 @@ function ToolPart({
   }
 }
 
-export function TivelaAdvisor() {
+export function TivelaAdvisor({ initialOpen = false }: { initialOpen?: boolean }) {
   const locale = asAdvisorLocale(useLocale());
   const copy = uiCopy(locale);
   const pathname = usePathname();
@@ -108,7 +107,7 @@ export function TivelaAdvisor() {
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
 
   // Copilote : dans un workspace, le chat emmène le rôle et le token de
   // session — le serveur injecte le contexte réel du compte.
@@ -126,6 +125,7 @@ export function TivelaAdvisor() {
       api: '/api/assistant',
       headers: async (): Promise<Record<string, string>> => {
         if (!inWorkspace) return {};
+        const { getWorkspaceAccessToken } = await import('@/lib/workspace-api');
         const token = await getWorkspaceAccessToken();
         return token ? { Authorization: `Bearer ${token}` } : {};
       },

@@ -11,6 +11,8 @@ import { formatNumber, formatPercent } from '@/lib/currency';
 import { getPublicMarketIntel } from '@/lib/market-intel/public';
 import { PublicIntelStats } from '@/components/market/PublicIntelStats';
 import { isHubCity } from '@/lib/seo-hubs';
+import { BudgetAcrossMarkets } from '@/components/arguments/BudgetAcrossMarkets';
+import { EvidencePanel } from '@/components/arguments/EvidencePanel';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -72,6 +74,8 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
         </section>
       ) : null}
 
+      <BudgetAcrossMarkets locale={loc} zones={zones} />
+      <EvidencePanel locale={loc} zones={zones} />
       <PublicIntelStats locale={loc} rows={intel} />
 
       <section className="mx-auto max-w-[1180px] px-4 pt-8 md:px-8">

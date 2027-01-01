@@ -6,6 +6,10 @@ import { asBuyerLocale } from '@/components/dashboards/buyer/model';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
 import { routing, type Locale } from '@/i18n/routing';
+import { getMarketZones, toZoneMedian } from '@/lib/data';
+import { BudgetAcrossMarkets } from '@/components/arguments/BudgetAcrossMarkets';
+import { RemotePurchaseJourney } from '@/components/arguments/RemotePurchaseJourney';
+import { MatchExplainer } from '@/components/arguments/MatchExplainer';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -28,6 +32,8 @@ export default async function PourAcheteursPage({ params }: { params: Promise<{ 
   const loc = asBuyerLocale(locale);
   const copy = buyerCopy(loc);
   setRequestLocale(locale);
+  const zones = (await getMarketZones()).map(toZoneMedian);
+  const argumentLocale = loc === 'en' || loc === 'ar' ? loc : 'fr';
 
   return (
     <>
@@ -38,6 +44,9 @@ export default async function PourAcheteursPage({ params }: { params: Promise<{ 
         ])}
       />
       <BuyerProspection locale={locale} />
+      <BudgetAcrossMarkets locale={argumentLocale} zones={zones} />
+      <RemotePurchaseJourney locale={argumentLocale} />
+      <MatchExplainer locale={argumentLocale} zones={zones} />
     </>
   );
 }

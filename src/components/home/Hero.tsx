@@ -1,4 +1,3 @@
-import { Link } from '@/i18n/navigation';
 import type { Neighborhood } from '@/lib/types';
 import { HeroSearch } from '@/components/home/HeroSearch';
 
@@ -13,42 +12,31 @@ export type HeroZone = {
 
 const COPY = {
   fr: {
-    eyebrow: 'Maroc ↔ Émirats Arabes Unis',
-    before: 'Lire le marché,',
-    accent: 'puis choisir l’adresse.',
-    subtitle:
-      'Programmes off-plan, biens publiés et médianes de zone. Le catalogue s’ouvre au rythme des mandats réels — aucun volume inventé.',
-    programmes: 'Voir les programmes',
-    market: 'Intelligence marché',
-    search: 'Ville, quartier ou programme'
+    before: 'Votre budget,',
+    accent: 'lu des deux côtés.',
+    primary: 'Voir ce que j’achète',
+    secondary: 'Calculer le coût réel',
+    search: 'Ville, quartier ou zone'
   },
   en: {
-    eyebrow: 'Morocco ↔ United Arab Emirates',
-    before: 'Read the market,',
-    accent: 'then choose the address.',
-    subtitle:
-      'Off-plan programmes, published homes and zone medians. The catalogue opens as real mandates arrive — no invented volume.',
-    programmes: 'View programmes',
-    market: 'Market intelligence',
-    search: 'City, neighbourhood or programme'
+    before: 'Your budget,',
+    accent: 'read on both shores.',
+    primary: 'See what I can buy',
+    secondary: 'Calculate the true cost',
+    search: 'City, neighbourhood or zone'
   },
   ar: {
-    eyebrow: 'المغرب ↔ الإمارات العربية المتحدة',
-    before: 'اقرأ السوق،',
-    accent: 'ثم اختر العنوان.',
-    subtitle:
-      'مشاريع على الخارطة وعقارات منشورة ووسطاء المناطق. يُفتح الكتالوج مع التفويضات الحقيقية — بلا أحجام مختلقة.',
-    programmes: 'عرض المشاريع',
-    market: 'ذكاء السوق',
-    search: 'مدينة أو حي أو مشروع'
+    before: 'ميزانيتك،',
+    accent: 'مقروءة على الضفتين.',
+    primary: 'اعرف ماذا أشتري',
+    secondary: 'احسب الكلفة الحقيقية',
+    search: 'مدينة أو حي أو منطقة'
   }
 };
 
 export function Hero({
   locale,
-  zones = [],
-  listingCount = 0,
-  programmeCount = 0
+  zones = []
 }: {
   locale: 'fr' | 'en' | 'ar';
   neighborhoods?: Neighborhood[];
@@ -60,40 +48,28 @@ export function Hero({
 
   return (
     <section className="relative min-h-[100svh] overflow-hidden">
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.28)_0%,rgba(17,17,17,0.18)_40%,rgba(17,17,17,0.55)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.22)_0%,rgba(17,17,17,0.38)_48%,rgba(17,17,17,0.58)_100%)]" />
 
-      <div className="relative mx-auto flex min-h-[100svh] max-w-[1180px] flex-col justify-end px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-28 md:px-8 md:pb-20 md:pt-32">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80">{t.eyebrow}</p>
-        <h1 className={`mt-4 max-w-4xl font-display text-[clamp(2rem,8vw,5.2rem)] font-semibold tracking-tight text-white ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.02]'}`}>
-          {t.before}{' '}
-          <em className="font-editorial text-white">{t.accent}</em>
-        </h1>
-        <p className="mt-5 max-w-xl text-sm leading-7 text-white/85 md:text-base">{t.subtitle}</p>
+      <div className="relative mx-auto flex min-h-[100svh] max-w-[1180px] flex-col items-center justify-center px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-28 text-center md:px-8 md:pb-20 md:pt-32">
+        <div className="w-full max-w-3xl rounded-[32px] border border-white/20 bg-[rgba(17,17,17,0.42)] px-5 py-8 shadow-glass backdrop-blur-md md:px-10 md:py-12">
+          <h1 className={`font-display text-[clamp(2.4rem,7.4vw,5.6rem)] font-semibold tracking-tight text-white ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.02]'}`}>
+            {t.before}{' '}
+            <em className="font-editorial text-white">{t.accent}</em>
+          </h1>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link href="/programmes" className="btn-primary !bg-white !text-ink hover:!bg-[#FAF9F6]">
-            {t.programmes}
-          </Link>
-          <Link href="/marche" className="rounded-full border border-white/50 px-5 py-3 text-sm font-semibold text-white">
-            {t.market}
-          </Link>
+          <div className="mt-8 w-full text-start">
+            <HeroSearch locale={locale} zones={zones} placeholder={t.search} />
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a href="#budget" className="btn-primary !bg-white !text-ink hover:!bg-[#FAF9F6]">
+              {t.primary}
+            </a>
+            <a href="#cout" className="inline-flex min-h-11 items-center rounded-full border border-white/60 px-5 py-3 text-sm font-semibold text-white">
+              {t.secondary}
+            </a>
+          </div>
         </div>
-
-        <HeroSearch locale={locale} zones={zones} placeholder={t.search} />
-
-        <p className="mt-6 text-xs text-white/70">
-          {listingCount > 0 || programmeCount > 0
-            ? locale === 'en'
-              ? `${programmeCount} programme${programmeCount === 1 ? '' : 's'} · ${listingCount} published home${listingCount === 1 ? '' : 's'}`
-              : locale === 'ar'
-                ? `${programmeCount} مشروع · ${listingCount} عقار منشور`
-                : `${programmeCount} programme${programmeCount === 1 ? '' : 's'} · ${listingCount} bien${listingCount === 1 ? '' : 's'} publié${listingCount === 1 ? '' : 's'}`
-            : locale === 'en'
-              ? 'No public listing is published yet. Market guides remain available.'
-              : locale === 'ar'
-                ? 'لا يوجد إعلان منشور بعد. أدلة السوق متاحة.'
-                : 'Aucun bien public n’est encore publié. Les guides marché restent disponibles.'}
-        </p>
       </div>
     </section>
   );

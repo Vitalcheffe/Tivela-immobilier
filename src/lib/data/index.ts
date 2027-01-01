@@ -365,6 +365,10 @@ export interface ZoneMedian {
   nearbySlugs: string[];
   description: LocalizedZoneText;
   source: string | null;
+  updatedAt?: string | null;
+  observationStart?: string | null;
+  observationEnd?: string | null;
+  bandMethod?: string | null;
 }
 
 const ZONE_ASSET_CLASSES: ZoneMedianAssetClass[] = ['apartment', 'villa', 'mixed', 'land'];
@@ -414,21 +418,15 @@ export function toZoneMedian(z: MarketZone): ZoneMedian {
       en: z.description_en ?? '',
       ar: z.description_ar ?? ''
     },
-    source: z.source
+    source: z.source,
+    updatedAt: z.updated_at,
+    observationStart: z.observation_start ?? null,
+    observationEnd: z.observation_end ?? null,
+    bandMethod: z.band_method ?? null
   };
 }
 
-export function zoneNameOf(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar'): string {
-  return zone.name[locale];
-}
-
-export function zoneCityNameOf(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar'): string {
-  return zone.cityLabel[locale];
-}
-
-export function zonePathOf(zone: { city: string; slug: string }): string {
-  return `/marche/${zone.city}/${zone.slug}`;
-}
+export { zoneCityNameOf, zoneNameOf, zonePathOf } from '@/lib/market/zone-label';
 
 export function nearbyZonesOf(zone: MarketZone, all: MarketZone[]): MarketZone[] {
   const nearby = (zone.nearby_slugs ?? [])

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { GoldenVisaChecker } from '@/features/invest/GoldenVisaChecker';
+import { GoldenVisaMeter } from '@/components/arguments/GoldenVisaMeter';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { getSupabase } from '@/lib/data';
 import { absoluteUrl, buildMetadata, localePath } from '@/lib/seo';
@@ -76,6 +77,9 @@ export default async function GoldenVisaPage({ params }: { params: Promise<{ loc
         <div className="mx-auto max-w-[1180px]">
           <h1 className="font-display text-4xl font-semibold tracking-tight md:text-5xl">{copy.h1}</h1>
           <p className="mt-3 max-w-2xl text-[#5C5852]">{copy.lead}</p>
+          <div className="mt-8">
+            <GoldenVisaMeter locale={loc} compact />
+          </div>
           <div className="mt-8">
             <GoldenVisaChecker locale={loc} programmes={programmes} />
           </div>

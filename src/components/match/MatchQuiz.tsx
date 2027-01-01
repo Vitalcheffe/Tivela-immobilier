@@ -5,7 +5,7 @@ import { useLocale } from 'next-intl';
 import { Building2, Compass, Home, Landmark, Palmtree, Shield, Timer, TrendingUp, Wallet } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { ZoneMedian } from '@/lib/data';
-import { zoneNameOf, zonePathOf } from '@/lib/data';
+import { zoneNameOf, zonePathOf } from '@/lib/market/zone-label';
 import { convert, formatNumber, formatPercent } from '@/lib/currency';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
 import { useCurrency } from '@/components/providers/CurrencyProvider';

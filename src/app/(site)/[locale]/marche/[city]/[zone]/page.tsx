@@ -19,6 +19,9 @@ import { getIpaiAnchor, getNationalIpai } from '@/data/ipai-anchors';
 import { formatNumber } from '@/lib/currency';
 import { MarketZoneExperience } from './MarketZoneExperience';
 import { ZoneExploreLinks } from './ZoneExploreLinks';
+import { EvidencePanel } from '@/components/arguments/EvidencePanel';
+import { BudgetAcrossMarkets } from '@/components/arguments/BudgetAcrossMarkets';
+import { TrueCostReceipt } from '@/components/arguments/TrueCostReceipt';
 import { getPublicMarketIntel } from '@/lib/market-intel/public';
 import { PublicIntelStats } from '@/components/market/PublicIntelStats';
 import { ZoneBudgetCalculator } from '@/components/market/ZoneBudgetCalculator';
@@ -168,7 +171,14 @@ export default async function MarketZonePage({
         defaultZone={z.slug}
         defaultType={defaultType}
         defaultSurface={z.assetClass === 'land' ? 700 : z.assetClass === 'villa' ? 380 : 120}
-        heroImage={z.country === 'AE' ? '/media/editorial/dubai-marina.jpg' : '/media/editorial/villa-lumen.jpg'}
+        heroImage="/media/editorial/villa-lumen.jpg"
+      />
+      <EvidencePanel locale={loc === 'en' || loc === 'ar' ? loc : 'fr'} zones={all.map(toZoneMedian)} initialSlug={z.slug} />
+      <BudgetAcrossMarkets locale={loc === 'en' || loc === 'ar' ? loc : 'fr'} zones={all.map(toZoneMedian)} />
+      <TrueCostReceipt
+        locale={loc === 'en' || loc === 'ar' ? loc : 'fr'}
+        initialMa={z.country === 'MA' ? Math.round(z.medianPricePerSqm * 120) : 2_500_000}
+        initialAe={z.country === 'AE' ? Math.round(z.medianPricePerSqm * 100) : 1_800_000}
       />
       <ZoneBudgetCalculator
         locale={loc === 'en' || loc === 'ar' ? loc : 'fr'}

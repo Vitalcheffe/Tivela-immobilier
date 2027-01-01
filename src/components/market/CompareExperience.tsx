@@ -9,7 +9,7 @@ import { LocaleNumberField } from '@/components/ui/LocaleNumberField';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
 import { publishedTransferRate, type EmirateId } from '@/lib/fees/acquisition';
 import type { ZoneMedian } from '@/lib/data';
-import { zoneNameOf, zonePathOf } from '@/lib/data';
+import { zoneNameOf, zonePathOf } from '@/lib/market/zone-label';
 
 type Locale = 'fr' | 'en' | 'ar';
 

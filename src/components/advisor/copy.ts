@@ -4,7 +4,7 @@ export const UI_COPY = {
   fr: {
     pill: 'Conseiller Tivela',
     title: 'Conseiller Tivela',
-    subtitle: 'Marché Maroc ↔ Dubaï, 24/7',
+    subtitle: 'Marché Maroc ↔ Émirats arabes unis, 24/7',
     close: 'Fermer',
     placeholder: 'Quartier, surface, budget…',
     send: 'Envoyer',
@@ -26,7 +26,7 @@ export const UI_COPY = {
   en: {
     pill: 'Tivela Advisor',
     title: 'Tivela Advisor',
-    subtitle: 'Morocco ↔ Dubai market, 24/7',
+    subtitle: 'Morocco ↔ United Arab Emirates market, 24/7',
     close: 'Close',
     placeholder: 'District, surface, budget…',
     send: 'Send',
@@ -48,7 +48,7 @@ export const UI_COPY = {
   ar: {
     pill: 'مستشار Tivela',
     title: 'مستشار Tivela',
-    subtitle: 'سوق المغرب ↔ دبي، على مدار الساعة',
+    subtitle: 'سوق المغرب ↔ الإمارات العربية المتحدة، على مدار الساعة',
     close: 'إغلاق',
     placeholder: 'الحي، المساحة، الميزانية…',
     send: 'إرسال',
