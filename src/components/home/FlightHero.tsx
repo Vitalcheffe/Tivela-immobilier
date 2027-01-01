@@ -181,18 +181,18 @@ export function FlightHero({
 
   const card = active ? (
     <aside
-      className={`w-full max-w-sm rounded-[28px] border border-[#E7E3DC] bg-white p-4 shadow-card transition-all duration-500 md:p-5 ${
+      className={`w-full rounded-[22px] border border-[#E7E3DC] bg-white px-3 py-2.5 shadow-card transition-all duration-500 md:max-w-xs md:px-4 md:py-3 ${
         stop || reduce ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
       }`}
       style={{ viewTransitionName: active ? `zone-${active.slug}` : undefined }}
     >
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{activeStop ? stopTitle(activeStop) : ''}</p>
-      <p className="mt-1 text-sm font-semibold">{active.name[locale]}</p>
-      <p className="mt-3 font-display text-[clamp(2.4rem,8vw,3.6rem)] font-semibold leading-none tracking-tight">
+      <p className="mt-0.5 text-sm font-semibold">{active.name[locale]}</p>
+      <p className="mt-1.5 font-display text-[clamp(1.8rem,5vw,2.6rem)] font-semibold leading-none tracking-tight">
         <AnimatedFigure value={Math.round(area)} locale={locale} />
-        <span className="ms-2 align-top text-lg text-[#5C5852]">m²</span>
+        <span className="ms-1.5 align-top text-sm text-[#5C5852]">m²</span>
       </p>
-      <p className="mt-2 text-sm tabular-nums text-[#5C5852]">
+      <p className="mt-1 text-sm tabular-nums text-[#5C5852]">
         <AnimatedFigure value={Math.round(median)} locale={locale} /> {code}/m²
       </p>
       <SourcePill
@@ -211,22 +211,22 @@ export function FlightHero({
             <FlightMap progressRef={shown} onReady={() => setMapReady(true)} />
           </div>
         ) : null}
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(250,249,246,0.18)_0%,rgba(17,17,17,0.08)_42%,rgba(17,17,17,0.28)_100%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(250,249,246,0.08)_0%,rgba(17,17,17,0.02)_46%,rgba(17,17,17,0.16)_100%)]" />
 
-        <div className="relative mx-auto flex h-full max-w-[1180px] flex-col justify-end px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-28 md:justify-center md:px-8 md:pb-16 md:pt-28">
-          <div className="grid items-end gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(16rem,0.7fr)] md:items-center">
-            <div className="rounded-[32px] border border-[#E7E3DC] bg-[#FAF9F6] px-5 py-6 shadow-card md:px-8 md:py-8">
-              <h1 className={`font-display text-[clamp(2.2rem,6.4vw,4.8rem)] font-semibold tracking-tight text-ink ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[1.02]'}`}>
+        <div className="relative mx-auto flex h-full max-w-[1180px] flex-col justify-end px-3 pb-[calc(6.6rem+env(safe-area-inset-bottom))] pt-20 md:justify-end md:px-8 md:pb-10 md:pt-24">
+          <div className="grid items-end gap-2 md:grid-cols-[minmax(0,26rem)_minmax(12rem,16rem)] md:justify-between md:gap-4">
+            <div className="rounded-[22px] border border-[#E7E3DC] bg-[#FAF9F6] px-3.5 py-3 shadow-card md:px-5 md:py-4">
+              <h1 className={`font-display text-[clamp(1.45rem,4.2vw,2.35rem)] font-semibold tracking-tight text-ink ${locale === 'ar' ? 'leading-[1.3]' : 'leading-[1.05]'}`}>
                 {t.before} <em className="font-editorial">{t.accent}</em>
               </h1>
-              <div className="mt-6">
-                <HeroSearch locale={locale} zones={searchZones} placeholder={t.search} />
+              <div className="mt-2.5">
+                <HeroSearch locale={locale} zones={searchZones} placeholder={t.search} compact />
               </div>
-              <label className="mt-5 block">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{t.budget}</span>
-                <p className="mt-1 font-display text-3xl font-semibold tracking-tight">
+              <label className="mt-2.5 block">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5C5852]">{t.budget}</span>
+                <p className="mt-0.5 font-display text-2xl font-semibold tracking-tight">
                   <AnimatedFigure value={budget} locale={locale} />
-                  <span className="ms-2 text-base text-[#5C5852]">{code}</span>
+                  <span className="ms-2 text-sm text-[#5C5852]">{code}</span>
                 </p>
                 <input
                   type="range"
@@ -235,20 +235,20 @@ export function FlightHero({
                   step={Math.round(convert(50_000, 'MAD', code, rates))}
                   value={budget}
                   onChange={(event) => onBudget(Number(event.target.value))}
-                  className="tivela-range mt-3 w-full"
+                  className="tivela-range mt-1 w-full"
                   aria-label={t.budget}
                 />
               </label>
-              <div className="mt-5 hidden flex-wrap gap-3 md:flex">
+              <div className="mt-2 hidden flex-wrap gap-2 md:flex">
                 <a href="#budget" className="btn-primary">
                   {t.primary}
                 </a>
-                <a href="#cout" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-5 text-sm font-semibold">
+                <a href="#cout" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">
                   {t.secondary}
                 </a>
               </div>
             </div>
-            <div className="md:justify-self-end">{card}</div>
+            <div className="md:justify-self-end md:self-end">{card}</div>
           </div>
         </div>
       </div>

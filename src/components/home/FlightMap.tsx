@@ -14,12 +14,43 @@ function firstLabelLayer(map: MapLibreMap): string | undefined {
   return layers.find((layer) => layer.type === 'symbol' && layer.layout && 'text-field' in (layer.layout ?? {}))?.id;
 }
 
+function paint(map: MapLibreMap, id: string, property: 'background-color' | 'fill-color' | 'fill-outline-color' | 'line-color' | 'text-color' | 'text-halo-color', value: string) {
+  if (map.getLayer(id)) map.setPaintProperty(id, property, value);
+}
+
 function quietBasemap(map: MapLibreMap) {
-  for (const id of ['boundary_disputed', 'highway-shield-non-us', 'highway-name-minor', 'label_other']) {
+  for (const id of [
+    'boundary_disputed',
+    'highway-shield-non-us',
+    'highway-name-minor',
+    'highway-name-path',
+    'label_other',
+    'label_village',
+    'waterway_line_label',
+    'water_name_line_label'
+  ]) {
     if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
   }
-  if (map.getLayer('water')) map.setPaintProperty('water', 'fill-color', '#9ec9e4');
-  if (map.getLayer('landuse_residential')) map.setPaintProperty('landuse_residential', 'fill-color', '#eceae4');
+  paint(map, 'background', 'background-color', '#F3EEE6');
+  paint(map, 'park', 'fill-color', '#E4DDD0');
+  paint(map, 'landcover_wood', 'fill-color', '#DDD4C4');
+  paint(map, 'landuse_residential', 'fill-color', '#EBE3D6');
+  paint(map, 'building', 'fill-color', '#E7DFD2');
+  paint(map, 'building', 'fill-outline-color', '#D8D2C7');
+  paint(map, 'water', 'fill-color', '#1B4F72');
+  paint(map, 'waterway', 'line-color', '#245E82');
+  for (const id of ['highway_minor', 'highway_path', 'highway_major_inner', 'highway_motorway_inner', 'highway_motorway_bridge_inner']) {
+    paint(map, id, 'line-color', '#F7F3EC');
+  }
+  for (const id of ['highway_major_casing', 'highway_motorway_casing', 'highway_motorway_bridge_casing', 'tunnel_motorway_casing']) {
+    paint(map, id, 'line-color', '#D8D2C7');
+  }
+  for (const id of ['label_town', 'label_city', 'label_city_capital', 'label_country_1', 'label_country_2', 'label_state']) {
+    paint(map, id, 'text-color', '#111111');
+    paint(map, id, 'text-halo-color', '#FAF9F6');
+  }
+  paint(map, 'water_name_point_label', 'text-color', '#E7E3DC');
+  paint(map, 'water_name_point_label', 'text-halo-color', '#1B4F72');
 }
 
 function ensureBuildings(map: MapLibreMap) {
@@ -33,10 +64,11 @@ function ensureBuildings(map: MapLibreMap) {
       minzoom: 12.2,
       filter: ['!=', ['get', 'hide_3d'], true],
       paint: {
-        'fill-extrusion-color': '#e7eef8',
+        'fill-extrusion-color': '#F6F1E8',
         'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 9],
         'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-        'fill-extrusion-opacity': 0.88
+        'fill-extrusion-opacity': 0.94,
+        'fill-extrusion-vertical-gradient': true
       }
     },
     firstLabelLayer(map)
@@ -89,9 +121,9 @@ export function FlightMap({
       ensureBuildings(map);
       try {
         map.setSky({
-          'sky-color': '#9ec7ea',
-          'horizon-color': '#eef4f8',
-          'fog-color': '#e8eef3',
+          'sky-color': '#D7E4EE',
+          'horizon-color': '#F6F1E8',
+          'fog-color': '#F3EEE6',
           'sky-horizon-blend': 0.55,
           'horizon-fog-blend': 0.45,
           'fog-ground-blend': 0.15

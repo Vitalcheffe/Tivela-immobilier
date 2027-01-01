@@ -10,11 +10,13 @@ import type { HeroZone } from '@/components/home/Hero';
 export function HeroSearch({
   locale,
   zones,
-  placeholder
+  placeholder,
+  compact = false
 }: {
   locale: 'fr' | 'en' | 'ar';
   zones: HeroZone[];
   placeholder: string;
+  compact?: boolean;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
@@ -70,7 +72,7 @@ export function HeroSearch({
 
   return (
     <form
-      className="relative mx-auto mt-8 w-full max-w-xl"
+      className={`relative mx-auto w-full max-w-xl ${compact ? 'mt-0' : 'mt-8'}`}
       onSubmit={(event) => {
         event.preventDefault();
         void go();
@@ -89,7 +91,7 @@ export function HeroSearch({
           setOpen(true);
         }}
         placeholder={placeholder}
-        className="input !rounded-full !border-white/70 !bg-white/92 !ps-11 !py-3.5"
+        className={`input !rounded-full !border-white/70 !bg-white/92 !ps-11 ${compact ? '!py-2.5' : '!py-3.5'}`}
         autoComplete="off"
         enterKeyHint="search"
         inputMode="search"
