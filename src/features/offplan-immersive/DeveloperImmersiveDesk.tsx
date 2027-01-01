@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { immersiveDeskFetch } from './client';
 import { PlanEditor } from './PlanEditor';
+import { RoomAnnotator } from '@/features/catalogue/RoomAnnotator';
+import { HotspotEditor } from '@/features/catalogue/HotspotEditor';
 import type { ImmersiveDeskPayload, ImmersiveLocale } from './types';
 
 export function DeveloperImmersiveDesk({ locale, projectId }: { locale: ImmersiveLocale; projectId: string }) {
@@ -72,6 +74,18 @@ export function DeveloperImmersiveDesk({ locale, projectId }: { locale: Immersiv
               />
             </label>
             <label className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">
+              PDF plan
+              <input
+                type="file"
+                accept="application/pdf"
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void upload('plan_pdf', file);
+                }}
+              />
+            </label>
+            <label className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">
               {locale === 'en' ? 'Upload floor plan' : 'Uploader un plan d’étage'}
               <input
                 type="file"
@@ -90,6 +104,8 @@ export function DeveloperImmersiveDesk({ locale, projectId }: { locale: Immersiv
           {data ? (
             <div className="mt-4">
               <PlanEditor locale={locale} projectId={projectId} sheets={data.sheets} zones={data.zones} lots={data.lots} onSaved={() => void reload()} />
+              <HotspotEditor locale={locale} projectId={projectId} sheets={data.sheets} onSaved={() => void reload()} />
+              <RoomAnnotator locale={locale} projectId={projectId} sheets={data.sheets} onSaved={() => void reload()} />
             </div>
           ) : null}
         </div>
@@ -173,7 +189,7 @@ export function DeveloperImmersiveDesk({ locale, projectId }: { locale: Immersiv
               event.currentTarget.reset();
             }}
           >
-            <input name="tour" required placeholder="https://my.matterport.com/…" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+            <input name="tour" required placeholder="https://my.matterport.com/… · YouTube · Vimeo" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
             <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
               {locale === 'en' ? 'Add tour URL' : 'Ajouter la visite'}
             </button>

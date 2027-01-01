@@ -258,8 +258,23 @@ async function loadBundle(admin: SupabaseClient, projectRow: Record<string, unkn
     .eq('project_id', project.id)
     .order('created_at', { ascending: false });
   const lotCode = new Map(payload.lots.map((lot) => [lot.id, lot.code]));
+  const deskSheetIds = payload.sheets.map((sheet) => sheet.id);
+  const hotspotsRes = deskSheetIds.length
+    ? await admin.from('programme_plan_hotspots').select('*').in('sheet_id', deskSheetIds)
+    : { data: [] as Record<string, unknown>[] };
   return {
     ...payload,
+    hotspots: ((hotspotsRes.data ?? []) as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      sheet_id: String(row.sheet_id),
+      kind: row.kind === 'phase' || row.kind === 'amenity' ? row.kind : 'building',
+      label_fr: String(row.label_fr ?? ''),
+      label_en: String(row.label_en ?? ''),
+      label_ar: String(row.label_ar ?? ''),
+      polygon: parsePolygon(row.polygon),
+      target_sheet_id: row.target_sheet_id ? String(row.target_sheet_id) : null,
+      target_floor_label: row.target_floor_label ? String(row.target_floor_label) : null
+    })),
     reservations: (reservations.data ?? []).map((row) => ({
       id: String(row.id),
       lot_id: String(row.lot_id),

@@ -144,6 +144,17 @@ export interface ImmersivePublicPayload {
 }
 
 export interface ImmersiveDeskPayload extends ImmersivePublicPayload {
+  hotspots?: Array<{
+    id: string;
+    sheet_id: string;
+    kind: 'building' | 'phase' | 'amenity';
+    label_fr: string;
+    label_en: string;
+    label_ar: string;
+    polygon: PlanPoint[];
+    target_sheet_id: string | null;
+    target_floor_label: string | null;
+  }>;
   reservations: Array<{
     id: string;
     lot_id: string;

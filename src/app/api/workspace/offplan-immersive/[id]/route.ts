@@ -60,7 +60,9 @@ const PatchSchema = z.discriminatedUnion('action', [
     view_label: z.string().max(80).optional().nullable(),
     bathrooms: z.number().int().min(0).max(12).optional().nullable(),
     typology: z.string().max(40).optional().nullable(),
-    unit_type_id: z.string().max(40).optional().nullable()
+    unit_type_id: z.string().max(40).optional().nullable(),
+    balcony_orientation: z.string().max(40).optional().nullable(),
+    building_label: z.string().max(80).optional().nullable()
   }),
   z.object({
     action: z.literal('zone'),
@@ -79,7 +81,8 @@ const PatchSchema = z.discriminatedUnion('action', [
     poster_url: z.string().max(800).optional().nullable(),
     title_fr: z.string().max(120).optional(),
     title_en: z.string().max(120).optional(),
-    title_ar: z.string().max(120).optional()
+    title_ar: z.string().max(120).optional(),
+    room_category: z.string().max(40).optional().nullable()
   }),
   z.object({
     action: z.literal('progress'),
@@ -166,7 +169,28 @@ const PatchSchema = z.discriminatedUnion('action', [
     label_ar: z.string().max(80).optional(),
     polygon: z.array(z.object({ x: z.number(), y: z.number() })).min(3).max(40),
     target_sheet_id: z.string().uuid().optional().nullable(),
-    target_floor_label: z.string().max(40).optional().nullable()
+    target_floor_label: z.string().max(40).optional().nullable(),
+    building_label: z.string().max(80).optional().nullable()
+  }),
+  z.object({
+    action: z.literal('rooms'),
+    sheetId: z.string().uuid(),
+    rooms: z
+      .array(
+        z.object({
+          id: z.string().max(40),
+          label_fr: z.string().max(80),
+          label_en: z.string().max(80),
+          label_ar: z.string().max(80),
+          surface: z.number().positive().max(2000).nullable(),
+          x: z.number().min(0).max(1),
+          y: z.number().min(0).max(1)
+        })
+      )
+      .max(40),
+    furniture_url: z.string().max(500).optional().nullable(),
+    north_deg: z.number().min(0).max(360).optional().nullable(),
+    pdf_url: z.string().max(500).optional().nullable()
   })
 ]);
 
@@ -221,6 +245,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       bathrooms: body.bathrooms ?? null,
       typology: body.typology ?? null,
       unit_type_id: body.unit_type_id ?? null,
+      balcony_orientation: body.balcony_orientation ?? null,
+      building_label: body.building_label ?? null,
       currency: owned.currency || (owned.country === 'AE' ? 'AED' : 'MAD')
     };
     if (body.lotId) {
@@ -262,7 +288,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       poster_url: body.poster_url ?? null,
       title_fr: body.title_fr ?? '',
       title_en: body.title_en ?? body.title_fr ?? '',
-      title_ar: body.title_ar ?? body.title_fr ?? ''
+      title_ar: body.title_ar ?? body.title_fr ?? '',
+      room_category: body.room_category ?? null
     });
     if (inserted.error) return jsonError('server_error', 500);
     if (body.kind === 'drone_mp4' || body.kind === 'drone_hls') {
@@ -368,9 +395,26 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       label_ar: body.label_ar ?? body.label_fr,
       polygon,
       target_sheet_id: body.target_sheet_id ?? null,
-      target_floor_label: body.target_floor_label ?? null
+      target_floor_label: body.target_floor_label ?? null,
+      building_label: body.building_label ?? body.label_fr
     });
     if (inserted.error) return jsonError('server_error', 500);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (body.action === 'rooms') {
+    const sheet = await gate.admin.from('programme_plan_sheets').select('id, project_id').eq('id', body.sheetId).maybeSingle();
+    if (!sheet.data || sheet.data.project_id !== id) return jsonError('not_found', 404);
+    const updated = await gate.admin
+      .from('programme_plan_sheets')
+      .update({
+        rooms: body.rooms,
+        furniture_url: body.furniture_url ?? null,
+        north_deg: body.north_deg ?? null,
+        pdf_url: body.pdf_url ?? null
+      })
+      .eq('id', body.sheetId);
+    if (updated.error) return jsonError('server_error', 500);
     return NextResponse.json({ ok: true });
   }
 

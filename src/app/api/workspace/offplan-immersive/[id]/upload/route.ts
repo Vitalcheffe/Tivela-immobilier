@@ -33,7 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (kind === 'video') {
     if (!['video/mp4', 'video/webm'].includes(file.type) || bytes.length > MAX_VIDEO) return jsonError('invalid_file', 400);
     ext = file.type === 'video/webm' ? 'webm' : 'mp4';
-  } else if (kind === 'document') {
+  } else if (kind === 'document' || kind === 'plan_pdf') {
     if (file.type !== 'application/pdf' || bytes.length > MAX_PDF) return jsonError('invalid_file', 400);
     contentType = 'application/pdf';
     ext = 'pdf';
@@ -114,6 +114,26 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       title_ar: file.name
     });
     await admin.from('developer_projects').update({ hero_video_url: url }).eq('id', id);
+  }
+
+  if (kind === 'plan_pdf') {
+    const planKind = String(form.get('planKind') ?? 'floor') === 'masterplan' ? 'masterplan' : 'floor';
+    const inserted = await admin
+      .from('programme_plan_sheets')
+      .insert({
+        project_id: id,
+        kind: planKind,
+        image_url: url,
+        pdf_url: url,
+        label_fr: file.name,
+        label_en: file.name,
+        label_ar: file.name,
+        source: 'pdf'
+      })
+      .select('id')
+      .single();
+    if (inserted.error) return jsonError('server_error', 500);
+    return NextResponse.json({ ok: true, url, path, sheetId: inserted.data.id });
   }
 
   return NextResponse.json({ ok: true, url, path });

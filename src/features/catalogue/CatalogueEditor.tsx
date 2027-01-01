@@ -36,8 +36,10 @@ export function CatalogueEditor({ locale, projectId, slug }: { locale: Immersive
             .filter(Boolean)
             .map((line) => {
               const [pct, ...rest] = line.split('%');
-              const label = rest.join('%').trim() || line;
-              return { label_fr: label, label_en: label, label_ar: label, pct: Number(pct) || 0 };
+              const raw = rest.join('%').trim() || line;
+              const dueMatch = raw.match(/(\d{4}-\d{2}(?:-\d{2})?)$/);
+              const label = dueMatch ? raw.slice(0, dueMatch.index).trim() : raw;
+              return { label_fr: label, label_en: label, label_ar: label, pct: Number(pct) || 0, due: dueMatch?.[1] ?? null };
             });
           const faqLine = String(fd.get('faq') ?? '').trim();
           void patch({
@@ -84,7 +86,7 @@ export function CatalogueEditor({ locale, projectId, slug }: { locale: Immersive
         <input name="oqood" placeholder="Oqood" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
         <input name="title_ref" placeholder="Titre / TF" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
         <input name="permit" placeholder="Permis" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
-        <textarea name="payment" placeholder={'10% Réservation\n20% Chantier\n70% Livraison'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm md:col-span-2" />
+        <textarea name="payment" placeholder={'10% Réservation 2026-12\n20% Chantier 2027-03\n70% Livraison 2027-12'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm md:col-span-2" />
         <input name="faq" placeholder="Question" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
         <input name="faq_a" placeholder="Réponse" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
         <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white md:col-span-2">

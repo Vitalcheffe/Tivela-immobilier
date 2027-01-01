@@ -50,7 +50,7 @@ export function PreviewLoader({ locale, projectId }: { locale: ImmersiveLocale; 
         project,
         programme: toOffPlanProgramme(project),
         immersive: data,
-        hotspots: [],
+        hotspots: data.hotspots ?? [],
         faq: [],
         legal: {
           escrowAccount: null,
