@@ -75,7 +75,7 @@ export interface SimulatorCopy {
 
 export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
   fr: {
-    metaTitle: 'Frais de notaire Maroc 2026, crédit MRE & DLD Dubaï Golden Visa — Tivela',
+    metaTitle: 'Simulateur frais Maroc, crédit MRE, DLD | Tivela',
     metaDescription:
       'Simulateur frais de notaire Maroc, crédit immobilier Maroc MRE et frais DLD Dubaï, ADM Abu Dhabi, RAK. Éligibilité Golden Visa 10 ans, cash-flow net, MAD/EUR.',
     eyebrow: 'Hub simulateurs · Maroc & Émirats',
@@ -168,7 +168,7 @@ export const SIMULATOR_COPY: Record<SimulatorLocale, SimulatorCopy> = {
     summaryLabel: 'Simulation jointe'
   },
   en: {
-    metaTitle: 'Morocco notary fees 2026, MRE mortgage & Dubai DLD Golden Visa — Tivela',
+    metaTitle: 'Morocco fees, MRE mortgage, Dubai DLD | Tivela',
     metaDescription:
       'Morocco notary fee calculator, Morocco MRE mortgage simulator, Dubai DLD, Abu Dhabi ADM and RAK fees. 10-year Golden Visa checker and net cash-flow, MAD/EUR.',
     eyebrow: 'Calculator hub · Morocco & UAE',

@@ -10,8 +10,10 @@ import { SITE } from '@/lib/constants';
 import { universeIntro, universeFaqs, universeSections } from '@/lib/search-universe/copy';
 import { universeIndexable, universeNoindexReason } from '@/lib/search-universe/indexability';
 import { relatedLinks, universeToolLinks } from '@/lib/search-universe/links';
-import { comparisonSides, mapStopHref, pageCountry, pagePlaceKey, pagePlaceLabel, pageZoneSlug, placeLabelOf, zonesForPage, zonesForSide } from '@/lib/search-universe/places';
-import { hubPath, pathWithoutLocale } from '@/lib/search-universe/catalog';
+import { comparisonSides, dubaiZonesOnly, mapStopForPage, mapStopHref, pageCountry, pagePlaceKey, pagePlaceLabel, pageZoneSlug, placeLabelOf, zonesForPage, zonesForSide } from '@/lib/search-universe/places';
+import { factsForPage } from '@/lib/search-universe/facts';
+import { LandingMapLoader } from './LandingMapLoader';
+import { hubPath } from '@/lib/search-universe/catalog';
 import type { UniversePage } from '@/lib/search-universe/types';
 import type { MarketZone } from '@/lib/types';
 import { LandingModules } from './LandingModules';
@@ -36,7 +38,6 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
   const place = pagePlaceLabel(page);
   const country = pageCountry(page);
   const lang = page.lang;
-  const path = pathWithoutLocale(page.slug);
   const ipaiCity = pagePlaceKey(page);
   const ipaiCities = new Set(['national', 'casablanca', 'rabat', 'marrakech', 'tanger', 'agadir', 'fes', 'meknes', 'kenitra', 'el-jadida', 'maroc']);
   const ipai = country !== 'AE' && ipaiCities.has(ipaiCity) ? getIpaiAnchor(ipaiCity === 'maroc' ? 'national' : ipaiCity) : null;
@@ -54,6 +55,9 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
       return programme.city === key || programme.city === pagePlaceKey(page);
     });
   const sides = comparisonSides(page);
+  const facts = factsForPage(page);
+  const mapStop = mapStopForPage(page, zones);
+  const dubaiLabel = (page.market === 'UAE' && pagePlaceKey(page) !== 'dubai' && dubaiZonesOnly(priced)) || page.cluster.includes('dev-');
   const wa = SITE.whatsappPhone ? `https://wa.me/${SITE.whatsappPhone}` : `/${lang}/contact`;
 
   return (
@@ -96,7 +100,15 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
 
         {priced.length ? (
           <section className="mt-10">
-            <h2 className="font-display text-2xl tracking-tight">{lang === 'fr' ? 'Médianes publiées' : 'Published medians'}</h2>
+            <h2 className="font-display text-2xl tracking-tight">
+              {dubaiLabel
+                ? lang === 'fr'
+                  ? 'Médianes publiées à Dubaï'
+                  : 'Published Dubai medians'
+                : lang === 'fr'
+                  ? 'Médianes publiées'
+                  : 'Published medians'}
+            </h2>
             <ul className="mt-4 grid gap-3 md:grid-cols-2">
               {listedZones(page, priced).map((zone) => (
                 <li key={zone.slug} className="rounded-[20px] border border-[#E7E3DC] bg-white px-4 py-3">
@@ -105,7 +117,7 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
                   </Link>
                   <p className="mt-1 text-sm tabular-nums text-[#5C5852]">
                     {formatNumber(Math.round(zone.median_price_per_sqm), lang)} {zone.currency}/m²
-                    {zone.gross_yield_pct != null ? ` · ${zone.gross_yield_pct} %` : ''}
+                    {zone.gross_yield_pct != null ? ` · ${lang === 'fr' ? String(zone.gross_yield_pct).replace('.', ',') : zone.gross_yield_pct} %` : ''}
                     {zone.sample_count != null ? ` · n=${zone.sample_count}` : ''}
                   </p>
                   <p className="mt-2 text-xs text-[#736E66]">{zoneSourceLabel(zone, lang)}</p>
@@ -186,22 +198,43 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
           </section>
         ))}
 
+        {facts.length ? (
+          <section className="mt-10">
+            <h2 className="font-display text-2xl tracking-tight">{lang === 'fr' ? 'Faits sourcés' : 'Sourced facts'}</h2>
+            <ul className="mt-4 space-y-3">
+              {facts.map((fact) => (
+                <li key={fact.title} className="rounded-[20px] border border-[#E7E3DC] bg-white px-4 py-3">
+                  <p className="font-semibold">{fact.title}</p>
+                  <p className="mt-2 text-sm leading-7 text-[#5C5852]">{fact.body}</p>
+                  <p className="mt-2 text-xs text-[#736E66]">
+                    {fact.source} · {fact.dated}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <LandingModules
           locale={lang}
-          zones={zones.map(toZoneMedian)}
+          zones={scoped.map(toZoneMedian)}
           initialSlug={pageZoneSlug(page) ?? priced[0]?.slug}
           country={country}
         />
 
         <section className="mt-10 rounded-[24px] border border-[#E7E3DC] bg-white p-5">
           <h2 className="font-display text-2xl tracking-tight">{lang === 'fr' ? 'Carte' : 'Map'}</h2>
-          <p className="mt-2 text-sm text-[#5C5852]">
-            {lang === 'fr'
-              ? `Ouvrir la carte réelle sur ${place}, avec les coordonnées publiées lorsqu’elles existent.`
-              : `Open the real map on ${place}, using published coordinates when they exist.`}
-          </p>
+          {mapStop ? (
+            <div className="mt-4">
+              <LandingMapLoader lat={mapStop.lat} lng={mapStop.lng} label={mapStop.label} />
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-[#5C5852]">
+              {lang === 'fr' ? 'Aucune coordonnée publiée pour cette page.' : 'No published coordinates for this page.'}
+            </p>
+          )}
           <Link href={mapStopHref(page, lang).replace(`/${lang}`, '')} className="mt-4 inline-flex min-h-11 items-center font-semibold">
-            {lang === 'fr' ? 'Voir la carte' : 'Open the map'}
+            {lang === 'fr' ? 'Ouvrir la carte complète' : 'Open the full map'}
           </Link>
         </section>
 
@@ -242,7 +275,6 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
             ))}
           </dl>
         </section>
-        <p className="sr-only">{path}</p>
       </article>
     </main>
   );

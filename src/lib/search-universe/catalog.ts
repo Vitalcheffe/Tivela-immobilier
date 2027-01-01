@@ -90,11 +90,21 @@ export function pagePlaceKey(page: UniversePage): string {
   const path = pathWithoutLocale(page.slug);
   const parts = path.split('/').filter(Boolean);
   if (page.template === 'community') return canonicalCitySlug(parts[1] ?? '');
-  if (page.template === 'city-invest' || page.template === 'off-plan-city' || page.template === 'luxury-city') {
+  if (page.template === 'city-invest' || page.template === 'off-plan-city') {
     const raw = parts[1] === 'developers' || parts[1] === 'promoteurs' ? 'dubai' : (parts[1] ?? parts[0] ?? '');
     return canonicalCitySlug(raw);
   }
-  if (page.template === 'golden-visa') return parts[1] ?? 'uae';
+  if (page.template === 'luxury-city') {
+    if (page.cluster.includes('dubai')) return 'dubai';
+    if (page.cluster.includes('marrakech')) return 'marrakech';
+    if (page.cluster.includes('casablanca')) return 'casablanca';
+    if (page.cluster.includes('rabat')) return 'rabat';
+    if (page.cluster.includes('tangier') || page.cluster.includes('tanger')) return 'tanger';
+    if (page.cluster.includes('abu-dhabi')) return 'abu-dhabi';
+    if (page.cluster.includes('essaouira')) return 'essaouira';
+    return canonicalCitySlug(parts[1] ?? '');
+  }
+  if (page.template === 'golden-visa') return parts[1] ?? 'dubai';
   if (page.market === 'UAE') return 'uae';
   if (page.market === 'Morocco+UAE') return 'maroc';
   return 'maroc';

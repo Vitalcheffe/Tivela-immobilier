@@ -100,7 +100,7 @@ export function Header() {
   return (
     <>
       <header
-        className={`pointer-events-none fixed inset-x-0 top-0 z-50 px-2 transition-transform duration-300 md:px-6 ${
+        className={`pointer-events-none fixed inset-x-0 top-0 z-50 bg-[#FAF9F6]/95 px-2 pb-2 backdrop-blur-sm transition-transform duration-300 md:px-6 ${
           hidden ? '-translate-y-[120%]' : 'translate-y-0'
         }`}
         style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}
@@ -159,7 +159,7 @@ export function Header() {
                 <option key={c.code} value={c.code}>{c.label}</option>
               ))}
             </select>
-            <span className="hidden max-w-[9rem] text-[10px] leading-4 text-ink/70 xl:inline">{rateNote}</span>
+            <span className="hidden rounded-full border border-[#E7E3DC] bg-white px-2.5 py-1 text-[10px] leading-4 text-ink xl:inline">{rateNote}</span>
             <Link href="/login" prefetch={false} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-ink px-3.5 text-[12px] font-semibold text-white">
               {t('login')}
             </Link>

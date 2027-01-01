@@ -79,7 +79,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const loc = locale === 'en' || locale === 'ar' ? locale : 'fr';
   const t = COPY[loc];
   return buildMetadata({
-    title: `${t.eyebrow} — Tivela Immobilier`,
+    title: loc === 'en' ? 'Contact Tivela Immobilier' : loc === 'ar' ? 'تواصل مع تيڤيلا العقارية' : 'Contacter Tivela Immobilier',
     description: t.lead,
     path: '/contact',
     locale: loc as Locale

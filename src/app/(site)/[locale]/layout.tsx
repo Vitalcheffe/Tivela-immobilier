@@ -14,12 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     fr: {
       title: 'Tivela Immobilier — marché Maroc ↔ Émirats Arabes Unis',
       description:
-        'Lecture de marché, coût d’acquisition et médianes de zone entre le Maroc et les sept Émirats. Prix indicatifs, catalogue uniquement lorsqu’un mandat réel est publié.'
+        'Marché Maroc ↔ Émirats : médianes publiées, frais et catalogue réel uniquement.'
     },
     en: {
       title: 'Tivela Immobilier — Morocco ↔ United Arab Emirates market',
       description:
-        'Market reading, acquisition cost and zone medians between Morocco and all seven emirates. Indicative prices; listings appear only when a real mandate is published.'
+        'Morocco ↔ UAE market: published medians, fees, and listings only when a real mandate exists.'
     },
     ar: {
       title: 'تيڤيلا العقارية — سوق المغرب ↔ الإمارات العربية المتحدة',

@@ -8,11 +8,15 @@ export function universeLanguageAlternates(page: UniversePage): Record<string, s
   const pair = universePairForPage(page);
   const fr = pair?.fr.slug ?? (page.lang === 'fr' ? page.slug : counterpartSlug(page));
   const en = pair?.en.slug ?? (page.lang === 'en' ? page.slug : counterpartSlug(page));
-  return {
+  const languages: Record<string, string> = {
     fr: absoluteUrl(fr),
     en: absoluteUrl(en),
     'x-default': absoluteUrl(fr)
   };
+  if (page.slug.endsWith('/diaspora') || page.slug.endsWith('/golden-visa')) {
+    languages.ar = absoluteUrl(`/ar${page.slug.endsWith('/diaspora') ? '/diaspora' : '/golden-visa'}`);
+  }
+  return languages;
 }
 
 export function buildUniverseMetadata(page: UniversePage, index: boolean): Metadata {

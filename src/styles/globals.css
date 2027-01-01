@@ -192,7 +192,7 @@ header .glass {
 }
 
 .concierge-fab {
-  bottom: max(1rem, calc(env(safe-area-inset-bottom) + 1rem));
+  bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 1.25rem));
 }
 
 body.has-sticky-bar .concierge-fab {

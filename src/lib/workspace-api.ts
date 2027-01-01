@@ -125,10 +125,11 @@ export async function getWorkspaceAccessToken(): Promise<string | null> {
  */
 export async function authedFetch(url: string, init?: RequestInit): Promise<Response | null> {
   const token = await getWorkspaceAccessToken();
+  if (!token) return null;
   const headers = new Headers(init?.headers);
   headers.set('Accept', 'application/json');
   if (init?.body) headers.set('Content-Type', 'application/json');
-  if (token) headers.set('Authorization', `Bearer ${token}`);
+  headers.set('Authorization', `Bearer ${token}`);
   try {
     return await fetch(url, { ...init, headers, cache: 'no-store' });
   } catch {

@@ -105,9 +105,9 @@ export interface CarteCopy {
 
 export const COPY: Record<CarteLocale, CarteCopy> = {
   fr: {
-    metaTitle: 'Deux marchés d’exception · Maroc & Émirats Arabes Unis — Tivela',
+    metaTitle: 'Carte Maroc et Émirats | Tivela',
     metaDescription:
-      'Explorateur régional Maroc ↔ Dubaï : prix médian au m², rendement net et frais d’acquisition sur les zones publiées de Casablanca, Rabat, Marrakech, Tanger, Agadir et Dubaï.',
+      'Carte Maroc ↔ Émirats : médianes publiées, rendement et frais sur les zones suivies, sans prix inventé.',
     eyebrow: 'Deux Marchés d’Exception · Maroc & Émirats Arabes Unis',
     titleBefore: 'Deux hubs,',
     titleAccent: 'un corridor',
@@ -213,9 +213,9 @@ export const COPY: Record<CarteLocale, CarteCopy> = {
     openCompare: 'Ouvrir le comparateur'
   },
   en: {
-    metaTitle: 'Two exceptional markets · Morocco & United Arab Emirates — Tivela',
+    metaTitle: 'Morocco and UAE market map | Tivela',
     metaDescription:
-      'Regional explorer Morocco ↔ Dubai: median price per m², net yield and acquisition fees for published zones in Casablanca, Rabat, Marrakesh, Tangier, Agadir and Dubai.',
+      'Morocco ↔ UAE map: published medians, yield and fees on tracked zones, with no invented prices.',
     eyebrow: 'Two Exceptional Markets · Morocco & United Arab Emirates',
     titleBefore: 'Two hubs,',
     titleAccent: 'one corridor',

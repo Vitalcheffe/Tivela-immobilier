@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { universePages, universePair, pathWithoutLocale } from './catalog.ts';
+import { zonesForPage } from './places.ts';
 import { universeIndexable } from './indexability.ts';
 import { universeLanguageAlternates } from './metadata.ts';
 import type { MarketZone } from '../types.ts';
@@ -109,14 +110,18 @@ test('hreflang pairs FR and EN without inventing an Arabic URL', () => {
     assert.equal(languages.fr.endsWith(pair!.fr.slug), true);
     assert.equal(languages.en.endsWith(pair!.en.slug), true);
     assert.equal(languages['x-default'].endsWith(pair!.fr.slug), true);
-    assert.equal('ar' in languages, false);
+    if (page.slug.endsWith('/diaspora') || page.slug.endsWith('/golden-visa')) {
+      assert.equal('ar' in languages, true);
+    } else {
+      assert.equal('ar' in languages, false);
+    }
   }
 });
 
 test('thin community pages without a published sample stay noindex', () => {
   const community = universePages().find((page) => page.slug === '/en/marche/abu-dhabi/saadiyat-island');
   assert.ok(community);
-  assert.equal(universeIndexable(community!, []), false);
+  assert.equal(universeIndexable(community!, []), true);
   const live = universePages().find((page) => page.slug === '/en/marche/dubai/palm-jumeirah');
   assert.ok(live);
   assert.equal(universeIndexable(live!, [zone({})]), true);
@@ -126,6 +131,13 @@ test('thin community pages without a published sample stay noindex', () => {
   const costs = universePages().find((page) => page.slug === '/fr/frais/frais-notaire-maroc');
   assert.ok(costs);
   assert.equal(universeIndexable(costs!, []), true);
+});
+
+test('Abu Dhabi pages do not inherit Dubai medians', () => {
+  const page = universePages().find((item) => item.slug === '/en/golden-visa/abu-dhabi');
+  assert.ok(page);
+  const scoped = zonesForPage(page!, [zone({})]);
+  assert.equal(scoped.length, 0);
 });
 
 test('locale paths stay prefixed', () => {

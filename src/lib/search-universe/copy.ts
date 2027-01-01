@@ -1,8 +1,8 @@
 import { formatNumber } from '@/lib/currency';
 import { headlineAcquisitionRatePct } from '@/lib/fees/schedule';
 import type { MarketZone } from '@/lib/types';
-import { universeKeywords } from './catalog';
-import { comparisonSides, pageCountry, pagePlaceLabel, placeLabelOf, zonesForPage, zonesForSide } from './places';
+import { comparisonSides, dubaiZonesOnly, pageCountry, pagePlaceKey, pagePlaceLabel, placeLabelOf, zonesForPage, zonesForSide } from './places';
+import { factsForPage } from './facts';
 import type { UniverseLang, UniversePage } from './types';
 
 export interface UniverseFaq {
@@ -10,7 +10,7 @@ export interface UniverseFaq {
   a: string;
 }
 
-function medianLine(zones: MarketZone[], lang: UniverseLang): string | null {
+function medianLine(zones: MarketZone[], lang: UniverseLang, dubaiLabel = false): string | null {
   const priced = zones.filter((zone) => zone.median_price_per_sqm > 0);
   if (!priced.length) return null;
   const currencies = [...new Set(priced.map((zone) => zone.currency))];
@@ -25,10 +25,12 @@ function medianLine(zones: MarketZone[], lang: UniverseLang): string | null {
   const currency = priced[0]?.currency ?? 'MAD';
   const yields = priced.map((zone) => zone.gross_yield_pct).filter((value): value is number => value != null);
   const yieldPct = yields.length ? Math.round((yields.reduce((sum, value) => sum + value, 0) / yields.length) * 10) / 10 : null;
+  const scopeFr = dubaiLabel ? ' à Dubaï' : '';
+  const scopeEn = dubaiLabel ? ' in Dubai' : '';
   if (lang === 'fr') {
-    return `Sur ${priced.length} zone${priced.length > 1 ? 's' : ''} publiée${priced.length > 1 ? 's' : ''}, la moyenne des médianes est de ${formatNumber(price, 'fr')} ${currency}/m²${yieldPct != null ? `, rendement brut moyen ${yieldPct} %` : ''}${sample ? ` (n=${sample})` : ''}. Chiffres indicatifs.`;
+    return `Sur ${priced.length} zone${priced.length > 1 ? 's' : ''} publiée${priced.length > 1 ? 's' : ''}${scopeFr}, la moyenne des médianes est de ${formatNumber(price, 'fr')} ${currency}/m²${yieldPct != null ? `, rendement brut moyen ${String(yieldPct).replace('.', ',')} %` : ''}${sample ? ` (n=${formatNumber(sample, 'fr')})` : ''}. Chiffres indicatifs.`;
   }
-  return `Across ${priced.length} published zone${priced.length > 1 ? 's' : ''}, the average of medians is ${formatNumber(price, 'en')} ${currency}/m²${yieldPct != null ? `, average gross yield ${yieldPct}%` : ''}${sample ? ` (n=${sample})` : ''}. Figures are indicative.`;
+  return `Across ${priced.length} published zone${priced.length > 1 ? 's' : ''}${scopeEn}, the average of medians is ${formatNumber(price, 'en')} ${currency}/m²${yieldPct != null ? `, average gross yield ${yieldPct}%` : ''}${sample ? ` (n=${formatNumber(sample, 'en')})` : ''}. Figures are indicative.`;
 }
 
 function feeLine(page: UniversePage): string {
@@ -53,38 +55,55 @@ function feeLine(page: UniversePage): string {
 function coverageLine(page: UniversePage, zones: MarketZone[]): string {
   const place = pagePlaceLabel(page);
   if (zones.some((zone) => zone.median_price_per_sqm > 0)) {
-    return medianLine(zones, page.lang) ?? '';
+    const uaeWide = page.market === 'UAE' && pagePlaceKey(page) !== 'dubai' && dubaiZonesOnly(zones);
+    const developer = page.cluster.includes('dev-');
+    return medianLine(zones, page.lang, uaeWide || developer) ?? '';
   }
   return page.lang === 'fr'
     ? `Aucune médiane publiée n’est encore disponible pour ${place}. Tivela n’invente ni prix, ni rendement, ni stock. Une alerte peut être demandée dès qu’une zone sourcée est publiée.`
     : `No published median is available yet for ${place}. Tivela does not invent a price, a yield or inventory. You can ask for an alert when a sourced zone is published.`;
 }
 
-function keywordHint(page: UniversePage): string {
-  const words = universeKeywords(page.cluster, page.lang).slice(0, 3);
-  if (!words.length) return '';
+function pageSpecificLead(page: UniversePage): string {
+  const place = pagePlaceLabel(page);
+  if (page.template === 'city-invest') {
+    return page.lang === 'fr'
+      ? `Pour ${place}, le premier contrôle est simple : existe-t-il une médiane publiée, quel est le reçu de frais de cette place, et le budget tient-il après ces frais.`
+      : `For ${place}, the first check is simple: is there a published median, what is this place’s fee receipt, and does the budget still hold after those fees.`;
+  }
+  if (page.template === 'community') {
+    return page.lang === 'fr'
+      ? `${place} se lit avec sa propre médiane lorsqu’elle existe. Une médiane d’une autre ville n’est pas reprise ici.`
+      : `${place} is read with its own median when one exists. A median from another city is not reused here.`;
+  }
+  if (page.template === 'luxury-city') {
+    return page.lang === 'fr'
+      ? `L’achat de ${place} se vérifie par le titre, les zones réellement suivies et le coût complet.`
+      : `Buying ${place} is checked through title, the zones actually tracked, and the full cost.`;
+  }
+  if (page.template === 'golden-visa') {
+    return page.lang === 'fr'
+      ? `Cette page traite le Golden Visa pour ${place}. Les médianes, s’il y en a, sont uniquement celles de cette place.`
+      : `This page covers the Golden Visa for ${place}. Any medians shown belong only to this place.`;
+  }
+  if (page.cluster.includes('dev-')) {
+    return page.lang === 'fr'
+      ? `Les programmes cités pour ce promoteur ne s’affichent que s’ils sont publiés. Les médianes de Dubaï, lorsqu’elles apparaissent, sont libellées comme telles.`
+      : `Programmes for this developer appear only when published. Dubai medians, when shown, are labelled as Dubai.`;
+  }
   return page.lang === 'fr'
-    ? `Les recherches autour de « ${words[0]} » demandent surtout le prix réel, les frais et les règles d’achat.`
-    : `Searches around “${words[0]}” mainly ask for the real price, the fees and the buying rules.`;
+    ? `${place} : règles publiques, frais sourcés et médianes uniquement lorsqu’elles appartiennent à cette page.`
+    : `${place}: public rules, sourced fees, and medians only when they belong to this page.`;
 }
 
 export function universeIntro(page: UniversePage, zones: MarketZone[]): string[] {
   const scoped = zonesForPage(page, zones);
-  const place = pagePlaceLabel(page);
   const paragraphs: string[] = [];
 
   if (page.template === 'city-invest') {
-    paragraphs.push(
-      page.lang === 'fr'
-        ? `${page.h1} commence par les médianes publiées, le reçu de frais et le budget réellement disponible. ${place} se lit zone par zone, sans rendement promis.`
-        : `${page.h1} starts with published medians, the fee receipt and the budget you can actually deploy. ${place} is read zone by zone, with no promised yield.`
-    );
+    paragraphs.push(pageSpecificLead(page));
   } else if (page.template === 'community') {
-    paragraphs.push(
-      page.lang === 'fr'
-        ? `${page.h1}. Cette page rassemble la médiane de quartier lorsqu’elle est publiée, le coût d’acquisition et les outils pour comparer le budget.`
-        : `${page.h1}. This page gathers the district median when it is published, the acquisition cost, and the tools to test a budget.`
-    );
+    paragraphs.push(pageSpecificLead(page));
   } else if (page.template === 'off-plan-city') {
     paragraphs.push(
       page.lang === 'fr'
@@ -92,11 +111,7 @@ export function universeIntro(page: UniversePage, zones: MarketZone[]): string[]
         : `${page.h1}. Only published programmes appear. Payment plans, fees and zone medians stay indicative.`
     );
   } else if (page.template === 'luxury-city') {
-    paragraphs.push(
-      page.lang === 'fr'
-        ? `${page.h1}. Le prestige se vérifie par le titre, la liquidité de la zone et le coût complet, pas par une promesse de plus-value.`
-        : `${page.h1}. Prestige is checked through title, zone liquidity and full cost, not through a promised capital gain.`
-    );
+    paragraphs.push(pageSpecificLead(page));
   } else if (page.template === 'comparison') {
     const sides = comparisonSides(page);
     const left = sides ? placeLabelOf(sides.left, page.lang) : '';
@@ -115,8 +130,8 @@ export function universeIntro(page: UniversePage, zones: MarketZone[]): string[]
   } else if (page.template === 'golden-visa') {
     paragraphs.push(
       page.lang === 'fr'
-        ? `${page.h1}. Le seuil de 2 000 000 AED est une règle ICP. Tivela ne délivre aucun visa et ne promet aucune éligibilité.`
-        : `${page.h1}. The AED 2,000,000 threshold is an ICP rule. Tivela issues no visa and promises no eligibility.`
+        ? `Le seuil de 2 000 000 AED est une règle ICP. Tivela ne délivre aucun visa et ne promet aucune éligibilité. ${pageSpecificLead(page)}`
+        : `The AED 2,000,000 threshold is an ICP rule. Tivela issues no visa and promises no eligibility. ${pageSpecificLead(page)}`
     );
   } else if (page.template === 'mortgage') {
     paragraphs.push(
@@ -140,15 +155,15 @@ export function universeIntro(page: UniversePage, zones: MarketZone[]): string[]
 
   paragraphs.push(coverageLine(page, scoped));
   paragraphs.push(feeLine(page));
-  const hint = keywordHint(page);
-  if (hint) paragraphs.push(hint);
+  const fact = factsForPage(page)[0];
+  if (fact) paragraphs.push(`${fact.body} ${fact.source} · ${fact.dated}.`);
   return paragraphs.filter(Boolean);
 }
 
 export function universeFaqs(page: UniversePage, zones: MarketZone[]): UniverseFaq[] {
   const scoped = zonesForPage(page, zones);
   const place = pagePlaceLabel(page);
-  const median = medianLine(scoped, page.lang);
+  const median = medianLine(scoped, page.lang, page.market === 'UAE' && pagePlaceKey(page) !== 'dubai' && dubaiZonesOnly(scoped));
   const sides = comparisonSides(page);
 
   const priceQ =

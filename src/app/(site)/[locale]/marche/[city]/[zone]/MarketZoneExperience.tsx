@@ -219,13 +219,13 @@ export function MarketZoneExperience({
               <p className="mt-5 max-w-3xl text-[15px] leading-7 text-ink/80">{description}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold tabular-nums">
-                  {t.price}
-                  {formatNumber(Math.round(median), locale)}
+                  <span>{t.price}</span>
+                  <span>{formatNumber(Math.round(median), locale)}</span>
                   <span className="font-medium text-muted">{unit}</span>
                 </span>
                 <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold tabular-nums">
-                  {t.yield}
-                  {formatPercent(grossYield, locale)}
+                  <span>{t.yield}</span>
+                  <span>{formatPercent(grossYield, locale)}</span>
                 </span>
                 <span className="glass inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold tabular-nums">
                   n = {formatNumber(sampleCount, locale)} · {confidence}

@@ -79,7 +79,7 @@ export function buildMetadata({ title, description, path, locale, ogImage, index
       description,
       images: [absoluteUrl(image)]
     },
-    robots: index ? { index: true, follow: true } : { index: false, follow: false }
+    robots: index ? { index: true, follow: true } : { index: false, follow: true }
   };
 }
 
