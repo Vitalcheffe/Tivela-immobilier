@@ -15,6 +15,12 @@ export interface DiasporaZoneRow {
   sampleCount: number;
   yoyDeltaPct: number;
   source: string | null;
+  updatedAt?: string | null;
+  observationStart?: string | null;
+  observationEnd?: string | null;
+  p25PricePerSqm?: number;
+  p75PricePerSqm?: number;
+  bandMethod?: string | null;
 }
 
 export function diasporaZonesFromMedians(zones: ZoneMedian[]): DiasporaZoneRow[] {
@@ -31,8 +37,29 @@ export function diasporaZonesFromMedians(zones: ZoneMedian[]): DiasporaZoneRow[]
       grossYieldPct: zone.grossYieldPct,
       sampleCount: zone.sampleCount,
       yoyDeltaPct: zone.yoyDeltaPct,
-      source: zone.source
+      source: zone.source,
+      updatedAt: zone.updatedAt ?? null,
+      observationStart: zone.observationStart ?? null,
+      observationEnd: zone.observationEnd ?? null,
+      p25PricePerSqm: zone.p25PricePerSqm,
+      p75PricePerSqm: zone.p75PricePerSqm,
+      bandMethod: zone.bandMethod ?? null
     }));
+}
+
+export function zoneProvenanceInput(zone: DiasporaZoneRow) {
+  return {
+    source: zone.source,
+    updated_at: zone.updatedAt,
+    observation_start: zone.observationStart,
+    observation_end: zone.observationEnd,
+    median_price_per_sqm: zone.medianPricePerSqm,
+    p25_price_per_sqm: zone.p25PricePerSqm,
+    p75_price_per_sqm: zone.p75PricePerSqm,
+    country: zone.country,
+    sample_count: zone.sampleCount,
+    band_method: zone.bandMethod
+  };
 }
 
 export function zonesForCorridor(rows: DiasporaZoneRow[], corridor: 'MA' | 'AE' | 'both'): DiasporaZoneRow[] {

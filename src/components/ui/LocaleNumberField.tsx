@@ -10,7 +10,7 @@ export function LocaleNumberField({
   digits = 0,
   className
 }: {
-  value: number;
+  value: number | null;
   onChange: (value: number) => void;
   locale: string;
   digits?: number;
@@ -18,14 +18,15 @@ export function LocaleNumberField({
 }) {
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState('');
+  const shown = value == null ? '' : formatNumber(value, locale, digits);
 
   return (
     <input
       inputMode="decimal"
-      value={focused ? draft : formatNumber(value, locale, digits)}
+      value={focused ? draft : shown}
       onFocus={() => {
         setFocused(true);
-        setDraft(String(value));
+        setDraft(value == null ? '' : String(value));
       }}
       onChange={(event) => {
         setDraft(event.target.value);

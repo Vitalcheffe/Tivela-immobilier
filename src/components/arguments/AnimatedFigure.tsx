@@ -10,18 +10,22 @@ function prefersReducedMotion() {
 export function AnimatedFigure({
   value,
   locale,
-  className = ''
+  className = '',
+  digits = 0
 }: {
   value: number;
   locale: string;
   className?: string;
+  digits?: number;
 }) {
   const [shown, setShown] = useState(value);
   const shownRef = useRef(value);
+  const factor = 10 ** digits;
 
   useEffect(() => {
     const target = value;
-    if (prefersReducedMotion() || Math.round(shownRef.current) === Math.round(target)) {
+    const same = Math.round(shownRef.current * factor) === Math.round(target * factor);
+    if (prefersReducedMotion() || same) {
       shownRef.current = target;
       setShown(target);
       return;
@@ -34,12 +38,15 @@ export function AnimatedFigure({
       const eased = 1 - Math.pow(1 - t, 3);
       const next = origin + (target - origin) * eased;
       shownRef.current = next;
-      setShown((current) => (t < 1 && Math.round(current) === Math.round(next) ? current : next));
+      setShown((current) =>
+        t < 1 && Math.round(current * factor) === Math.round(next * factor) ? current : next
+      );
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [value]);
+  }, [factor, value]);
 
-  return <span className={`tabular-nums ${className}`}>{formatNumber(Math.round(shown), locale)}</span>;
+  const display = digits > 0 ? shown : Math.round(shown);
+  return <span className={`tabular-nums ${className}`}>{formatNumber(display, locale, digits)}</span>;
 }

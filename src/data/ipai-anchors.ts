@@ -228,6 +228,11 @@ export function getIpaiAnchor(city: string): IpaiCityAnchor {
   return ipaiAnchors.find((a) => a.city === slug) ?? ipaiAnchors[0];
 }
 
+export function publishedIpaiForCity(city: string): IpaiCityAnchor | null {
+  if (!(city in CITY_ALIAS) || city === 'national') return null;
+  return getIpaiAnchor(city);
+}
+
 export function getNationalIpai(): IpaiCityAnchor {
   return ipaiAnchors[0];
 }

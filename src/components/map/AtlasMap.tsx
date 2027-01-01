@@ -56,11 +56,19 @@ function firstLabelLayer(map: MapLibreMap): string | undefined {
 
 const saharaFiltered = new WeakSet<MapLibreMap>();
 
+function isPlaceNameLayer(layer: { id: string; type?: string; layout?: Record<string, unknown> }): boolean {
+  if (layer.type !== 'symbol') return false;
+  if (/shield|housenumber|road[_-]|highway-name|waterway|water_name/i.test(layer.id)) return false;
+  const field = layer.layout?.['text-field'];
+  if (field == null) return false;
+  return /name/.test(JSON.stringify(field));
+}
+
 function hideSaharaLabels(map: MapLibreMap) {
   if (saharaFiltered.has(map)) return;
   const layers = map.getStyle()?.layers ?? [];
   for (const layer of layers) {
-    if (layer.type !== 'symbol') continue;
+    if (!isPlaceNameLayer(layer)) continue;
     const current = map.getFilter(layer.id);
     const hide = [
       '!',
