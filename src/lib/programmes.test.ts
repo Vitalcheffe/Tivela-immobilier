@@ -66,9 +66,9 @@ describe('filterProgrammes', () => {
         price_from_aed: 1800000
       })
     ];
-    assert.equal(filterProgrammes(programmes, { market: 'AE', city: '', status: 'all', q: '', maxPrice: 0 }).length, 1);
-    assert.equal(filterProgrammes(programmes, { market: 'all', city: '', status: 'all', q: 'creek', maxPrice: 0 })[0]?.slug, 'dubai-one');
-    assert.equal(filterProgrammes(programmes, { market: 'MA', city: '', status: 'all', q: '', maxPrice: 2000000 }).length, 0);
+    assert.equal(filterProgrammes(programmes, { market: 'AE', city: '', zone: '', developer: '', status: 'all', q: '', maxPrice: 0, sort: 'newest' }).length, 1);
+    assert.equal(filterProgrammes(programmes, { market: 'all', city: '', zone: '', developer: '', status: 'all', q: 'creek', maxPrice: 0, sort: 'newest' })[0]?.slug, 'dubai-one');
+    assert.equal(filterProgrammes(programmes, { market: 'MA', city: '', zone: '', developer: '', status: 'all', q: '', maxPrice: 2000000, sort: 'newest' }).length, 0);
   });
 
   it('localizes programme status labels', () => {

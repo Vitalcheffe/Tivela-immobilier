@@ -6,6 +6,7 @@ import { isAllowedTourUrl, isSafeMediaUrl, sanitizeBrandAccent } from '@/feature
 import { isUsablePolygon, parsePolygon } from '@/features/offplan-immersive/polygon';
 import { asLotStatus, optionExpiryIso } from '@/features/offplan-immersive/status';
 import { loadDeskImmersive, loadOwnedProject, syncLotsFromUnits, syncUnitsJsonFromLots } from '@/features/offplan-immersive/store';
+import { parseLotsCsv } from '@/features/catalogue/csv-lots';
 import { notifyProgressWatchers } from '@/features/offplan-immersive/notify-progress';
 import { pushNotification } from '@/lib/notifications';
 import { ensurePaymentSteps } from '@/features/developer/payments';
@@ -54,7 +55,12 @@ const PatchSchema = z.discriminatedUnion('action', [
     bedrooms: z.number().int().min(0).max(12).optional().nullable(),
     orientation: z.string().max(40).optional().nullable(),
     floor_label: z.string().max(40).optional().nullable(),
-    plan_image_url: z.string().max(500).optional().nullable()
+    plan_image_url: z.string().max(500).optional().nullable(),
+    stack: z.string().max(40).optional().nullable(),
+    view_label: z.string().max(80).optional().nullable(),
+    bathrooms: z.number().int().min(0).max(12).optional().nullable(),
+    typology: z.string().max(40).optional().nullable(),
+    unit_type_id: z.string().max(40).optional().nullable()
   }),
   z.object({
     action: z.literal('zone'),
@@ -86,7 +92,7 @@ const PatchSchema = z.discriminatedUnion('action', [
   }),
   z.object({
     action: z.literal('document'),
-    kind: z.enum(['brochure', 'plans', 'contract', 'other']),
+    kind: z.enum(['brochure', 'plans', 'contract', 'permit', 'other']),
     title_fr: z.string().max(120),
     title_en: z.string().max(120).optional(),
     title_ar: z.string().max(120).optional(),
@@ -100,6 +106,67 @@ const PatchSchema = z.discriminatedUnion('action', [
   }),
   z.object({
     action: z.literal('sync_units')
+  }),
+  z.object({
+    action: z.literal('catalogue'),
+    title_fr: z.string().max(160).optional(),
+    title_en: z.string().max(160).optional(),
+    title_ar: z.string().max(160).optional(),
+    description_fr: z.string().max(4000).optional().nullable(),
+    description_en: z.string().max(4000).optional().nullable(),
+    description_ar: z.string().max(4000).optional().nullable(),
+    lat: z.number().min(-90).max(90).optional().nullable(),
+    lng: z.number().min(-180).max(180).optional().nullable(),
+    developer_slug: z.string().max(80).optional().nullable(),
+    handover_date: z.string().max(12).optional().nullable(),
+    escrow_account: z.string().max(120).optional().nullable(),
+    rera_permit: z.string().max(80).optional().nullable(),
+    oqood_ref: z.string().max(80).optional().nullable(),
+    title_reference: z.string().max(80).optional().nullable(),
+    building_permit: z.string().max(80).optional().nullable(),
+    amenities_fr: z.array(z.string().max(80)).max(40).optional(),
+    amenities_en: z.array(z.string().max(80)).max(40).optional(),
+    amenities_ar: z.array(z.string().max(80)).max(40).optional(),
+    payment_plan: z
+      .array(
+        z.object({
+          label_fr: z.string().max(80),
+          label_en: z.string().max(80),
+          label_ar: z.string().max(80),
+          pct: z.number().min(0).max(100)
+        })
+      )
+      .max(12)
+      .optional(),
+    faq: z
+      .array(
+        z.object({
+          q_fr: z.string().max(240),
+          q_en: z.string().max(240),
+          q_ar: z.string().max(240),
+          a_fr: z.string().max(800),
+          a_en: z.string().max(800),
+          a_ar: z.string().max(800)
+        })
+      )
+      .max(20)
+      .optional(),
+    unit_types: z.array(z.record(z.unknown())).max(40).optional()
+  }),
+  z.object({
+    action: z.literal('lots_csv'),
+    csv: z.string().min(4).max(200_000)
+  }),
+  z.object({
+    action: z.literal('hotspot'),
+    sheetId: z.string().uuid(),
+    kind: z.enum(['building', 'phase', 'amenity']),
+    label_fr: z.string().max(80),
+    label_en: z.string().max(80).optional(),
+    label_ar: z.string().max(80).optional(),
+    polygon: z.array(z.object({ x: z.number(), y: z.number() })).min(3).max(40),
+    target_sheet_id: z.string().uuid().optional().nullable(),
+    target_floor_label: z.string().max(40).optional().nullable()
   })
 ]);
 
@@ -149,6 +216,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       orientation: body.orientation ?? null,
       floor_label: body.floor_label ?? null,
       plan_image_url: body.plan_image_url ?? null,
+      stack: body.stack ?? null,
+      view_label: body.view_label ?? null,
+      bathrooms: body.bathrooms ?? null,
+      typology: body.typology ?? null,
+      unit_type_id: body.unit_type_id ?? null,
       currency: owned.currency || (owned.country === 'AE' ? 'AED' : 'MAD')
     };
     if (body.lotId) {
@@ -223,6 +295,82 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       developerUserId: gate.actor.userId,
       note: body.note_fr ?? null
     });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (body.action === 'catalogue') {
+    const patch: Record<string, unknown> = {};
+    const keys = [
+      'title_fr',
+      'title_en',
+      'title_ar',
+      'description_fr',
+      'description_en',
+      'description_ar',
+      'lat',
+      'lng',
+      'developer_slug',
+      'handover_date',
+      'escrow_account',
+      'rera_permit',
+      'oqood_ref',
+      'title_reference',
+      'building_permit',
+      'amenities_fr',
+      'amenities_en',
+      'amenities_ar',
+      'payment_plan',
+      'faq',
+      'unit_types'
+    ] as const;
+    for (const key of keys) {
+      if (body[key] !== undefined) patch[key] = body[key];
+    }
+    if (body.payment_plan) {
+      const total = body.payment_plan.reduce((sum, step) => sum + step.pct, 0);
+      if (Math.abs(total - 100) > 0.5) return jsonError('invalid_body', 400);
+    }
+    if (Object.keys(patch).length) {
+      const updated = await gate.admin.from('developer_projects').update(patch).eq('id', id);
+      if (updated.error) return jsonError('server_error', 500);
+    }
+    return NextResponse.json({ ok: true });
+  }
+
+  if (body.action === 'lots_csv') {
+    const parsedCsv = parseLotsCsv(body.csv);
+    if (!parsedCsv.rows.length) return jsonError('invalid_body', 400);
+    const currency = owned.currency || (owned.country === 'AE' ? 'AED' : 'MAD');
+    const upserted = await gate.admin.from('programme_lots').upsert(
+      parsedCsv.rows.map((row, index) => ({
+        project_id: id,
+        ...row,
+        currency,
+        sort_order: index
+      })),
+      { onConflict: 'project_id,code' }
+    );
+    if (upserted.error) return jsonError('server_error', 500);
+    await syncUnitsJsonFromLots(gate.admin, id);
+    return NextResponse.json({ ok: true, imported: parsedCsv.rows.length, errors: parsedCsv.errors });
+  }
+
+  if (body.action === 'hotspot') {
+    const polygon = parsePolygon(body.polygon);
+    if (!isUsablePolygon(polygon)) return jsonError('invalid_body', 400);
+    const sheet = await gate.admin.from('programme_plan_sheets').select('id, project_id').eq('id', body.sheetId).maybeSingle();
+    if (!sheet.data || sheet.data.project_id !== id) return jsonError('not_found', 404);
+    const inserted = await gate.admin.from('programme_plan_hotspots').insert({
+      sheet_id: body.sheetId,
+      kind: body.kind,
+      label_fr: body.label_fr,
+      label_en: body.label_en ?? body.label_fr,
+      label_ar: body.label_ar ?? body.label_fr,
+      polygon,
+      target_sheet_id: body.target_sheet_id ?? null,
+      target_floor_label: body.target_floor_label ?? null
+    });
+    if (inserted.error) return jsonError('server_error', 500);
     return NextResponse.json({ ok: true });
   }
 

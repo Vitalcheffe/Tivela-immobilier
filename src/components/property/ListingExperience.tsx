@@ -26,7 +26,8 @@ export function ListingExperience({
   description,
   images,
   locale,
-  similar = []
+  similar = [],
+  zoneMedian = null
 }: {
   property: Property;
   title: string;
@@ -34,6 +35,7 @@ export function ListingExperience({
   images: { src: string; alt: string }[];
   locale: PropertyLocale;
   similar?: Property[];
+  zoneMedian?: { medianPricePerSqm: number; source: string | null; currency: string; grossYieldPct: number } | null;
 }) {
   const copy = propertyCopy(locale);
   const [mortgage, setMortgage] = useState(false);
@@ -86,6 +88,18 @@ export function ListingExperience({
             <div className="grid gap-8 border-b border-[#E7E3DC] pb-8 md:grid-cols-2">
               <div>
                 <Price amount={property.base_price} from={property.currency} compact={false} className="text-5xl font-semibold tracking-tight" />
+                {zoneMedian && property.surface_max > 0 ? (
+                  <p className="mt-3 text-sm text-[#5C5852]">
+                    {Math.round(property.base_price / property.surface_max)} {property.currency}/m²
+                    {' · '}
+                    {locale === 'en' ? 'zone median' : locale === 'ar' ? 'وسيط المنطقة' : 'médiane zone'}{' '}
+                    {Math.round(zoneMedian.medianPricePerSqm)} {zoneMedian.currency}
+                    {zoneMedian.source ? ` · ${zoneMedian.source}` : ''}
+                    {zoneMedian.grossYieldPct > 0
+                      ? ` · ${locale === 'en' ? 'yield' : locale === 'ar' ? 'مردود' : 'rendement'} ${zoneMedian.grossYieldPct} %`
+                      : ''}
+                  </p>
+                ) : null}
                 {intent !== 'rent' ? (
                   <div className="mt-3 flex flex-wrap gap-3">
                     <button type="button" onClick={() => setMortgage(true)} className="text-sm underline underline-offset-4">

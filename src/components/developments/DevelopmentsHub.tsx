@@ -22,6 +22,11 @@ export function DevelopmentsHub({ locale, programmes, zone }: { locale: Programm
   const [mapHub, setMapHub] = useState<'MA' | 'AE'>('MA');
   const results = useMemo(() => filterProgrammes(programmes, filters), [programmes, filters]);
   const cities = useMemo(() => Array.from(new Set(programmes.map((item) => item.city))), [programmes]);
+  const zones = useMemo(() => Array.from(new Set(programmes.map((item) => item.zone).filter((value): value is string => Boolean(value)))), [programmes]);
+  const developers = useMemo(
+    () => Array.from(new Set(programmes.map((item) => item.developerSlug || item.developerName).filter(Boolean))),
+    [programmes]
+  );
 
   function patch(next: Partial<ProgrammeFilters>) {
     setFilters((prev) => ({ ...prev, ...next }));
@@ -57,7 +62,7 @@ export function DevelopmentsHub({ locale, programmes, zone }: { locale: Programm
             </button>
           ))}
         </div>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
+        <div className="mt-4 grid gap-3 md:grid-cols-3 lg:grid-cols-4">
           <input
             value={filters.q}
             onChange={(event) => patch({ q: event.target.value })}
@@ -76,6 +81,33 @@ export function DevelopmentsHub({ locale, programmes, zone }: { locale: Programm
             <option value="selling">{locale === 'en' ? 'Selling' : locale === 'ar' ? 'قيد البيع' : 'En commercialisation'}</option>
             <option value="sold_out">{locale === 'en' ? 'Sold out' : locale === 'ar' ? 'مباع' : 'Épuisé'}</option>
             <option value="delivered">{locale === 'en' ? 'Delivered' : locale === 'ar' ? 'مسلّم' : 'Livré'}</option>
+          </select>
+          <select value={filters.zone} onChange={(event) => patch({ zone: event.target.value })} className="input">
+            <option value="">{locale === 'en' ? 'All communities' : locale === 'ar' ? 'كل الأحياء' : 'Tous les quartiers'}</option>
+            {zones.map((zone) => (
+              <option key={zone} value={zone}>{zone}</option>
+            ))}
+          </select>
+          <select value={filters.developer} onChange={(event) => patch({ developer: event.target.value })} className="input">
+            <option value="">{locale === 'en' ? 'All developers' : locale === 'ar' ? 'كل المطوّرين' : 'Tous les promoteurs'}</option>
+            {developers.map((developer) => (
+              <option key={developer} value={developer}>{developer}</option>
+            ))}
+          </select>
+          <input
+            type="number"
+            min={0}
+            value={filters.maxPrice || ''}
+            onChange={(event) => patch({ maxPrice: Number(event.target.value) || 0 })}
+            placeholder={locale === 'en' ? 'Max budget' : locale === 'ar' ? 'الميزانية القصوى' : 'Budget max'}
+            className="input"
+          />
+          <select value={filters.sort} onChange={(event) => patch({ sort: event.target.value as ProgrammeFilters['sort'] })} className="input">
+            <option value="newest">{locale === 'en' ? 'Newest' : locale === 'ar' ? 'الأحدث' : 'Plus récents'}</option>
+            <option value="price_asc">{locale === 'en' ? 'Price ascending' : locale === 'ar' ? 'السعر تصاعدياً' : 'Prix croissant'}</option>
+            <option value="price_desc">{locale === 'en' ? 'Price descending' : locale === 'ar' ? 'السعر تنازلياً' : 'Prix décroissant'}</option>
+            <option value="delivery">{locale === 'en' ? 'Handover' : locale === 'ar' ? 'التسليم' : 'Livraison'}</option>
+            <option value="availability">{locale === 'en' ? 'Availability' : locale === 'ar' ? 'التوفر' : 'Disponibilité'}</option>
           </select>
         </div>
       </div>

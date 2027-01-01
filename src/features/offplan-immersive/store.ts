@@ -67,7 +67,11 @@ function asLot(row: Record<string, unknown>): ProgrammeLot {
     orientation: (row.orientation as string | null) ?? null,
     floor_label: (row.floor_label as string | null) ?? null,
     plan_image_url: (row.plan_image_url as string | null) ?? null,
-    typology: (row.typology as string | null) ?? null
+    typology: (row.typology as string | null) ?? null,
+    stack: (row.stack as string | null) ?? null,
+    view_label: (row.view_label as string | null) ?? null,
+    bathrooms: row.bathrooms == null ? null : Number(row.bathrooms),
+    unit_type_id: (row.unit_type_id as string | null) ?? null
   };
 }
 
@@ -265,6 +269,9 @@ async function loadBundle(admin: SupabaseClient, projectRow: Record<string, unkn
 }
 
 export async function loadPublicImmersive(admin: SupabaseClient, slug: string): Promise<ImmersivePublicPayload | null> {
+  const { fixtureBundle } = await import('@/features/catalogue/fixture');
+  const fixture = fixtureBundle(slug);
+  if (fixture) return fixture.immersive;
   const published = await admin
     .from('developer_projects')
     .select(PROJECT_COLUMNS)

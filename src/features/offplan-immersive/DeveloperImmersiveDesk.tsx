@@ -108,6 +108,10 @@ export function DeveloperImmersiveDesk({ locale, projectId }: { locale: Immersiv
                 price: Number(fd.get('price') ?? 0) || null,
                 orientation: String(fd.get('orientation') ?? '') || null,
                 floor_label: String(fd.get('floor') ?? '') || null,
+                stack: String(fd.get('stack') ?? '') || null,
+                view_label: String(fd.get('view') ?? '') || null,
+                bedrooms: Number(fd.get('bedrooms') ?? 0) || null,
+                typology: String(fd.get('typology') ?? '') || null,
                 status: 'disponible'
               });
               event.currentTarget.reset();
@@ -118,6 +122,10 @@ export function DeveloperImmersiveDesk({ locale, projectId }: { locale: Immersiv
             <input name="price" placeholder={locale === 'en' ? 'Price' : 'Prix'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
             <input name="orientation" placeholder={locale === 'en' ? 'Orientation' : 'Orientation'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
             <input name="floor" placeholder={locale === 'en' ? 'Floor' : 'Étage'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+            <input name="stack" placeholder="Stack" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+            <input name="view" placeholder={locale === 'en' ? 'View' : 'Vue'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+            <input name="bedrooms" placeholder={locale === 'en' ? 'Beds' : 'Chambres'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+            <input name="typology" placeholder="T2" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
             <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
               {locale === 'en' ? 'Add lot' : 'Ajouter'}
             </button>
@@ -196,6 +204,18 @@ export function DeveloperImmersiveDesk({ locale, projectId }: { locale: Immersiv
               />
             </label>
             <label className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">
+              Logo
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void upload('logo', file);
+                }}
+              />
+            </label>
+            <label className="rounded-full border border-[#E7E3DC] px-4 py-2 text-sm font-semibold">
               {locale === 'en' ? 'Gallery photo' : 'Photo galerie'}
               <input
                 type="file"
@@ -222,13 +242,21 @@ export function DeveloperImmersiveDesk({ locale, projectId }: { locale: Immersiv
                 dated_on: String(fd.get('date') ?? ''),
                 progress_pct: Number(fd.get('pct') ?? 0),
                 note_fr: String(fd.get('note') ?? ''),
-                photos: []
+                note_en: String(fd.get('note_en') ?? '') || null,
+                note_ar: String(fd.get('note_ar') ?? '') || null,
+                photos: String(fd.get('photos') ?? '')
+                  .split(',')
+                  .map((item) => item.trim())
+                  .filter(Boolean)
               });
             }}
           >
             <input name="date" type="date" required className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
             <input name="pct" type="number" min={0} max={100} required placeholder="%" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
             <input name="note" placeholder={locale === 'en' ? 'Note' : 'Note'} className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+            <input name="note_en" placeholder="Note EN" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+            <input name="note_ar" placeholder="ملاحظة" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
+            <input name="photos" placeholder="https://…, https://…" className="rounded-2xl border border-[#E7E3DC] px-3 py-2 text-sm" />
             <button type="submit" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
               {locale === 'en' ? 'Publish update' : 'Publier'}
             </button>

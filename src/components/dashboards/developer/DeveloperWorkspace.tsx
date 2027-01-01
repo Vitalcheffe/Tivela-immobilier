@@ -29,6 +29,7 @@ import { KpiBoard } from '@/components/dashboards/shared/KpiBoard';
 import { BillingPanel } from '@/components/dashboards/shared/BillingPanel';
 import { OnboardingChecklist } from '@/components/dashboards/shared/OnboardingChecklist';
 import { DeveloperImmersiveDesk } from '@/features/offplan-immersive/DeveloperImmersiveDesk';
+import { CatalogueEditor } from '@/features/catalogue/CatalogueEditor';
 
 type Station = 1 | 2 | 3 | 4;
 
@@ -238,6 +239,13 @@ export function DeveloperWorkspace({ locale }: { locale: DashLocale }) {
             <DeveloperImmersiveDesk
               locale={locale}
               projectId={load.raw.find((row) => row.slug === program.slug || row.id === programId)?.id ?? ''}
+            />
+          ) : null}
+          {load.raw.find((row) => row.slug === program.slug || row.id === programId)?.id ? (
+            <CatalogueEditor
+              locale={locale}
+              projectId={String(load.raw.find((row) => row.slug === program.slug || row.id === programId)?.id)}
+              slug={program.slug}
             />
           ) : null}
           <div id="dev-brokers">

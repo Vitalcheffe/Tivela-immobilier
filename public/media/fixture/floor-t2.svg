@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="Fixture floor plan T2">
+  <rect width="800" height="560" fill="#FAF9F6"/>
+  <rect x="40" y="40" width="720" height="480" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+  <rect x="40" y="40" width="280" height="260" fill="#F3F0EA" stroke="#111111"/>
+  <rect x="320" y="40" width="440" height="260" fill="#FFFFFF" stroke="#111111"/>
+  <rect x="40" y="300" width="360" height="220" fill="#FFFFFF" stroke="#111111"/>
+  <rect x="400" y="300" width="360" height="220" fill="#F3F0EA" stroke="#111111"/>
+  <text x="180" y="180" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#111111">Chambre</text>
+  <text x="540" y="180" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#111111">Séjour</text>
+  <text x="220" y="420" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#111111">Cuisine</text>
+  <text x="580" y="420" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#111111">Terrasse</text>
+  <text x="400" y="28" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#5C5852">FIXTURE — plan T2</text>
+</svg>

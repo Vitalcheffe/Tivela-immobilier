@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ListingExperience } from '@/components/property/ListingExperience';
 import { ViewBeacon } from '@/components/property/ViewBeacon';
-import { getNeighborhoodBySlug, getProperties, getProperty } from '@/lib/data';
+import { getMarketZones, getNeighborhoodBySlug, getProperties, getProperty, toZoneMedian } from '@/lib/data';
 import { buildListingJsonLd, buildMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import type { Locale } from '@/i18n/routing';
@@ -52,6 +52,11 @@ export default async function PropertyPage({
   const similar = (await getProperties())
     .filter((item) => item.slug !== p.slug && item.city === p.city)
     .slice(0, 3);
+  const zones = (await getMarketZones()).map(toZoneMedian);
+  const zone =
+    zones.find((item) => item.slug === p.neighborhood_slug) ??
+    zones.find((item) => item.city.toLowerCase() === p.city.toLowerCase()) ??
+    null;
 
   return (
     <>
@@ -73,6 +78,7 @@ export default async function PropertyPage({
         images={images.length ? images : [{ src: '/media/editorial/villa-pool-white.jpg', alt: title }]}
         locale={loc}
         similar={similar}
+        zoneMedian={zone ? { medianPricePerSqm: zone.medianPricePerSqm, source: zone.source, currency: zone.currency, grossYieldPct: zone.grossYieldPct } : null}
       />
     </>
   );

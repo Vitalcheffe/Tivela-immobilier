@@ -167,27 +167,37 @@ export function programmeAmenities(programme: OffPlanProgramme, locale: Programm
   return list.length ? list : programme.amenities.fr;
 }
 
+export type ProgrammeSort = 'newest' | 'price_asc' | 'price_desc' | 'delivery' | 'availability';
+
 export interface ProgrammeFilters {
   market: ProgrammeMarket;
   city: string;
+  zone: string;
+  developer: string;
   status: ProgrammeStatusFilter;
   q: string;
   maxPrice: number;
+  sort: ProgrammeSort;
 }
 
 export const DEFAULT_PROGRAMME_FILTERS: ProgrammeFilters = {
   market: 'all',
   city: '',
+  zone: '',
+  developer: '',
   status: 'all',
   q: '',
-  maxPrice: 0
+  maxPrice: 0,
+  sort: 'newest'
 };
 
 export function filterProgrammes(programmes: OffPlanProgramme[], filters: ProgrammeFilters): OffPlanProgramme[] {
   const needle = filters.q.trim().toLowerCase();
-  return programmes.filter((programme) => {
+  const filtered = programmes.filter((programme) => {
     if (filters.market !== 'all' && programme.country !== filters.market) return false;
     if (filters.city && programme.city.toLowerCase() !== filters.city.toLowerCase()) return false;
+    if (filters.zone && (programme.zone || '').toLowerCase() !== filters.zone.toLowerCase()) return false;
+    if (filters.developer && (programme.developerSlug || programme.developerName).toLowerCase() !== filters.developer.toLowerCase()) return false;
     if (filters.status !== 'all' && programme.status !== filters.status) return false;
     if (filters.maxPrice && programme.priceFrom != null && programme.priceFrom > filters.maxPrice) return false;
     if (!needle) return true;
@@ -204,6 +214,12 @@ export function filterProgrammes(programmes: OffPlanProgramme[], filters: Progra
       .toLowerCase();
     return hay.includes(needle);
   });
+  const sorted = [...filtered];
+  if (filters.sort === 'price_asc') sorted.sort((a, b) => (a.priceFrom ?? Infinity) - (b.priceFrom ?? Infinity));
+  if (filters.sort === 'price_desc') sorted.sort((a, b) => (b.priceFrom ?? 0) - (a.priceFrom ?? 0));
+  if (filters.sort === 'availability') sorted.sort((a, b) => (b.unitsAvailable ?? 0) - (a.unitsAvailable ?? 0));
+  if (filters.sort === 'delivery') sorted.sort((a, b) => (a.delivery || '').localeCompare(b.delivery || ''));
+  return sorted;
 }
 
 export function programmeStatusLabel(status: string, locale: ProgrammeLocale): string {

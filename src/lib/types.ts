@@ -263,6 +263,13 @@ export interface DeveloperProject {
   brand_accent?: string | null;
   brand_logo_url?: string | null;
   minisite_enabled?: boolean | null;
+  faq?: unknown;
+  escrow_account?: string | null;
+  rera_permit?: string | null;
+  oqood_ref?: string | null;
+  title_reference?: string | null;
+  building_permit?: string | null;
+  handover_date?: string | null;
 }
 
 /**

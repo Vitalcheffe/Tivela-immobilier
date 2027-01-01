@@ -8,7 +8,7 @@ import { buildMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { routing, type Locale } from '@/i18n/routing';
 
-export const revalidate = 600;
+export const dynamic = 'force-dynamic';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

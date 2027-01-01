@@ -59,6 +59,7 @@
     "src/lib/rent-path.test.ts",
     "src/lib/diaspora/protocol.test.ts",
     "src/lib/investor/desk.test.ts",
-    "src/lib/search-universe/search-universe.test.ts"
+    "src/lib/search-universe/search-universe.test.ts",
+    "src/features/catalogue/catalogue.test.ts"
   ]
 }

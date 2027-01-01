@@ -26,12 +26,20 @@ import type {
   TrojanDemo
 } from '../types';
 import { DEV_NEIGHBORHOODS, DEV_PROGRAMMES, DEV_PROPERTIES, isDevCatalogEnabled } from './dev-catalog';
+import { fixtureListingBySlug, fixtureListings, fixtureProjectBySlug, fixtureProjects } from '@/features/catalogue/fixture';
+import { isCatalogueFixtureEnabled } from '@/features/catalogue/fixture-flag';
 import { cachePublicData } from './public-cache';
 
 function withDevCatalog<T>(live: T[], sample: T[]): T[] {
   if (live.length > 0) return live;
   if (!isDevCatalogEnabled()) return live;
   return sample;
+}
+
+function withFixtureCatalog<T>(live: T[], fixture: T[]): T[] {
+  if (live.length > 0) return live;
+  if (!isCatalogueFixtureEnabled() || fixture.length === 0) return live;
+  return fixture;
 }
 
 export function isSupabaseConfigured(): boolean {
@@ -59,7 +67,7 @@ export function getSupabaseAdmin(): SupabaseClient | null {
 
 export async function getProperties(): Promise<Property[]> {
   const supabase = getSupabase();
-  if (!supabase) return withDevCatalog([], DEV_PROPERTIES);
+  if (!supabase) return withFixtureCatalog(withDevCatalog([], DEV_PROPERTIES), fixtureListings());
   const published = await supabase
     .from('properties')
     .select('*')
@@ -76,8 +84,8 @@ export async function getProperties(): Promise<Property[]> {
         .order('created_at', { ascending: false })
     : published;
   const { data, error } = fallback;
-  if (error || !data) return withDevCatalog([], DEV_PROPERTIES);
-  return withDevCatalog(data as Property[], DEV_PROPERTIES);
+  if (error || !data) return withFixtureCatalog(withDevCatalog([], DEV_PROPERTIES), fixtureListings());
+  return withFixtureCatalog(withDevCatalog(data as Property[], DEV_PROPERTIES), fixtureListings());
 }
 
 export async function getFeaturedProperties(): Promise<Property[]> {
@@ -88,7 +96,8 @@ export async function getFeaturedProperties(): Promise<Property[]> {
 export async function getProperty(slug: string): Promise<Property | null> {
   const supabase = getSupabase();
   if (!supabase) {
-    return isDevCatalogEnabled() ? DEV_PROPERTIES.find((item) => item.slug === slug) ?? null : null;
+    if (isDevCatalogEnabled()) return DEV_PROPERTIES.find((item) => item.slug === slug) ?? null;
+    return fixtureListingBySlug(slug);
   }
   const published = await supabase
     .from('properties')
@@ -104,7 +113,8 @@ export async function getProperty(slug: string): Promise<Property | null> {
   if (!error && data) return data as Property;
   const live = await getProperties();
   if (live.some((item) => !item.is_demo)) return null;
-  return isDevCatalogEnabled() ? DEV_PROPERTIES.find((item) => item.slug === slug) ?? null : null;
+  if (isDevCatalogEnabled()) return DEV_PROPERTIES.find((item) => item.slug === slug) ?? null;
+  return fixtureListingBySlug(slug);
 }
 
 /**
@@ -244,7 +254,7 @@ export async function getAgencyBySlug(slug: string): Promise<PublicAgency | null
 
 export async function getDeveloperProjects(): Promise<DeveloperProject[]> {
   const supabase = getSupabase();
-  if (!supabase) return withDevCatalog([], DEV_PROGRAMMES);
+  if (!supabase) return withFixtureCatalog(withDevCatalog([], DEV_PROGRAMMES), fixtureProjects());
   const published = await supabase
     .from('developer_projects')
     .select('*')
@@ -255,14 +265,15 @@ export async function getDeveloperProjects(): Promise<DeveloperProject[]> {
     ? await supabase.from('developer_projects').select('*').eq('is_demo', false).order('created_at', { ascending: false })
     : published;
   const { data, error } = fallback;
-  if (error || !data) return withDevCatalog([], DEV_PROGRAMMES);
-  return withDevCatalog(data as DeveloperProject[], DEV_PROGRAMMES);
+  if (error || !data) return withFixtureCatalog(withDevCatalog([], DEV_PROGRAMMES), fixtureProjects());
+  return withFixtureCatalog(withDevCatalog(data as DeveloperProject[], DEV_PROGRAMMES), fixtureProjects());
 }
 
 export async function getDeveloperProjectBySlug(slug: string): Promise<DeveloperProject | null> {
   const supabase = getSupabase();
   if (!supabase) {
-    return isDevCatalogEnabled() ? DEV_PROGRAMMES.find((item) => item.slug === slug) ?? null : null;
+    if (isDevCatalogEnabled()) return DEV_PROGRAMMES.find((item) => item.slug === slug) ?? null;
+    return fixtureProjectBySlug(slug);
   }
   const published = await supabase
     .from('developer_projects')
@@ -278,7 +289,8 @@ export async function getDeveloperProjectBySlug(slug: string): Promise<Developer
   if (!error && data) return data as DeveloperProject;
   const live = await getDeveloperProjects();
   if (live.some((item) => !item.is_demo)) return null;
-  return isDevCatalogEnabled() ? DEV_PROGRAMMES.find((item) => item.slug === slug) ?? null : null;
+  if (isDevCatalogEnabled()) return DEV_PROGRAMMES.find((item) => item.slug === slug) ?? null;
+  return fixtureProjectBySlug(slug);
 }
 
 export { isDevCatalogEnabled };

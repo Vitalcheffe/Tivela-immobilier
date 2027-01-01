@@ -2,7 +2,7 @@ export type ImmersiveLocale = 'fr' | 'en' | 'ar';
 export type LotStatus = 'disponible' | 'optionne' | 'reserve' | 'vendu';
 export type PlanKind = 'masterplan' | 'floor';
 export type MediaKind = 'gallery' | 'drone_mp4' | 'drone_hls' | 'photo360' | 'tour_iframe' | 'poster';
-export type DocumentKind = 'brochure' | 'plans' | 'contract' | 'other';
+export type DocumentKind = 'brochure' | 'plans' | 'contract' | 'permit' | 'other';
 export type ReservationStatus = 'requested' | 'option_48h' | 'confirmed' | 'expired' | 'cancelled' | 'rejected';
 
 export interface PlanPoint {
@@ -23,6 +23,10 @@ export interface ProgrammeLot {
   floor_label: string | null;
   plan_image_url: string | null;
   typology: string | null;
+  stack?: string | null;
+  view_label?: string | null;
+  bathrooms?: number | null;
+  unit_type_id?: string | null;
 }
 
 export interface PlanSheet {
