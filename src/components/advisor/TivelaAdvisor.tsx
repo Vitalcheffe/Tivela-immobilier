@@ -28,6 +28,23 @@ import {
 import type { AssistantAction, TivelaUIMessage } from '@/features/assistant/actions';
 import type { AssistantLocale } from '@/features/assistant/language';
 import type { NormalizedBuyerQuiz } from '@/features/assistant/quiz';
+import { parseAdvisorPath } from '@/features/assistant/page-context';
+import { readVisitorIntent } from '@/lib/visitor-intent';
+import {
+  BudgetSqmCard,
+  CatalogueStatusCard,
+  ChecklistCard,
+  FeeScheduleCard,
+  FxCard,
+  GuidesCard,
+  HandoffCard,
+  JourneyCard,
+  LotsCard,
+  MapSnippetCard,
+  MarketCompareCard,
+  ScoreCard,
+  VisaCard
+} from '@/features/assistant/ui/grounded-cards';
 
 /* ------------------------------------------------------------------ */
 /* L'assistant Tivela — interface générée.                             */
@@ -93,6 +110,32 @@ function ToolPart({
       return <EstimateCard output={output as never} locale={locale} />;
     case 'tool-compareListings':
       return <CompareCard output={output as never} locale={locale} />;
+    case 'tool-getFeeSchedule':
+      return <FeeScheduleCard output={output as never} locale={locale} />;
+    case 'tool-getFxRates':
+      return <FxCard output={output as never} locale={locale} />;
+    case 'tool-budgetToSqm':
+      return <BudgetSqmCard output={output as never} locale={locale} />;
+    case 'tool-getProgrammeLots':
+      return <LotsCard output={output as never} locale={locale} />;
+    case 'tool-getGoldenVisaRules':
+      return <VisaCard output={output as never} locale={locale} />;
+    case 'tool-getDiasporaJourney':
+      return <JourneyCard output={output as never} locale={locale} />;
+    case 'tool-getPublishedGuides':
+      return <GuidesCard output={output as never} locale={locale} />;
+    case 'tool-getZoneMap':
+      return <MapSnippetCard output={output as never} locale={locale} />;
+    case 'tool-compareMarkets':
+      return <MarketCompareCard output={output as never} locale={locale} />;
+    case 'tool-remoteBuyingChecklist':
+      return <ChecklistCard output={output as never} locale={locale} />;
+    case 'tool-scoreBuyer':
+      return <ScoreCard output={output as never} locale={locale} />;
+    case 'tool-offerHandoff':
+      return <HandoffCard output={output as never} locale={locale} />;
+    case 'tool-catalogueStatus':
+      return <CatalogueStatusCard output={output as never} locale={locale} />;
     default:
       return null;
   }
@@ -131,6 +174,8 @@ export function TivelaAdvisor({ initialOpen = false }: { initialOpen?: boolean }
       },
       body: () => ({
         locale,
+        page: parseAdvisorPath(pathname),
+        intent: readVisitorIntent(),
         ...(inWorkspace && workspaceRole && roleMap[workspaceRole] ? { workspaceRole: roleMap[workspaceRole] } : {})
       })
     }),
