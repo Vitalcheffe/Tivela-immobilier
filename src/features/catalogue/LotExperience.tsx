@@ -117,12 +117,12 @@ export function LotExperience({
         </div>
       </div>
       <div className="fixed inset-x-0 z-[60] border-t border-[#E7E3DC] bg-white md:hidden" style={{ bottom: 'calc(5.35rem + env(safe-area-inset-bottom))' }}>
-        <div className="flex items-center gap-2 px-3 py-2 pe-16">
-          <p className="min-w-0 flex-1 truncate text-sm font-semibold">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 pe-14">
+          <p className="min-w-0 truncate text-sm font-semibold">
             {lot.code}
             {lot.price != null ? ` · ${formatNumber(lot.price, locale)}` : ''}
           </p>
-          <a href={wa} className="rounded-full bg-[#111111] px-3 py-2 text-xs font-semibold text-white">
+          <a href={wa} className="min-h-11 shrink-0 rounded-full bg-[#111111] px-3 py-2 text-xs font-semibold text-white">
             {t.whatsapp}
           </a>
         </div>

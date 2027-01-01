@@ -484,19 +484,19 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
       ) : null}
 
       <div className="fixed inset-x-0 z-[60] border-t border-[#E7E3DC] bg-white md:hidden" style={{ bottom: 'calc(5.35rem + env(safe-area-inset-bottom))' }}>
-        <div className="flex items-center gap-2 px-3 py-2 pe-16">
-          <div className="min-w-0 flex-1">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-3 py-2 pe-14">
+          <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{title}</p>
             {programme.priceFrom != null ? (
-              <p className="text-xs tabular-nums text-[#5C5852]">
+              <p className="truncate text-xs tabular-nums text-[#5C5852]">
                 {formatNumber(programme.priceFrom, locale)} {programme.currency}
               </p>
             ) : null}
           </div>
-          <button type="button" onClick={() => setReserveOpen(true)} className="min-h-11 rounded-full bg-[#111111] px-3 py-2 text-xs font-semibold text-white">
+          <button type="button" onClick={() => setReserveOpen(true)} className="min-h-11 shrink-0 rounded-full bg-[#111111] px-3 py-2 text-xs font-semibold text-white">
             {t.reserve}
           </button>
-          <a href={wa} className="grid min-h-11 min-w-11 place-items-center rounded-full border border-[#E7E3DC] px-3 py-2 text-xs font-semibold">
+          <a href={wa} className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full border border-[#E7E3DC] text-xs font-semibold">
             WA
           </a>
         </div>
