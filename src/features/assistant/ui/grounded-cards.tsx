@@ -1,12 +1,16 @@
 'use client';
 
+import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Price } from '@/components/ui/Price';
+import { convert } from '@/lib/currency';
+import { FALLBACK_RATES } from '@/lib/constants';
 import type { AssistantLocale } from '../language';
+import { SourcePill } from './SourcePill';
 
-const AdvisorMapSnippet = dynamic(() => import('./AdvisorMapSnippet').then((mod) => mod.AdvisorMapSnippet), {
+const AdvisorFlightMap = dynamic(() => import('./AdvisorFlightMap').then((mod) => mod.AdvisorFlightMap), {
   ssr: false,
-  loading: () => <div className="mt-2 h-40 rounded-xl border border-[#E7E3DC] bg-[#FAF9F6]" />
+  loading: () => <div className="advisor-skel mt-2 h-44 rounded-xl border border-[#E7E3DC]" />
 });
 
 const CARD = 'rounded-2xl border border-[#E7E1D8] bg-white p-3.5';
@@ -129,7 +133,7 @@ export function FeeScheduleCard({
       <p className="mt-2 text-sm font-semibold" dir="ltr">
         <Price amount={quote.totalAcquisition} from={quote.currency} compact />
       </p>
-      <p className="mt-1 text-[10px] text-[#8A857D]">{quote.sourceNote}</p>
+      <SourcePill source={quote.sourceNote} />
     </div>
   );
 }
@@ -191,19 +195,40 @@ export function BudgetSqmCard({
   locale
 }: {
   output: {
-    morocco?: { empty?: boolean; zone?: string; city?: string; sqm?: number; medianPricePerSqm?: number; currency?: 'MAD' | 'AED'; sampleCount?: number };
-    uae?: { empty?: boolean; zone?: string; city?: string; sqm?: number; medianPricePerSqm?: number; currency?: 'MAD' | 'AED'; sampleCount?: number };
+    morocco?: { empty?: boolean; zone?: string; city?: string; sqm?: number; medianPricePerSqm?: number; currency?: 'MAD' | 'AED'; sampleCount?: number; budgetNative?: number };
+    uae?: { empty?: boolean; zone?: string; city?: string; sqm?: number; medianPricePerSqm?: number; currency?: 'MAD' | 'AED'; sampleCount?: number; budgetNative?: number };
+    fxSource?: string;
   };
   locale: AssistantLocale;
 }) {
   const copy = COPY[locale];
+  const baseMa = output.morocco?.budgetNative ?? 3_000_000;
+  const [budget, setBudget] = useState(baseMa);
+  const scale = baseMa > 0 ? budget / baseMa : 1;
+  const scaled = (side?: typeof output.morocco) =>
+    side && !side.empty && side.sqm
+      ? { ...side, sqm: Math.round(side.sqm * scale * 10) / 10 }
+      : side;
   return (
     <div className={CARD}>
       <p className={EYEBROW}>{copy.sqm}</p>
+      <label className="mt-2 block text-[11px] text-[#6B6B6B]">
+        {budget.toLocaleString('fr-FR')} MAD
+        <input
+          type="range"
+          min={Math.round(baseMa * 0.4)}
+          max={Math.round(baseMa * 2)}
+          step={50000}
+          value={budget}
+          onChange={(event) => setBudget(Number(event.target.value))}
+          className="mt-2 w-full accent-[#111111]"
+        />
+      </label>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
-        <SqmSide side={output.morocco} locale={locale} />
-        <SqmSide side={output.uae} locale={locale} />
+        <SqmSide side={scaled(output.morocco)} locale={locale} />
+        <SqmSide side={scaled(output.uae)} locale={locale} />
       </div>
+      <SourcePill source={output.fxSource ?? 'Médianes de zone publiées'} />
     </div>
   );
 }
@@ -215,27 +240,43 @@ export function LotsCard({
   output: {
     empty?: boolean;
     programme?: { title: string; city: string };
-    lots?: Array<{ code: string; status: string; surface: number | null; price: number | null; currency: string | null; bedrooms: number | null }>;
+    lots?: Array<{ code: string; status: string; surface: number | null; price: number | null; currency: string | null; bedrooms: number | null; planImage?: string | null }>;
     paymentPlan?: Array<{ label: string; pct: number; amount: number }>;
     paymentPlanMissing?: boolean;
+    cover?: string | null;
+    gallery?: string[];
   };
   locale: AssistantLocale;
 }) {
   const copy = COPY[locale];
+  const [currency, setCurrency] = useState<'MAD' | 'AED' | 'EUR'>('MAD');
+  const [peek, setPeek] = useState<string | null>(null);
   return (
     <div className={CARD}>
       <p className={EYEBROW}>{copy.lots}</p>
       {output.programme ? <p className="mt-1 text-sm font-semibold">{output.programme.title}</p> : null}
+      {output.cover ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={output.cover} alt="" className="mt-2 h-28 w-full rounded-xl object-cover" />
+      ) : null}
+      {output.gallery?.length ? (
+        <div className="mt-2 flex gap-1.5 overflow-x-auto">
+          {output.gallery.map((src) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={src} src={src} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
+          ))}
+        </div>
+      ) : null}
       {output.empty ? (
         <p className="mt-2 text-sm">{copy.emptyLots}</p>
       ) : (
         <ul className="mt-2 space-y-1.5">
           {(output.lots ?? []).map((lot) => (
             <li key={lot.code} className="flex justify-between gap-2 text-xs">
-              <span>
+              <button type="button" className="text-start" onClick={() => setPeek(lot.planImage ?? null)}>
                 {lot.code} · {lot.status}
                 {lot.surface ? ` · ${lot.surface} m²` : ''}
-              </span>
+              </button>
               <span className="font-semibold tabular-nums" dir="ltr">
                 {lot.price && lot.currency ? <Price amount={lot.price} from={lot.currency as 'MAD'} compact /> : '—'}
               </span>
@@ -243,21 +284,43 @@ export function LotsCard({
           ))}
         </ul>
       )}
-      <p className={`${EYEBROW} mt-3`}>{copy.plan}</p>
+      {peek ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={peek} alt="" className="mt-2 max-h-40 w-full rounded-xl object-contain" />
+      ) : null}
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <p className={EYEBROW}>{copy.plan}</p>
+        <div className="flex gap-1">
+          {(['MAD', 'AED', 'EUR'] as const).map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => setCurrency(code)}
+              className={`min-h-8 rounded-full px-2 text-[10px] font-semibold ${currency === code ? 'bg-[#111111] text-white' : 'border border-[#E7E3DC]'}`}
+            >
+              {code}
+            </button>
+          ))}
+        </div>
+      </div>
       {output.paymentPlanMissing || !output.paymentPlan?.length ? (
         <p className="mt-1 text-xs text-[#6B6B6B]">{copy.noPlan}</p>
       ) : (
         <ol className="mt-2 space-y-1">
-          {output.paymentPlan.map((step) => (
-            <li key={step.label} className="flex justify-between text-xs">
-              <span>
-                {step.label} · {step.pct}%
-              </span>
-              <span className="tabular-nums" dir="ltr">
-                {step.amount.toLocaleString('fr-FR')}
-              </span>
-            </li>
-          ))}
+          {output.paymentPlan.map((step) => {
+            const from = (output.lots?.[0]?.currency as 'MAD' | 'AED') || 'MAD';
+            const amount = Math.round(convert(step.amount, from, currency, FALLBACK_RATES));
+            return (
+              <li key={step.label} className="flex justify-between text-xs">
+                <span>
+                  {step.label} · {step.pct}%
+                </span>
+                <span className="tabular-nums" dir="ltr">
+                  {amount.toLocaleString('fr-FR')} {currency}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       )}
     </div>
@@ -365,7 +428,7 @@ export function MapSnippetCard({
       <p className="mt-1 text-sm font-semibold">
         {output.zone} · {output.city}
       </p>
-      <AdvisorMapSnippet lat={output.lat} lng={output.lng} label={`${output.zone}, ${output.city}`} />
+      <AdvisorFlightMap lat={output.lat} lng={output.lng} label={`${output.zone}, ${output.city}`} />
     </div>
   );
 }
@@ -492,6 +555,46 @@ export function HandoffCard({
         <p className="mt-2 text-sm">{copy.noWhatsapp}</p>
       )}
       <p className="mt-2 text-[10px] text-[#8A857D]">{output.consent}</p>
+    </div>
+  );
+}
+
+export function YieldCard({
+  output,
+  locale
+}: {
+  output: {
+    empty?: boolean;
+    zone?: string;
+    grossYieldPct?: number;
+    sampleCount?: number;
+    source?: string | null;
+    indicativeAnnual?: number | null;
+    currency?: string;
+    note?: string;
+  };
+  locale: AssistantLocale;
+}) {
+  if (output.empty) {
+    return (
+      <div className={CARD}>
+        <p className={EYEBROW}>{locale === 'en' ? 'Yield' : locale === 'ar' ? 'العائد' : 'Rendement'}</p>
+        <p className="mt-2 text-sm">{locale === 'en' ? 'No published yield for this zone.' : locale === 'ar' ? 'لا عائد منشور لهذه المنطقة.' : 'Aucun rendement publié pour cette zone.'}</p>
+      </div>
+    );
+  }
+  return (
+    <div className={CARD}>
+      <p className={EYEBROW}>{locale === 'en' ? 'Published yield' : locale === 'ar' ? 'العائد المنشور' : 'Rendement publié'}</p>
+      <p className="mt-1 text-sm font-semibold">{output.zone}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums" dir="ltr">{output.grossYieldPct}%</p>
+      {output.indicativeAnnual ? (
+        <p className="mt-1 text-xs tabular-nums" dir="ltr">
+          {output.indicativeAnnual.toLocaleString('fr-FR')} {output.currency}
+        </p>
+      ) : null}
+      <p className="mt-1 text-[10px] text-[#8A857D]">{output.note}</p>
+      <SourcePill source={output.source} dated={output.sampleCount != null ? `n=${output.sampleCount}` : null} />
     </div>
   );
 }
