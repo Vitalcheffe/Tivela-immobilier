@@ -5,10 +5,12 @@ import { useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
-import { SendHorizontal, X } from 'lucide-react';
+import { Mic, SendHorizontal, Volume2, X } from 'lucide-react';
 import { asAdvisorLocale, uiCopy } from './copy';
+import { AdvisorMark, type AdvisorPresence } from './AdvisorMark';
 import { MarkdownText } from '@/features/assistant/markdown';
 import { assistantUICopy } from '@/features/assistant/ui/copy';
+import { ModuleSkeleton } from '@/features/assistant/ui/ModuleSkeleton';
 import {
   CompareCard,
   EstimateCard,
@@ -25,11 +27,6 @@ import {
   VisitSlotsCard,
   type CardActionSender
 } from '@/features/assistant/ui/interactive';
-import type { AssistantAction, TivelaUIMessage } from '@/features/assistant/actions';
-import type { AssistantLocale } from '@/features/assistant/language';
-import type { NormalizedBuyerQuiz } from '@/features/assistant/quiz';
-import { parseAdvisorPath } from '@/features/assistant/page-context';
-import { readVisitorIntent } from '@/lib/visitor-intent';
 import {
   BudgetSqmCard,
   CatalogueStatusCard,
@@ -43,14 +40,24 @@ import {
   MapSnippetCard,
   MarketCompareCard,
   ScoreCard,
-  VisaCard
+  VisaCard,
+  YieldCard
 } from '@/features/assistant/ui/grounded-cards';
+import type { AssistantAction, TivelaUIMessage } from '@/features/assistant/actions';
+import type { AssistantLocale } from '@/features/assistant/language';
+import type { NormalizedBuyerQuiz } from '@/features/assistant/quiz';
+import { parseAdvisorPath } from '@/features/assistant/page-context';
+import { readVisitorIntent } from '@/lib/visitor-intent';
+import { starterChips } from '@/features/assistant/starters';
+import { readAdvisorMemory, writeAdvisorMemory } from '@/features/assistant/memory';
+import './advisor.css';
 
-/* ------------------------------------------------------------------ */
-/* L'assistant Tivela — interface générée.                             */
-/* useChat + protocole UIMessage : le texte arrive au fil de l'eau et  */
-/* chaque outil devient une carte interactive dans la conversation.    */
-/* ------------------------------------------------------------------ */
+interface SpeechRecognitionLike {
+  lang: string;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript?: string }>> }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+}
 
 function ToolPart({
   part,
@@ -62,16 +69,8 @@ function ToolPart({
   onAction: CardActionSender;
 }) {
   const copy = assistantUICopy(locale);
-  if (part.state === 'input-streaming') return null;
-  if (part.state === 'input-available') {
-    return (
-      <div className="rounded-2xl border border-[#E7E1D8] bg-white p-3.5" aria-busy="true">
-        <div className="flex items-center gap-2">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-[#111111]" />
-          <p className="text-xs text-[#6B6B6B]">{copy.searching}</p>
-        </div>
-      </div>
-    );
+  if (part.state === 'input-streaming' || part.state === 'input-available') {
+    return <ModuleSkeleton label={copy.searching} />;
   }
   if (part.state === 'output-error') {
     return (
@@ -136,12 +135,20 @@ function ToolPart({
       return <HandoffCard output={output as never} locale={locale} />;
     case 'tool-catalogueStatus':
       return <CatalogueStatusCard output={output as never} locale={locale} />;
+    case 'tool-getZoneYield':
+      return <YieldCard output={output as never} locale={locale} />;
     default:
       return null;
   }
 }
 
-export function TivelaAdvisor({ initialOpen = false }: { initialOpen?: boolean }) {
+export function TivelaAdvisor({
+  initialOpen = false,
+  variant = 'dock'
+}: {
+  initialOpen?: boolean;
+  variant?: 'dock' | 'page';
+}) {
   const locale = asAdvisorLocale(useLocale());
   const copy = uiCopy(locale);
   const pathname = usePathname();
@@ -150,10 +157,12 @@ export function TivelaAdvisor({ initialOpen = false }: { initialOpen?: boolean }
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(initialOpen);
+  const panelRef = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(initialOpen || variant === 'page');
+  const [speaking, setSpeaking] = useState(false);
+  const [listening, setListening] = useState(false);
+  const dragStart = useRef<number | null>(null);
 
-  // Copilote : dans un workspace, le chat emmène le rôle et le token de
-  // session — le serveur injecte le contexte réel du compte.
   const workspaceRole = inWorkspace ? pathname.split('/')[3] : undefined;
   const roleMap: Record<string, string> = {
     acheteur: 'buyer',
@@ -183,13 +192,24 @@ export function TivelaAdvisor({ initialOpen = false }: { initialOpen?: boolean }
   });
 
   const busy = status === 'submitted' || status === 'streaming';
+  const presence: AdvisorPresence = speaking ? 'speaking' : status === 'streaming' ? 'streaming' : busy ? 'thinking' : 'idle';
+  const chips = useMemo(() => starterChips(locale, parseAdvisorPath(pathname), readVisitorIntent()), [locale, pathname]);
 
   useEffect(() => {
+    const memory = readAdvisorMemory();
+    if (memory?.messages.length) {
+      setMessages(memory.messages);
+      return;
+    }
     if (messages.length === 0) {
       setMessages([{ id: 'greeting', role: 'assistant', parts: [{ type: 'text', text: copy.greeting }] }]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (messages.length > 1) writeAdvisorMemory(locale, messages);
+  }, [locale, messages]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -198,16 +218,41 @@ export function TivelaAdvisor({ initialOpen = false }: { initialOpen?: boolean }
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape' && variant !== 'page') setOpen(false);
+      if (event.key !== 'Tab' || !panelRef.current) return;
+      const nodes = [...panelRef.current.querySelectorAll<HTMLElement>('button, [href], input, textarea, select')].filter(
+        (node) => !node.hasAttribute('disabled')
+      );
+      if (nodes.length === 0) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
+    inputRef.current?.focus();
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, variant]);
 
   useEffect(() => {
     const openDrawer = () => setOpen(true);
     window.addEventListener('tivela:open-concierge', openDrawer);
     return () => window.removeEventListener('tivela:open-concierge', openDrawer);
+  }, []);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const sync = () => {
+      document.documentElement.style.setProperty('--advisor-kb', `${Math.max(0, window.innerHeight - viewport.height)}px`);
+    };
+    viewport.addEventListener('resize', sync);
+    return () => viewport.removeEventListener('resize', sync);
   }, []);
 
   const onAction: CardActionSender = (action: AssistantAction, summaryText: string) => {
@@ -230,51 +275,89 @@ export function TivelaAdvisor({ initialOpen = false }: { initialOpen?: boolean }
     requestAnimationFrame(() => input?.focus());
   }
 
-  const errorNote = useMemo(() => (error ? copy.error : null), [error, copy.error]);
+  function listen() {
+    const Speech = (window as Window & { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike }).SpeechRecognition
+      || (window as Window & { webkitSpeechRecognition?: new () => SpeechRecognitionLike }).webkitSpeechRecognition;
+    if (!Speech) return;
+    const recognition = new Speech();
+    recognition.lang = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-FR';
+    recognition.onresult = (event) => {
+      const text = event.results[0]?.[0]?.transcript?.trim();
+      if (text) sendMessage({ text });
+    };
+    recognition.onend = () => setListening(false);
+    setListening(true);
+    recognition.start();
+  }
 
+  function speakLast() {
+    const last = [...messages].reverse().find((message) => message.role === 'assistant');
+    const text = (last?.parts ?? [])
+      .filter((part): part is { type: 'text'; text: string } => part.type === 'text')
+      .map((part) => part.text)
+      .join(' ');
+    if (!text || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-FR';
+    utterance.onend = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  const errorNote = useMemo(() => (error ? copy.error : null), [error, copy.error]);
   if (hidden) return null;
+
+  const shell = (
+    <AdvisorSurface
+      dir={dir}
+      copy={copy}
+      messages={messages}
+      busy={busy}
+      errorNote={errorNote}
+      locale={locale}
+      scrollRef={scrollRef}
+      inputRef={inputRef}
+      panelRef={panelRef}
+      onSubmit={onSubmit}
+      onAction={onAction}
+      onChip={(chip) => sendMessage({ text: chip })}
+      chips={chips}
+      open={open}
+      setOpen={setOpen}
+      variant={variant}
+      presence={presence}
+      listening={listening}
+      onListen={listen}
+      onSpeak={speakLast}
+      dragStart={dragStart}
+    />
+  );
+
+  if (variant === 'page') {
+    return <div dir={dir} className="min-h-[100dvh] bg-[#FAF9F6]">{shell}</div>;
+  }
 
   return (
     <div dir={dir}>
-      <ConciergeFab
-        title={inWorkspace ? (locale === 'ar' ? 'المساعد' : locale === 'en' ? 'Copilot' : 'Copilote') : copy.pill}
-        onOpen={() => setOpen(true)}
-      />
-      <ConciergeDrawer
-        dir={dir}
-        copy={copy}
-        messages={messages}
-        busy={busy}
-        errorNote={errorNote}
-        locale={locale}
-        scrollRef={scrollRef}
-        inputRef={inputRef}
-        onSubmit={onSubmit}
-        onAction={onAction}
-        onChip={(chip) => sendMessage({ text: chip })}
-        open={open}
-        setOpen={setOpen}
-      />
+      {!open ? (
+        <button
+          type="button"
+          data-concierge-open
+          onClick={() => setOpen(true)}
+          aria-label={copy.pill}
+          className="concierge-fab fixed z-[72] end-3 inline-flex min-h-12 items-center gap-2 rounded-full border border-[#E5E1D8] bg-[#111111] px-3 py-2 text-[12px] font-semibold tracking-[0.08em] text-[#FAF9F6] md:end-5"
+        >
+          <AdvisorMark size={22} tone="ivory" />
+          <span className="hidden md:inline">{copy.pill}</span>
+        </button>
+      ) : null}
+      {shell}
     </div>
   );
 }
 
-function ConciergeFab({ title, onOpen }: { title: string; onOpen: () => void }) {
-  return (
-    <button
-      type="button"
-      data-concierge-open
-      onClick={onOpen}
-      aria-label={title}
-      className="concierge-fab fixed z-[72] end-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#E5E1D8] bg-[#111111] px-3 py-2.5 text-[12px] font-semibold tracking-[0.08em] text-[#FAF9F6] shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)] md:end-5 md:px-4"
-    >
-      <span className="h-1.5 w-1.5 rounded-full bg-[#FAF9F6]" aria-hidden />
-      <span className="hidden md:inline">{title}</span>
-    </button>
-  );
-}
-
-function ConciergeDrawer({
+function AdvisorSurface({
   dir,
   copy,
   messages,
@@ -283,11 +366,19 @@ function ConciergeDrawer({
   locale,
   scrollRef,
   inputRef,
+  panelRef,
   onSubmit,
   onAction,
   onChip,
+  chips,
   open,
-  setOpen
+  setOpen,
+  variant,
+  presence,
+  listening,
+  onListen,
+  onSpeak,
+  dragStart
 }: {
   dir: string;
   copy: ReturnType<typeof uiCopy>;
@@ -297,47 +388,76 @@ function ConciergeDrawer({
   locale: 'fr' | 'en' | 'ar';
   scrollRef: React.RefObject<HTMLDivElement | null>;
   inputRef: React.RefObject<HTMLInputElement | null>;
+  panelRef: React.RefObject<HTMLElement | null>;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onAction: CardActionSender;
   onChip: (chip: string) => void;
+  chips: string[];
   open: boolean;
   setOpen: (open: boolean) => void;
+  variant: 'dock' | 'page';
+  presence: AdvisorPresence;
+  listening: boolean;
+  onListen: () => void;
+  onSpeak: () => void;
+  dragStart: React.MutableRefObject<number | null>;
 }) {
+  const page = variant === 'page';
   return (
     <div
-      className={`fixed inset-0 z-[73] transition-opacity ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
-      aria-hidden={!open}
+      className={
+        page
+          ? 'relative mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col'
+          : `fixed inset-0 z-[73] transition-opacity ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`
+      }
+      aria-hidden={!page && !open}
     >
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/35"
-        aria-label={copy.close}
-        onClick={() => setOpen(false)}
-        tabIndex={open ? 0 : -1}
-      />
+      {!page ? (
+        <button type="button" className="absolute inset-0 hidden bg-black/25 md:block" aria-label={copy.close} onClick={() => setOpen(false)} />
+      ) : null}
       <aside
+        ref={panelRef}
         id="tivela-advisor-drawer"
         role="dialog"
-        aria-modal="true"
-        aria-hidden={!open}
+        aria-modal={page ? undefined : true}
+        aria-hidden={!page && !open}
         aria-label={copy.title}
-        className={`absolute inset-y-0 end-0 flex w-full max-w-[440px] flex-col bg-[#FAF9F6] text-[#111111] shadow-[-24px_0_60px_-28px_rgba(0,0,0,0.45)] transition-transform duration-300 ${
-          open ? 'translate-x-0' : 'ltr:translate-x-full rtl:-translate-x-full'
-        } ${open ? '' : 'invisible'}`}
+        className={
+          page
+            ? 'flex min-h-[100dvh] flex-col bg-[#FAF9F6] text-[#111111]'
+            : `absolute inset-x-0 bottom-0 top-0 flex flex-col bg-[#FAF9F6] text-[#111111] md:inset-y-0 md:end-0 md:start-auto md:w-full md:max-w-[460px] md:border-s md:border-[#E7E3DC] ${
+                open ? 'translate-y-0 md:translate-x-0' : 'translate-y-full md:translate-y-0 md:ltr:translate-x-full md:rtl:-translate-x-full'
+              }`
+        }
+        style={{ paddingBottom: 'var(--advisor-kb, 0px)' }}
+        onPointerDown={(event) => {
+          if (page || window.innerWidth >= 768) return;
+          dragStart.current = event.clientY;
+        }}
+        onPointerUp={(event) => {
+          if (dragStart.current == null) return;
+          if (event.clientY - dragStart.current > 90) setOpen(false);
+          dragStart.current = null;
+        }}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-[#E5E1D8] bg-[#FAF9F6] px-5 py-5">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[#736E66]">{copy.subtitle}</p>
-            <h2 className="mt-1 font-display text-2xl tracking-tight">{copy.title}</h2>
+        <header className="flex items-start justify-between gap-4 border-b border-[#E5E1D8] px-5 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
+          <div className="flex items-center gap-3">
+            <AdvisorMark state={presence} size={36} />
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#736E66]">{copy.subtitle}</p>
+              <h2 className="mt-1 font-display text-2xl tracking-tight">{copy.title}</h2>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label={copy.close}
-            className="grid h-11 w-11 place-items-center rounded-full border border-[#E5E1D8]"
-          >
-            <X size={16} />
-          </button>
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={onSpeak} aria-label={locale === 'en' ? 'Read aloud' : locale === 'ar' ? 'قراءة' : 'Lire'} className="grid h-11 w-11 place-items-center rounded-full border border-[#E5E1D8]">
+              <Volume2 size={16} />
+            </button>
+            {!page ? (
+              <button type="button" onClick={() => setOpen(false)} aria-label={copy.close} className="grid h-11 w-11 place-items-center rounded-full border border-[#E5E1D8]">
+                <X size={16} />
+              </button>
+            ) : null}
+          </div>
         </header>
 
         <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" role="log" aria-live="polite">
@@ -353,6 +473,7 @@ function ConciergeDrawer({
                       }`}
                     >
                       <MarkdownText text={(part as { text: string }).text} />
+                      {busy && message.role === 'assistant' && index === (message.parts?.length ?? 1) - 1 ? <span className="advisor-stream-caret" /> : null}
                     </div>
                   );
                 }
@@ -367,22 +488,18 @@ function ConciergeDrawer({
               })}
             </div>
           ))}
-
-          {busy ? (
-            <p className="text-xs text-[#6B6B6B]" aria-live="polite">…</p>
-          ) : null}
           {errorNote ? <p className="text-xs text-[#9C3D2E]">{errorNote}</p> : null}
         </div>
 
         {messages.length <= 1 && !busy ? (
-          <div className="border-t border-[#E5E1D8] bg-[#FAF9F6] px-4 py-3">
+          <div className="border-t border-[#E5E1D8] px-4 py-3">
             <div className="flex flex-wrap gap-2">
-              {copy.chips.map((chip) => (
+              {chips.map((chip) => (
                 <button
                   key={chip}
                   type="button"
                   onClick={() => onChip(chip)}
-                  className="min-h-11 rounded-full border border-[#E5E1D8] bg-white px-3 text-left text-[12px] font-semibold leading-snug text-[#2A2A2A] hover:border-[#111111]"
+                  className="min-h-11 rounded-full border border-[#E5E1D8] bg-white px-3 text-left text-[12px] font-semibold leading-snug text-[#2A2A2A]"
                 >
                   {chip}
                 </button>
@@ -391,17 +508,19 @@ function ConciergeDrawer({
           </div>
         ) : null}
 
-        <form
-          onSubmit={onSubmit}
-          className="border-t border-[#E5E1D8] bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-        >
+        <form onSubmit={onSubmit} className="border-t border-[#E5E1D8] bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="flex gap-2">
-            <input ref={inputRef} placeholder={copy.placeholder} className="input !py-2.5 text-base" aria-label={copy.placeholder} />
             <button
-              type="submit"
-              aria-label={copy.send}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#111111] text-white"
+              type="button"
+              onClick={onListen}
+              aria-pressed={listening}
+              aria-label={locale === 'en' ? 'Push to talk' : locale === 'ar' ? 'اضغط للتحدث' : 'Appuyer pour parler'}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[#E7E3DC]"
             >
+              <Mic size={16} />
+            </button>
+            <input ref={inputRef} placeholder={copy.placeholder} className="input !py-2.5 text-base" aria-label={copy.placeholder} />
+            <button type="submit" aria-label={copy.send} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#111111] text-white">
               <SendHorizontal size={16} className={dir === 'rtl' ? '-scale-x-100' : ''} />
             </button>
           </div>
