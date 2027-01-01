@@ -120,14 +120,6 @@ export function zonesForPage(page: UniversePage, zones: MarketZone[]): MarketZon
     return active.filter((zone) => zone.slug === override.zone);
   }
 
-  if (place === 'maroc' || place === 'morocco') return active.filter((zone) => zone.country === 'MA');
-  if (place === 'emirats' || place === 'uae') return active.filter((zone) => zone.country === 'AE');
-
-  if (page.template === 'luxury-city') {
-    const luxuryZones = luxuryZoneSlugs(page.cluster);
-    if (luxuryZones.length) return active.filter((zone) => luxuryZones.includes(zone.slug));
-  }
-
   if (page.template === 'comparison') {
     const sides = comparisonSides(page);
     if (!sides) return active;
@@ -139,6 +131,14 @@ export function zonesForPage(page: UniversePage, zones: MarketZone[]): MarketZon
       seen.add(zone.slug);
       return true;
     });
+  }
+
+  if (place === 'maroc' || place === 'morocco') return active.filter((zone) => zone.country === 'MA');
+  if (place === 'emirats' || place === 'uae') return active.filter((zone) => zone.country === 'AE');
+
+  if (page.template === 'luxury-city') {
+    const luxuryZones = luxuryZoneSlugs(page.cluster);
+    if (luxuryZones.length) return active.filter((zone) => luxuryZones.includes(zone.slug));
   }
 
   if (page.market === 'Morocco+UAE' || page.template === 'audience' || page.template === 'guide' || page.template === 'costs' || page.template === 'mortgage' || page.template === 'golden-visa') {

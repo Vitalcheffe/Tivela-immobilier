@@ -10,10 +10,18 @@ import { SITE } from '@/lib/constants';
 import { universeIntro, universeFaqs, universeSections } from '@/lib/search-universe/copy';
 import { universeIndexable, universeNoindexReason } from '@/lib/search-universe/indexability';
 import { relatedLinks, universeToolLinks } from '@/lib/search-universe/links';
-import { comparisonSides, mapStopHref, pageCountry, pagePlaceKey, pagePlaceLabel, pageZoneSlug, zonesForPage, zonesForSide } from '@/lib/search-universe/places';
+import { comparisonSides, mapStopHref, pageCountry, pagePlaceKey, pagePlaceLabel, pageZoneSlug, placeLabelOf, zonesForPage, zonesForSide } from '@/lib/search-universe/places';
 import { hubPath, pathWithoutLocale } from '@/lib/search-universe/catalog';
 import type { UniversePage } from '@/lib/search-universe/types';
+import type { MarketZone } from '@/lib/types';
 import { LandingModules } from './LandingModules';
+
+function listedZones(page: UniversePage, priced: MarketZone[]): MarketZone[] {
+  if (page.template !== 'comparison') return priced.slice(0, 8);
+  const ma = priced.filter((zone) => zone.country === 'MA').slice(0, 4);
+  const ae = priced.filter((zone) => zone.country === 'AE').slice(0, 4);
+  return [...ma, ...ae];
+}
 
 export async function UniverseLandingPage({ page }: { page: UniversePage }) {
   const [zones, projects] = await Promise.all([getMarketZones(), getDeveloperProjects()]);
@@ -90,7 +98,7 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
           <section className="mt-10">
             <h2 className="font-display text-2xl tracking-tight">{lang === 'fr' ? 'Médianes publiées' : 'Published medians'}</h2>
             <ul className="mt-4 grid gap-3 md:grid-cols-2">
-              {priced.slice(0, 8).map((zone) => (
+              {listedZones(page, priced).map((zone) => (
                 <li key={zone.slug} className="rounded-[20px] border border-[#E7E3DC] bg-white px-4 py-3">
                   <Link href={zonePathOf(zone)} className="font-semibold">
                     {zoneNameOf(toZoneMedian(zone), lang)}
@@ -142,7 +150,7 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
                 : null;
               return (
                 <div key={side} className="rounded-[24px] border border-[#E7E3DC] bg-white p-5">
-                  <h2 className="font-display text-2xl tracking-tight">{side}</h2>
+                  <h2 className="font-display text-2xl tracking-tight">{placeLabelOf(side, lang)}</h2>
                   <p className="mt-2 text-sm text-[#5C5852]">
                     {avg
                       ? `${formatNumber(avg, lang)} ${sideZones[0]?.currency}/m² · ${sideZones.length} ${lang === 'fr' ? 'zones' : 'zones'}`
