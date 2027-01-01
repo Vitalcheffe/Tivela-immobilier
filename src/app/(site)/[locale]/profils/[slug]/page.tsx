@@ -107,6 +107,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
         zones={scoped.slice(0, 12)}
         faqs={faqs}
         links={[
+          { href: '/diaspora', label: loc === 'en' ? 'Buying from abroad' : loc === 'ar' ? 'الشراء من الخارج' : 'Acheter depuis l’étranger' },
           { href: '/acheter', label: loc === 'en' ? 'City hubs' : 'Hubs ville' },
           { href: '/guides/frais-notaire-maroc-eviter-pieges', label: loc === 'en' ? 'Morocco fees' : 'Frais Maroc' },
           { href: '/guides/golden-visa-eau-2m-aed-dubai-abu-dhabi-rak', label: 'Golden Visa' },

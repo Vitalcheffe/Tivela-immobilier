@@ -9,6 +9,7 @@ import { buyerCopy } from './copy';
 import { BuyerZoneDesk } from './BuyerZoneDesk';
 import { SavedSearchDesk } from '@/components/supply/SavedSearchDesk';
 import { OnboardingChecklist } from '@/components/dashboards/shared/OnboardingChecklist';
+import { DiasporaChecklist } from '@/components/diaspora/DiasporaChecklist';
 import { ActivationWizard } from './ActivationWizard';
 import { authedFetch } from '@/lib/workspace-api';
 import { convertAmount } from '@/components/simulator/calc';
@@ -217,9 +218,16 @@ export function BuyerWorkspace({
 
         {!preview ? <SavedSearchDesk locale={locale} /> : null}
         {!preview ? <div className="mb-6"><OnboardingChecklist locale={locale} /></div> : null}
+        {!preview ? <DiasporaChecklist locale={locale} /> : null}
         {!preview ? <ActivationWizard locale={locale} zones={zones} /> : null}
         {!preview ? (
           <div className="mb-6 flex flex-wrap gap-2">
+            <Link href="/workspace/investisseur" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
+              {locale === 'en' ? 'Investor desk' : locale === 'ar' ? 'مكتب المستثمر' : 'Bureau investisseur'}
+            </Link>
+            <Link href="/diaspora" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
+              {locale === 'en' ? 'Diaspora protocol' : locale === 'ar' ? 'مسار الجالية' : 'Protocole diaspora'}
+            </Link>
             <Link href="/simulateur?tab=credit" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-xs font-semibold">
               {locale === 'en' ? 'Mortgage simulator' : locale === 'ar' ? 'محاكي القرض' : 'Simulateur de crédit'}
             </Link>

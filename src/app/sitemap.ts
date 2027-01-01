@@ -41,6 +41,7 @@ const INDEXABLE_STATIC_PAGES = [
   '/mentions-legales',
   '/confidentialite',
   '/processus-achat',
+  '/diaspora',
   '/dakhla'
 ] as const;
 

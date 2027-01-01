@@ -148,6 +148,7 @@ export function Footer() {
               <li><Link href="/a-propos" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'About' : locale === 'ar' ? 'عن تيڤيلا' : 'À propos'}</Link></li>
               <li><Link href="/processus-achat" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Buying process' : locale === 'ar' ? 'مسار الشراء' : 'Processus d’achat'}</Link></li>
               <li><Link href="/profils/mre" className="inline-flex min-h-11 items-center hover:text-ink">MRE</Link></li>
+              <li><Link href="/diaspora" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Buying from abroad' : locale === 'ar' ? 'الشراء من الخارج' : 'Acheter depuis l’étranger'}</Link></li>
               <li><Link href="/profils/investisseur-etranger" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Foreign buyers' : locale === 'ar' ? 'مشترون أجانب' : 'Investisseurs étrangers'}</Link></li>
               <li><Link href="/mentions-legales" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Legal notice' : locale === 'ar' ? 'إشارات قانونية' : 'Mentions légales'}</Link></li>
               <li><Link href="/confidentialite" className="inline-flex min-h-11 items-center hover:text-ink">{locale === 'en' ? 'Privacy' : locale === 'ar' ? 'الخصوصية' : 'Confidentialité'}</Link></li>

@@ -49,6 +49,9 @@ export default async function BuyingProcessPage({ params }: { params: Promise<{ 
     <div className="mx-auto max-w-[880px] px-4 py-12 md:px-8">
       <h1 className="font-display text-[clamp(1.8rem,5vw,3rem)] font-semibold tracking-tight">{t.title}</h1>
       <p className="mt-3 text-sm leading-6 text-[#5C5852]">{t.note}</p>
+      <Link href="/diaspora" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+        {loc === 'en' ? 'Seven-step path from abroad' : loc === 'ar' ? 'المسار من سبع مراحل من الخارج' : 'Parcours en sept étapes depuis l’étranger'}
+      </Link>
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         {[{ title: t.ma, steps: t.maSteps, href: '/profils/mre' }, { title: t.ae, steps: t.aeSteps, href: '/profils/golden-visa' }].map((block) => (
           <section key={block.title} className="rounded-[28px] border border-[#E7E3DC] bg-white p-6">

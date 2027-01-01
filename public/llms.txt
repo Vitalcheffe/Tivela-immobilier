@@ -46,6 +46,7 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 - `/fr/contact` — Contact
 - `/fr/a-propos` — À propos
 - `/fr/processus-achat` — Processus d’achat Maroc et Dubaï
+- `/fr/diaspora` — Protocole d’achat en sept étapes pour MRE et résidents des EAU
 - `/fr/mentions-legales` — Mentions légales
 - `/fr/confidentialite` — Confidentialité
 - `/fr/favoris` — Favoris (noindex)
@@ -53,6 +54,7 @@ Les chemins ci-dessous existent en `/fr`, `/en` et `/ar`.
 - `/sitemap.xml` — Index des sitemaps (pages, annonces, programmes, zones, guides)
 - `/acheter` — Hubs ville construits sur les médianes de zones publiées
 - `/profils/mre` — Parcours acheteur MRE, si des zones marocaines sont publiées
+- `/diaspora` — Protocole diaspora interactif, médianes de zones publiées uniquement
 - `/robots.txt` — Directives robots
 
 ## Intelligence institutionnelle, NDA et guides d’autorité
