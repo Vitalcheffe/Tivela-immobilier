@@ -91,10 +91,13 @@ export function pagePlaceKey(page: UniversePage): string {
   const parts = path.split('/').filter(Boolean);
   if (page.template === 'community') return canonicalCitySlug(parts[1] ?? '');
   if (page.template === 'city-invest' || page.template === 'off-plan-city' || page.template === 'luxury-city') {
-    return canonicalCitySlug(parts[1] ?? parts[0] ?? '');
+    const raw = parts[1] === 'developers' || parts[1] === 'promoteurs' ? 'dubai' : (parts[1] ?? parts[0] ?? '');
+    return canonicalCitySlug(raw);
   }
   if (page.template === 'golden-visa') return parts[1] ?? 'uae';
-  return parts[0] ?? page.cluster;
+  if (page.market === 'UAE') return 'uae';
+  if (page.market === 'Morocco+UAE') return 'maroc';
+  return 'maroc';
 }
 
 export function pageZoneSlug(page: UniversePage): string | null {

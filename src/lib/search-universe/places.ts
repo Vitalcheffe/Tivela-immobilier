@@ -87,6 +87,15 @@ export function placeLabelOf(key: string, lang: 'fr' | 'en'): string {
 export function pagePlaceLabel(page: UniversePage): string {
   const zone = pageZoneSlug(page);
   if (zone && PLACE_COPY[zone]) return PLACE_COPY[zone][page.lang];
+  if (page.template === 'comparison') {
+    const sides = comparisonSides(page);
+    if (sides) return `${placeLabelOf(sides.left, page.lang)} / ${placeLabelOf(sides.right, page.lang)}`;
+  }
+  if (page.template === 'costs' || page.template === 'mortgage' || page.template === 'guide' || page.template === 'audience' || page.template === 'golden-visa') {
+    if (page.market === 'UAE') return page.lang === 'fr' ? 'Émirats arabes unis' : 'United Arab Emirates';
+    if (page.market === 'Morocco+UAE') return page.lang === 'fr' ? 'Maroc et Émirats' : 'Morocco and the UAE';
+    return page.lang === 'fr' ? 'Maroc' : 'Morocco';
+  }
   return placeLabelOf(pagePlaceKey(page), page.lang);
 }
 
@@ -119,12 +128,22 @@ export function zonesForPage(page: UniversePage, zones: MarketZone[]): MarketZon
     if (luxuryZones.length) return active.filter((zone) => luxuryZones.includes(zone.slug));
   }
 
-  if (page.market === 'Morocco+UAE' || page.template === 'comparison' || page.template === 'audience') {
+  if (page.template === 'comparison') {
+    const sides = comparisonSides(page);
+    if (!sides) return active;
+    const left = zonesForSide(sides.left, active);
+    const right = zonesForSide(sides.right, active);
+    const seen = new Set<string>();
+    return [...left, ...right].filter((zone) => {
+      if (seen.has(zone.slug)) return false;
+      seen.add(zone.slug);
+      return true;
+    });
+  }
+
+  if (page.market === 'Morocco+UAE' || page.template === 'audience' || page.template === 'guide' || page.template === 'costs' || page.template === 'mortgage' || page.template === 'golden-visa') {
     if (page.cluster.includes('dubai') && page.cluster.includes('marrakech')) {
       return active.filter((zone) => zone.city === 'marrakech' || zone.city === 'dubai');
-    }
-    if (page.cluster.includes('morocco') || page.cluster.includes('maroc') || page.market === 'Morocco') {
-      if (page.market === 'Morocco+UAE') return active;
     }
     if (page.market === 'UAE') return active.filter((zone) => zone.country === 'AE');
     if (page.market === 'Morocco') return active.filter((zone) => zone.country === 'MA');

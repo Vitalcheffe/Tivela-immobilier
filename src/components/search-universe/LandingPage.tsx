@@ -60,7 +60,7 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
           buildFaqJsonLd(faqs.map((faq) => ({ question: faq.q, answer: faq.a })))
         ]}
       />
-      <article className="mx-auto max-w-[1080px] px-4 py-10 md:px-6 md:py-14">
+      <article className="mx-auto max-w-[1080px] px-4 py-10 pb-32 md:px-6 md:py-14 md:pb-20">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5852]">
           {page.market === 'UAE' ? (lang === 'fr' ? 'Émirats' : 'UAE') : page.market === 'Morocco' ? (lang === 'fr' ? 'Maroc' : 'Morocco') : lang === 'fr' ? 'Maroc ↔ Émirats' : 'Morocco ↔ UAE'}
         </p>
@@ -106,7 +106,7 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
               ))}
             </ul>
           </section>
-        ) : (
+        ) : page.template === 'city-invest' || page.template === 'community' || page.template === 'luxury-city' || page.template === 'off-plan-city' ? (
           <section className="mt-10 rounded-[24px] border border-[#E7E3DC] bg-white p-5">
             <h2 className="font-display text-2xl tracking-tight">{lang === 'fr' ? 'Couverture en cours' : 'Coverage in progress'}</h2>
             <p className="mt-3 text-sm leading-7 text-[#5C5852]">
@@ -115,7 +115,7 @@ export async function UniverseLandingPage({ page }: { page: UniversePage }) {
                 : `${place} is a tracked place. No sourced median is published yet.`}
             </p>
           </section>
-        )}
+        ) : null}
 
         {ipai ? (
           <section className="mt-8 rounded-[24px] border border-[#E7E3DC] bg-white p-5">

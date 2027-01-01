@@ -13,6 +13,13 @@ export interface UniverseFaq {
 function medianLine(zones: MarketZone[], lang: UniverseLang): string | null {
   const priced = zones.filter((zone) => zone.median_price_per_sqm > 0);
   if (!priced.length) return null;
+  const currencies = [...new Set(priced.map((zone) => zone.currency))];
+  if (currencies.length > 1) {
+    return currencies
+      .map((currency) => medianLine(priced.filter((zone) => zone.currency === currency), lang))
+      .filter(Boolean)
+      .join(' ');
+  }
   const price = Math.round(priced.reduce((sum, zone) => sum + zone.median_price_per_sqm, 0) / priced.length);
   const sample = priced.reduce((sum, zone) => sum + (zone.sample_count ?? 0), 0);
   const currency = priced[0]?.currency ?? 'MAD';
