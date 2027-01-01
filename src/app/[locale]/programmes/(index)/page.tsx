@@ -1,17 +1,20 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import { setRequestLocale } from 'next-intl/server';
 import Image from 'next/image';
 import { IVORY_BLUR } from '@/lib/blur';
-import { DevelopmentsHub } from '@/components/developments/DevelopmentsHub';
+import { SellingEmptyState } from '@/components/market/SellingEmptyState';
 import { HUB_COPY } from '@/components/developments/copy';
 import { asDevLocale } from '@/lib/dev-locale';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { getDeveloperProjects, getMarketZones, toZoneMedian } from '@/lib/data';
 import { defaultMoroccoZone } from '@/components/arguments/zone-defaults';
 import { toOffPlanProgramme } from '@/lib/programmes';
-import { GoldenVisaMeter } from '@/components/arguments/GoldenVisaMeter';
 import { routing, type Locale } from '@/i18n/routing';
 import { absoluteUrl, breadcrumbJsonLd, buildMetadata, localePath } from '@/lib/seo';
+
+const DevelopmentsHub = dynamic(() => import('@/components/developments/DevelopmentsHub').then((mod) => mod.DevelopmentsHub));
+const GoldenVisaMeter = dynamic(() => import('@/components/arguments/GoldenVisaMeter').then((mod) => mod.GoldenVisaMeter));
 
 export const revalidate = 600;
 
@@ -72,7 +75,16 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
       </header>
       <GoldenVisaMeter locale={locKey} />
       <div className="mx-auto max-w-[1180px] px-4 py-10 md:px-8">
-        <DevelopmentsHub locale={locKey} programmes={programmes} zone={zone} />
+        {programmes.length === 0 ? (
+          <SellingEmptyState
+            locale={locKey}
+            zone={zone}
+            alertHref="/marche"
+            title={locKey === 'en' ? 'No programme published yet' : locKey === 'ar' ? 'لا مشروع منشور بعد' : 'Aucun programme publié pour l’instant'}
+          />
+        ) : (
+          <DevelopmentsHub locale={locKey} programmes={programmes} zone={zone} />
+        )}
       </div>
     </>
   );

@@ -68,11 +68,11 @@ export function SellingEmptyState({
         </div>
       ) : null}
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link href={alertHref} className="btn-primary">
+        <Link href={alertHref} prefetch={false} className="btn-primary">
           {t.alert}
         </Link>
         {zone ? (
-          <Link href={zonePathOf(zone)} className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] px-5 text-sm font-semibold">
+          <Link href={zonePathOf(zone)} prefetch={false} className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] px-5 text-sm font-semibold">
             {t.zone}
           </Link>
         ) : null}

@@ -6,7 +6,6 @@ import { AnimatedFigure } from './AnimatedFigure';
 import { GOLDEN_VISA_AED } from '@/components/simulator/calc';
 import { RECEIPT_SOURCES } from '@/lib/arguments/receipt';
 import { ARGUMENT_COPY, type ArgumentLocale } from './copy';
-import { ModuleFrame } from './ModuleFrame';
 
 export function GoldenVisaMeter({
   locale,
@@ -51,15 +50,21 @@ export function GoldenVisaMeter({
         <a href={RECEIPT_SOURCES.goldenVisa} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold">
           {t.visaSource}
         </a>
-        <Link href="/golden-visa" className="btn-primary">Golden Visa</Link>
+        <Link href="/golden-visa" prefetch={false} className="btn-primary">Golden Visa</Link>
       </div>
     </div>
   );
 
   if (compact) return body;
   return (
-    <ModuleFrame id="visa" eyebrow={t.visaEyebrow} title={t.visaTitle} accent={t.visaAccent}>
-      {body}
-    </ModuleFrame>
+    <section id="visa" className="scroll-mt-28 scroll-mb-28 px-4 py-12 pb-28 md:px-8 md:py-20 md:pb-20">
+      <div className="mx-auto max-w-[1180px]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cobalt">{t.visaEyebrow}</p>
+        <h2 className="mt-3 max-w-3xl font-display text-[clamp(2rem,5vw,3.6rem)] font-semibold tracking-tight">
+          {t.visaTitle} <em className="font-editorial">{t.visaAccent}</em>
+        </h2>
+        <div className="mt-8">{body}</div>
+      </div>
+    </section>
   );
 }
