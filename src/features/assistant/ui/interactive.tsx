@@ -200,12 +200,13 @@ export function ContactCard({ locale, onAction }: { locale: AssistantLocale; onA
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   const looksEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim());
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || name.trim().length < 2 || contact.trim().length < 6) return;
+    if (busy || name.trim().length < 2 || contact.trim().length < 6 || !consent) return;
     setBusy(true);
     setFailed(false);
     try {
@@ -259,11 +260,14 @@ export function ContactCard({ locale, onAction }: { locale: AssistantLocale; onA
           aria-label={copy.lead.message}
         />
       </div>
+      <label className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-[#5C5852]">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
+        <span>{copy.lead.privacy}</span>
+      </label>
       {failed ? <p className="mt-2 text-xs text-[#9C3D2E]">{copy.toolFailed}</p> : null}
-      <button type="submit" disabled={busy || name.trim().length < 2 || contact.trim().length < 6} className={`${BTN_DARK} mt-3 w-full`}>
+      <button type="submit" disabled={busy || !consent || name.trim().length < 2 || contact.trim().length < 6} className={`${BTN_DARK} mt-3 w-full`}>
         {copy.lead.submit}
       </button>
-      <p className="mt-2 text-[10px] leading-relaxed text-[#8A857D]">{copy.lead.privacy}</p>
     </form>
   );
 }
