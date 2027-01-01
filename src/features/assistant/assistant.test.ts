@@ -3,6 +3,14 @@ import { test } from 'node:test';
 import { detectAssistantLocale, isDarijaInput } from './language.ts';
 import { looksLikeInjection, sanitizeUserText } from './guardrails.ts';
 
+test('starter chips follow the current page and remembered budget', async () => {
+  const { starterChips } = await import('./starters.ts');
+  const zone = starterChips('fr', { path: '/marche/casablanca/anfa', kind: 'zone', city: 'casablanca', zone: 'anfa' }, { budget: 3000000, currency: 'MAD', maZone: 'anfa', aeZone: '', zone: 'anfa' });
+  assert.ok(zone.some((chip) => chip.includes('anfa') || chip.includes('3')));
+  const lot = starterChips('en', { path: '/programmes/x/lots/A-12', kind: 'lot', programmeSlug: 'x', lotCode: 'A-12' }, null);
+  assert.ok(lot[0].includes('A-12'));
+});
+
 test('page context keeps only catalogue identifiers', async () => {
   const { parseAdvisorPath, sanitizeVisitorIntent, pageContextPrompt } = await import('./page-context.ts');
   const zone = parseAdvisorPath('/fr/marche/casablanca/anfa');

@@ -54,6 +54,13 @@ Audit du 2027-01-01, puis conception livrée sur la branche de travail.
 
 - `0039_advisor_conversation_context.sql` : `page_path` et `summary` sur `ai_conversations`. Additive. Non appliquée en production par cet agent.
 
+## Surface produit
+
+- Marque animée (repos, réflexion, flux, lecture).
+- Lanceur flottant, suggestion contextuelle, panneau latéral desktop, feuille plein écran mobile.
+- Pages `/fr/conseiller`, `/ar/conseiller`, `/en/advisor`.
+- Mémoire locale de conversation, puces dérivées de la page, pastilles de source, lecture vocale optionnelle via l’API du navigateur.
+
 ## Variables
 
 - `ASSISTANT_LLM_MODEL` (Gateway)

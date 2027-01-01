@@ -45,7 +45,9 @@ const INDEXABLE_STATIC_PAGES = [
   '/confidentialite',
   '/processus-achat',
   '/diaspora',
-  '/dakhla'
+  '/dakhla',
+  '/conseiller',
+  '/advisor'
 ] as const;
 
 function sitemapEntry(

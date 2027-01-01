@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
+import { AdvisorMark } from '@/components/advisor/AdvisorMark';
 
 const TivelaAdvisor = dynamic(() => import('@/components/advisor/TivelaAdvisor').then((mod) => mod.TivelaAdvisor), {
   ssr: false
@@ -27,6 +28,7 @@ export function DeferredChrome() {
   const [advisor, setAdvisor] = useState(false);
   const [pixel, setPixel] = useState(false);
   const hidden = pathname.startsWith('/admin');
+  const dedicated = /\/(conseiller|advisor)\/?$/.test(pathname);
   const pill = locale === 'en' || locale === 'ar' ? PILL[locale] : PILL.fr;
   const workspace = pathname.includes('/workspace');
   const title = workspace ? (locale === 'ar' ? 'المساعد' : locale === 'en' ? 'Copilot' : 'Copilote') : pill;
@@ -44,7 +46,7 @@ export function DeferredChrome() {
     };
   }, []);
 
-  if (hidden) return pixel ? <MetaPixel /> : null;
+  if (hidden || dedicated) return pixel ? <MetaPixel /> : null;
 
   return (
     <>
@@ -59,7 +61,7 @@ export function DeferredChrome() {
           aria-label={title}
           className="concierge-fab fixed z-[72] end-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-[#E5E1D8] bg-[#111111] px-3 py-2.5 text-[12px] font-semibold tracking-[0.08em] text-[#FAF9F6] shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)] md:end-5 md:px-4"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#FAF9F6]" aria-hidden />
+          <AdvisorMark size={20} tone="ivory" />
           <span className="hidden md:inline">{title}</span>
         </button>
       )}
