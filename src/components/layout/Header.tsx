@@ -100,7 +100,7 @@ export function Header() {
   return (
     <>
       <header
-        className={`pointer-events-none fixed inset-x-0 top-0 z-50 bg-[#FAF9F6]/95 px-2 pb-2 backdrop-blur-sm transition-transform duration-300 md:px-6 ${
+        className={`pointer-events-none fixed inset-x-0 top-0 z-50 bg-[#FAF9F6] px-2 pb-2 transition-transform duration-300 md:px-6 ${
           hidden ? '-translate-y-[120%]' : 'translate-y-0'
         }`}
         style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}
