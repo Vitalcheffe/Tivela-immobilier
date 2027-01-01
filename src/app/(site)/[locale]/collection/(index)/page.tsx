@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CollectionView } from '@/components/collection/CollectionView';
 import { COLLECTION_COPY, type CollectionLocale } from '@/components/collection/copy';
 import { getMarketZones, getNeighborhoods, getProperties, toZoneMedian } from '@/lib/data';
+import { defaultMoroccoZone } from '@/components/arguments/zone-defaults';
 import { buildMetadata, breadcrumbJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { routing, type Locale } from '@/i18n/routing';
@@ -44,6 +45,7 @@ export default async function CollectionPage({
   const copy = COLLECTION_COPY[loc];
 
   const [properties, neighborhoods, zones] = await Promise.all([getProperties(), getNeighborhoods(), getMarketZones()]);
+  const emptyZone = defaultMoroccoZone(zones.map(toZoneMedian));
   const zoneRefs = zones.map(toZoneMedian).map((zone) => ({
     slug: zone.slug,
     city: zone.city,
@@ -82,7 +84,7 @@ export default async function CollectionPage({
           </h1>
         </div>
       </div>
-      <CollectionView properties={properties} neighborhoods={hoods} zones={zoneRefs} initialQuery={initialQuery.toString()} />
+      <CollectionView properties={properties} neighborhoods={hoods} zones={zoneRefs} emptyZone={emptyZone} initialQuery={initialQuery.toString()} />
     </>
   );
 }

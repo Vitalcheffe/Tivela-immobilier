@@ -81,7 +81,7 @@ export function MatchExplainer({
           step={code === 'AED' ? 50_000 : 100_000}
           value={budget}
           onChange={(event) => setBudget(Number(event.target.value))}
-          className="mt-3 w-full accent-[#3B5BFF]"
+          className="tivela-range mt-3 w-full"
         />
         <span className="mt-2 block font-display text-3xl font-semibold tracking-tight">
           <AnimatedFigure value={budget} locale={locale} /> {code}

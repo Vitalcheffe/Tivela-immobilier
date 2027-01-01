@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ShieldCheck } from 'lucide-react';
 import { MixedHeading } from '@/components/ui/MixedHeading';
 import { EDITORIAL_EASE } from '@/components/motion/ease';
 import { TrueCostCompare } from '@/components/simulator/TrueCostCompare';
 import type { ZoneMedian } from '@/lib/data';
+import { readVisitorIntent, writeVisitorIntent } from '@/lib/visitor-intent';
+import { convert } from '@/lib/currency';
 import { FALLBACK_RATES } from '@/lib/constants';
 import type { RateTable } from '@/lib/types';
 import {
@@ -56,6 +58,25 @@ export function RealEstateSimulator({
   const [uaePrice, setUaePrice] = useState(2_200_000);
   const [monthlyRent, setMonthlyRent] = useState(12_000);
   const [chargesPct, setChargesPct] = useState(8);
+
+  const intentReady = useRef(false);
+
+  useEffect(() => {
+    const saved = readVisitorIntent();
+    if (saved) {
+      const mad = Math.round(convert(saved.budget, saved.currency, 'MAD'));
+      if (mad > 0) {
+        setNotaryPriceMad(mad);
+        setCreditPriceMad(mad);
+      }
+    }
+    intentReady.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!intentReady.current) return;
+    writeVisitorIntent({ budget: notaryPriceMad, currency: 'MAD' });
+  }, [notaryPriceMad]);
 
   useEffect(() => {
     let cancelled = false;

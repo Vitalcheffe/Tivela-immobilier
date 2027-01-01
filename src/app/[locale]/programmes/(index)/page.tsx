@@ -6,7 +6,8 @@ import { DevelopmentsHub } from '@/components/developments/DevelopmentsHub';
 import { HUB_COPY } from '@/components/developments/copy';
 import { asDevLocale } from '@/lib/dev-locale';
 import { JsonLd } from '@/components/ui/JsonLd';
-import { getDeveloperProjects } from '@/lib/data';
+import { getDeveloperProjects, getMarketZones, toZoneMedian } from '@/lib/data';
+import { defaultMoroccoZone } from '@/components/arguments/zone-defaults';
 import { toOffPlanProgramme } from '@/lib/programmes';
 import { GoldenVisaMeter } from '@/components/arguments/GoldenVisaMeter';
 import { routing, type Locale } from '@/i18n/routing';
@@ -35,6 +36,7 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
   setRequestLocale(locale);
   const t = HUB_COPY[locKey];
   const programmes = (await getDeveloperProjects()).map(toOffPlanProgramme);
+  const zone = defaultMoroccoZone((await getMarketZones()).map(toZoneMedian));
 
   return (
     <>
@@ -70,7 +72,7 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
       </header>
       <GoldenVisaMeter locale={locKey} />
       <div className="mx-auto max-w-[1180px] px-4 py-10 md:px-8">
-        <DevelopmentsHub locale={locKey} programmes={programmes} />
+        <DevelopmentsHub locale={locKey} programmes={programmes} zone={zone} />
       </div>
     </>
   );

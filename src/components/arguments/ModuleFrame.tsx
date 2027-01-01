@@ -11,7 +11,6 @@ export function ModuleFrame({
   eyebrow: string;
   title: string;
   accent: string;
-  lead?: string;
   children: React.ReactNode;
 }) {
   return (

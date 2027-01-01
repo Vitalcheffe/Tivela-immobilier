@@ -35,7 +35,7 @@ const amiri = localFont({
   ],
   variable: '--font-amiri',
   display: 'swap',
-  preload: false
+  preload: true
 });
 
 const kufi = localFont({
@@ -45,7 +45,7 @@ const kufi = localFont({
   ],
   variable: '--font-kufi',
   display: 'swap',
-  preload: false
+  preload: true
 });
 
 export async function LocaleDocumentShell({

@@ -1,14 +1,15 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Link } from '@/i18n/navigation';
+import { TransitionLink } from '@/components/navigation/TransitionLink';
 import type { ZoneMedian } from '@/lib/data';
 import { zoneNameOf, zonePathOf } from '@/lib/data';
-import { formatPercent } from '@/lib/currency';
+import { formatNumber, formatPercent } from '@/lib/currency';
 import { AnimatedFigure } from './AnimatedFigure';
-import { bandMethodLabel, observationWindowLabel, zoneSourceLabel } from '@/lib/market/provenance';
+import { observationWindowLabel, zoneSourceLabel } from '@/lib/market/provenance';
 import { ARGUMENT_COPY, type ArgumentLocale } from './copy';
 import { ModuleFrame } from './ModuleFrame';
+import { SourcePill } from './SourcePill';
 import { defaultMoroccoZone } from './zone-defaults';
 
 export function EvidencePanel({
@@ -68,7 +69,7 @@ export function EvidencePanel({
           </div>
         </div>
         <dl className="grid grid-cols-2 gap-3">
-          <Stat label={t.sample} value={String(zone.sampleCount)} />
+          <Stat label={t.sample} value={formatNumber(zone.sampleCount, locale)} />
           <Stat
             label={t.confidence}
             value={
@@ -83,9 +84,9 @@ export function EvidencePanel({
           <Stat label={t.yoy} value={formatPercent(zone.yoyDeltaPct, locale)} />
         </dl>
       </div>
-      <details className="mt-6 rounded-[24px] bg-[#FAF9F6] p-4 text-sm leading-6 text-muted">
-        <summary className="cursor-pointer font-semibold text-ink">{t.source}</summary>
-        <p className="mt-2">{zoneSourceLabel({
+      <SourcePill
+        label={`${t.source} · ${(zone.observationEnd || zone.updatedAt || '').slice(0, 10)}`}
+        detail={`${zoneSourceLabel({
           source: zone.source,
           updated_at: zone.updatedAt,
           observation_start: zone.observationStart,
@@ -96,34 +97,18 @@ export function EvidencePanel({
           country: zone.country,
           sample_count: zone.sampleCount,
           band_method: zone.bandMethod
-        }, locale)}</p>
-        <p className="mt-2">{observationWindowLabel({
+        }, locale)} ${observationWindowLabel({
           source: zone.source,
           updated_at: zone.updatedAt,
           observation_start: zone.observationStart,
           observation_end: zone.observationEnd,
           median_price_per_sqm: zone.medianPricePerSqm,
           country: zone.country
-        }, locale)}</p>
-        {bandMethodLabel({
-          source: zone.source,
-          median_price_per_sqm: zone.medianPricePerSqm,
-          p25_price_per_sqm: zone.p25PricePerSqm,
-          p75_price_per_sqm: zone.p75PricePerSqm,
-          country: zone.country,
-          band_method: zone.bandMethod
-        }, locale) ? <p className="mt-2">{bandMethodLabel({
-          source: zone.source,
-          median_price_per_sqm: zone.medianPricePerSqm,
-          p25_price_per_sqm: zone.p25PricePerSqm,
-          p75_price_per_sqm: zone.p75PricePerSqm,
-          country: zone.country,
-          band_method: zone.bandMethod
-        }, locale)}</p> : null}
-      </details>
-      <Link href={zonePathOf(zone)} className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+        }, locale)}`}
+      />
+      <TransitionLink href={zonePathOf(zone)} className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4" style={{ viewTransitionName: `zone-${zone.slug}` }}>
         {t.openZone}
-      </Link>
+      </TransitionLink>
     </div>
   );
 

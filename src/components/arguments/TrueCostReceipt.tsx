@@ -130,13 +130,13 @@ function ReceiptCard({
             step={step}
             value={price}
             onChange={(event) => onPrice(Number(event.target.value))}
-            className="mt-4 w-full accent-[#111111]"
+            className="tivela-range mt-4 w-full"
             aria-label={priceLabel}
           />
         </label>
         <ol className="mt-5 space-y-2 border-t border-dashed border-line pt-4">
-          {lines.map((line) => (
-            <li key={line.id} className="flex items-baseline justify-between gap-3 text-sm">
+          {lines.map((line, index) => (
+            <li key={line.id} className="receipt-line flex items-baseline justify-between gap-3 text-sm" style={{ animationDelay: `${index * 90}ms` }}>
               <span className="min-w-0 text-muted">
                 {t[LINE_LABEL[line.id]]}
                 {line.official ? '' : ' *'}

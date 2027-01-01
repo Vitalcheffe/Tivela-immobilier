@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@/i18n/navigation';
+import { TransitionLink } from '@/components/navigation/TransitionLink';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { convert } from '@/lib/currency';
 import { areaForBudget, medianInCurrency } from '@/lib/market/compare-currency';
 import type { ZoneMedian } from '@/lib/data';
+import { readVisitorIntent, writeVisitorIntent } from '@/lib/visitor-intent';
 import { zoneNameOf, zonePathOf } from '@/lib/data';
 import { parseSearchQuery } from '@/lib/search/parse-query';
 import { AtlasFallback, AtlasMap } from './AtlasMapLoader';
@@ -172,6 +174,7 @@ export function CarteExperience({
     }
     return raw > 0 ? raw : defaultBudget(code);
   });
+  const intentReady = useRef(false);
   const [webgl, setWebgl] = useState(true);
   const [mapReady, setMapReady] = useState(false);
   const [cameraNonce, setCameraNonce] = useState(0);
@@ -427,6 +430,27 @@ export function CarteExperience({
   }, [parsed.budget, parsed.currency, code, rates]);
 
   useEffect(() => {
+    if (intentReady.current) return;
+    intentReady.current = true;
+    if (initialBudget) return;
+    const saved = readVisitorIntent();
+    if (!saved) return;
+    setBudget(Math.round(convert(saved.budget, saved.currency, code, rates)));
+    if (saved.zone) setSelectedId(saved.zone);
+  }, [code, initialBudget, rates]);
+
+  useEffect(() => {
+    if (!intentReady.current) return;
+    writeVisitorIntent({
+      budget,
+      currency: code,
+      zone: selectedId,
+      maZone: zones.find((zone) => zone.slug === selectedId)?.country === 'MA' ? selectedId : undefined,
+      aeZone: zones.find((zone) => zone.slug === selectedId)?.country === 'AE' ? selectedId : undefined
+    });
+  }, [budget, code, selectedId, zones]);
+
+  useEffect(() => {
     if (parsed.zoneSlug) chooseZone(parsed.zoneSlug);
     else if (parsed.city) {
       if (parsed.hub) setHub(parsed.hub);
@@ -566,7 +590,7 @@ export function CarteExperience({
         </div>
       </dl>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link href={zonePathOf(selected)} className="rounded-full bg-[#111111] px-3 py-2 text-xs font-semibold text-white">{copy.report}</Link>
+        <TransitionLink href={zonePathOf(selected)} className="rounded-full bg-[#111111] px-3 py-2 text-xs font-semibold text-white" style={{ viewTransitionName: `zone-${selected.slug}` }}>{copy.report}</TransitionLink>
         <Link href={`/marche/comparer?a=${selected.slug}${zoneB ? `&b=${zoneB}` : ''}`} className="tivela-atlas-chip rounded-full px-3 py-2 text-xs font-semibold">{copy.compareCta}</Link>
         <Link href={`/simulateur?tab=cout&zone=${selected.slug}`} className="tivela-atlas-chip rounded-full px-3 py-2 text-xs font-semibold">{copy.trueCost}</Link>
       </div>
