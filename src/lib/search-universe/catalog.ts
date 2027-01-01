@@ -105,6 +105,7 @@ export function pagePlaceKey(page: UniversePage): string {
     return canonicalCitySlug(parts[1] ?? '');
   }
   if (page.template === 'golden-visa') return parts[1] ?? 'dubai';
+  if (page.template === 'costs' && page.slug.includes('abu-dhabi')) return 'abu-dhabi';
   if (page.market === 'UAE') return 'uae';
   if (page.market === 'Morocco+UAE') return 'maroc';
   return 'maroc';

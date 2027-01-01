@@ -161,6 +161,10 @@ export function zonesForPage(page: UniversePage, zones: MarketZone[]): MarketZon
     });
   }
 
+  if (page.template === 'costs' && (page.slug.includes('abu-dhabi') || page.cluster.includes('other-emirates') || page.cluster.includes('uae-other'))) {
+    return active.filter((zone) => zone.country === 'AE' && zone.city !== 'dubai' && zone.emirate !== 'dubai');
+  }
+
   if (place === 'maroc' || place === 'morocco') return active.filter((zone) => zone.country === 'MA');
   if (place === 'emirats' || place === 'uae') return active.filter((zone) => zone.country === 'AE');
 
@@ -177,10 +181,6 @@ export function zonesForPage(page: UniversePage, zones: MarketZone[]): MarketZon
       return active.filter((zone) => zone.city === emirate || zone.emirate === emirate);
     }
     return active.filter((zone) => zone.city === 'dubai');
-  }
-
-  if (page.template === 'costs' && (page.slug.includes('abu-dhabi') || page.cluster.includes('other-emirates') || page.cluster.includes('uae-other'))) {
-    return active.filter((zone) => zone.country === 'AE' && zone.city !== 'dubai' && zone.emirate !== 'dubai');
   }
 
   if (page.market === 'Morocco+UAE' || page.template === 'audience' || page.template === 'guide' || page.template === 'costs' || page.template === 'mortgage') {
