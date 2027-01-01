@@ -48,7 +48,7 @@ Voir `.env.example`.
 
 ## Supabase
 
-Les migrations `0001` à `0033` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. `0034_market_zone_provenance.sql` ajoute des colonnes de provenance facultatives. La prochaine migration libre est `0035`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
+Les migrations `0001` à `0033` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql`. `0034_market_zone_provenance.sql` ajoute des colonnes de provenance facultatives. `0035_diaspora_progress.sql` et `0036_investor_desk.sql` sont additives et pas encore appliquées. La prochaine migration libre est `0037`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
 
 1. `0001_schema.sql` — catalogue, leads, conversations
 2. `0002_rls_admin.sql` — RLS catalogue
@@ -78,6 +78,9 @@ Les migrations `0001` à `0033` sont appliquées en production, ainsi que `20261
 26. `0029_market_intel_plausibility.sql` — la vue `market_intel_public` ne publie que des prix plausibles appuyés sur au moins 5 annonces
 27. `0032_onboarding_progress.sql` — progression d'onboarding par compte (5 étapes par rôle, RLS par utilisateur)
 28. `0033_programme_payment_steps.sql` — échéanciers d'encaissement des réservations promoteur (service_role uniquement)
+29. `0034_market_zone_provenance.sql` — colonnes de provenance facultatives sur `market_zones`
+30. `0035_diaspora_progress.sql` — progression du protocole diaspora, RLS par utilisateur
+31. `0036_investor_desk.sql` — bureau investisseur (ticket, veille, mémos, alertes), RLS par utilisateur
 
 Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 

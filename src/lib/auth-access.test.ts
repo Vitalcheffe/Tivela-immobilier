@@ -20,6 +20,8 @@ test('each role lands on its own dashboard', () => {
 
 test('workspace RBAC blocks cross-role dashboards', () => {
   assert.equal(roleMayAccessPath('buyer', '/fr/workspace/acheteur'), true);
+  assert.equal(roleMayAccessPath('buyer', '/fr/workspace/investisseur'), true);
+  assert.equal(roleMayAccessPath('seller', '/fr/workspace/investisseur'), false);
   assert.equal(roleMayAccessPath('buyer', '/fr/workspace/agence'), false);
   assert.equal(roleMayAccessPath('seller', '/en/workspace/proprietaire'), true);
   assert.equal(roleMayAccessPath('agent', '/ar/workspace/agent'), true);

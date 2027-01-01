@@ -55,6 +55,9 @@
     "src/lib/contact.test.ts",
     "src/features/offplan-immersive/immersive.test.ts",
     "src/features/offplan-immersive/notify-progress.test.ts",
-    "src/features/invest/invest.test.ts"
+    "src/features/invest/invest.test.ts",
+    "src/lib/rent-path.test.ts",
+    "src/lib/diaspora/protocol.test.ts",
+    "src/lib/investor/desk.test.ts"
   ]
 }

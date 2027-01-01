@@ -16,6 +16,7 @@ export const ROLE_DASHBOARD: Record<TivelaRole, string> = {
 
 const WORKSPACE_ROLE_PREFIX: { prefix: string; roles: readonly TivelaRole[] }[] = [
   { prefix: '/workspace/acheteur', roles: ['buyer', 'admin'] },
+  { prefix: '/workspace/investisseur', roles: ['buyer', 'admin'] },
   { prefix: '/workspace/proprietaire', roles: ['seller', 'admin'] },
   { prefix: '/workspace/agent', roles: ['agent', 'admin'] },
   { prefix: '/workspace/agence', roles: ['agency_owner', 'agency_member', 'admin'] },
