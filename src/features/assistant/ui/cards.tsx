@@ -49,6 +49,8 @@ export interface MarketZoneRow {
   yoyDeltaPct: number | null;
   sampleCount: number;
   confidence: string;
+  source?: string | null;
+  observation?: string | null;
 }
 
 export interface GuideLinkShape {
@@ -197,6 +199,8 @@ export function MarketPricesCard({ output, locale }: { output: { zones: MarketZo
                 </dd>
               </div>
             </dl>
+            {zone.source ? <p className="mt-2 text-[10px] leading-relaxed text-[#8A857D]">{zone.source}</p> : null}
+            {zone.observation ? <p className="mt-0.5 text-[10px] text-[#8A857D]">{zone.observation}</p> : null}
           </li>
         ))}
       </ul>

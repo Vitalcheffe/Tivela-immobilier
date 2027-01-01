@@ -8,6 +8,9 @@ import { usePathname } from 'next/navigation';
 const TivelaAdvisor = dynamic(() => import('@/components/advisor/TivelaAdvisor').then((mod) => mod.TivelaAdvisor), {
   ssr: false
 });
+const AdvisorNudge = dynamic(() => import('@/components/advisor/AdvisorNudge').then((mod) => mod.AdvisorNudge), {
+  ssr: false
+});
 const MetaPixel = dynamic(() => import('@/components/analytics/MetaPixel').then((mod) => mod.MetaPixel), {
   ssr: false
 });
@@ -45,6 +48,7 @@ export function DeferredChrome() {
 
   return (
     <>
+      {!advisor ? <AdvisorNudge /> : null}
       {advisor ? (
         <TivelaAdvisor initialOpen />
       ) : (
