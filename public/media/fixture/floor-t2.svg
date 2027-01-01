@@ -1,13 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-label="Fixture floor plan T2">
-  <rect width="800" height="560" fill="#FAF9F6"/>
-  <rect x="40" y="40" width="720" height="480" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
-  <rect x="40" y="40" width="280" height="260" fill="#F3F0EA" stroke="#111111"/>
-  <rect x="320" y="40" width="440" height="260" fill="#FFFFFF" stroke="#111111"/>
-  <rect x="40" y="300" width="360" height="220" fill="#FFFFFF" stroke="#111111"/>
-  <rect x="400" y="300" width="360" height="220" fill="#F3F0EA" stroke="#111111"/>
-  <text x="180" y="180" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#111111">Chambre</text>
-  <text x="540" y="180" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#111111">Séjour</text>
-  <text x="220" y="420" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#111111">Cuisine</text>
-  <text x="580" y="420" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#111111">Terrasse</text>
-  <text x="400" y="28" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#5C5852">FIXTURE — plan T2</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" role="img" aria-label="Plan T2 fixture">
+  <rect width="1200" height="860" fill="#FAF9F6"/>
+  <rect x="70" y="70" width="1060" height="720" fill="#FFFcf7" stroke="#111111" stroke-width="10"/>
+  <rect x="70" y="70" width="430" height="400" fill="none" stroke="#111111" stroke-width="6"/>
+  <rect x="500" y="70" width="630" height="400" fill="none" stroke="#111111" stroke-width="6"/>
+  <rect x="70" y="470" width="520" height="320" fill="none" stroke="#111111" stroke-width="6"/>
+  <rect x="590" y="470" width="540" height="320" fill="#F3F0EA" stroke="#111111" stroke-width="6"/>
+  <path d="M250 470 A70 70 0 0 1 320 400" fill="none" stroke="#5C5852" stroke-width="2"/>
+  <path d="M500 250 A70 70 0 0 1 570 180" fill="none" stroke="#5C5852" stroke-width="2"/>
+  <rect x="70" y="200" width="10" height="90" fill="#FAF9F6"/>
+  <rect x="1120" y="180" width="10" height="140" fill="#FAF9F6"/>
+  <rect x="860" y="780" width="160" height="10" fill="#FAF9F6"/>
+  <text x="285" y="270" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#111111">Chambre</text>
+  <text x="285" y="304" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#5C5852">14,2 m²</text>
+  <text x="815" y="270" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#111111">Séjour</text>
+  <text x="815" y="304" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#5C5852">28,6 m²</text>
+  <text x="330" y="640" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#111111">Cuisine</text>
+  <text x="330" y="674" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#5C5852">11,4 m²</text>
+  <text x="860" y="640" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#111111">Terrasse</text>
+  <text x="860" y="674" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#5C5852">9,8 m² · Sud</text>
+  <text x="600" y="48" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#5C5852">FIXTURE — plan T2 annoté</text>
+  <polygon points="600,800 590,824 610,824" fill="#111111"/>
+  <text x="600" y="846" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#111111">N</text>
 </svg>

@@ -48,7 +48,7 @@ export function UnitTypeExplorer({
       ? { id: 'lot-plan', src: filteredLots[0].plan_image_url, label_fr: filteredLots[0].code, label_en: filteredLots[0].code, label_ar: filteredLots[0].code }
       : null);
 
-  if (!unitTypes.length && !lots.length && !floorPlans.length) return null;
+  if (!plan && !unitTypes.length) return null;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -105,9 +105,7 @@ export function UnitTypeExplorer({
         {plan ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={plan.src} alt={locale === 'ar' ? plan.label_ar : locale === 'en' ? plan.label_en : plan.label_fr} className="w-full" />
-        ) : (
-          <p className="text-sm text-[#5C5852]">{t.emptyPlans}</p>
-        )}
+        ) : null}
       </div>
     </div>
   );

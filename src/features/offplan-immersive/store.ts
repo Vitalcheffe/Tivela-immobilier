@@ -71,7 +71,9 @@ function asLot(row: Record<string, unknown>): ProgrammeLot {
     stack: (row.stack as string | null) ?? null,
     view_label: (row.view_label as string | null) ?? null,
     bathrooms: row.bathrooms == null ? null : Number(row.bathrooms),
-    unit_type_id: (row.unit_type_id as string | null) ?? null
+    unit_type_id: (row.unit_type_id as string | null) ?? null,
+    balcony_orientation: (row.balcony_orientation as string | null) ?? null,
+    building_label: (row.building_label as string | null) ?? null
   };
 }
 
@@ -179,7 +181,11 @@ async function loadBundle(admin: SupabaseClient, projectRow: Record<string, unkn
         label_en: String(row.label_en ?? ''),
         label_ar: String(row.label_ar ?? ''),
         sort_order: Number(row.sort_order ?? 0),
-        source: String(row.source ?? 'upload')
+        source: String(row.source ?? 'upload'),
+        rooms: Array.isArray(row.rooms) ? (row.rooms as PlanSheet['rooms']) : [],
+        furniture_url: (row.furniture_url as string | null) ?? null,
+        north_deg: row.north_deg == null ? null : Number(row.north_deg),
+        pdf_url: (row.pdf_url as string | null) ?? null
       }) satisfies PlanSheet
   );
 
@@ -213,7 +219,8 @@ async function loadBundle(admin: SupabaseClient, projectRow: Record<string, unkn
           title_fr: String(row.title_fr ?? ''),
           title_en: String(row.title_en ?? ''),
           title_ar: String(row.title_ar ?? ''),
-          sort_order: Number(row.sort_order ?? 0)
+          sort_order: Number(row.sort_order ?? 0),
+          room_category: (row.room_category as string | null) ?? null
         }) satisfies ProgrammeMediaItem
     ),
     progress: ((progressRes.data ?? []) as Record<string, unknown>[]).map(

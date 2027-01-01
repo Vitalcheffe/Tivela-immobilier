@@ -4,6 +4,9 @@ import { isCatalogueFixtureEnabled } from './fixture-flag';
 import { buildLotGrid, vsMedianPct } from './lot-grid';
 import { parseLotsCsv } from './csv-lots';
 import { paymentLines, paymentPlanTotalPct } from './payment-math';
+import { orientationDegrees, sunAzimuth } from './sun-path';
+import { buildSchedulePdf } from './pdf-schedule';
+import { tourEmbedUrl } from '../offplan-immersive/tours';
 import type { ProgrammeLot } from '../offplan-immersive/types';
 
 describe('catalogue fixture flag', () => {
@@ -52,5 +55,19 @@ describe('payment math', () => {
     ];
     assert.equal(paymentPlanTotalPct(plan), 100);
     assert.equal(paymentLines(plan, 1_000_000, 'fr')[0]?.amount, 200000);
+  });
+});
+
+describe('plan orientation and tours', () => {
+  it('maps orientations and embeds youtube', () => {
+    assert.equal(orientationDegrees('Sud'), 180);
+    assert.ok(sunAzimuth(12, 33.5) > 90);
+    assert.equal(tourEmbedUrl('https://www.youtube.com/watch?v=abc123'), 'https://www.youtube-nocookie.com/embed/abc123');
+    assert.equal(tourEmbedUrl('https://evil.example/embed'), null);
+  });
+
+  it('builds a pdf schedule', () => {
+    const pdf = buildSchedulePdf(['Tivela', 'Acompte 10%']);
+    assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   });
 });

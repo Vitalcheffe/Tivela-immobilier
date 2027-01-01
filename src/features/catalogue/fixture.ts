@@ -14,11 +14,11 @@ export const FIXTURE_LISTING_SLUG = 'fixture-villa-anfa';
 export const FIXTURE_DEVELOPER_SLUG = 'fixture-atlas-developpement';
 
 const PAYMENT = [
-  { label_fr: 'Réservation', label_en: 'Reservation', label_ar: 'حجز', pct: 10 },
-  { label_fr: 'Démarrage chantier', label_en: 'Construction start', label_ar: 'بدء الأشغال', pct: 20 },
-  { label_fr: 'Gros œuvre', label_en: 'Structure', label_ar: 'الهيكل', pct: 30 },
-  { label_fr: 'Livraison', label_en: 'Handover', label_ar: 'التسليم', pct: 30 },
-  { label_fr: 'Post-livraison', label_en: 'Post-handover', label_ar: 'بعد التسليم', pct: 10 }
+  { label_fr: 'Réservation', label_en: 'Reservation', label_ar: 'حجز', pct: 10, due: '2026-12' },
+  { label_fr: 'Démarrage chantier', label_en: 'Construction start', label_ar: 'بدء الأشغال', pct: 20, due: '2027-03' },
+  { label_fr: 'Gros œuvre', label_en: 'Structure', label_ar: 'الهيكل', pct: 30, due: '2027-07' },
+  { label_fr: 'Livraison', label_en: 'Handover', label_ar: 'التسليم', pct: 30, due: '2027-12' },
+  { label_fr: 'Post-livraison', label_en: 'Post-handover', label_ar: 'بعد التسليم', pct: 10, due: '2028-06' }
 ];
 
 function lot(
@@ -46,12 +46,14 @@ function lot(
     stack,
     view_label: extra?.view_label ?? 'Jardin',
     bathrooms: extra?.bathrooms ?? 2,
-    unit_type_id: extra?.unit_type_id ?? 't2'
+    unit_type_id: extra?.unit_type_id ?? 't2',
+    balcony_orientation: extra?.balcony_orientation ?? extra?.orientation ?? 'Sud',
+    building_label: extra?.building_label ?? 'Bâtiment A'
   };
 }
 
 const LOTS: ProgrammeLot[] = [
-  lot('fl-101', 'A-101', '1', '01', 'disponible', 2450000),
+  lot('fl-101', 'A-101', '1', '01', 'disponible', 2450000, { balcony_orientation: 'Sud', building_label: 'Bâtiment A' }),
   lot('fl-102', 'A-102', '1', '02', 'optionne', 2520000, { orientation: 'Ouest', view_label: 'Rue' }),
   lot('fl-103', 'A-103', '1', '03', 'vendu', 2380000),
   lot('fl-201', 'A-201', '2', '01', 'disponible', 2580000, { view_label: 'Parc' }),
@@ -96,7 +98,8 @@ const PROJECT_MA: DeveloperProject = {
     { src: '/media/editorial/villa-lumen.jpg', alt_fr: 'Façade — photo éditoriale', alt_en: 'Facade — editorial photo', alt_ar: 'واجهة — صورة تحريرية' },
     { src: '/media/editorial/interior-luxe.webp', alt_fr: 'Séjour', alt_en: 'Living room', alt_ar: 'صالة' },
     { src: '/media/editorial/interior-kitchen-luxe.jpg', alt_fr: 'Cuisine', alt_en: 'Kitchen', alt_ar: 'مطبخ' },
-    { src: '/media/editorial/villa-pool-white.jpg', alt_fr: 'Bassin', alt_en: 'Pool', alt_ar: 'مسبح' }
+    { src: '/media/editorial/villa-pool-white.jpg', alt_fr: 'Bassin', alt_en: 'Pool', alt_ar: 'مسبح' },
+    { src: '/media/editorial/interior-bath.jpg', alt_fr: 'Salle de bain', alt_en: 'Bathroom', alt_ar: 'حمام' }
   ],
   payment_plan: PAYMENT,
   milestones: [
@@ -259,9 +262,9 @@ function immersiveFor(project: DeveloperProject, lots: ProgrammeLot[]): Immersiv
         project_id: project.id,
         kind: 'masterplan',
         floor_label: null,
-        image_url: '/media/fixture/masterplan.svg',
-        image_width: 1000,
-        image_height: 700,
+        image_url: project.country === 'AE' ? '/media/editorial/dubai-aerial.webp' : '/media/editorial/aerial-community.jpg',
+        image_width: project.country === 'AE' ? 1467 : 2400,
+        image_height: project.country === 'AE' ? 2200 : 1800,
         label_fr: 'Plan de masse',
         label_en: 'Masterplan',
         label_ar: 'المخطط العام',
@@ -274,8 +277,16 @@ function immersiveFor(project: DeveloperProject, lots: ProgrammeLot[]): Immersiv
         kind: 'floor',
         floor_label: '1',
         image_url: '/media/fixture/floor-t2.svg',
-        image_width: 800,
-        image_height: 560,
+        image_width: 1200,
+        image_height: 860,
+        furniture_url: '/media/fixture/floor-t2-furniture.svg',
+        north_deg: 0,
+        rooms: [
+          { id: 'r1', label_fr: 'Chambre', label_en: 'Bedroom', label_ar: 'غرفة', surface: 14.2, x: 0.24, y: 0.31 },
+          { id: 'r2', label_fr: 'Séjour', label_en: 'Living', label_ar: 'صالة', surface: 28.6, x: 0.68, y: 0.31 },
+          { id: 'r3', label_fr: 'Cuisine', label_en: 'Kitchen', label_ar: 'مطبخ', surface: 11.4, x: 0.28, y: 0.74 },
+          { id: 'r4', label_fr: 'Terrasse', label_en: 'Terrace', label_ar: 'شرفة', surface: 9.8, x: 0.72, y: 0.74 }
+        ],
         label_fr: 'Étage 1',
         label_en: 'Floor 1',
         label_ar: 'الطابق 1',
@@ -306,7 +317,8 @@ function immersiveFor(project: DeveloperProject, lots: ProgrammeLot[]): Immersiv
         title_fr: 'Façade',
         title_en: 'Facade',
         title_ar: 'واجهة',
-        sort_order: 0
+        sort_order: 0,
+        room_category: 'facade'
       }
     ],
     progress: [

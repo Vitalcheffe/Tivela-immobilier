@@ -59,7 +59,15 @@ export const CATALOGUE_COPY = {
     allDevelopers: 'Fiche promoteur',
     similar: 'Programmes proches',
     amenities: 'Prestations',
-    openLot: 'Ouvrir le lot'
+    openLot: 'Ouvrir le lot',
+    furniture: 'Mobilier',
+    sun: 'Soleil',
+    liveHere: 'Vivre ici',
+    day: 'Jour',
+    night: 'Nuit',
+    budget: 'Budget max',
+    pdf: 'Télécharger l’échéancier',
+    download: 'PDF prêt'
   },
   en: {
     fixture: 'Test fixture — not production',
@@ -119,7 +127,15 @@ export const CATALOGUE_COPY = {
     allDevelopers: 'Developer page',
     similar: 'Nearby programmes',
     amenities: 'Amenities',
-    openLot: 'Open lot'
+    openLot: 'Open lot',
+    furniture: 'Furniture',
+    sun: 'Sun',
+    liveHere: 'Live here',
+    day: 'Day',
+    night: 'Night',
+    budget: 'Max budget',
+    pdf: 'Download the schedule',
+    download: 'PDF ready'
   },
   ar: {
     fixture: 'نموذج اختبار — ليس إنتاجاً',
@@ -179,7 +195,15 @@ export const CATALOGUE_COPY = {
     allDevelopers: 'صفحة المطوّر',
     similar: 'مشاريع قريبة',
     amenities: 'المرافق',
-    openLot: 'فتح الوحدة'
+    openLot: 'فتح الوحدة',
+    furniture: 'الأثاث',
+    sun: 'الشمس',
+    liveHere: 'العيش هنا',
+    day: 'نهار',
+    night: 'ليل',
+    budget: 'الميزانية القصوى',
+    pdf: 'تحميل جدول الدفع',
+    download: 'الملف جاهز'
   }
 } as const;
 

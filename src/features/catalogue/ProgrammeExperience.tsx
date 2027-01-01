@@ -6,11 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { formatNumber, formatPercent } from '@/lib/currency';
 import { SITE } from '@/lib/constants';
 import { CinematicVideo } from '@/components/media/CinematicVideo';
-import { PropertyGallery } from '@/components/property/PropertyGallery';
-import { ProgrammeMap } from '@/components/developments/ProgrammeMapLoader';
-import { NearbyPois } from '@/components/property/NearbyPois';
 import { LotSheet } from '@/features/offplan-immersive/LotSheet';
-import { SphereViewer } from '@/features/offplan-immersive/SphereViewer';
 import type { ProgrammeLot } from '@/features/offplan-immersive/types';
 import {
   programmeAmenities,
@@ -23,23 +19,15 @@ import { zoneNameOf } from '@/lib/market/zone-label';
 import type { CatalogueProgrammeBundle } from './types';
 import { catalogueCopy } from './copy';
 import { lotPricePerSqm, programmePricePerSqm, vsMedianPct } from './lot-grid';
-import { MasterplanBoard } from './MasterplanBoard';
-import { UnitTypeExplorer } from './UnitTypeExplorer';
-import { LotAvailabilityGrid } from './LotAvailabilityGrid';
-import { RichPaymentCalculator } from './RichPaymentCalculator';
 import dynamic from 'next/dynamic';
 
-const Sphere = dynamic(() => Promise.resolve(SphereViewer), { ssr: false });
-
-function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
-  const toRad = (n: number) => (n * Math.PI) / 180;
-  const dLat = toRad(bLat - aLat);
-  const dLng = toRad(bLng - aLng);
-  const s =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLng / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
-}
+const MasterplanBoard = dynamic(() => import('./MasterplanBoard').then((mod) => mod.MasterplanBoard), { ssr: false });
+const UnitTypeExplorer = dynamic(() => import('./UnitTypeExplorer').then((mod) => mod.UnitTypeExplorer), { ssr: false });
+const LotAvailabilityGrid = dynamic(() => import('./LotAvailabilityGrid').then((mod) => mod.LotAvailabilityGrid), { ssr: false });
+const RichPaymentCalculator = dynamic(() => import('./RichPaymentCalculator').then((mod) => mod.RichPaymentCalculator), { ssr: false });
+const PlanViewer = dynamic(() => import('./PlanViewer').then((mod) => mod.PlanViewer), { ssr: false });
+const VivreIci = dynamic(() => import('./VivreIci').then((mod) => mod.VivreIci), { ssr: false });
+const TourGallery = dynamic(() => import('./TourGallery').then((mod) => mod.TourGallery), { ssr: false });
 
 export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocale; bundle: CatalogueProgrammeBundle }) {
   const t = catalogueCopy(locale);
@@ -53,6 +41,7 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
   const [visitOpen, setVisitOpen] = useState(false);
   const [alertOpen, setAlertOpen] = useState(false);
   const [message, setMessage] = useState('');
+  const [floorFilter, setFloorFilter] = useState<string | null>(null);
 
   const gallery = useMemo(() => {
     const fromMedia = immersive.media.filter((item) => item.kind === 'gallery').map((item) => ({
@@ -71,7 +60,17 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
   const minSurface = surfaces.length ? Math.min(...surfaces) : programme.unitTypes[0]?.surface_min ?? null;
   const psm = programmePricePerSqm(programme.priceFrom, minSurface) ?? (immersive.lots[0] ? lotPricePerSqm(immersive.lots[0]) : null);
   const delta = vsMedianPct(psm, zone?.medianPricePerSqm ?? null);
-  const tours = immersive.media.filter((item) => item.kind === 'tour_iframe' || item.kind === 'photo360');
+  const floorSheet = immersive.sheets.find((item) => item.kind === 'floor' && item.image_url) ?? null;
+  const galleryItems = [
+    ...gallery.map((item) => ({ ...item, category: null as string | null })),
+    ...immersive.media
+      .filter((item) => item.kind === 'gallery')
+      .map((item) => ({
+        src: item.url,
+        alt: locale === 'ar' ? item.title_ar : locale === 'en' ? item.title_en : item.title_fr,
+        category: item.room_category ?? null
+      }))
+  ].filter((item, index, all) => all.findIndex((row) => row.src === item.src) === index);
   const wa = SITE.whatsappPhone
     ? `https://wa.me/${SITE.whatsappPhone}?text=${encodeURIComponent(title)}`
     : `https://wa.me/?text=${encodeURIComponent(title)}`;
@@ -94,7 +93,7 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
   }
 
   return (
-    <div className="bg-[#FAF9F6] pb-36 md:pb-24">
+    <div className="bg-[#FAF9F6] pb-48 md:pb-24">
       {bundle.fixture ? (
         <p className="bg-[#111111] px-4 py-2 text-center text-xs font-semibold uppercase tracking-[0.16em] text-white">{t.fixture}</p>
       ) : null}
@@ -103,7 +102,15 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
         {programme.heroVideoUrl ? (
           <CinematicVideo src={programme.heroVideoUrl} poster={programme.coverSrc} />
         ) : (
-          <Image src={gallery[hero]?.src || programme.coverSrc} alt={gallery[hero]?.alt || title} fill priority sizes="100vw" className="object-cover" />
+          <Image
+            src={gallery[hero]?.src || programme.coverSrc}
+            alt={gallery[hero]?.alt || title}
+            fill
+            priority
+            quality={70}
+            sizes="(max-width: 430px) 860px, (max-width: 768px) 100vw, 1440px"
+            className="object-cover"
+          />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/75 via-[#111111]/20 to-transparent" />
         <div className="relative mx-auto flex min-h-[72vh] max-w-[1180px] flex-col justify-end px-4 pb-10 pt-28 md:px-8">
@@ -162,47 +169,59 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
 
         {description ? <p className="mt-10 max-w-3xl text-base leading-8 text-[#5C5852]">{description}</p> : null}
 
-        {gallery.length > 0 ? (
+        {galleryItems.length > 0 || immersive.media.length > 0 ? (
           <section className="mt-12">
             <h2 className="font-display text-3xl font-semibold tracking-tight">{t.gallery}</h2>
             <div className="mt-5">
-              <PropertyGallery images={gallery} allLabel={t.gallery} />
+              <TourGallery locale={locale} media={immersive.media} gallery={galleryItems} />
             </div>
           </section>
         ) : null}
 
-        {tours.length > 0 ? (
-          <section className="mt-12 grid gap-4">
-            {tours.map((item) =>
-              item.kind === 'tour_iframe' ? (
-                <iframe key={item.id} src={item.url} title={item.title_fr || title} className="h-[min(70vh,520px)] w-full rounded-[24px] border border-[#E7E3DC] bg-white" allow="xr-spatial-tracking; fullscreen" loading="lazy" />
-              ) : (
-                <Sphere key={item.id} src={item.url} label={item.title_fr || title} />
-              )
-            )}
+        {immersive.sheets.some((item) => item.image_url) ? (
+          <section className="mt-12">
+            <h2 className="font-display text-3xl font-semibold tracking-tight">{t.masterplan}</h2>
+            <div className="mt-5">
+              <MasterplanBoard
+                locale={locale}
+                sheets={immersive.sheets}
+                zones={immersive.zones}
+                lots={immersive.lots}
+                hotspots={bundle.hotspots}
+                onLot={setLot}
+                onFilter={(filter) => setFloorFilter(filter.floor ?? null)}
+              />
+            </div>
           </section>
         ) : null}
 
-        <section className="mt-12">
-          <h2 className="font-display text-3xl font-semibold tracking-tight">{t.masterplan}</h2>
-          <div className="mt-5">
-            <MasterplanBoard locale={locale} sheets={immersive.sheets} zones={immersive.zones} lots={immersive.lots} hotspots={bundle.hotspots} onLot={setLot} />
-          </div>
-        </section>
+        {floorSheet || programme.floorPlans.length > 0 || programme.unitTypes.length > 0 ? (
+          <section className="mt-12">
+            <h2 className="font-display text-3xl font-semibold tracking-tight">{t.units}</h2>
+            <div className="mt-5">
+              {floorSheet ? (
+                <PlanViewer
+                  locale={locale}
+                  sheet={floorSheet}
+                  orientation={immersive.lots[0]?.balcony_orientation || immersive.lots[0]?.orientation}
+                  viewLabel={immersive.lots[0]?.view_label}
+                  lat={programme.lat ?? 33.5}
+                />
+              ) : (
+                <UnitTypeExplorer locale={locale} unitTypes={programme.unitTypes} floorPlans={programme.floorPlans} lots={immersive.lots} />
+              )}
+            </div>
+          </section>
+        ) : null}
 
-        <section className="mt-12">
-          <h2 className="font-display text-3xl font-semibold tracking-tight">{t.units}</h2>
-          <div className="mt-5">
-            <UnitTypeExplorer locale={locale} unitTypes={programme.unitTypes} floorPlans={programme.floorPlans} lots={immersive.lots} />
-          </div>
-        </section>
-
-        <section className="mt-12">
-          <h2 className="font-display text-3xl font-semibold tracking-tight">{t.grid}</h2>
-          <div className="mt-5 rounded-[24px] border border-[#E7E3DC] bg-white p-4">
-            <LotAvailabilityGrid locale={locale} slug={programme.slug} lots={immersive.lots} onLot={setLot} />
-          </div>
-        </section>
+        {immersive.lots.length > 0 ? (
+          <section className="mt-12">
+            <h2 className="font-display text-3xl font-semibold tracking-tight">{t.grid}</h2>
+            <div className="mt-5 rounded-[24px] border border-[#E7E3DC] bg-white p-4">
+              <LotAvailabilityGrid locale={locale} slug={programme.slug} lots={immersive.lots} floorFilter={floorFilter} onLot={setLot} />
+            </div>
+          </section>
+        ) : null}
 
         {amenities.length > 0 ? (
           <section className="mt-12">
@@ -219,7 +238,7 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
 
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           {programme.priceFrom != null ? (
-            <RichPaymentCalculator locale={locale} plan={programme.paymentPlan} price={programme.priceFrom} currency={programme.currency} country={programme.country} city={programme.city} />
+            <RichPaymentCalculator locale={locale} plan={programme.paymentPlan} price={programme.priceFrom} currency={programme.currency} country={programme.country} city={programme.city} slug={programme.slug} handover={bundle.legal.handoverDate} />
           ) : null}
           <section className="rounded-[28px] border border-[#E7E3DC] bg-white p-6">
             <h2 className="font-display text-2xl font-semibold tracking-tight">{t.docs}</h2>
@@ -294,26 +313,18 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
         </section>
 
         {programme.lat != null && programme.lng != null ? (
-          <section className="mt-12">
-            <h2 className="font-display text-3xl font-semibold tracking-tight">{t.neighbourhood}</h2>
-            <div className="mt-5 h-[380px]">
-              <ProgrammeMap lat={programme.lat} lng={programme.lng} label={programme.city} country={programme.country} />
-            </div>
-            {bundle.pois.length > 0 ? (
-              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-                {bundle.pois.slice(0, 8).map((poi) => (
-                  <li key={poi.id} className="rounded-2xl border border-[#E7E3DC] bg-white px-4 py-3 text-sm">
-                    <span className="font-semibold">{poi.name}</span>
-                    <span className="ms-2 text-[#5C5852]">
-                      {t.radius} {formatNumber(haversineKm(programme.lat!, programme.lng!, poi.lat, poi.lng), locale, 1)} km
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <NearbyPois lat={programme.lat} lng={programme.lng} locale={locale} />
-            )}
-          </section>
+          <div className="mt-12">
+            <VivreIci
+              locale={locale}
+              lat={programme.lat}
+              lng={programme.lng}
+              city={programme.city}
+              country={programme.country}
+              zone={zone}
+              pois={bundle.pois}
+              orientation={immersive.lots[0]?.orientation}
+            />
+          </div>
         ) : null}
 
         {zone && zone.grossYieldPct > 0 ? (
@@ -482,10 +493,10 @@ export function ProgrammeExperience({ locale, bundle }: { locale: ProgrammeLocal
               </p>
             ) : null}
           </div>
-          <button type="button" onClick={() => setReserveOpen(true)} className="rounded-full bg-[#111111] px-3 py-2 text-xs font-semibold text-white">
+          <button type="button" onClick={() => setReserveOpen(true)} className="min-h-11 rounded-full bg-[#111111] px-3 py-2 text-xs font-semibold text-white">
             {t.reserve}
           </button>
-          <a href={wa} className="rounded-full border border-[#E7E3DC] px-3 py-2 text-xs font-semibold">
+          <a href={wa} className="grid min-h-11 min-w-11 place-items-center rounded-full border border-[#E7E3DC] px-3 py-2 text-xs font-semibold">
             WA
           </a>
         </div>

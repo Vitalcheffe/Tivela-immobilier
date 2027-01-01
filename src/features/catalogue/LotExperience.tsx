@@ -10,6 +10,7 @@ import type { CatalogueProgrammeBundle } from './types';
 import { catalogueCopy } from './copy';
 import { lotPricePerSqm, vsMedianPct } from './lot-grid';
 import { RichPaymentCalculator } from './RichPaymentCalculator';
+import { PlanViewer } from './PlanViewer';
 
 export function LotExperience({
   locale,
@@ -29,7 +30,7 @@ export function LotExperience({
     : `https://wa.me/?text=${encodeURIComponent(`${title} · ${lot.code}`)}`;
 
   return (
-    <div className="bg-[#FAF9F6] pb-36 md:pb-24">
+    <div className="bg-[#FAF9F6] pb-48 md:pb-24">
       {bundle.fixture ? (
         <p className="bg-[#111111] px-4 py-2 text-center text-xs font-semibold uppercase tracking-[0.16em] text-white">{t.fixture}</p>
       ) : null}
@@ -67,10 +68,28 @@ export function LotExperience({
         </dl>
 
         {lot.plan_image_url ? (
-          <figure className="mt-10 overflow-hidden rounded-[24px] border border-[#E7E3DC] bg-white p-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={lot.plan_image_url} alt={lot.code} className="w-full" />
-          </figure>
+          <div className="mt-10">
+            <PlanViewer
+              locale={locale}
+              sheet={{
+                id: lot.id,
+                project_id: lot.project_id,
+                kind: 'floor',
+                floor_label: lot.floor_label,
+                image_url: lot.plan_image_url,
+                image_width: null,
+                image_height: null,
+                label_fr: lot.code,
+                label_en: lot.code,
+                label_ar: lot.code,
+                sort_order: 0,
+                source: 'lot'
+              }}
+              orientation={lot.balcony_orientation || lot.orientation}
+              viewLabel={lot.view_label}
+              lat={bundle.programme.lat ?? 33.5}
+            />
+          </div>
         ) : null}
 
         {lot.price != null ? (
@@ -82,6 +101,8 @@ export function LotExperience({
               currency={(lot.currency as 'MAD' | 'AED' | 'EUR' | 'USD') || bundle.programme.currency}
               country={bundle.programme.country}
               city={bundle.programme.city}
+              slug={bundle.programme.slug}
+              handover={bundle.legal.handoverDate}
             />
           </div>
         ) : null}

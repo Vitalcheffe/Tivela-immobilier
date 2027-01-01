@@ -47,6 +47,7 @@ export interface PaymentStep {
   label_en: string;
   label_ar: string;
   pct: number;
+  due?: string | null;
 }
 
 export interface GalleryItem {

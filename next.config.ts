@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://tiles.openfreemap.org https://*.openfreemap.org https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://s3.amazonaws.com https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://nominatim.openstreetmap.org https://vitals.vercel-insights.com https://va.vercel-scripts.com",
       "worker-src 'self' blob:",
       "child-src 'self' blob:",
-      "frame-src 'self' https://my.matterport.com https://matterport.com https://*.matterport.com https://kuula.co https://www.kuula.co https://momento360.com https://www.momento360.com https://roundme.com https://www.roundme.com",
+      "frame-src 'self' https://my.matterport.com https://matterport.com https://*.matterport.com https://kuula.co https://www.kuula.co https://momento360.com https://www.momento360.com https://roundme.com https://www.roundme.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

@@ -27,6 +27,18 @@ export interface ProgrammeLot {
   view_label?: string | null;
   bathrooms?: number | null;
   unit_type_id?: string | null;
+  balcony_orientation?: string | null;
+  building_label?: string | null;
+}
+
+export interface PlanRoom {
+  id: string;
+  label_fr: string;
+  label_en: string;
+  label_ar: string;
+  surface: number | null;
+  x: number;
+  y: number;
 }
 
 export interface PlanSheet {
@@ -42,6 +54,10 @@ export interface PlanSheet {
   label_ar: string;
   sort_order: number;
   source: string;
+  rooms?: PlanRoom[];
+  furniture_url?: string | null;
+  north_deg?: number | null;
+  pdf_url?: string | null;
 }
 
 export interface PlanZone {
@@ -61,6 +77,7 @@ export interface ProgrammeMediaItem {
   title_en: string;
   title_ar: string;
   sort_order: number;
+  room_category?: string | null;
 }
 
 export interface ProgressUpdate {
