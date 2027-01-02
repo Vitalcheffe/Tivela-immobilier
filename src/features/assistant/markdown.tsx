@@ -10,6 +10,12 @@ import { Fragment, type ReactNode } from 'react';
 /* ------------------------------------------------------------------ */
 
 const SAFE_LINK = /^https?:\/\/[^\s]+$/i;
+/** Emojis et pictogrammes : bannis de l'interface, même si le modèle en émet. */
+const PICTOGRAPH = /\p{Extended_Pictographic}|\uFE0F|\u20E3|\u200D/gu;
+
+function withoutPictographs(text: string): string {
+  return text.replace(PICTOGRAPH, '').replace(/[ \t]{2,}/g, ' ').trim();
+}
 
 function renderInline(text: string, keyPrefix: string): ReactNode[] {
   const nodes: ReactNode[] = [];
@@ -46,7 +52,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
 
 export function MarkdownText({ text }: { text: string }) {
   const blocks: ReactNode[] = [];
-  const lines = text.split('\n');
+  const lines = withoutPictographs(text).split('\n');
   let listItems: { ordered: boolean; text: string }[] = [];
   let paragraphs: string[] = [];
 

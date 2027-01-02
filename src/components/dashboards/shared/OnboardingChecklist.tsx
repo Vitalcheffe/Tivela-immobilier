@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { authedFetch } from '@/lib/workspace-api';
 import { type OnboardingStep } from '@/lib/onboarding';
@@ -113,7 +114,7 @@ export function OnboardingChecklist({ locale, preview = false }: { locale: Local
                     isDone ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#D8D3C8] bg-white text-transparent hover:border-[#111111]'
                   }`}
                 >
-                  ✓
+                  <Check size={14} aria-hidden />
                 </button>
                 <div className="min-w-0">
                   <p className={`text-sm font-semibold leading-snug ${isDone ? 'text-[#736E66] line-through' : ''}`}>

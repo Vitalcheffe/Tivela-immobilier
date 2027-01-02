@@ -1,6 +1,10 @@
 import { setRequestLocale } from 'next-intl/server';
+import { Reveal } from '@/components/motion/Reveal';
 import { HomeHero } from '@/components/home/HomeHero';
-import { HomeAdvisor, HomeCities, HomeExplore, HomeMarkets, HomeProfessionals } from '@/components/home/HomeEssentials';
+import { HomeAdvisor, HomeCities, HomeMarkets } from '@/components/home/HomeEssentials';
+import { HomeCityShowcase, HomeGuides, HomeProfessionals, HomeTools } from '@/components/home/HomeShowcase';
+import { HomeZoneMap } from '@/components/home/HomeZoneMap';
+import { HomeBudget } from '@/components/home/HomeBudget';
 import { OffPlanStrip } from '@/components/home/OffPlanStrip';
 import { getDeveloperProjects, getMarketZones, toZoneMedian, zoneNameOf } from '@/lib/data';
 import { toOffPlanProgramme } from '@/lib/programmes';
@@ -36,12 +40,36 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <JsonLd data={realEstateAgentJsonLd()} />
       <div id="main">
         <HomeHero locale={loc} clip={resolveHeroClip(heroSetting)} zones={zones} />
-        <HomeMarkets locale={loc} zones={zoneMedians} />
-        <HomeExplore locale={loc} />
-        <OffPlanStrip programmes={programmes} />
-        <HomeAdvisor locale={loc} />
-        <HomeCities locale={loc} />
-        <HomeProfessionals locale={loc} />
+        <Reveal>
+          <HomeMarkets locale={loc} zones={zoneMedians} />
+        </Reveal>
+        <Reveal>
+          <HomeCityShowcase locale={loc} zones={zoneMedians} />
+        </Reveal>
+        <Reveal>
+          <HomeZoneMap locale={loc} zones={zoneMedians} />
+        </Reveal>
+        <Reveal>
+          <HomeTools locale={loc} />
+        </Reveal>
+        <Reveal>
+          <OffPlanStrip programmes={programmes} />
+        </Reveal>
+        <Reveal>
+          <HomeBudget locale={loc} zones={zoneMedians} />
+        </Reveal>
+        <Reveal>
+          <HomeAdvisor locale={loc} />
+        </Reveal>
+        <Reveal>
+          <HomeGuides locale={loc} />
+        </Reveal>
+        <Reveal>
+          <HomeCities locale={loc} />
+        </Reveal>
+        <Reveal>
+          <HomeProfessionals locale={loc} />
+        </Reveal>
       </div>
     </>
   );

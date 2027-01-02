@@ -9,7 +9,8 @@ import { pathForLocale } from '@/lib/locale-switch';
 import type { CurrencyCode } from '@/lib/types';
 import { useCurrency } from '@/components/providers/CurrencyProvider';
 import { TivelaLogo } from '@/components/brand/TivelaLogo';
-import { Menu, X } from 'lucide-react';
+import { Check, Menu, X } from 'lucide-react';
+import { useRef } from 'react';
 
 const NAV_SPLIT = Math.ceil(PRODUCT_NAV.length / 2);
 const NAV_LEFT = PRODUCT_NAV.slice(0, NAV_SPLIT);
@@ -42,6 +43,24 @@ export function Header() {
           : 'Taux indicatif';
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [localeOpen, setLocaleOpen] = useState(false);
+  const localeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!localeOpen) return;
+    const onDown = (event: PointerEvent) => {
+      if (localeRef.current && !localeRef.current.contains(event.target as Node)) setLocaleOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLocaleOpen(false);
+    };
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [localeOpen]);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -91,19 +110,63 @@ export function Header() {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
+  const languageLabel = locale === 'en' ? 'Language' : locale === 'ar' ? 'اللغة' : 'Langue';
+  const localeNames: Record<'fr' | 'en' | 'ar', string> = { fr: 'Français', en: 'English', ar: 'العربية' };
+
+  // Sélecteur compact : la langue tient dans un seul bouton, pas étalée dans la barre.
+  const localeSelect = (
+    <div ref={localeRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setLocaleOpen((v) => !v)}
+        className="grid min-h-11 min-w-11 place-items-center rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] text-ink/80 transition-colors hover:bg-[#F1EEE8] aria-expanded:bg-[#F1EEE8]"
+        aria-label={`${languageLabel}: ${localeNames[locale]}`}
+        aria-haspopup="menu"
+        aria-expanded={localeOpen}
+      >
+        {locale}
+      </button>
+      {localeOpen ? (
+        <div
+          role="menu"
+          aria-label={languageLabel}
+          className="absolute end-0 top-full z-10 mt-2 min-w-[172px] rounded-2xl border border-[#E7E3DC] bg-white p-1.5 shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)]"
+        >
+          {(['fr', 'en', 'ar'] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              role="menuitemradio"
+              aria-checked={l === locale}
+              onClick={() => {
+                setLocaleOpen(false);
+                switchLocale(l);
+              }}
+              className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-sm font-medium ${
+                l === locale ? 'bg-[#F1EEE8] text-ink' : 'text-ink/75 hover:bg-[#FAF9F6]'
+              }`}
+            >
+              <span className={l === 'ar' ? 'text-base' : ''}>{localeNames[l]}</span>
+              {l === locale ? <Check size={15} aria-hidden /> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+
+  // Groupe segmenté, utilisé dans le menu plein écran.
   const localeButtons = (
-    <div className="flex items-center gap-0.5" role="group" aria-label={locale === 'en' ? 'Language' : locale === 'ar' ? 'اللغة' : 'Langue'}>
+    <div className="flex items-center gap-0.5 rounded-full border border-[#E7E3DC] bg-white p-1" role="group" aria-label={languageLabel}>
       {(['fr', 'en', 'ar'] as const).map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => switchLocale(l)}
-          className={`grid min-h-11 min-w-11 place-items-center rounded-full text-[11px] font-semibold uppercase ${
-            l === locale ? 'bg-ink text-white' : 'text-ink/70'
-          }`}
+          className={`min-h-11 flex-1 rounded-full px-4 text-sm font-semibold ${l === locale ? 'bg-ink text-white' : 'text-ink/70'}`}
           aria-pressed={l === locale}
         >
-          {l}
+          {localeNames[l]}
         </button>
       ))}
     </div>
@@ -118,12 +181,12 @@ export function Header() {
         style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}
       >
         <div className="pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-1.5 md:gap-3">
-          <div className="hidden rounded-full glass !bg-white px-1.5 py-1 md:flex">{localeButtons}</div>
+          <div className="hidden rounded-full glass !bg-white px-1.5 py-1 md:flex">{localeSelect}</div>
 
-          <nav className="glass !bg-white flex min-h-11 flex-1 items-center justify-between gap-1 rounded-full px-1.5 py-1 md:mx-auto md:flex-none md:justify-center md:px-3" aria-label={t('menu')}>
+          <nav className="glass !bg-white relative flex min-h-11 flex-1 items-center justify-between gap-1 rounded-full px-1.5 py-1 md:mx-auto md:flex-none md:justify-center md:px-3" aria-label={t('menu')}>
             <button
               type="button"
-              className="grid min-h-11 min-w-11 place-items-center rounded-full lg:hidden"
+              className="grid min-h-11 min-w-11 place-items-center rounded-full text-ink/80 transition-colors hover:bg-[#F1EEE8] lg:hidden"
               onClick={() => setOpen((v) => !v)}
               aria-label={t('menu')}
               aria-expanded={open}
@@ -142,10 +205,15 @@ export function Header() {
                 </Link>
               ))}
             </div>
-            <Link href="/" prefetch={false} aria-label="Tivela" className="mx-1 grid min-h-11 min-w-11 place-items-center text-ink">
+            <Link
+              href="/"
+              prefetch={false}
+              aria-label="Tivela"
+              className="absolute left-1/2 top-1/2 mx-1 grid min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 place-items-center text-ink lg:static lg:translate-x-0 lg:translate-y-0"
+            >
               <TivelaLogo variant="mark" size="sm" theme="light" />
             </Link>
-            <div className="md:hidden">{localeButtons}</div>
+            <div className="lg:hidden">{localeSelect}</div>
             <div className="hidden items-center lg:flex">
               {NAV_RIGHT.map((item) => (
                 <Link

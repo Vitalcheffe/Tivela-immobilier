@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 import type { ZoneMedian } from '@/lib/data';
 import { authedFetch } from '@/lib/workspace-api';
 import { FINANCE_RATES } from '@/lib/constants';
@@ -161,7 +162,7 @@ export function ActivationWizard({ locale, zones }: { locale: string; zones: Zon
             {step < 3 ? `0${step + 1} / 03 · ${steps[step]}` : copy.wizardVoici}
           </p>
           <button type="button" onClick={close} className="grid min-h-11 min-w-11 place-items-center rounded-full border border-[#E7E3DC] text-sm" aria-label={copy.wizardSkip}>
-            ✕
+            <X size={14} aria-hidden />
           </button>
         </div>
 

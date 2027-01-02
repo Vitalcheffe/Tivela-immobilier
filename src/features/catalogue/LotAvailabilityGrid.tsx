@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Check, Plus } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { formatNumber } from '@/lib/currency';
 import { lotStatusFill, lotStatusLabel } from '@/features/offplan-immersive/status';
@@ -110,7 +111,7 @@ export function LotAvailabilityGrid({
                       <span className="tabular-nums text-[10px]">{psm != null ? `${formatNumber(psm, locale)} /m²` : '—'}</span>
                     </button>
                     <button type="button" onClick={() => toggleCompare(lot)} className="absolute end-1 top-1 text-[10px] font-semibold">
-                      {compare.includes(lot.id) ? '✓' : '+'}
+                      {compare.includes(lot.id) ? <Check size={14} aria-hidden /> : <Plus size={14} aria-hidden />}
                     </button>
                     <Link href={`/programmes/${slug}/lots/${encodeURIComponent(lot.code)}`} className="sr-only">
                       {t.openLot} {lot.code}

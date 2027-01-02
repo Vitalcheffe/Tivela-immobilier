@@ -121,8 +121,8 @@ export const neighborhoods: Neighborhood[] = [
     avg_price: 27500,
     price_unit: 'mad_sqm',
     avg_yield: 5.4,
-    highlights_fr: ['1 000 hectares de palmiers', 'Golfs & resorts 5★', 'Villas avec piscine', 'Location saisonnière internationale'],
-    highlights_en: ['1,000 hectares of palm groves', 'Golf courses & 5★ resorts', 'Villas with pools', 'International seasonal rentals'],
+    highlights_fr: ['1 000 hectares de palmiers', 'Golfs & resorts 5 étoiles', 'Villas avec piscine', 'Location saisonnière internationale'],
+    highlights_en: ['1,000 hectares of palm groves', 'Golf courses & 5-star resorts', 'Villas with pools', 'International seasonal rentals'],
     highlights_ar: ['1000 هكتار من بساتين النخيل', 'ملاعب غولف ومنتجعات 5 نجوم', 'فلل مع مسابح', 'إيجارات موسمية دولية'],
     description_fr:
       'La Palmeraie de Marrakech concentre les plus belles villas de loisir du Royaume : domaines plantés de palmiers centenaires, golfs, et une occupation saisonnière européenne et golfe.',

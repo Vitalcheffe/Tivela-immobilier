@@ -31,6 +31,14 @@ Dernière mise à jour : 2027-01-02. Source de vérité : `main`. Ce document co
 
 L'objectif LCP < 2,5 s est tenu sur 5 pages sur 6. La carte est mesurée en alerte seulement dans le budget : son élément LCP (champ de recherche du panneau) est retardé par le rendu WebGL logiciel du laboratoire, et le premier chargement tire ~1,5 Mo de tuiles vectorielles OpenFreeMap (zoom 14) + MapLibre (268 Ko). La carte attend déjà `requestIdleCallback` avant de se monter. Pistes : affiche statique servie avant la carte, zoom initial plus doux, style allégé. Sur appareil réel avec GPU, le LCP mesuré précédemment était ~1,1 s.
 
+## Règles du patron (2027-01-02, après deux allers-retours sur l'accueil)
+
+- **Ne jamais retirer** une fonctionnalité, un module ou des photos sans raison : améliorer, enrichir. Un accueil « trop simple » a été refusé autant qu'un accueil « trop chargé ».
+- **Aucun emoji** dans l'interface (y compris dans les réponses de l'assistant : `withoutPictographs` dans `markdown.tsx`) ; icônes Lucide uniquement, rien de générique.
+- **Barre mobile symétrique** : menu à gauche, logo centré, sélecteur de langue compact à droite (`Header.tsx`, `localeSelect`). La langue n'est plus étalée en trois boutons.
+- **Richesse visuelle** : grandes photographies éditoriales (villes, marchés, outils, guides, professionnels), couleurs, cartes cliquables, module budget interactif, révélations douces au défilement (`Reveal`), cartes qui zooment au survol. La vidéo reste en hero.
+- Photos des villes : Pexels (licence libre), pages notées dans `public/media/library/CREDITS.json`. Les photos éditoriales Unsplash déjà présentes illustrent des lieux, jamais un bien à vendre.
+
 ## Accueil refait (2027-01-02, priorité n° 1 du patron)
 
 Le patron détestait l'ancien accueil (carte qui vole toute seule sur 460 vh, swipe obligatoire, animations d'entrée, trop de modules sur téléphone). Nouvel accueil :

@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+
 import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale } from 'next-intl';
@@ -174,6 +176,18 @@ export function CollectionView({
 
         {catalogueEmpty ? (
           <div className="mt-8">
+            <div className="mb-4 overflow-hidden rounded-[28px] border border-[#E7E3DC] bg-white">
+              <div className="grid grid-cols-3 gap-1 p-1">
+                {['/media/editorial/morocco-riad.webp', '/media/editorial/villa-pool-modern.jpg', '/media/editorial/dubai-marina.jpg'].map((src, index) => (
+                  <div key={src} className={`relative overflow-hidden rounded-[22px] bg-[#E9EEF2] ${index === 1 ? 'aspect-[3/4]' : 'aspect-[3/4]'}`}>
+                    <Image src={src} alt="" fill sizes="33vw" className="object-cover" />
+                  </div>
+                ))}
+              </div>
+              <p className="px-5 pb-4 pt-1 text-xs leading-5 text-[#5C5852]">
+                {locale === 'en' ? 'The places, the lifestyle, the prices: the first listings will appear here, with their own photographs.' : locale === 'ar' ? 'الأماكن، طريقة العيش، الأسعار: ستظهر هنا أول الإعلانات مع صورها الخاصة.' : 'Les lieux, l’art de vivre, les prix : les premières annonces paraîtront ici, avec leurs propres photographies.'}
+              </p>
+            </div>
             <SellingEmptyState
               locale={locale}
               zone={emptyZone}

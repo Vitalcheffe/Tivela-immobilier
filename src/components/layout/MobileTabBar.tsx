@@ -37,7 +37,7 @@ export function MobileTabBar() {
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-label={t.nav}
     >
-      <ul className="mx-auto grid max-w-[1180px] grid-cols-5">
+      <ul className="mx-auto grid max-w-[1180px] grid-cols-5 gap-1 px-1.5">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const on = active(tab.href);
@@ -46,12 +46,12 @@ export function MobileTabBar() {
               <Link
                 href={tab.href}
                 prefetch={false}
-                className={`flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-semibold ${
-                  on ? 'text-[#111111]' : 'text-[#5C5852]'
+                className={`group/tab relative flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[10px] font-semibold transition-colors ${
+                  on ? 'bg-[#F1EEE8] text-[#111111]' : 'text-[#5C5852] active:bg-[#F1EEE8]/60'
                 }`}
                 aria-current={on ? 'page' : undefined}
               >
-                <Icon size={20} strokeWidth={on ? 2.2 : 1.8} aria-hidden />
+                <Icon size={20} strokeWidth={on ? 2.2 : 1.7} aria-hidden className="transition-transform duration-200 group-active/tab:scale-90" />
                 <span>{t[tab.key]}</span>
               </Link>
             </li>
