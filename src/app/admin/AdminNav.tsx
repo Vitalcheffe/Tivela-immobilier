@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Users, Building2, MessageSquare, Presentation, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, Building2, MessageSquare, Presentation, LogOut, Clapperboard } from 'lucide-react';
 
 const LINKS = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
@@ -15,6 +15,7 @@ const LINKS = [
   { href: '/admin/previews', label: 'Previews', icon: Presentation },
   { href: '/admin/accounts', label: 'Comptes', icon: Users },
   { href: '/admin/staff', label: 'Staff', icon: Users },
+  { href: '/admin/content', label: 'Contenu', icon: Clapperboard },
   { href: '/admin/audit', label: 'Audit', icon: Users }
 ];
 
