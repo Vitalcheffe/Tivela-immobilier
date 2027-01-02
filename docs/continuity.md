@@ -37,7 +37,9 @@ L'objectif LCP < 2,5 s est tenu sur 5 pages sur 6. La carte est mesurée en aler
 - **Aucun emoji** dans l'interface (y compris dans les réponses de l'assistant : `withoutPictographs` dans `markdown.tsx`) ; icônes Lucide uniquement, rien de générique.
 - **Barre mobile symétrique** : menu à gauche, logo centré, sélecteur de langue compact à droite (`Header.tsx`, `localeSelect`). La langue n'est plus étalée en trois boutons.
 - **Richesse visuelle** : grandes photographies éditoriales (villes, marchés, outils, guides, professionnels), couleurs, cartes cliquables, module budget interactif, révélations douces au défilement (`Reveal`), cartes qui zooment au survol. La vidéo reste en hero.
-- Photos des villes : Pexels (licence libre), pages notées dans `public/media/library/CREDITS.json`. Les photos éditoriales Unsplash déjà présentes illustrent des lieux, jamais un bien à vendre.
+- Photos des villes : Pexels (licence libre), pages notées dans `public/media/library/CREDITS.json`. Les photos éditoriales Unsplash déjà présentes illustrent des lieux, jamais un bien à vente.
+- Mesures prod après enrichissement (`d9f1722`, `9de2d2d`) : `/fr` LCP 1,10 s, CLS 0,000, scripts 244 Ko (framer-motion pour les révélations), a11y 100, SEO 100. Carte des zones : `HomeZoneLeaflet` (points au zoom pays, étiquettes dès le zoom 11).
+- Reste à faire : passer les autres pages au même niveau (collection, programmes, marché, contact) ; 3D sur la carte d'accueil via MapLibre chargé à la demande ; galerie plein écran sur les fiches.
 
 ## Accueil refait (2027-01-02, priorité n° 1 du patron)
 
