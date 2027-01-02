@@ -66,7 +66,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
                   {card.value}
                   <span className="ms-1 text-xs font-medium text-muted">{card.unit[loc]}</span>
                 </p>
-                <p className="mt-2 text-[11px] text-muted">{card.source[loc]} · {card.period[loc]}</p>
+                <p className="mt-2 text-[11px] text-muted">{card.source[loc]} · <span className="whitespace-nowrap">{card.period[loc]}</span></p>
                 {card.note ? <p className="mt-2 text-[11px] leading-5 text-muted">{card.note[loc]}</p> : null}
               </div>
             ))}
