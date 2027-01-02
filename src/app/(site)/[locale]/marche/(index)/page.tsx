@@ -33,7 +33,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
   const intel = await getPublicMarketIntel();
   const zoneRows = await getMarketZones();
   const zones = zoneRows.map(toZoneMedian);
-  const indicators = buildMarketIndicators(zoneRows);
+  const indicators = buildMarketIndicators(zoneRows, loc);
   const groups = Array.from(
     zones.reduce((map, zone) => {
       const list = map.get(zone.city) ?? [];
@@ -66,7 +66,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
                   {card.value}
                   <span className="ms-1 text-xs font-medium text-muted">{card.unit[loc]}</span>
                 </p>
-                <p className="mt-2 text-[11px] text-muted">{card.source} · {card.period}</p>
+                <p className="mt-2 text-[11px] text-muted">{card.source[loc]} · {card.period[loc]}</p>
                 {card.note ? <p className="mt-2 text-[11px] leading-5 text-muted">{card.note[loc]}</p> : null}
               </div>
             ))}
@@ -80,11 +80,11 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
 
       <section className="mx-auto max-w-[1180px] px-4 pt-8 md:px-8">
         <div className="flex flex-wrap gap-2">
-          <Link href="/match" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">Match</Link>
+          <Link href="/match" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">{loc === 'ar' ? 'ماتش' : 'Match'}</Link>
           <Link href="/marche/comparer" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">{loc === 'en' ? 'Compare zones' : loc === 'ar' ? 'مقارنة المناطق' : 'Comparer les zones'}</Link>
           <Link href="/simulateur?tab=cout" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">{loc === 'en' ? 'True cost' : loc === 'ar' ? 'التكلفة الكاملة' : 'Coût réel'}</Link>
           <Link href="/investir" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">{loc === 'en' ? 'Investor calculator' : loc === 'ar' ? 'حاسبة المستثمر' : 'Calculateur investisseur'}</Link>
-          <Link href="/golden-visa" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">Golden Visa</Link>
+          <Link href="/golden-visa" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">{loc === 'ar' ? 'الإقامة الذهبية' : 'Golden Visa'}</Link>
           <Link href="/rapport-marche" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 text-sm font-semibold">{loc === 'en' ? 'Monthly report' : loc === 'ar' ? 'التقرير الشهري' : 'Rapport mensuel'}</Link>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">

@@ -40,6 +40,16 @@ export interface IpaiCityAnchor {
 export const IPAI_PERIOD = 'T3-2026' as const;
 export const IPAI_SOURCE = 'BAM–ANCFCC IPAI' as const;
 
+const IPAI_QUARTER_AR = ['الأول', 'الثاني', 'الثالث', 'الرابع'] as const;
+
+/** Locale rendering of an IPAI period stored in French notation, e.g. 'T3-2026'. */
+export function ipaiPeriodLabel(period: string, locale: 'fr' | 'en' | 'ar'): string {
+  const match = /^T([1-4])-(\d{4})$/.exec(period);
+  if (!match || locale === 'fr') return period;
+  const [, quarter, year] = match;
+  return locale === 'ar' ? `الربع ${IPAI_QUARTER_AR[Number(quarter) - 1]} ${year}` : `Q${quarter}-${year}`;
+}
+
 export const ipaiAnchors: IpaiCityAnchor[] = [
   {
     city: 'national',

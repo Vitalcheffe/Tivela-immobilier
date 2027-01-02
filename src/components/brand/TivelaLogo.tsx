@@ -12,6 +12,8 @@ export interface TivelaLogoProps {
   size?: TivelaLogoSize;
   animated?: boolean;
   caption?: boolean;
+  /** Lockup tagline under the wordmark; defaults to the French brand caption. */
+  captionText?: string;
   replayKey?: number;
   className?: string;
   title?: string;
@@ -65,11 +67,13 @@ function StaticWordmark({
   theme,
   size,
   caption,
+  captionText,
   stacked
 }: {
   theme: TivelaLogoTheme;
   size: TivelaLogoSize;
   caption: boolean;
+  captionText: string;
   stacked: boolean;
 }) {
   const colors = THEME[theme];
@@ -81,7 +85,7 @@ function StaticWordmark({
       </span>
       {caption ? (
         <span className="mt-1.5 uppercase leading-none" style={{ color: colors.caption, fontSize: metrics.caption, letterSpacing: '0.22em' }}>
-          Maroc · Émirats
+          {captionText}
         </span>
       ) : null}
     </span>
@@ -89,7 +93,7 @@ function StaticWordmark({
 }
 
 export function TivelaLogo(props: TivelaLogoProps) {
-  const { variant = 'lockup', theme = 'light', size = 'md', animated = false, caption = false, className = '', title = 'Tivela' } = props;
+  const { variant = 'lockup', theme = 'light', size = 'md', animated = false, caption = false, captionText = 'Maroc · Émirats', className = '', title = 'Tivela' } = props;
   if (animated) return <TivelaLogoAnimated {...props} />;
 
   const metrics = SIZE[size];
@@ -107,7 +111,7 @@ export function TivelaLogo(props: TivelaLogoProps) {
     return (
       <span dir="ltr" className={`inline-flex flex-col items-center ${className}`} style={{ gap: metrics.gap }}>
         {mark}
-        <StaticWordmark theme={theme} size={size} caption={caption} stacked />
+        <StaticWordmark theme={theme} size={size} caption={caption} captionText={captionText} stacked />
       </span>
     );
   }
@@ -115,7 +119,7 @@ export function TivelaLogo(props: TivelaLogoProps) {
   return (
     <span dir="ltr" className={`inline-flex items-center ${className}`} style={{ gap: metrics.gap }}>
       {mark}
-      <StaticWordmark theme={theme} size={size} caption={caption} stacked={false} />
+      <StaticWordmark theme={theme} size={size} caption={caption} captionText={captionText} stacked={false} />
     </span>
   );
 }

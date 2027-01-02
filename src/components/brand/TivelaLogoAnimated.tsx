@@ -75,11 +75,13 @@ function Wordmark({
   theme,
   size,
   caption,
+  captionText,
   stacked
 }: {
   theme: TivelaLogoTheme;
   size: TivelaLogoSize;
   caption: boolean;
+  captionText: string;
   stacked: boolean;
 }) {
   const reduced = useReducedMotion();
@@ -99,7 +101,7 @@ function Wordmark({
       </span>
       {caption ? (
         <span className="mt-1.5 uppercase leading-none" style={{ color: colors.caption, fontSize: metrics.caption, letterSpacing: '0.22em' }}>
-          Maroc · Émirats
+          {captionText}
         </span>
       ) : null}
     </motion.span>
@@ -111,6 +113,7 @@ export function TivelaLogoAnimated({
   theme = 'light',
   size = 'md',
   caption = false,
+  captionText = 'Maroc · Émirats',
   replayKey = 0,
   className = '',
   title = 'Tivela'
@@ -130,7 +133,7 @@ export function TivelaLogoAnimated({
     return (
       <span dir="ltr" className={`inline-flex flex-col items-center ${className}`} style={{ gap: metrics.gap }}>
         {mark}
-        <Wordmark theme={theme} size={size} caption={caption} stacked />
+        <Wordmark theme={theme} size={size} caption={caption} captionText={captionText} stacked />
       </span>
     );
   }
@@ -138,7 +141,7 @@ export function TivelaLogoAnimated({
   return (
     <span dir="ltr" className={`inline-flex items-center ${className}`} style={{ gap: metrics.gap }}>
       {mark}
-      <Wordmark theme={theme} size={size} caption={caption} stacked={false} />
+      <Wordmark theme={theme} size={size} caption={caption} captionText={captionText} stacked={false} />
     </span>
   );
 }

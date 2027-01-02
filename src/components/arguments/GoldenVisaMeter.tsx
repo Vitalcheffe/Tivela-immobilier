@@ -50,7 +50,7 @@ export function GoldenVisaMeter({
         <a href={RECEIPT_SOURCES.goldenVisa} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold">
           {t.visaSource}
         </a>
-        <Link href="/golden-visa" prefetch={false} className="btn-primary">Golden Visa</Link>
+        <Link href="/golden-visa" prefetch={false} className="btn-primary">{t.visaEyebrow}</Link>
       </div>
     </div>
   );

@@ -6,12 +6,12 @@ import { computeInvestment, DEFAULT_INVEST, type InvestInput } from './calculato
 import { taxSources } from './tax';
 
 function money(value: number, locale: InvestLocale, currency: string) {
-  const intl = locale === 'ar' ? 'ar-MA-u-nu-latn' : locale === 'en' ? 'en-GB' : 'fr-MA';
+  const intl = locale === 'ar' ? 'ar-u-nu-latn' : locale === 'en' ? 'en-GB' : 'fr-MA';
   return `${new Intl.NumberFormat(intl, { maximumFractionDigits: 0 }).format(Math.round(value))} ${currency}`;
 }
 
 function pct(value: number, locale: InvestLocale) {
-  const intl = locale === 'ar' ? 'ar-MA-u-nu-latn' : locale === 'en' ? 'en-GB' : 'fr-MA';
+  const intl = locale === 'ar' ? 'ar-u-nu-latn' : locale === 'en' ? 'en-GB' : 'fr-MA';
   return `${new Intl.NumberFormat(intl, { maximumFractionDigits: 1 }).format(value)} %`;
 }
 

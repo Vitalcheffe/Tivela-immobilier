@@ -18,6 +18,7 @@ type Locale = 'fr' | 'en' | 'ar';
 const COPY = {
   fr: {
     eyebrow: 'Identité · Mouvement',
+    tagline: 'Maroc · Émirats',
     title: 'Une maison d’architecture,',
     titleAccent: 'dessinée comme un plan.',
     lead: 'Le monogramme Tivela reprend deux toitures en porte-à-faux, un horizon Maroc ↔ Émirats et un axe de villa. Encre sur ivoire, filet pierre.',
@@ -49,6 +50,7 @@ const COPY = {
   },
   en: {
     eyebrow: 'Identity · Motion',
+    tagline: 'Morocco · Emirates',
     title: 'An architecture house,',
     titleAccent: 'drawn like a plan.',
     lead: 'The Tivela monogram is built from twin cantilevered roofs, a Morocco ↔ Emirates horizon, and a villa axis. Ink on ivory, stone hairline.',
@@ -80,6 +82,7 @@ const COPY = {
   },
   ar: {
     eyebrow: 'الهوية · الحركة',
+    tagline: 'المغرب · الإمارات',
     title: 'دار معمارية',
     titleAccent: 'مرسومة كالمخطط.',
     lead: 'مونوغرام تيڤيلا مبني من سقفين معلّقين، وأفق المغرب ↔ الإمارات، ومحور فيلا. حبر على عاج، وخط حجري.',
@@ -155,7 +158,7 @@ export function BrandIdentity({ locale }: { locale: Locale }) {
                 </div>
               </FadeRise>
               <FadeRise delay={0.12} className="flex justify-center lg:justify-end">
-                <TivelaLogo variant="stacked" theme="light" size="xl" animated caption replayKey={replayKey} />
+                <TivelaLogo variant="stacked" theme="light" size="xl" animated caption captionText={t.tagline} replayKey={replayKey} />
               </FadeRise>
             </div>
           </section>
@@ -169,7 +172,7 @@ export function BrandIdentity({ locale }: { locale: Locale }) {
                 <StaggerItem key={variant} className="flex min-h-[240px] flex-col border border-[#E5E1D8] bg-white p-8">
                   <p className="text-[11px] uppercase tracking-[0.18em] text-[#6B6B6B]">{variant}</p>
                   <div className="flex flex-1 items-center justify-center">
-                    <TivelaLogo variant={variant} theme="light" size="lg" animated caption={variant !== 'mark'} replayKey={replayKey} />
+                    <TivelaLogo variant={variant} theme="light" size="lg" animated caption={variant !== 'mark'} captionText={t.tagline} replayKey={replayKey} />
                   </div>
                 </StaggerItem>
               ))}
@@ -189,7 +192,7 @@ export function BrandIdentity({ locale }: { locale: Locale }) {
                       theme === 'light' ? 'border border-[#E5E1D8] bg-[#FAF9F6]' : 'bg-[#111111]'
                     }`}
                   >
-                    <TivelaLogo variant="stacked" theme={theme} size="lg" animated caption replayKey={replayKey} />
+                    <TivelaLogo variant="stacked" theme={theme} size="lg" animated caption captionText={t.tagline} replayKey={replayKey} />
                   </div>
                 ))}
               </div>
@@ -202,7 +205,7 @@ export function BrandIdentity({ locale }: { locale: Locale }) {
             </FadeRise>
             <div className="mt-8 flex flex-wrap items-end gap-10">
               {SIZES.map((size) => (
-                <TivelaLogo key={size} variant="lockup" theme="light" size={size} caption />
+                <TivelaLogo key={size} variant="lockup" theme="light" size={size} caption captionText={t.tagline} />
               ))}
             </div>
           </section>

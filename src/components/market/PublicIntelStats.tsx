@@ -17,6 +17,8 @@ export function PublicIntelStats({
         ? 'مجاميع استرشادية. المصدر: تقدير Tivela. ليست تقييماً تعاقدياً.'
         : 'Agrégats indicatifs. Source : estimation Tivela. Ce n’est pas une expertise contractuelle.';
 
+  const estimateLabel = locale === 'en' ? 'Tivela estimate' : locale === 'ar' ? 'تقدير Tivela' : 'estimation Tivela';
+
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-10 md:px-8">
       <h2 className="font-display text-2xl font-bold">{title}</h2>
@@ -31,7 +33,7 @@ export function PublicIntelStats({
             </p>
             <p className="mt-2 text-xs text-muted">
               {row.listing_volume != null ? `${row.listing_volume} · ` : ''}
-              estimation Tivela · {row.period}
+              {estimateLabel} · {row.period}
             </p>
           </div>
         ))}

@@ -3,6 +3,7 @@
 import { Link } from '@/i18n/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { Price } from '@/components/ui/Price';
+import { formatNumber } from '@/lib/currency';
 import { assistantUICopy, type AssistantUICopy } from './copy';
 import type { AssistantLocale } from '../language';
 
@@ -308,8 +309,8 @@ export function EstimateCard({ output, locale }: { output: { ok: boolean; estima
         ))}
       </div>
       {e.pricePerSqm && e.zoneMedianPerSqm ? (
-        <p className="mt-2 text-[11px] text-[#6B6B6B]" dir="ltr">
-          {Math.round(e.pricePerSqm).toLocaleString('fr-FR')} /m² · médiane quartier {Math.round(e.zoneMedianPerSqm).toLocaleString('fr-FR')} /m²
+        <p className="mt-2 text-[11px] text-[#6B6B6B]" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+          {copy.market.pricePerSqm(formatNumber(Math.round(e.pricePerSqm), locale), formatNumber(Math.round(e.zoneMedianPerSqm), locale))}
           {e.deltaVsZonePct != null ? ` (${e.deltaVsZonePct >= 0 ? '+' : ''}${e.deltaVsZonePct.toFixed(0)}%)` : ''}
         </p>
       ) : null}

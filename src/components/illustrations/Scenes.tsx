@@ -51,7 +51,7 @@ export function ConciergeScene(props: SceneProps) {
 
 export function EmptySearchScene(props: SceneProps) {
   return (
-    <Frame title={props.title ?? 'Aucun résultat'} {...props}>
+    <Frame title={props.title} {...props}>
       <rect width="320" height="220" rx="20" fill="#F8FAFC" />
       <circle cx="148" cy="96" r="46" stroke="#0F172A" strokeWidth="6" fill="#FFFFFF" />
       <path d="M182 130 214 164" stroke="#0F172A" strokeWidth="8" strokeLinecap="round" />
