@@ -5,7 +5,15 @@ import { Search } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { parseSearchQuery, searchToParams } from '@/lib/search/parse-query';
 import { formatNumber } from '@/lib/currency';
-import type { HeroZone } from '@/components/home/Hero';
+
+export type HeroZone = {
+  slug: string;
+  city: string;
+  name: string;
+  currency: string;
+  medianPricePerSqm: number;
+  grossYieldPct: number;
+};
 
 export function HeroSearch({
   locale,

@@ -33,7 +33,7 @@ Voir `.env.example`.
 
 | Variable | Rôle |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Origine canonique, `https://tivela.ma` en production |
+| `NEXT_PUBLIC_SITE_URL` | Origine canonique, `https://tivela.ma` en production. Le film de l'accueil se gère dans `/admin/content`, sans variable |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Auth cookie et lecture catalogue |
 | `SUPABASE_SERVICE_ROLE_KEY` | Profils, leads, staff, invitations (serveur uniquement) |
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `XAI_API_KEY` | Concierge LLM (sinon moteur local) |
@@ -48,7 +48,7 @@ Voir `.env.example`.
 
 ## Supabase
 
-Les migrations `0001` à `0039` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql` (état vérifié le 2027-01-02, voir `docs/continuity.md`). `0039_advisor_conversation_context.sql` ajoute `page_path` et `summary` sur `ai_conversations`. La prochaine migration libre est `0040`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
+Les migrations `0001` à `0040` sont appliquées en production, ainsi que `20261230_purge_demo_data.sql` (état vérifié le 2027-01-02, voir `docs/continuity.md`). `0039_advisor_conversation_context.sql` ajoute `page_path` et `summary` sur `ai_conversations`. La prochaine migration libre est `0041`. `0015_catalog_supply_engine.sql` ajoute jobs PDF, import, flux et veille marché.
 
 1. `0001_schema.sql` — catalogue, leads, conversations
 2. `0002_rls_admin.sql` — RLS catalogue
@@ -83,6 +83,7 @@ Les migrations `0001` à `0039` sont appliquées en production, ainsi que `20261
 31. `0036_investor_desk.sql` — bureau investisseur (ticket, veille, mémos, alertes), RLS par utilisateur
 32. `0037`–`0038` — champs catalogue programme, plans et médias
 33. `0039_advisor_conversation_context.sql` — `page_path` et `summary` sur `ai_conversations` (additive, appliquée en production)
+34. `0040_site_settings_media.sql` — réglages du site et bucket `site-media` (film de l'accueil depuis `/admin/content`)
 
 Renseigner les clés, puis `npm run seed` seulement pour un environnement hors production.
 

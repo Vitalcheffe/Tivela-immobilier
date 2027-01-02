@@ -31,6 +31,17 @@ Dernière mise à jour : 2027-01-02. Source de vérité : `main`. Ce document co
 
 L'objectif LCP < 2,5 s est tenu sur 5 pages sur 6. La carte est mesurée en alerte seulement dans le budget : son élément LCP (champ de recherche du panneau) est retardé par le rendu WebGL logiciel du laboratoire, et le premier chargement tire ~1,5 Mo de tuiles vectorielles OpenFreeMap (zoom 14) + MapLibre (268 Ko). La carte attend déjà `requestIdleCallback` avant de se monter. Pistes : affiche statique servie avant la carte, zoom initial plus doux, style allégé. Sur appareil réel avec GPU, le LCP mesuré précédemment était ~1,1 s.
 
+## Accueil refait (2027-01-02, priorité n° 1 du patron)
+
+Le patron détestait l'ancien accueil (carte qui vole toute seule sur 460 vh, swipe obligatoire, animations d'entrée, trop de modules sur téléphone). Nouvel accueil :
+
+- **Hero** : vraie vidéo plein écran (son coupé, boucle) + message fort + une recherche unique + deux liens. L'affiche AVIF (16–29 Ko) est dans le HTML initial (LCP) ; la vidéo (0,2–1,1 Mo, portrait 720×1280 pour téléphone, paysage 1280×720 pour écran) ne se charge qu'après le premier rendu, et sur mobile seulement en Wi-Fi ou au premier geste. `prefers-reduced-motion` → affiche seule.
+- **Sections** : deux marchés (fourchette des médianes publiées par pays), quatre accès, le neuf (état vide honnête), le conseiller, les villes, les professionnels. Aucune animation automatique, rien en position fixe. La page mobile passe de 16 946 px à ~7 000 px.
+- **Clips d'usine** (`src/lib/home/hero-clips.ts`, fichiers dans `public/media/hero/`) : Hassan II · Casablanca (défaut), Burj Khalifa · Dubaï, Dubai Marina, villa avec piscine. Source Pexels, licence « free to use, attribution not required », page de chaque vidéo notée dans le manifeste. Encodage : `ffmpeg … -vf crop,scale=720:1280,fps=30 -crf 31 -profile:v main -pix_fmt yuv420p -an -movflags +faststart`.
+- **Admin** : `/admin/content` (permission `content.manage`) active un clip en un clic ou envoie une vidéo Tivela (MP4/WebM ≤ 25 Mo, affiche capturée dans le navigateur) dans le bucket public `site-media`. Réglage dans `site_settings` (clé `home.hero` et `home.hero.library`), cache invalidé par `revalidateTag('site-settings')`.
+- Anciens composants supprimés (FlightHero, FlightMap, HeroVideo et son placeholder Ken Burns, HomeArguments, HomeCitiesGuides, InsightsSplit, FeaturedCarousel, PersonaStrip, LaunchClose, HomeMarketMap). `flight-path.ts` reste : l'assistant l'utilise pour sa carte.
+- Piège Tailwind : les opacités dynamiques (`via-[#0B141B]/72`) n'existent que par pas de 5 (`/70`), sinon la classe est ignorée sans erreur.
+
 ## Vague UX et langues du 2027-01-02 (déployée, `e0a6451`)
 
 - Langues : plus de chaînes françaises sur les pages EN/AR (`/marche`, sources IPAI, pied de page, hero, temps de lecture, bouton Golden Visa en arabe, nombres). Contrôle fait par extraction de texte sur 21 pages ; le RTL est propre (propriétés logiques partout).
@@ -63,6 +74,6 @@ Si `next build` est tué (exit 137) alors que typecheck, lint et tests passent, 
 
 ## Idées suivantes
 
-- Application mobile native (PWA déjà en place), alertes WhatsApp, rapports presse, Google Ads MRE, vraie vidéo drone en hero (`NEXT_PUBLIC_HERO_VIDEO_URL`).
+- Application mobile native (PWA déjà en place), alertes WhatsApp, rapports presse, Google Ads MRE. Vraies vidéos drone : à envoyer depuis `/admin/content`.
 - Abu Dhabi, Ras Al Khaimah, Charjah comme marchés catalogue.
 - Budget de performance : relever `perf` (score) sur `/ar` et `/fr/carte` une fois le matériel de CI plus stable.

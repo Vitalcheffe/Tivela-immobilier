@@ -29,6 +29,7 @@
     "src/lib/rbac-routes.test.ts",
     "src/lib/admin-permissions.test.ts",
     "src/lib/mail.test.ts",
+    "src/lib/home/hero-clips.test.ts",
     "src/lib/onboarding.test.ts",
     "src/lib/agent-stats.test.ts",
     "src/lib/lead-distribution.test.ts",

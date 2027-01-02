@@ -1,23 +1,14 @@
 import { setRequestLocale } from 'next-intl/server';
-import dynamic from 'next/dynamic';
-import { FlightHero } from '@/components/home/FlightHero';
-import { InsightsSplit } from '@/components/home/InsightsSplit';
-import { FeaturedCarousel } from '@/components/home/FeaturedCarousel';
+import { HomeHero } from '@/components/home/HomeHero';
+import { HomeAdvisor, HomeCities, HomeExplore, HomeMarkets, HomeProfessionals } from '@/components/home/HomeEssentials';
 import { OffPlanStrip } from '@/components/home/OffPlanStrip';
-import { LaunchClose } from '@/components/home/LaunchClose';
-import { HomeMarketMapGate } from '@/components/home/HomeMarketMapGate';
-import { HomeCitiesGuides } from '@/components/home/HomeCitiesGuides';
-import { HomeArguments } from '@/components/arguments/HomeArguments';
-import { getDeveloperProjects, getFeaturedProperties, getMarketZones, getProperties, toZoneMedian, zoneNameOf } from '@/lib/data';
+import { getDeveloperProjects, getMarketZones, toZoneMedian, zoneNameOf } from '@/lib/data';
 import { toOffPlanProgramme } from '@/lib/programmes';
+import { resolveHeroClip } from '@/lib/home/hero-clips';
+import { getSiteSetting } from '@/lib/site-settings';
 import { realEstateAgentJsonLd } from '@/lib/seo';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { routing, type Locale } from '@/i18n/routing';
-
-const PersonaStrip = dynamic(() => import('@/components/home/PersonaStrip').then((mod) => mod.PersonaStrip));
-const HomeRecommendations = dynamic(() =>
-  import('@/features/recommendations/HomeRecommendations').then((mod) => mod.HomeRecommendations)
-);
 
 export const revalidate = 600;
 
@@ -29,12 +20,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const loc = (locale === 'en' || locale === 'ar' ? locale : 'fr') as 'fr' | 'en' | 'ar';
-  const [featured, all, marketZones, projects] = await Promise.all([
-    getFeaturedProperties(),
-    getProperties(),
-    getMarketZones(),
-    getDeveloperProjects()
-  ]);
+  const [marketZones, projects, heroSetting] = await Promise.all([getMarketZones(), getDeveloperProjects(), getSiteSetting('home.hero')]);
   const zoneMedians = marketZones.map(toZoneMedian);
   const zones = zoneMedians.map((zone) => ({
     slug: zone.slug,
@@ -44,21 +30,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     medianPricePerSqm: zone.medianPricePerSqm,
     grossYieldPct: zone.grossYieldPct
   }));
-  const carousel = (featured.length >= 3 ? featured : all).slice(0, 8);
   const programmes = projects.map(toOffPlanProgramme);
   return (
     <>
       <JsonLd data={realEstateAgentJsonLd()} />
-      <FlightHero locale={loc} zones={zoneMedians} searchZones={zones} />
-      <HomeArguments locale={loc} zones={zoneMedians} />
-      <HomeMarketMapGate zones={zoneMedians} />
-      <HomeCitiesGuides locale={loc} zones={zoneMedians} />
-      <OffPlanStrip programmes={programmes} />
-      <InsightsSplit zones={zones} />
-      <FeaturedCarousel properties={carousel} />
-      <HomeRecommendations locale={loc} />
-      <PersonaStrip />
-      <LaunchClose />
+      <div id="main">
+        <HomeHero locale={loc} clip={resolveHeroClip(heroSetting)} zones={zones} />
+        <HomeMarkets locale={loc} zones={zoneMedians} />
+        <HomeExplore locale={loc} />
+        <OffPlanStrip programmes={programmes} />
+        <HomeAdvisor locale={loc} />
+        <HomeCities locale={loc} />
+        <HomeProfessionals locale={loc} />
+      </div>
     </>
   );
 }
