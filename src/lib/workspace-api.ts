@@ -82,6 +82,7 @@ export interface WorkspaceLead {
   suggestedReply?: string | null;
   status: 'new' | 'contacted' | 'qualified' | 'visit' | 'offer' | 'won' | 'lost' | 'closed';
   assignedUserId?: string | null;
+  notes?: string | null;
 }
 
 export interface WorkspaceMandate {
@@ -247,7 +248,8 @@ function mapLeadRow(row: Record<string, unknown>): WorkspaceLead {
     scoreBand: row.score_band === 'hot' || row.score_band === 'warm' || row.score_band === 'cold' ? row.score_band : null,
     scoreReason: (row.score_reason as string | null) ?? null,
     suggestedReply: (row.suggested_reply as string | null) ?? null,
-    status: (String(row.status ?? 'new') as WorkspaceLead['status'])
+    status: (String(row.status ?? 'new') as WorkspaceLead['status']),
+    notes: (row.notes as string | null) ?? null
   };
 }
 

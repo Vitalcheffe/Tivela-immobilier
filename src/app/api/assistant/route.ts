@@ -19,6 +19,7 @@ import { logAssistantEvent } from '@/features/assistant/log';
 import type { AssistantLocale } from '@/features/assistant/language';
 import type { TivelaUIMessage } from '@/features/assistant/actions';
 import { getSupabaseAdmin } from '@/lib/data';
+import { sanitizePageContext, sanitizeVisitorIntent } from '@/features/assistant/page-context';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -111,19 +112,54 @@ async function persistConversation(
   locale: string,
   messages: { role: string; content: string; at?: string }[],
   reply: string,
-  tools?: string[]
+  tools?: string[],
+  extra?: { pagePath?: string; summary?: string }
 ) {
   const admin = getSupabaseAdmin();
   if (!admin) return;
+  const payload = {
+    channel: 'web',
+    language: locale,
+    session_key: sessionKey,
+    locale,
+    messages: [...messages, { role: 'assistant', content: reply, at: new Date().toISOString() }],
+    qualification: tools?.length ? { tools } : {},
+    updated_at: new Date().toISOString(),
+    page_path: extra?.pagePath ?? null,
+    summary: extra?.summary ?? reply.slice(0, 400)
+  };
   try {
-    await admin.from('ai_conversations').insert({
-      channel: 'web',
-      language: locale,
-      session_key: sessionKey,
-      locale,
-      messages: [...messages, { role: 'assistant', content: reply, at: new Date().toISOString() }],
-      qualification: tools?.length ? { tools } : null
-    });
+    const existing = await admin.from('ai_conversations').select('id').eq('session_key', sessionKey).maybeSingle();
+    if (existing.data?.id) {
+      const updated = await admin.from('ai_conversations').update(payload).eq('id', existing.data.id);
+      if (updated.error && /page_path|summary/i.test(updated.error.message)) {
+        await admin
+          .from('ai_conversations')
+          .update({
+            channel: payload.channel,
+            language: payload.language,
+            session_key: payload.session_key,
+            locale: payload.locale,
+            messages: payload.messages,
+            qualification: payload.qualification,
+            updated_at: payload.updated_at
+          })
+          .eq('id', existing.data.id);
+      }
+      return;
+    }
+    const inserted = await admin.from('ai_conversations').insert(payload);
+    if (inserted.error && /page_path|summary/i.test(inserted.error.message)) {
+      await admin.from('ai_conversations').insert({
+        channel: payload.channel,
+        language: payload.language,
+        session_key: payload.session_key,
+        locale: payload.locale,
+        messages: payload.messages,
+        qualification: payload.qualification,
+        updated_at: payload.updated_at
+      });
+    }
   } catch (error) {
     console.error('[assistant-persist]', error);
   }
@@ -202,9 +238,11 @@ export async function POST(req: Request) {
     // Mode copilote : requête authentifiée depuis un workspace — le modèle
     // reçoit le rôle et quelques chiffres réels du compte.
     const copilotSystem = await buildCopilotContext(req, body);
+    const page = sanitizePageContext((body as { page?: unknown }).page ?? { path: (body as { path?: unknown }).path });
+    const intent = sanitizeVisitorIntent((body as { intent?: unknown }).intent);
 
     try {
-      const result = await streamAssistantUI(messages, ctx, copilotSystem);
+      const result = await streamAssistantUI(messages, ctx, copilotSystem, page, intent);
       await logAssistantEvent({ channel: 'web', sessionKey, locale, event: 'stream_start' });
       return result.toUIMessageStreamResponse({
         onError: (error) => {
@@ -228,7 +266,8 @@ export async function POST(req: Request) {
               locale,
               messages.map(compactUIMessage),
               text || '[outil]',
-              tools
+              tools,
+              { pagePath: page.path, summary: text.slice(0, 400) }
             );
           }
           await logAssistantEvent({

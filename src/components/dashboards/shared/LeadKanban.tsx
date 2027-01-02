@@ -117,6 +117,7 @@ export function LeadKanban({ locale }: { locale: string }) {
                         {lead.scoreBand ?? '—'} · {lead.leadScore}/100
                       </p>
                       {lead.scoreReason ? <p className="text-[11px] text-[#736E66]">{lead.scoreReason}</p> : null}
+                      {lead.notes ? <p className="mt-1 text-[11px] leading-relaxed text-[#5C5852]">{lead.notes}</p> : null}
                       {lead.suggestedReply ? <p className="mt-1 text-[11px] text-[#5C5852]">{lead.suggestedReply}</p> : null}
                     </button>
                     <select

@@ -138,6 +138,12 @@ export interface AiConversation {
   language: string;
   lead_phone: string | null;
   messages: { role: 'user' | 'assistant'; content: string; at: string }[];
+  session_key?: string | null;
+  locale?: string | null;
+  qualification?: { tools?: string[] } | null;
+  summary?: string | null;
+  page_path?: string | null;
+  updated_at?: string | null;
 }
 
 export interface MarketSnapshot {
