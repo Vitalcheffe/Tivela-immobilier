@@ -1,0 +1,55 @@
+# Continuité Tivela — notes pour le prochain agent
+
+Dernière mise à jour : 2027-01-02. Source de vérité : `main`. Ce document complète le `README.md` (installation, scripts, variables) avec l'état réel, les décisions et les prochaines étapes. Aucune clé n'apparaît ici ni dans le dépôt.
+
+## Comment travailler
+
+1. `git pull --rebase origin main` avant chaque push. Attention : un `--rebase` simple linéarise les commits de fusion ; après une fusion, vérifier `git status` avant de pousser.
+2. `npm run typecheck && npm run lint && npm test && npm run check:data && npm run build` — tout doit être vert. `npm run perf` (budget Lighthouse mobile) tourne aussi dans la CI ; en local il faut `CHROME_PATH` pointant sur un Chrome.
+3. Pousser sur `main` déclenche le déploiement Vercel. Vérifier ensuite en production avec `curl -A "<User-Agent navigateur>"` (Cloudflare peut répondre 403 aux robots). Un 404 juste après un push = déploiement en cours.
+4. Migrations : SQL idempotent dans `supabase/migrations/`, appliqué en production après le merge, puis renseigné dans `supabase_migrations.schema_migrations`. Prochaine libre : `0040`.
+5. Ne jamais inventer de bien, prix, avis, adresse ou numéro. `npm run check:data` surveille les imports de données en dur ; relire chaque état vide.
+
+## État au 2027-01-02
+
+- Production stable sur `https://tivela.ma` (FR/EN/AR). Dernier déploiement vérifié : assistant consolidé + durcissement (`f959c4c`).
+- **PR #56 (assistant consolidé) est réunie dans `main` et fermée.** Aucune PR ouverte ne reste.
+- Migrations `0001`–`0039` appliquées en production (vérifié dans `schema_migrations` et `information_schema`). `0037`/`0038` (champs catalogue, hotspots de plans, pièces/orientation) et `0039` (contexte de conversation) ont été appliquées le 2027-01-02 ; elles portaient une note « ne pas appliquer depuis l'agent » d'un agent précédent sans accès base, alors que le code déployé lisait déjà ces colonnes.
+- **Catalogue public vide** : c'est voulu (aucune donnée inventée). Les sitemaps `listings` et `programmes` sont donc vides. Tout le pipeline est prêt : brochure PDF → catalogue IA (`/admin/catalog`), import CSV/Excel, flux XML/JSON, modération (`/admin/moderation`).
+- **Blocage opérationnel** : le compte super admin `amine@tivela.ma` n'existe pas encore (table `pending_super_admins`). Sans lui, aucune soumission self-serve ne peut être modérée ; seules les organisations premium/managed vérifiées se publient automatiquement.
+
+## Mesures (production, Lighthouse mobile, 4G lent, CPU ×4, WebGL logiciel)
+
+| Page | LCP | CLS | Scripts | Perf / A11y / SEO |
+|---|---|---|---|---|
+| `/fr` | 1,10 s | 0,003 | 255 Ko | 82 / 100 / 100 |
+| `/ar` | 1,25 s | 0,013 | 256 Ko | 70 / 100 / 100 |
+| `/fr/programmes` | 1,85 s | 0,000 | 194 Ko | 73 / 100 / 92 |
+| `/fr/investir` | 1,15 s | 0,000 | 173 Ko | 73 / 100 / 91 |
+| `/fr/contact` | 1,11 s | 0,000 | 163 Ko | 72 / 100 / 100 |
+| `/fr/carte` | 4,5–5,9 s | 0,06 | 454 Ko | 52 / 96 / 91 |
+
+L'objectif LCP < 2,5 s est tenu sur 5 pages sur 6. La carte est mesurée en alerte seulement dans le budget : son élément LCP (champ de recherche du panneau) est retardé par le rendu WebGL logiciel du laboratoire, et le premier chargement tire ~1,5 Mo de tuiles vectorielles OpenFreeMap (zoom 14) + MapLibre (268 Ko). La carte attend déjà `requestIdleCallback` avant de se monter. Pistes : affiche statique servie avant la carte, zoom initial plus doux, style allégé. Sur appareil réel avec GPU, le LCP mesuré précédemment était ~1,1 s.
+
+## Sécurité (durcissement du 2027-01-02, assistant)
+
+- Le chemin de page envoyé par le client est reconstruit à partir de segments « slug » uniquement avant d'entrer dans le prompt système (`page-context.ts`).
+- Les actions des cartes (`data-action`) sont validées par zod et bornées côté serveur (`actions.ts`, `api/assistant/route.ts`).
+- `consent: true` est exigé par la route d'action pour un lead ou une visite (case cochée sur la carte). Sur le web, le modèle ne réserve ni ne crée de lead lui-même ; WhatsApp conserve ces outils (pas de cartes, contact donné dans la conversation).
+- `listVisitSlots` renvoie `[]` pour une annonce inconnue et n'expose plus l'identifiant des agents.
+- Aucun budget par défaut n'est inventé sur la carte budget → m².
+
+## Ce qui dépend du propriétaire
+
+1. Créer le compte super admin : inscription sur `https://tivela.ma/fr/signup` avec `amine@tivela.ma` (promotion automatique à la première inscription).
+2. Apporter les premières agences, promoteurs, brochures PDF, photos, plans, vidéos drone.
+3. Fournir `NEXT_PUBLIC_WHATSAPP_PHONE`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`, adresse et horaires (jamais inventer).
+4. Compte WhatsApp Business (Meta) pour le canal ; Stripe/CMI pour `PAYMENTS_ENABLED`.
+5. Supabase : protection mots de passe fuités (HaveIBeenPwned), avis advisors (extension `vector` dans `extensions` — fait par 0028), supprimer l'ancienne `RESEND_API_KEY` preview-only dans Vercel.
+6. Les jetons d'accès (GitHub, Supabase, Resend, Vercel) ont été partagés en clair dans la conversation du 2027-01-02 : à révoquer et régénérer après cette session. Le jeton Vercel fourni ne voit pas le projet `tivela-immobilier` (seulement `harch-atelier`) : redonner un jeton avec accès au projet pour piloter les déploiements par l'API.
+
+## Idées suivantes
+
+- Application mobile native (PWA déjà en place), alertes WhatsApp, rapports presse, Google Ads MRE, vraie vidéo drone en hero (`NEXT_PUBLIC_HERO_VIDEO_URL`).
+- Abu Dhabi, Ras Al Khaimah, Charjah comme marchés catalogue.
+- Budget de performance : relever `perf` (score) sur `/ar` et `/fr/carte` une fois le matériel de CI plus stable.
