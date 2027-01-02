@@ -12,7 +12,7 @@ Dernière mise à jour : 2027-01-02. Source de vérité : `main`. Ce document co
 
 ## État au 2027-01-02
 
-- Production stable sur `https://tivela.ma` (FR/EN/AR). Dernier déploiement vérifié : assistant consolidé + durcissement (`f959c4c`).
+- Production stable sur `https://tivela.ma` (FR/EN/AR). Dernier déploiement vérifié : `e0a6451` (assistant consolidé et durci, langues, UX). Aucune PR ouverte, aucune branche de vérification restante.
 - **PR #56 (assistant consolidé) est réunie dans `main` et fermée.** Aucune PR ouverte ne reste.
 - Migrations `0001`–`0039` appliquées en production (vérifié dans `schema_migrations` et `information_schema`). `0037`/`0038` (champs catalogue, hotspots de plans, pièces/orientation) et `0039` (contexte de conversation) ont été appliquées le 2027-01-02 ; elles portaient une note « ne pas appliquer depuis l'agent » d'un agent précédent sans accès base, alors que le code déployé lisait déjà ces colonnes.
 - **Catalogue public vide** : c'est voulu (aucune donnée inventée). Les sitemaps `listings` et `programmes` sont donc vides. Tout le pipeline est prêt : brochure PDF → catalogue IA (`/admin/catalog`), import CSV/Excel, flux XML/JSON, modération (`/admin/moderation`).
@@ -30,6 +30,19 @@ Dernière mise à jour : 2027-01-02. Source de vérité : `main`. Ce document co
 | `/fr/carte` | 4,5–5,9 s | 0,06 | 454 Ko | 52 / 96 / 91 |
 
 L'objectif LCP < 2,5 s est tenu sur 5 pages sur 6. La carte est mesurée en alerte seulement dans le budget : son élément LCP (champ de recherche du panneau) est retardé par le rendu WebGL logiciel du laboratoire, et le premier chargement tire ~1,5 Mo de tuiles vectorielles OpenFreeMap (zoom 14) + MapLibre (268 Ko). La carte attend déjà `requestIdleCallback` avant de se monter. Pistes : affiche statique servie avant la carte, zoom initial plus doux, style allégé. Sur appareil réel avec GPU, le LCP mesuré précédemment était ~1,1 s.
+
+## Vague UX et langues du 2027-01-02 (déployée, `e0a6451`)
+
+- Langues : plus de chaînes françaises sur les pages EN/AR (`/marche`, sources IPAI, pied de page, hero, temps de lecture, bouton Golden Visa en arabe, nombres). Contrôle fait par extraction de texte sur 21 pages ; le RTL est propre (propriétés logiques partout).
+- Lanceur du conseiller : la suggestion contextuelle et le bouton partagent un seul ancrage (plus de chevauchement sur `/golden-visa` et les pages zone) ; le bloc s'écarte pendant le défilement vers le bas et quand le menu plein écran est ouvert ; Échap ferme le menu.
+- Assistant : les titres `###` du modèle sont rendus (plus de markdown brut) ; plus d'erreur d'hydratation sur `/conseiller` (le budget mémorisé est lu après le montage).
+- Cibles tactiles ≥ 44 px sur les liens signalés (FAQ contact, connexion, index investir, puces collection, carte).
+- `/programmes` : voile de contraste sur le hero. Accueil : le CTA fixe s'efface dès que le hero décolle. `/carte` : une zone mémorisée entraîne son hub et sa région, sans écraser une zone ou une ville explicites de l'URL.
+- Reste à faire (audit UX du 2027-01-02) : cohérence du format des montants sur tout le site (un seul `Intl.NumberFormat`), fond vide pendant le vol Casablanca → Dubaï du hero, LCP de la carte.
+
+### Vérifier quand le bac à sable manque de mémoire
+
+Si `next build` est tué (exit 137) alors que typecheck, lint et tests passent, pousser les commits sur une branche temporaire (`git push origin main:refs/heads/verify/<date>`), attendre la CI GitHub (typecheck, lint, tests, build, budget Lighthouse, ~4 min), puis avancer `main` en fast-forward et supprimer la branche.
 
 ## Sécurité (durcissement du 2027-01-02, assistant)
 
