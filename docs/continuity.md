@@ -41,6 +41,9 @@ Le patron détestait l'ancien accueil (carte qui vole toute seule sur 460 vh, sw
 - **Admin** : `/admin/content` (permission `content.manage`) active un clip en un clic ou envoie une vidéo Tivela (MP4/WebM ≤ 25 Mo, affiche capturée dans le navigateur) dans le bucket public `site-media`. Réglage dans `site_settings` (clé `home.hero` et `home.hero.library`), cache invalidé par `revalidateTag('site-settings')`.
 - Anciens composants supprimés (FlightHero, FlightMap, HeroVideo et son placeholder Ken Burns, HomeArguments, HomeCitiesGuides, InsightsSplit, FeaturedCarousel, PersonaStrip, LaunchClose, HomeMarketMap). `flight-path.ts` reste : l'assistant l'utilise pour sa carte.
 - Piège Tailwind : les opacités dynamiques (`via-[#0B141B]/72`) n'existent que par pas de 5 (`/70`), sinon la classe est ignorée sans erreur.
+- **Pied de page** : colonnes rendues ouvertes (SEO, HTML serveur = client) puis repliées en accordéons après le montage sous 768 px (`FooterColumn`). Page d'accueil mobile : 4 601 px (contre 16 946 px avant).
+- **Mesures prod après refonte** (Lighthouse mobile, 4G lent) : `/fr` LCP 1,07 s, CLS 0,000, scripts 184 Ko (−71 Ko), a11y 100, SEO 100 ; `/ar` LCP 1,06 s. Rien ne bouge au repos (comparaison de deux captures à 2 s d'écart : 0 pixel changé).
+- **À vérifier quand le super admin existera** : le parcours complet de `/admin/content` (activation d'un clip, envoi d'une vidéo). L'API, la migration et les gardes sont en place et testés (typecheck, tests unitaires du résolveur), mais le clic en prod n'a pas pu être exercé sans compte admin.
 
 ## Vague UX et langues du 2027-01-02 (déployée, `e0a6451`)
 
