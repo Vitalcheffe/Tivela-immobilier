@@ -4,10 +4,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from '@/i18n/navigation';
 import type { ZoneMedian } from '@/lib/data';
-import { formatNumber } from '@/lib/currency';
 import { zoneNameOf, zonePathOf } from '@/lib/market/zone-label';
 
-const AtlasFallback = dynamic(() => import('@/components/map/AtlasFallback').then((mod) => mod.AtlasFallback), {
+const HomeZoneLeaflet = dynamic(() => import('@/components/map/HomeZoneLeaflet').then((mod) => mod.HomeZoneLeaflet), {
   ssr: false,
   loading: () => <div className="h-full w-full animate-pulse bg-[#d9e3ea]" aria-hidden />
 });
@@ -31,7 +30,6 @@ export function HomeZoneMap({ locale, zones }: { locale: 'fr' | 'en' | 'ar'; zon
   const [mounted, setMounted] = useState(false);
   const [market, setMarket] = useState<'MA' | 'AE'>('MA');
   const shown = useMemo(() => zones.filter((zone) => zone.country === market), [zones, market]);
-  const labels = useMemo(() => Object.fromEntries(shown.map((zone) => [zone.slug, `${formatNumber(zone.medianPricePerSqm, locale)} ${zone.currency}`])), [shown, locale]);
   const names = useMemo(() => Object.fromEntries(shown.map((zone) => [zone.slug, zoneNameOf(zone, locale)])), [shown, locale]);
 
   useEffect(() => {
@@ -76,7 +74,7 @@ export function HomeZoneMap({ locale, zones }: { locale: 'fr' | 'en' | 'ar'; zon
         </div>
         <div ref={ref} className="relative mt-6 h-[400px] overflow-hidden rounded-[28px] border border-[#E7E3DC] bg-[#d9e3ea] md:h-[460px]">
           {mounted && shown.length > 0 ? (
-            <AtlasFallback market={market} zones={shown} locale={locale} selectedId="" labels={labels} names={names} onSelect={(slug) => {
+            <HomeZoneLeaflet market={market} zones={shown} locale={locale} names={names} onSelect={(slug) => {
               const zone = zones.find((item) => item.slug === slug);
               if (zone) router.push(zonePathOf(zone));
             }} />
