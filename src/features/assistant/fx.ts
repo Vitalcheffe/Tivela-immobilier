@@ -44,6 +44,6 @@ export async function loadFxSnapshot(): Promise<FxSnapshot> {
     rates: FALLBACK_RATES,
     live: false,
     updatedAt: new Date().toISOString(),
-    source: 'Taux de secours Tivela (FALLBACK_RATES) — pas un fixing du jour'
+    source: 'Tivela fallback rates (not a same-day fixing)'
   };
 }

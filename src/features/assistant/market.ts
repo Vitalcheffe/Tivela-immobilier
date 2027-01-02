@@ -14,6 +14,16 @@ export interface MarketPriceQuery {
 export const MARKET_PRICES_DISCLAIMER =
   'Estimations Tivela au m² (médianes de quartier et agrégats publics), pas des annonces ni des offres.';
 
+const MARKET_PRICES_DISCLAIMERS: Record<'fr' | 'en' | 'ar', string> = {
+  fr: MARKET_PRICES_DISCLAIMER,
+  en: 'Tivela estimates per m² (neighbourhood medians and public aggregates), not listings or offers.',
+  ar: 'تقديرات تيفيلا للمتر المربع (وسيطات الأحياء ومؤشرات عامة)، ليست إعلانات ولا عروضاً.'
+};
+
+export function marketPricesDisclaimer(locale: 'fr' | 'en' | 'ar'): string {
+  return MARKET_PRICES_DISCLAIMERS[locale] ?? MARKET_PRICES_DISCLAIMER;
+}
+
 const norm = (value: string) =>
   value
     .toLowerCase()
@@ -169,6 +179,6 @@ export function marketPricesFor(
     publicAggregates,
     ipai: query.country === 'AE' ? null : ipaiForCity(typeof ipaiCity === 'string' ? ipaiCity.toLowerCase() : undefined, locale),
     empty: zoneRows.length === 0 && publicAggregates.length === 0,
-    disclaimer: MARKET_PRICES_DISCLAIMER
+    disclaimer: marketPricesDisclaimer(locale)
   };
 }

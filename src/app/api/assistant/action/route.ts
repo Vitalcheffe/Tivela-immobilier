@@ -25,7 +25,9 @@ const ActionSchema = z.discriminatedUnion('kind', [
     name: z.string().min(2).max(120),
     email: z.string().email().optional(),
     phone: z.string().min(6).max(30).optional(),
-    locale: z.enum(['fr', 'en', 'ar']).default('fr')
+    locale: z.enum(['fr', 'en', 'ar']).default('fr'),
+    // Consentement vérifié côté serveur : la case doit être cochée sur la carte.
+    consent: z.literal(true)
   }),
   z.object({
     kind: z.literal('lead'),
@@ -37,7 +39,8 @@ const ActionSchema = z.discriminatedUnion('kind', [
     city: z.string().max(40).optional(),
     timeline: z.enum(['immediate', '6m', '12m', 'exploring']).optional(),
     message: z.string().max(600).optional(),
-    locale: z.enum(['fr', 'en', 'ar']).default('fr')
+    locale: z.enum(['fr', 'en', 'ar']).default('fr'),
+    consent: z.literal(true)
   }),
   z.object({
     kind: z.literal('alert'),

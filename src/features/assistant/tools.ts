@@ -185,7 +185,9 @@ export function createAssistantTools(ctx: AssistantToolContext) {
       }),
       execute: async (input) => {
         const slots = await listOpenSlots(input.listingSlug);
-        return { count: slots.length, slots, empty: slots.length === 0 };
+        // L'identifiant de l'agent reste interne : le public ne voit que le créneau.
+        const publicSlots = slots.map(({ id, startsAt, endsAt, timezone }) => ({ id, startsAt, endsAt, timezone }));
+        return { count: publicSlots.length, slots: publicSlots, empty: publicSlots.length === 0 };
       }
     }),
 
@@ -287,8 +289,13 @@ export function createAssistantTools(ctx: AssistantToolContext) {
 
   if (ctx.channel !== 'web') return grounded;
 
+  // Sur le web, les écritures (lead, visite) passent par les cartes interactives et
+  // leur consentement explicite — jamais par un appel d'outil du modèle. WhatsApp,
+  // sans cartes, garde ces outils : le contact y est donné dans la conversation.
+  const { bookVisitSlot: _modelBookVisit, createQualifiedLead: _modelLead, ...webTools } = grounded;
+
   return {
-    ...grounded,
+    ...webTools,
 
     startBuyerQuiz: tool({
       description:

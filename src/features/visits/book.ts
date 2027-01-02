@@ -27,6 +27,8 @@ export async function listOpenSlots(listingSlug?: string | null): Promise<VisitS
       const project = await admin.from('developer_projects').select('developer_user_id').eq('slug', listingSlug).maybeSingle();
       if (project.data?.developer_user_id) agentIds = [project.data.developer_user_id as string];
     }
+    // Annonce inconnue ou sans agent : aucun créneau, jamais ceux des autres agences.
+    if (!agentIds || agentIds.length === 0) return [];
   }
 
   let query = admin
@@ -36,7 +38,7 @@ export async function listOpenSlots(listingSlug?: string | null): Promise<VisitS
     .gte('starts_at', new Date().toISOString())
     .order('starts_at', { ascending: true })
     .limit(20);
-  if (agentIds && agentIds.length > 0) query = query.in('user_id', agentIds);
+  if (agentIds) query = query.in('user_id', agentIds);
 
   const { data, error } = await query;
   if (error || !data) return [];
@@ -164,13 +166,16 @@ export async function sendVisitConfirmation(input: {
     if (typeof data?.email === 'string' && data.email.includes('@')) recipients.add(data.email);
   }
 
+  const mailCopy = {
+    fr: { hello: `Bonjour ${input.name},`, body: `Votre visite est confirmée : ${when}.`, ics: 'Le fichier calendrier est joint.', sign: 'Tivela Immobilier' },
+    en: { hello: `Hello ${input.name},`, body: `Your visit is confirmed: ${when}.`, ics: 'The calendar file is attached.', sign: 'Tivela Immobilier' },
+    ar: { hello: `مرحباً ${input.name}،`, body: `زيارتك مؤكدة: ${when}.`, ics: 'ملف التقويم مرفق.', sign: 'تيفيلا للعقارات' }
+  }[input.locale] ?? { hello: `Bonjour ${input.name},`, body: `Votre visite est confirmée : ${when}.`, ics: 'Le fichier calendrier est joint.', sign: 'Tivela Immobilier' };
   for (const to of recipients) {
     await sendMail({
       to,
       subject: title,
-      text: [`Bonjour ${input.name},`, '', `Votre visite est confirmée : ${when}.`, 'Le fichier calendrier est joint.', '', 'Tivela Immobilier'].join(
-        '\n'
-      ),
+      text: [mailCopy.hello, '', mailCopy.body, mailCopy.ics, '', mailCopy.sign].join('\n'),
       attachments: [{ filename: 'visite-tivela.ics', content: Buffer.from(ics).toString('base64'), contentType: 'text/calendar' }]
     });
   }

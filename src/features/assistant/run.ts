@@ -122,7 +122,9 @@ export async function streamAssistantUI(
   return streamText({
     model: ASSISTANT_MODEL,
     system,
-    messages: await convertToModelMessages(messages),
+    // Un flux coupé après un appel d'outil laisse un outil sans résultat : on l'ignore
+    // plutôt que de faire rejeter tous les tours suivants par le fournisseur.
+    messages: await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true }),
     tools: createAssistantTools({ ...ctx, locale }),
     stopWhen: stepCountIs(6),
     // Les arguments structurés du quiz peuvent être longs : 500 tokens

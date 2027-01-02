@@ -1,4 +1,5 @@
 import type { UIMessage } from 'ai';
+import { z } from 'zod';
 
 /* ------------------------------------------------------------------ */
 /* Actions structurées entre les cartes (client) et le modèle.         */
@@ -45,12 +46,37 @@ export interface TivelaUIData {
 
 export type TivelaUIMessage = UIMessage<Record<string, unknown>, TivelaUIData>;
 
+const short = (max: number) => z.string().max(max);
+const quizValue = z.union([short(120), z.array(short(60)).max(12), z.number().finite()]);
+
+/** Schéma strict : une part data-action forgée ne reach jamais le prompt système. */
+export const ActionDataSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('quiz_answers'),
+    intent: z.enum(['live', 'invest', 'both']).optional(),
+    city: short(40).optional(),
+    answers: z.record(quizValue.optional())
+  }),
+  z.object({ type: z.literal('visit_booked'), slotId: z.string().max(64), startsAt: short(60), name: short(120) }),
+  z.object({
+    type: z.literal('lead_captured'),
+    name: short(120),
+    budget: z.number().finite().optional(),
+    currency: short(8).optional(),
+    city: short(40).optional(),
+    timeline: short(40).optional()
+  }),
+  z.object({ type: z.literal('alert_created'), label: short(140) })
+]);
+
+/** Valide et borne une action reçue du client ; `null` si elle ne correspond à aucune carte connue. */
+export function sanitizeActionData(value: unknown): AssistantAction | null {
+  const parsed = ActionDataSchema.safeParse(value);
+  return parsed.success ? (parsed.data as AssistantAction) : null;
+}
+
 function isAction(value: unknown): value is AssistantAction {
-  if (!value || typeof value !== 'object') return false;
-  const type = (value as { type?: unknown }).type;
-  return (
-    type === 'quiz_answers' || type === 'visit_booked' || type === 'lead_captured' || type === 'alert_created'
-  );
+  return sanitizeActionData(value) !== null;
 }
 
 /** Extrait les actions de la dernière part data-action du dernier message utilisateur. */
@@ -60,9 +86,10 @@ export function extractLastUserActions(messages: TivelaUIMessage[]): AssistantAc
     if (message.role !== 'user') continue;
     const actions: AssistantAction[] = [];
     for (const part of message.parts ?? []) {
-      if (part.type === 'data-action' && isAction((part as { data?: unknown }).data)) {
-        actions.push((part as { data: AssistantAction }).data);
-      }
+      if (part.type !== 'data-action') continue;
+      const action = sanitizeActionData((part as { data?: unknown }).data);
+      if (action) actions.push(action);
+
     }
     return actions;
   }

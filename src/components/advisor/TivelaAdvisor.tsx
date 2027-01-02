@@ -499,7 +499,7 @@ function AdvisorSurface({
                   key={chip}
                   type="button"
                   onClick={() => onChip(chip)}
-                  className="min-h-11 rounded-full border border-[#E5E1D8] bg-white px-3 text-left text-[12px] font-semibold leading-snug text-[#2A2A2A]"
+                  className="min-h-11 rounded-full border border-[#E5E1D8] bg-white px-3 text-start text-[12px] font-semibold leading-snug text-[#2A2A2A]"
                 >
                   {chip}
                 </button>

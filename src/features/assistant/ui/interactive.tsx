@@ -218,7 +218,8 @@ export function ContactCard({ locale, onAction }: { locale: AssistantLocale; onA
           name: name.trim(),
           [looksEmail ? 'email' : 'phone']: contact.trim(),
           message: message.trim() || undefined,
-          locale
+          locale,
+          consent: true
         })
       });
       if (!res.ok) throw new Error('failed');
@@ -312,12 +313,13 @@ export function VisitSlotsCard({
   const [busy, setBusy] = useState(false);
   const [booked, setBooked] = useState<VisitSlotShape | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
 
   const looksEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim());
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || !slotId || name.trim().length < 2 || contact.trim().length < 6) return;
+    if (busy || !slotId || name.trim().length < 2 || contact.trim().length < 6 || !consent) return;
     setBusy(true);
     setError(null);
     try {
@@ -402,8 +404,12 @@ export function VisitSlotsCard({
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder={copy.visits.yourName} autoComplete="name" className={INPUT} aria-label={copy.visits.yourName} />
             <input value={contact} onChange={(e) => setContact(e.target.value)} placeholder={copy.visits.emailOrPhone} autoComplete="email" className={INPUT} aria-label={copy.visits.emailOrPhone} />
           </div>
+          <label className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-[#5C5852]">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
+            <span>{copy.lead.privacy}</span>
+          </label>
           {error ? <p className="mt-2 text-xs text-[#9C3D2E]">{error}</p> : null}
-          <button type="submit" disabled={busy || name.trim().length < 2 || contact.trim().length < 6} className={`${BTN_DARK} mt-3 w-full`}>
+          <button type="submit" disabled={busy || !consent || name.trim().length < 2 || contact.trim().length < 6} className={`${BTN_DARK} mt-3 w-full`}>
             {copy.visits.confirm}
           </button>
         </>

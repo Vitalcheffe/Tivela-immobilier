@@ -17,7 +17,7 @@ import { onboardingStepsForRole } from '@/lib/onboarding';
 import { resolveActor } from '@/lib/rbac-auth';
 import { logAssistantEvent } from '@/features/assistant/log';
 import type { AssistantLocale } from '@/features/assistant/language';
-import type { TivelaUIMessage } from '@/features/assistant/actions';
+import { sanitizeActionData, type TivelaUIMessage } from '@/features/assistant/actions';
 import { getSupabaseAdmin } from '@/lib/data';
 import { sanitizePageContext, sanitizeVisitorIntent } from '@/features/assistant/page-context';
 
@@ -69,11 +69,19 @@ function sanitizeUIMessages(messages: UIMessage[]): TivelaUIMessage[] {
           (part as { state?: string }).state !== 'input-streaming'
       )
       .slice(0, MAX_PARTS)
-      .map((part) =>
-        part.type === 'text'
-          ? { type: 'text' as const, text: sanitizeUserText((part as { text?: string }).text ?? '') }
-          : part
-      )
+      .map((part) => {
+        if (part.type === 'text') {
+          return { type: 'text' as const, text: sanitizeUserText((part as { text?: string }).text ?? '') };
+        }
+        // Les actions des cartes sont validées par zod : toute autre charge est écartée.
+        if (part.type === 'data-action') {
+          const action = sanitizeActionData((part as { data?: unknown }).data);
+          if (!action) return null;
+          return { ...part, data: action } as typeof part;
+        }
+        return part;
+      })
+      .filter((part): part is NonNullable<typeof part> => part !== null)
   })) as TivelaUIMessage[];
 }
 
@@ -129,9 +137,16 @@ async function persistConversation(
     summary: extra?.summary ?? reply.slice(0, 400)
   };
   try {
-    const existing = await admin.from('ai_conversations').select('id').eq('session_key', sessionKey).maybeSingle();
-    if (existing.data?.id) {
-      const updated = await admin.from('ai_conversations').update(payload).eq('id', existing.data.id);
+    // Les anciennes clés ont plusieurs lignes (un insert par tour) : on prend la plus récente.
+    const existing = await admin
+      .from('ai_conversations')
+      .select('id')
+      .eq('session_key', sessionKey)
+      .order('created_at', { ascending: false })
+      .limit(1);
+    const existingId = existing.data?.[0]?.id as string | undefined;
+    if (existingId) {
+      const updated = await admin.from('ai_conversations').update(payload).eq('id', existingId);
       if (updated.error && /page_path|summary/i.test(updated.error.message)) {
         await admin
           .from('ai_conversations')
@@ -144,7 +159,7 @@ async function persistConversation(
             qualification: payload.qualification,
             updated_at: payload.updated_at
           })
-          .eq('id', existing.data.id);
+          .eq('id', existingId);
       }
       return;
     }

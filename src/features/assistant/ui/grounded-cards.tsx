@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Price } from '@/components/ui/Price';
-import { convert } from '@/lib/currency';
+import { convert, formatNumber } from '@/lib/currency';
 import { FALLBACK_RATES } from '@/lib/constants';
 import type { AssistantLocale } from '../language';
 import { SourcePill } from './SourcePill';
@@ -41,7 +41,8 @@ const COPY = {
     noWhatsapp: 'Le numéro WhatsApp public n’est pas configuré.',
     catalogue: 'Catalogue',
     emptyCatalogue: 'Le catalogue publié est vide. Aucun prix ni lot n’est inventé.',
-    missing: 'Donnée manquante'
+    missing: 'Donnée manquante',
+    publishedMedians: 'Médianes de zone publiées'
   },
   en: {
     fees: 'Acquisition cost',
@@ -66,7 +67,8 @@ const COPY = {
     noWhatsapp: 'The public WhatsApp number is not configured.',
     catalogue: 'Catalogue',
     emptyCatalogue: 'The published catalogue is empty. No price or lot is invented.',
-    missing: 'Missing data'
+    missing: 'Missing data',
+    publishedMedians: 'Published zone medians'
   },
   ar: {
     fees: 'كلفة الاقتناء',
@@ -91,7 +93,8 @@ const COPY = {
     noWhatsapp: 'رقم واتساب العام غير مضبوط.',
     catalogue: 'الكتالوج',
     emptyCatalogue: 'الكتالوج المنشور فارغ. لا يُختلق ثمن ولا وحدة.',
-    missing: 'بيان ناقص'
+    missing: 'بيان ناقص',
+    publishedMedians: 'وسيطات الأحياء المنشورة'
   }
 } as const;
 
@@ -202,9 +205,10 @@ export function BudgetSqmCard({
   locale: AssistantLocale;
 }) {
   const copy = COPY[locale];
-  const baseMa = output.morocco?.budgetNative ?? 3_000_000;
-  const [budget, setBudget] = useState(baseMa);
-  const scale = baseMa > 0 ? budget / baseMa : 1;
+  // Aucun budget inventé : le curseur n'apparaît que si une médiane publiée fixe la base.
+  const baseMa = typeof output.morocco?.budgetNative === 'number' && output.morocco.budgetNative > 0 ? output.morocco.budgetNative : null;
+  const [budget, setBudget] = useState(baseMa ?? 0);
+  const scale = baseMa ? budget / baseMa : 1;
   const scaled = (side?: typeof output.morocco) =>
     side && !side.empty && side.sqm
       ? { ...side, sqm: Math.round(side.sqm * scale * 10) / 10 }
@@ -212,23 +216,25 @@ export function BudgetSqmCard({
   return (
     <div className={CARD}>
       <p className={EYEBROW}>{copy.sqm}</p>
-      <label className="mt-2 block text-[11px] text-[#6B6B6B]">
-        {budget.toLocaleString('fr-FR')} MAD
-        <input
-          type="range"
-          min={Math.round(baseMa * 0.4)}
-          max={Math.round(baseMa * 2)}
-          step={50000}
-          value={budget}
-          onChange={(event) => setBudget(Number(event.target.value))}
-          className="mt-2 w-full accent-[#111111]"
-        />
-      </label>
+      {baseMa ? (
+        <label className="mt-2 block text-[11px] text-[#6B6B6B]">
+          {formatNumber(budget, locale)} MAD
+          <input
+            type="range"
+            min={Math.round(baseMa * 0.4)}
+            max={Math.round(baseMa * 2)}
+            step={50000}
+            value={budget}
+            onChange={(event) => setBudget(Number(event.target.value))}
+            className="mt-2 w-full accent-[#111111]"
+          />
+        </label>
+      ) : null}
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
         <SqmSide side={scaled(output.morocco)} locale={locale} />
         <SqmSide side={scaled(output.uae)} locale={locale} />
       </div>
-      <SourcePill source={output.fxSource ?? 'Médianes de zone publiées'} />
+      <SourcePill source={output.fxSource ?? copy.publishedMedians} />
     </div>
   );
 }
@@ -316,7 +322,7 @@ export function LotsCard({
                   {step.label} · {step.pct}%
                 </span>
                 <span className="tabular-nums" dir="ltr">
-                  {amount.toLocaleString('fr-FR')} {currency}
+                  {formatNumber(amount, locale)} {currency}
                 </span>
               </li>
             );
@@ -590,7 +596,7 @@ export function YieldCard({
       <p className="mt-1 text-2xl font-semibold tabular-nums" dir="ltr">{output.grossYieldPct}%</p>
       {output.indicativeAnnual ? (
         <p className="mt-1 text-xs tabular-nums" dir="ltr">
-          {output.indicativeAnnual.toLocaleString('fr-FR')} {output.currency}
+          {formatNumber(output.indicativeAnnual, locale)} {output.currency}
         </p>
       ) : null}
       <p className="mt-1 text-[10px] text-[#8A857D]">{output.note}</p>

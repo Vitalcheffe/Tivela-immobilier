@@ -62,10 +62,24 @@ function stripLocale(path: string): string {
   return path.replace(/^\/(fr|en|ar)(?=\/|$)/, '') || '/';
 }
 
+/**
+ * Reconstruit le chemin à partir des seuls segments conformes (slugs, chiffres,
+ * tirets). Tout autre contenu — espaces, balises, phrases — est écarté : le chemin
+ * finit dans le prompt système, il ne doit jamais porter de texte libre.
+ */
+function safePath(path: string): string {
+  const kept = path
+    .split('/')
+    .filter(Boolean)
+    .filter((segment) => /^[A-Za-z0-9][A-Za-z0-9._~-]{0,80}$/.test(segment))
+    .slice(0,8);
+  return kept.length ? `/${kept.join('/')}` : '/';
+}
+
 /** Lit un chemin public et n'en retient que les identifiants de catalogue. */
 export function parseAdvisorPath(rawPath: unknown): AdvisorPageContext {
   const path = typeof rawPath === 'string' ? sanitizeUserText(rawPath).slice(0, 240) : '/';
-  const clean = stripLocale(path.split('?')[0] || '/');
+  const clean = safePath(stripLocale(path.split('?')[0] || '/'));
   const parts = clean.split('/').filter(Boolean);
 
   if (parts[0] === 'marche' && parts[1] && parts[2]) {

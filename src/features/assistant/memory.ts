@@ -31,7 +31,11 @@ export function writeAdvisorMemory(locale: 'fr' | 'en' | 'ar', messages: TivelaU
   const usable = messages.filter((message) => message.id !== 'greeting').slice(-MAX_MESSAGES);
   if (usable.length === 0) return;
   const payload: AdvisorMemory = { locale, messages: usable, updatedAt: new Date().toISOString() };
-  window.localStorage.setItem(ADVISOR_MEMORY_KEY, JSON.stringify(payload));
+  try {
+    window.localStorage.setItem(ADVISOR_MEMORY_KEY, JSON.stringify(payload));
+  } catch {
+    // Quota dépassé ou stockage indisponible : la conversation reste en mémoire vive.
+  }
 }
 
 export function clearAdvisorMemory(): void {
