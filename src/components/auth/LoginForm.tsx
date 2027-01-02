@@ -229,11 +229,11 @@ export function LoginForm() {
             setSuccess(null);
             setFieldErrors({});
           }}
-          className="text-start font-medium text-cobalt hover:text-cobalt-deep"
+          className="inline-flex min-h-11 items-center text-start font-medium text-cobalt hover:text-cobalt-deep"
         >
           {mode === 'password' ? copy.magicLink : copy.usePassword}
         </button>
-        <Link href="/forgot-password" className="text-start font-medium text-cobalt hover:text-cobalt-deep">
+        <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-start font-medium text-cobalt hover:text-cobalt-deep">
           {copy.forgotLink}
         </Link>
         <p className="text-muted">

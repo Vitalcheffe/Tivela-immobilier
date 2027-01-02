@@ -436,7 +436,19 @@ export function CarteExperience({
     const saved = readVisitorIntent();
     if (!saved) return;
     setBudget(Math.round(convert(saved.budget, saved.currency, code, rates)));
-    if (saved.zone) setSelectedId(saved.zone);
+    // La zone mémorisée ne remplace une zone ou une ville explicitement demandées dans l'URL,
+    // et quand elle s'applique, la région et le hub suivent (sinon : panneau Dubaï, carte Casablanca).
+    if (saved.zone && !parsed.zoneSlug && !parsed.city) {
+      const zone = zones.find((item) => item.slug === saved.zone);
+      if (zone) {
+        setSelectedId(zone.slug);
+        setZoneA(zone.slug);
+        if (hub !== 'compare') setHub(zone.country);
+        setPlace(zone.country === 'AE' ? zone.emirate ?? zone.city : zone.city);
+      }
+    }
+    // Restauration au premier montage uniquement.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, initialBudget, rates]);
 
   useEffect(() => {
@@ -832,7 +844,7 @@ export function CarteExperience({
           <div className="tivela-atlas-glass absolute inset-x-0 bottom-0 max-h-[78dvh] overflow-hidden rounded-t-[24px] p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="font-semibold">{ui.filters}</p>
-              <button type="button" className="text-sm" onClick={() => { setFiltersOpen(false); setMobilePanel(null); }}>{copy.close}</button>
+              <button type="button" className="inline-flex min-h-11 items-center px-2 text-sm" onClick={() => { setFiltersOpen(false); setMobilePanel(null); }}>{copy.close}</button>
             </div>
             <div className="max-h-[64dvh] overflow-y-auto pb-8">{filters}</div>
           </div>
@@ -874,7 +886,7 @@ export function CarteExperience({
         <div className="mb-2 flex items-center justify-between gap-2">
           <button
             type="button"
-            className="tivela-atlas-chip rounded-full px-3 py-1.5 text-[11px] font-semibold"
+            className="tivela-atlas-chip inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-[11px] font-semibold"
             onClick={() => setCarouselOpen((value) => !value)}
           >
             {carouselOpen ? ui.hideCarousel : ui.showCarousel}

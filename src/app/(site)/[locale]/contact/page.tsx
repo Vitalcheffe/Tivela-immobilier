@@ -152,7 +152,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               <div className="mt-3 divide-y divide-[#E7E3DC]">
                 {t.faqs.map(([question, answer]) => (
                   <details key={question} className="py-3">
-                    <summary className="cursor-pointer text-sm font-semibold">{question}</summary>
+                    <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">{question}</summary>
                     <p className="mt-2 text-sm leading-6 text-[#5C5852]">{answer}</p>
                   </details>
                 ))}

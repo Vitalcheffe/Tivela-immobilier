@@ -47,7 +47,7 @@ import type { AssistantAction, TivelaUIMessage } from '@/features/assistant/acti
 import type { AssistantLocale } from '@/features/assistant/language';
 import type { NormalizedBuyerQuiz } from '@/features/assistant/quiz';
 import { parseAdvisorPath } from '@/features/assistant/page-context';
-import { readVisitorIntent } from '@/lib/visitor-intent';
+import { readVisitorIntent, type VisitorIntent } from '@/lib/visitor-intent';
 import { starterChips } from '@/features/assistant/starters';
 import { readAdvisorMemory, writeAdvisorMemory } from '@/features/assistant/memory';
 import './advisor.css';
@@ -193,7 +193,11 @@ export function TivelaAdvisor({
 
   const busy = status === 'submitted' || status === 'streaming';
   const presence: AdvisorPresence = speaking ? 'speaking' : status === 'streaming' ? 'streaming' : busy ? 'thinking' : 'idle';
-  const chips = useMemo(() => starterChips(locale, parseAdvisorPath(pathname), readVisitorIntent()), [locale, pathname]);
+  // Le budget mémorisé (localStorage) n'est lu qu'après le montage : le HTML serveur et le
+  // premier rendu client restent identiques (sinon React signale une erreur d'hydratation).
+  const [intent, setIntent] = useState<VisitorIntent | null>(null);
+  useEffect(() => setIntent(readVisitorIntent()), []);
+  const chips = useMemo(() => starterChips(locale, parseAdvisorPath(pathname), intent), [locale, pathname, intent]);
 
   useEffect(() => {
     const memory = readAdvisorMemory();

@@ -187,10 +187,10 @@ export function CollectionView({
               <button type="button" onClick={() => setDrawerOpen(true)} className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] px-4 text-sm font-semibold">
                 {copy.emptyCta}
               </button>
-              <Link href="/programmes" className="rounded-full border border-[#E7E3DC] px-4 py-2.5 text-sm font-semibold">
+              <Link href="/programmes" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] px-4 py-2.5 text-sm font-semibold">
                 {locale === 'en' ? 'Off-plan programmes' : locale === 'ar' ? 'المشاريع على الخارطة' : 'Programmes off-plan'}
               </Link>
-              <Link href="/marche" className="rounded-full border border-[#E7E3DC] px-4 py-2.5 text-sm font-semibold">
+              <Link href="/marche" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] px-4 py-2.5 text-sm font-semibold">
                 {locale === 'en' ? 'Market guides' : locale === 'ar' ? 'أدلة السوق' : 'Guides marché'}
               </Link>
             </div>
@@ -445,7 +445,7 @@ export function CollectionView({
 
       {filtersOpen ? (
         <div className="fixed inset-0 z-[70] md:hidden">
-          <button type="button" className="absolute inset-0 bg-black/35" aria-label={locale === 'en' ? 'Close filters' : 'Fermer'} onClick={() => setFiltersOpen(false)} />
+          <button type="button" className="absolute inset-0 bg-black/35" aria-label={locale === 'en' ? 'Close filters' : locale === 'ar' ? 'إغلاق عوامل التصفية' : 'Fermer'} onClick={() => setFiltersOpen(false)} />
           <div
             className="absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-[28px] border border-[#E7E3DC] bg-white p-5"
             style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}

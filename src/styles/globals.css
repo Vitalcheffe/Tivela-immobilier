@@ -195,6 +195,21 @@ header .glass {
   bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 1.25rem));
 }
 
+.concierge-fab {
+  transition:
+    opacity 240ms ease,
+    translate 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.concierge-fab.is-tucked {
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 1.25rem;
+}
+body.menu-open .concierge-fab {
+  opacity: 0;
+  pointer-events: none;
+}
+
 body.has-sticky-bar .concierge-fab {
   bottom: calc(8.4rem + env(safe-area-inset-bottom));
 }

@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: false },
   typescript: { ignoreBuildErrors: false },
   serverExternalPackages: ['unpdf', 'exceljs', 'sharp'],
+  experimental: {
+    // Build plus léger en mémoire (les assets compilés ne sont pas tous gardés en RAM) :
+    // utile en CI comme sur une machine de développement contrainte.
+    webpackMemoryOptimizations: true
+  },
   async headers() {
     const csp = [
       "default-src 'self'",

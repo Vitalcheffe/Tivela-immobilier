@@ -11,6 +11,7 @@ import { AnimatedFigure } from '@/components/arguments/AnimatedFigure';
 import { SourcePill } from '@/components/arguments/SourcePill';
 import { HeroSearch } from '@/components/home/HeroSearch';
 import { readVisitorIntent, writeVisitorIntent } from '@/lib/visitor-intent';
+import { isGenericZoneSource } from '@/lib/market/provenance';
 import { prefersReducedMotion } from '@/components/map/atlas-geo';
 import { FLIGHT_STOPS, scrollProgress, stopAt, type FlightStopId } from './flight-path';
 import type { HeroZone } from './Hero';
@@ -30,7 +31,8 @@ const COPY = {
     coast: 'Côte atlantique',
     casablanca: 'Casablanca',
     dubai: 'Dubaï résidentiel',
-    emirates: 'Sept émirats'
+    emirates: 'Sept émirats',
+    sample: 'n'
   },
   en: {
     before: 'Your budget,',
@@ -42,7 +44,8 @@ const COPY = {
     coast: 'Atlantic coast',
     casablanca: 'Casablanca',
     dubai: 'Residential Dubai',
-    emirates: 'Seven emirates'
+    emirates: 'Seven emirates',
+    sample: 'sample'
   },
   ar: {
     before: 'ميزانيتك،',
@@ -54,14 +57,25 @@ const COPY = {
     coast: 'الساحل الأطلسي',
     casablanca: 'الدار البيضاء',
     dubai: 'دبي السكنية',
-    emirates: 'الإمارات السبع'
+    emirates: 'الإمارات السبع',
+    sample: 'عينة'
   }
 } as const;
 
+function sourceName(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar') {
+  return zone.country === 'AE' ? (locale === 'ar' ? 'تجميع دبي' : locale === 'en' ? 'Dubai aggregate' : 'Agrégat Dubaï') : locale === 'ar' ? 'تجميع الحي' : locale === 'en' ? 'Neighbourhood aggregate' : 'Agrégat de quartier';
+}
+
 function sourceLabel(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar') {
   const day = zone.observationEnd?.slice(0, 10) || zone.updatedAt?.slice(0, 10) || '';
-  const label = zone.country === 'AE' ? (locale === 'ar' ? 'تجميع دبي' : locale === 'en' ? 'Dubai aggregate' : 'Agrégat Dubaï') : locale === 'ar' ? 'تجميع الحي' : locale === 'en' ? 'Neighbourhood aggregate' : 'Agrégat de quartier';
+  const label = sourceName(zone, locale);
   return day ? `${label} · ${day}` : label;
+}
+
+/** Raw provenance strings are stored in French; generic ones read as the localized aggregate name outside French. */
+function provenanceLabel(zone: ZoneMedian, locale: 'fr' | 'en' | 'ar') {
+  if (zone.source && (locale === 'fr' || !isGenericZoneSource(zone.source))) return zone.source;
+  return locale === 'fr' ? sourceLabel(zone, locale) : sourceName(zone, locale);
 }
 
 export function FlightHero({
@@ -118,7 +132,9 @@ export function FlightHero({
       if (!node) return;
       const rect = node.getBoundingClientRect();
       target.current = scrollProgress(window.scrollY + rect.top, node.offsetHeight, window.innerHeight, window.scrollY);
-      setHeroVisible(rect.bottom > window.innerHeight * 0.35);
+      // Le CTA fixe s'efface dès que le hero décolle du bas de l'écran (fin du sticky) :
+      // il ne recouvre plus la carte budget de la section suivante.
+      setHeroVisible(rect.bottom > window.innerHeight * 0.92);
     };
     const tick = () => {
       const delta = target.current - shown.current;
@@ -197,7 +213,7 @@ export function FlightHero({
       </p>
       <SourcePill
         label={sourceLabel(active, locale)}
-        detail={`${active.source ?? sourceLabel(active, locale)} · n ${active.sampleCount}`}
+        detail={`${provenanceLabel(active, locale)} · ${t.sample} ${active.sampleCount}`}
       />
     </aside>
   ) : null;
@@ -266,14 +282,14 @@ export function FlightHero({
                 <p className="mt-3 font-display text-4xl font-semibold">
                   {Math.round(stopArea)} <span className="text-lg text-[#5C5852]">m²</span>
                 </p>
-                <SourcePill label={sourceLabel(zone, locale)} detail={`${zone.source ?? ''} · n ${zone.sampleCount}`} />
+                <SourcePill label={sourceLabel(zone, locale)} detail={`${zone.source ? provenanceLabel(zone, locale) : ''} · ${t.sample} ${zone.sampleCount}`} />
               </article>
             );
           })}
         </div>
       ) : null}
 
-      <div className={`fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 px-4 md:hidden ${heroVisible ? '' : 'pointer-events-none opacity-0'}`}>
+      <div className={`fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 px-4 transition-opacity duration-300 md:hidden ${heroVisible ? '' : 'pointer-events-none opacity-0'}`}>
         <a href="#budget" className="btn-primary flex w-full justify-center shadow-card">
           {t.primary}
         </a>

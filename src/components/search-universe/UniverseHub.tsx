@@ -41,7 +41,7 @@ export function UniverseHub({ lang }: { lang: UniverseLang }) {
         <h1 className="mt-3 font-display text-4xl tracking-tight md:text-5xl">{title}</h1>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-[#5C5852] md:text-base">{lead}</p>
         <p className="mt-4">
-          <Link href="/investir" className="font-semibold">
+          <Link href="/investir" className="inline-flex min-h-11 items-center font-semibold">
             {lang === 'fr' ? 'Ouvrir le calculateur investisseur' : 'Open the investor calculator'}
           </Link>
         </p>

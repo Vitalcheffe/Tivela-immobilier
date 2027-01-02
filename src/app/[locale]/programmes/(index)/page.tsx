@@ -75,10 +75,12 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover opacity-55"
           />
+          {/* Voile dégradé : le texte reste lisible sur une photo claire (piscine, sable). */}
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#111111]/85 via-[#111111]/55 to-[#111111]/25" />
           <div className="relative px-6 py-16 md:px-10 md:py-20">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">{t.eyebrow}</p>
             <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-white md:text-5xl">{t.title}</h1>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/80">{t.intro}</p>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/90">{t.intro}</p>
           </div>
         </div>
       </header>
@@ -93,13 +95,13 @@ export default async function ProgrammesPage({ params }: { params: Promise<{ loc
               title={locKey === 'en' ? 'No programme published yet' : locKey === 'ar' ? 'لا مشروع منشور بعد' : 'Aucun programme publié pour l’instant'}
             />
             <div className="flex flex-wrap gap-2">
-              <Link href="/pour-promoteurs" className="rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
+              <Link href="/pour-promoteurs" className="inline-flex min-h-11 items-center rounded-full bg-[#111111] px-4 py-2 text-sm font-semibold text-white">
                 {locKey === 'en' ? 'List your programme' : locKey === 'ar' ? 'انشر مشروعك' : 'Publier un programme'}
               </Link>
-              <Link href="/acheter" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-sm font-semibold">
+              <Link href="/acheter" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-sm font-semibold">
                 {locKey === 'en' ? 'Browse cities' : locKey === 'ar' ? 'تصفح المدن' : 'Parcourir les villes'}
               </Link>
-              <Link href="/investir" className="rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-sm font-semibold">
+              <Link href="/investir" className="inline-flex min-h-11 items-center rounded-full border border-[#E7E3DC] bg-white px-4 py-2 text-sm font-semibold">
                 {locKey === 'en' ? 'Invest' : locKey === 'ar' ? 'استثمار' : 'Investir'}
               </Link>
             </div>

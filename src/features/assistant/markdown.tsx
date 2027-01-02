@@ -5,7 +5,8 @@ import { Fragment, type ReactNode } from 'react';
 /* Entrée = sortie de LLM, donc non fiable : on ne génère QUE des      */
 /* éléments React (jamais de HTML brut), et seuls http(s) sont cliquables. */
 /* Syntaxe acceptée : **gras**, *italique*, [libellé](https://…),      */
-/* listes « - » et « 1. », paragraphes. Tout le reste est du texte.    */
+/* titres « # » à « ### », listes « - » et « 1. », paragraphes.         */
+/* Tout le reste est du texte.                                         */
 /* ------------------------------------------------------------------ */
 
 const SAFE_LINK = /^https?:\/\/[^\s]+$/i;
@@ -83,6 +84,18 @@ export function MarkdownText({ text }: { text: string }) {
 
   lines.forEach((raw, lineIndex) => {
     const line = raw.trimEnd();
+    const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*$/);
+    if (heading) {
+      flushParagraph(`p${lineIndex}`);
+      flushList(`l${lineIndex}`);
+      const level = heading[1].length;
+      blocks.push(
+        <p key={`h${lineIndex}`} role="heading" aria-level={Math.min(level + 1, 6)} className={level <= 2 ? 'pt-1 font-display text-base font-semibold' : 'pt-1 text-sm font-semibold'}>
+          {renderInline(heading[2], `h${lineIndex}`)}
+        </p>
+      );
+      return;
+    }
     const bullet = line.match(/^\s*[-•]\s+(.*)$/);
     const numbered = line.match(/^\s*\d+[.)]\s+(.*)$/);
     if (bullet) {

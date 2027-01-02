@@ -75,7 +75,7 @@ export function AdvisorNudge() {
   return (
     <div
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
-      className="fixed z-[71] end-3 bottom-[4.75rem] max-w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] p-3 shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)] md:end-5"
+      className="max-w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-[#E7E3DC] bg-[#FAF9F6] p-3 shadow-[0_18px_40px_-24px_rgba(17,17,17,0.45)]"
     >
       <p className="text-xs leading-relaxed text-[#111111]">{text}</p>
       <div className="mt-2 flex flex-wrap gap-2">
