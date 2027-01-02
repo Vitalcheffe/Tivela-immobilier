@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { SITE } from '@/lib/constants';
 import { TivelaLogo } from '@/components/brand/TivelaLogo';
+import { FooterColumn } from './FooterColumn';
 
 export function Footer() {
   const t = useTranslations('footer');
@@ -109,9 +110,8 @@ export function Footer() {
             </div>
             <p className="mt-5 max-w-sm text-xs leading-5 text-muted">{t('disclaimer')}</p>
           </div>
-          <div>
-            <p className="text-sm font-semibold">{copy.products}</p>
-            <ul className="mt-4 space-y-2 text-sm text-muted">
+          <FooterColumn title={copy.products}>
+            <ul className="space-y-2 text-sm text-muted">
               <li><Link prefetch={false} href="/collection" className="inline-flex min-h-11 items-center hover:text-ink">{nav('explore')}</Link></li>
               <li><Link prefetch={false} href="/programmes" className="inline-flex min-h-11 items-center hover:text-ink">{nav('programmes')}</Link></li>
               <li><Link prefetch={false} href="/carte" className="inline-flex min-h-11 items-center hover:text-ink">{nav('mapPrices')}</Link></li>
@@ -127,19 +127,17 @@ export function Footer() {
               <li><Link prefetch={false} href="/workspace" className="inline-flex min-h-11 items-center hover:text-ink">{copy.workspace}</Link></li>
               <li><Link prefetch={false} href="/studio" className="inline-flex min-h-11 items-center hover:text-ink">{copy.studio}</Link></li>
             </ul>
-          </div>
-          <div>
-            <p className="text-sm font-semibold">{copy.customers}</p>
-            <ul className="mt-4 space-y-2 text-sm text-muted">
+          </FooterColumn>
+          <FooterColumn title={copy.customers}>
+            <ul className="space-y-2 text-sm text-muted">
               <li><Link prefetch={false} href="/collection" className="inline-flex min-h-11 items-center hover:text-ink">{copy.buyers}</Link></li>
               <li><Link prefetch={false} href="/sell" className="inline-flex min-h-11 items-center hover:text-ink">{copy.sellers}</Link></li>
               <li><Link prefetch={false} href="/workspace?role=agent" className="inline-flex min-h-11 items-center hover:text-ink">{copy.agents}</Link></li>
               <li><Link prefetch={false} href="/agences" className="inline-flex min-h-11 items-center hover:text-ink">{nav('agencies')}</Link></li>
             </ul>
-          </div>
-          <div>
-            <p className="text-sm font-semibold">{copy.company}</p>
-            <ul className="mt-4 space-y-2 text-sm text-muted">
+          </FooterColumn>
+          <FooterColumn title={copy.company}>
+            <ul className="space-y-2 text-sm text-muted">
               <li><Link prefetch={false} href="/marche" className="inline-flex min-h-11 items-center hover:text-ink">{copy.market}</Link></li>
               <li><Link prefetch={false} href="/guides" className="inline-flex min-h-11 items-center hover:text-ink">{copy.guides}</Link></li>
               <li><Link prefetch={false} href="/memo" className="inline-flex min-h-11 items-center hover:text-ink">{copy.memo}</Link></li>
@@ -157,11 +155,11 @@ export function Footer() {
                 <li><a href={`mailto:${SITE.contactEmail}`} className="inline-flex min-h-11 items-center hover:text-ink">{SITE.contactEmail}</a></li>
               ) : null}
             </ul>
-          </div>
+          </FooterColumn>
         </div>
         <nav className="mt-10 border-t border-[#E7E3DC] pt-8" aria-label={copy.profiles}>
-          <p className="text-sm font-semibold text-[#111111]">{copy.profiles}</p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <FooterColumn title={copy.profiles}>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {copy.profileLinks.map((item) => (
               <li key={item.href}>
                 <Link
@@ -174,6 +172,7 @@ export function Footer() {
               </li>
             ))}
           </ul>
+          </FooterColumn>
         </nav>
         <div className="mt-10 flex flex-col justify-between gap-3 border-t border-line pt-5 text-xs text-muted sm:flex-row">
           {/* L'année dépend du fuseau : le serveur peut être au 31/12 quand le
